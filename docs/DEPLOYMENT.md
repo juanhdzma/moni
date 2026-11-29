@@ -50,6 +50,8 @@ docker exec -it <container> python -m backend.seguridad unblock <ip>
 
 Service workers and the Notification API need a secure origin, so put an HTTPS reverse proxy in front for push (and for passkeys, which also need the origin to match `MONI_ORIGIN`). On iOS, push only works from the PWA added to the home screen, on iOS 16.4 or later.
 
+Passkeys are discoverable credentials (`residentKey: required`) and the login options never list credential ids. A passkey registered by an older version without a resident key will not appear in the login picker: delete it in Ajustes, Seguridad and register it again on each device.
+
 VAPID keys are generated on first start and saved as `vapid_private.pem` in the data volume. Keep the volume: if the key is lost, every device has to subscribe again. Subscriptions are only accepted for the browsers' push services and are deleted when the service reports them expired.
 
 ## Backup and restore

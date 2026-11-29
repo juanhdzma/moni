@@ -10,7 +10,7 @@ from backend import main
 from backend.core import db
 from backend.seguridad import sesiones, tiempo
 from backend.tests.conftest import IP_TEST
-from backend.tests.seguridad.helpers import H, cliente, login
+from backend.tests.seguridad.helpers_seguridad import H, cliente, login
 
 
 def usar_cada_seis_dias(client, reloj, dias):

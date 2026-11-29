@@ -2,7 +2,7 @@ import pytest
 
 from backend.calculos.dinero.resumen import este_mes, frase_mes, partes_patrimonio, resumen_dashboard
 
-from ..builders_calculos import HOY, activo, deuda, estado, inversion, tx
+from ..helpers_calculos import HOY, activo, deuda, estado, inversion, tx
 
 
 def test_resumen_dashboard_kpis_del_mes_y_ahorro_acotado_al_mes():

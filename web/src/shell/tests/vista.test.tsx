@@ -8,8 +8,8 @@ import { failure, mockFetch } from '@/test/mockFetch'
 import { DataProvider, ESTADO_VACIO, useData } from '@/shell/providers/DataProvider'
 import { useVista } from '@/shell/hooks/datos/useVista'
 
-function Harness({ clave }: { clave: string | null }) {
-  const { data, loading, error } = useVista(clave, cargarMovimientos, ['transacciones'])
+function Harness({ clave, conservarPrevio = false }: { clave: string | null; conservarPrevio?: boolean }) {
+  const { data, loading, error } = useVista(clave, cargarMovimientos, ['transacciones'], conservarPrevio)
   const { reload, banner } = useData()
   return (
     <>
@@ -46,6 +46,23 @@ describe('useVista', () => {
     n = 2
     await user.click(screen.getByText('recargar'))
     await waitFor(() => expect(screen.getByTestId('n')).toHaveTextContent('2'))
+  })
+
+  it('con conservarPrevio mantiene el dato anterior mientras carga otra clave; sin la opcion lo suelta', async () => {
+    mockFetch({ 'GET /api/dashboard/movimientos': () => ({ items: [{ id: 1 }] }) })
+    const montar = (conservar: boolean, clave: string) => (
+      <DataProvider initialEstado={ESTADO_VACIO}>
+        <Harness clave={clave} conservarPrevio={conservar} />
+      </DataProvider>
+    )
+    const { rerender } = render(montar(true, 'a'))
+    await waitFor(() => expect(screen.getByTestId('n')).toHaveTextContent('1'))
+    rerender(montar(true, 'b'))
+    expect(screen.getByTestId('loading')).toHaveTextContent('true')
+    expect(screen.getByTestId('n')).toHaveTextContent('1')
+    await waitFor(() => expect(screen.getByTestId('loading')).toHaveTextContent('false'))
+    rerender(montar(false, 'c'))
+    expect(screen.getByTestId('n')).toHaveTextContent('-')
   })
 
   it('con clave null no pide nada', () => {

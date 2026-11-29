@@ -2,7 +2,8 @@ import { TrendingUp } from 'lucide-react'
 import { BotonNuevo } from '@/components/BotonNuevo'
 import { EmptyCard } from '@/components/EmptyCard'
 import { Monto, Tendencia } from '@/components/Monto'
-import { Desactualizado, Panel, Resumen } from '@/components/Panel'
+import { CabeceraTarjeta } from '@/components/CabeceraTarjeta'
+import { Panel, Resumen } from '@/components/Panel'
 import { cargarResumenInversiones } from '@/lib/api'
 import { fmtDate, pct } from '@/lib/format'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
@@ -35,18 +36,13 @@ function SinInversiones({ vacio }: { vacio: TextoVacio }) {
 function InvCard({ inv }: { inv: Inversion }) {
   const { cop } = useMoneda()
   const ctx = useOpenerCtx()
-  const { estado } = useData()
   const nextPago = inv.proximo_pago?.texto ?? null
 
   return (
     <li className="inv-card py-4 first:pt-0 last:pb-0">
-      <div className="flex items-start justify-between gap-3">
-        <div className="inv-name min-w-0 truncate text-body font-semibold">{inv.nombre}</div>
-        <div className="flex shrink-0 items-center gap-1">
-          {inv.desactualizado && <Desactualizado texto={estado.desactualizado.texto} />}
-          <Monto valor={inv.ganancia_pct} tono={inv.ganancia_tono} signo={inv.ganancia_signo} formato={pct} sufijo="%" className="text-sm font-semibold" />
-        </div>
-      </div>
+      <CabeceraTarjeta nombre={inv.nombre} desactualizado={inv.desactualizado}>
+        <Monto valor={inv.ganancia_pct} tono={inv.ganancia_tono} signo={inv.ganancia_signo} formato={pct} sufijo="%" className="text-sm font-semibold" />
+      </CabeceraTarjeta>
       {inv.texto_tasa && (
         <div className="text-xs text-muted-foreground">
           {inv.texto_tasa}

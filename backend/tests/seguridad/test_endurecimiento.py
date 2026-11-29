@@ -12,8 +12,8 @@ from backend.core import db
 from backend.push import envio, rutas, vapid
 from backend.seguridad import ip, sesiones, tiempo
 from backend.tests.conftest import CLAVE_TEST, IP_TEST
-from backend.tests.seguridad.helpers import cliente, login
-from backend.tests.seguridad.passkeys.helpers import OPCIONES_REGISTRO, VERIFICAR_REGISTRO
+from backend.tests.seguridad.helpers_seguridad import cliente, login
+from backend.tests.seguridad.passkeys.helpers_passkeys import OPCIONES_REGISTRO, VERIFICAR_REGISTRO
 
 RAIZ = pathlib.Path(__file__).resolve().parents[3]
 TRUNCATE = "/api/truncate"

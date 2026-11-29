@@ -60,6 +60,7 @@ function BotonEditar({ id, children = 'Editar', className }: { id: number; child
 
 export function PrestamoCard({ d }: { d: Deuda }) {
   const { cop } = useMoneda()
+  const etiquetaCuota = useMeta()?.textos.deuda.label_proxima_cuota
   const frases = d.frases
   return (
     <Item
@@ -100,7 +101,7 @@ export function PrestamoCard({ d }: { d: Deuda }) {
       </div>
       {d.proxima_cuota ? (
         <div className="mt-2 text-xs text-muted-foreground">
-          Próxima cuota: <strong className="text-foreground">{fmtDate(d.proxima_cuota)}</strong>
+          {etiquetaCuota}: <strong className="text-foreground">{fmtDate(d.proxima_cuota)}</strong>
         </div>
       ) : null}
     </Item>

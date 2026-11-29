@@ -1,6 +1,6 @@
 from backend.tests.conftest import CLAVE_TEST
 from webauthn.helpers import bytes_to_base64url
-from backend.tests.seguridad.passkeys.helpers import Autenticador, alta, OPCIONES_REGISTRO, VERIFICAR_REGISTRO, RP_ID
+from backend.tests.seguridad.passkeys.helpers_passkeys import Autenticador, alta, OPCIONES_REGISTRO, VERIFICAR_REGISTRO, RP_ID
 
 
 def test_registro_sin_sesion_rechazado(anon_client):

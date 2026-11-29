@@ -36,7 +36,7 @@ export function PagoForm({ d, modo }: { d: Deuda; modo: ModoPago }) {
   const saldoNuevoN = parseMoney(saldoNuevo)
   const saldoEscrito = saldoNuevo.trim() !== ''
   const preview = usePreview(`${total}:${saldoEscrito ? saldoNuevoN : ''}`, () =>
-    previewPago(d.id, { total_pagado: total, ...(saldoEscrito && { nuevo_saldo: saldoNuevoN }), modo }),
+    previewPago(d.id, { total_pagado: total, ...(saldoEscrito && { nuevo_saldo: saldoNuevoN }) }),
   )
 
   const save = async () => {

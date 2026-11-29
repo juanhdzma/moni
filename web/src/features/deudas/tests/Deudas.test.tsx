@@ -26,7 +26,7 @@ describe('Deudas render', () => {
     expect(within(cred).getByText('40,0% pagado')).toBeInTheDocument()
     expect(within(cred).getByText('$4.000.000')).toBeInTheDocument()
     expect(within(cred).getByTitle('Suma de los pagos registrados en Moni')).toBeInTheDocument()
-    expect(within(cred).getByText('Próxima cuota:')).toBeInTheDocument()
+    expect(await within(cred).findByText('Próxima cuota:')).toBeInTheDocument()
     const tar = document.getElementById('deudas-grid-tarjeta') as HTMLElement
     expect(within(tar).getByText('Visa Oro')).toBeInTheDocument()
     expect(within(tar).getByText(/Disponible:/)).toHaveTextContent('$4.000.000')

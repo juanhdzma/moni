@@ -2,7 +2,7 @@ from fastapi.testclient import TestClient
 
 from backend import main
 from backend.tests.conftest import IP_TEST
-from backend.tests.seguridad.helpers import cliente
+from backend.tests.seguridad.helpers_seguridad import cliente
 
 CSP = (
     "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "

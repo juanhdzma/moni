@@ -61,10 +61,6 @@ def validar_fecha(v: str, *, requerida: bool) -> str:
     return normalizar_fecha(v)
 
 
-def fecha_requerida(*fields: str):
-    return field_validator(*fields)(lambda v: validar_fecha(v, requerida=True))
-
-
 def fecha_opcional(*fields: str):
     return field_validator(*fields)(lambda v: validar_fecha(v, requerida=False))
 

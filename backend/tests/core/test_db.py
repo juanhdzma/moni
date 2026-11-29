@@ -77,3 +77,9 @@ def test_init_db_deja_data_en_0700_y_la_base_en_0600(entorno):
 
     assert stat.S_IMODE(db.DB_PATH.parent.stat().st_mode) == 0o700
     assert stat.S_IMODE(db.DB_PATH.stat().st_mode) == 0o600
+
+
+def test_conexion_usa_wal_con_synchronous_normal(client):
+    with db.conexion() as conn:
+        assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
+        assert conn.execute("PRAGMA synchronous").fetchone()[0] == 1

@@ -62,7 +62,7 @@ def opciones_registro(ip: str) -> str:
             user_display_name="Moni",
             authenticator_selection=AuthenticatorSelectionCriteria(
                 authenticator_attachment=AuthenticatorAttachment.PLATFORM,
-                resident_key=ResidentKeyRequirement.PREFERRED,
+                resident_key=ResidentKeyRequirement.REQUIRED,
                 user_verification=UserVerificationRequirement.REQUIRED,
             ),
             exclude_credentials=_descriptores(conn),
@@ -74,12 +74,10 @@ def opciones_registro(ip: str) -> str:
 
 def opciones_login(ip: str) -> str | None:
     with conexion() as conn:
-        permitidas = _descriptores(conn)
-        if not permitidas:
+        if not conn.execute("SELECT 1 FROM passkeys LIMIT 1").fetchone():
             return None
         opciones = generate_authentication_options(
             rp_id=rp_id(),
-            allow_credentials=permitidas,
             user_verification=UserVerificationRequirement.REQUIRED,
         )
         guardar_challenge(conn, "login", opciones.challenge, ip)

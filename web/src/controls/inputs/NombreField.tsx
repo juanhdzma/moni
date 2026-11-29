@@ -8,9 +8,10 @@ interface Props {
 }
 
 export function NombreField({ value, onChange, placeholder }: Props) {
-  const maxLength = useMeta()?.limites.nombre
+  const meta = useMeta()
+  const maxLength = meta?.limites.nombre
   return (
-    <Campo id="m-nombre" label="Nombre">
+    <Campo id="m-nombre" label={meta?.textos.campos.label_nombre ?? ''}>
       <input
         className="form-input"
         type="text"

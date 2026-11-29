@@ -58,7 +58,7 @@ docs/
 
 ## Data and storage
 
-One SQLite file, `backend/data/moni.db`, in WAL mode, with raw SQL through `sqlite3.Row` (no ORM).
+One SQLite file, `backend/data/moni.db`, in WAL mode with `synchronous=NORMAL` (set per connection in `get_conn`), with raw SQL through `sqlite3.Row` (no ORM).
 
 - **Data tables:** `transacciones`, `deudas` (loans and credit cards, told apart by `es_tarjeta`), `inversiones`, `activos`, `recurrentes`.
 - **App state:** `categorias` (custom ones; system ones are constants), `ops_ocultas` (hidden upcoming operations, keyed by `tipo:fuente_id:fecha`), `ajustes` (key/value, today the currency symbol).

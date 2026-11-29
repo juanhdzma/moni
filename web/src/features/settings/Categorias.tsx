@@ -10,6 +10,7 @@ import type { TipoTx } from '@/types'
 function CategoriaGroup({ tipo, label, tono }: { tipo: TipoTx; label: string; tono: string }) {
   const { categorias, addCategoria, removeCategoria } = useCategorias()
   const cats = categorias[tipo]
+  const vacio = useMeta()?.textos.transacciones.sin_categorias
 
   return (
     <div>
@@ -28,7 +29,7 @@ function CategoriaGroup({ tipo, label, tono }: { tipo: TipoTx; label: string; to
             )}
           </span>
         ))}
-        {!cats.length && <span className="text-xs text-muted-foreground">Sin categorías todavía</span>}
+        {!cats.length && <span className="text-xs text-muted-foreground">{vacio}</span>}
       </div>
       <CategoriaInput id={`settings-new-cat-${tipo}`} etiqueta="Agregar" onAgregar={(nombre) => void addCategoria(tipo, nombre)} />
     </div>

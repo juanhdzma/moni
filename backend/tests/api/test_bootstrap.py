@@ -2,7 +2,7 @@ import datetime
 
 from backend.calculos.catalogo.constantes import DIAS_DESACTUALIZADO, TEXTO_DESACTUALIZADO
 
-from .builders_api import HOY, sembrar
+from .helpers_api import HOY, sembrar
 
 
 def test_bootstrap_lleva_solo_el_contexto_de_la_sesion(client):

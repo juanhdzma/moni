@@ -5,7 +5,7 @@ from starlette.requests import Request
 
 from backend.seguridad import ip
 from backend.tests.conftest import IP_TEST
-from backend.tests.seguridad.helpers import login, cliente
+from backend.tests.seguridad.helpers_seguridad import login, cliente
 
 
 def test_xff_spoofing_desde_origen_no_confiable_se_ignora(entorno):

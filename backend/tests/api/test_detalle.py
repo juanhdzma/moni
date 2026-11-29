@@ -1,4 +1,4 @@
-from .builders_api import DEUDA_DERIVADOS, HOY, INV_DERIVADOS, REC_DERIVADOS, TX_DERIVADOS, sembrar
+from .helpers_api import DEUDA_DERIVADOS, HOY, INV_DERIVADOS, REC_DERIVADOS, TX_DERIVADOS, sembrar
 
 
 def _crear_uno_de_cada(client):
@@ -32,7 +32,7 @@ def test_detalle_tx_trae_la_tarjeta(client):
 
 
 def test_detalle_activo_trae_derivados_y_404(client):
-    from .builders_api import ACTIVO_DERIVADOS
+    from .helpers_api import ACTIVO_DERIVADOS
 
     a = client.post("/api/activo", json={"nombre": "Moto", "valor_inicial": 1000, "valor_actual": 1500}).json()
     fila = client.get(f"/api/activo/{a['id']}").json()

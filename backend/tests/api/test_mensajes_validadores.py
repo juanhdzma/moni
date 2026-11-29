@@ -156,23 +156,16 @@ def test_monto_de_un_peso_o_que_redondea_a_uno_se_acepta(client, monto):
     assert r.status_code == 200 and r.json()["monto"] == 1
 
 
-def test_fecha_requerida_y_fecha_opcional_como_validadores_de_campo():
-    from pydantic import ValidationError
-
-    from backend.schemas.validadores import Entrada, fecha_opcional, fecha_requerida
+def test_fecha_opcional_como_validador_de_campo():
+    from backend.schemas.validadores import Entrada, fecha_opcional
 
     class Modelo(Entrada):
-        obligatoria: str
         libre: str = ""
 
-        _v_req = fecha_requerida("obligatoria")
         _v_opc = fecha_opcional("libre")
 
-    assert Modelo(obligatoria=" 2026-07-01 ", libre="").model_dump() == {"obligatoria": "2026-07-01", "libre": ""}
-    errores = {e["loc"][0]: e["msg"] for e in _errores_de(Modelo, obligatoria="", libre="x")}
-    assert errores == {"obligatoria": "Value error, fecha requerida", "libre": "Value error, " + MSG_FECHA}
-    with pytest.raises(ValidationError):
-        Modelo(obligatoria="2026-13-45")
+    assert Modelo(libre=" 2026-07-01 ").model_dump() == {"libre": "2026-07-01"}
+    assert {e["loc"][0]: e["msg"] for e in _errores_de(Modelo, libre="x")} == {"libre": "Value error, " + MSG_FECHA}
 
 
 def _errores_de(modelo, **datos):

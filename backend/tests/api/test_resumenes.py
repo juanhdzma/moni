@@ -1,6 +1,6 @@
 from backend.schemas.activo import ActivoIn
 
-from .builders_api import ACTIVO_DERIVADOS, DEUDA_DERIVADOS, sembrar
+from .helpers_api import ACTIVO_DERIVADOS, DEUDA_DERIVADOS, sembrar
 
 
 def test_put_ignora_campos_derivados(client):

@@ -23,6 +23,7 @@ export function RendimientoForm({ inv }: { inv: Inversion }) {
   const conMoneda = useEtiquetaMoneda()
   const editar = useEditarInversion(inv)
   const meta = useMeta()
+  const t = meta?.textos.inversion
   const destinos = meta?.destinos_rendimiento ?? []
   const expected = inv.rendimiento_esperado ?? 0
   const [monto, setMonto] = useState(expected ? entero(expected) : '')
@@ -47,7 +48,7 @@ export function RendimientoForm({ inv }: { inv: Inversion }) {
         derecha={
           inv.texto_tasa
             ? {
-                label: 'Mensual esperado',
+                label: t?.label_mensual_esperado ?? '',
                 valor: cop(expected),
                 clase: 'text-inversiones-text',
                 detalle: inv.texto_tasa,
@@ -60,10 +61,10 @@ export function RendimientoForm({ inv }: { inv: Inversion }) {
         label={conMoneda('Monto recibido')}
         value={monto}
         onChange={setMonto}
-        hint={expected ? 'Pre-llenado con el rendimiento esperado del período.' : undefined}
+        hint={expected ? t?.hint_rendimiento_esperado : undefined}
       />
       <TipoToggle
-        label="¿Dónde queda el rendimiento?"
+        label={t?.label_destino_rendimiento ?? ''}
         value={destino?.value ?? ''}
         opciones={destinos}
         ids={{ cuenta: 'rend-cuenta', capitaliza: 'rend-capitaliza' }}

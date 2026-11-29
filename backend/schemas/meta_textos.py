@@ -65,8 +65,50 @@ class TextosRegistro(BaseModel):
     hint_registrar_tx: str
 
 
+class TextosCampos(BaseModel):
+    label_nombre: str
+
+
+class TextosDeuda(BaseModel):
+    placeholder_nombre_tarjeta: str
+    placeholder_nombre_prestamo: str
+    label_monto_inicial: str
+    label_monto_credito: str
+    label_cupo: str
+    label_franquicia: str
+    label_deuda_tarjeta: str
+    label_saldo: str
+    hint_deuda_tarjeta: str
+    label_tasa: str
+    label_cuota_mensual: str
+    label_fecha_inicio: str
+    label_proxima_cuota: str
+
+
 class TextosInversion(BaseModel):
+    placeholder_nombre: str
+    label_tipo: str
+    label_monto_invertido: str
+    label_valor_actual: str
+    label_tasa: str
     label_pago: str
+    label_dia_pago: str
+    placeholder_dia_pago: str
+    label_fecha_inicio: str
+    label_mensual_esperado: str
+    hint_rendimiento_esperado: str
+    label_destino_rendimiento: str
+
+
+class TextosNotificaciones(BaseModel):
+    no_soportado: str
+    como_funciona: str
+    activar: str
+    desactivar: str
+    enviar_prueba: str
+    activadas: str
+    desactivadas: str
+    prueba_enviada: str
 
 
 class TextosTransacciones(BaseModel):
@@ -80,6 +122,7 @@ class TextosTransacciones(BaseModel):
     todos_tipos: str
     todas_categorias: str
     label_pagado_con: str
+    sin_categorias: str
 
 
 class TextosMoneda(BaseModel):
@@ -118,7 +161,10 @@ class TextosMeta(BaseModel):
     materializar: TextosMaterializar
     activo: TextosActivo
     registro: TextosRegistro
+    campos: TextosCampos
+    deuda: TextosDeuda
     inversion: TextosInversion
+    notificaciones: TextosNotificaciones
     transacciones: TextosTransacciones
     moneda: TextosMoneda
     backup: TextosBackup

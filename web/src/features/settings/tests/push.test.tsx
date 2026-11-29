@@ -26,10 +26,10 @@ afterEach(() => {
 })
 
 describe('notificaciones', () => {
-  it('sin soporte muestra el aviso para iPhone', () => {
+  it('sin soporte muestra el aviso para iPhone', async () => {
     mockFetch()
     renderWithProviders(<Notificaciones />)
-    expect(screen.getByText(/no soporta notificaciones/)).toBeInTheDocument()
+    expect(await screen.findByText(/no soporta notificaciones/)).toBeInTheDocument()
   })
 
   it('explica como funciona el aviso', async () => {

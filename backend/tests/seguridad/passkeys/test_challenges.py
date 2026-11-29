@@ -3,7 +3,7 @@ from webauthn.helpers import bytes_to_base64url
 from backend.seguridad.passkeys import challenges as ch
 from backend.tests.conftest import CLAVE_TEST
 from backend.core import db
-from backend.tests.seguridad.passkeys.helpers import alta, fallos, OPCIONES_REGISTRO, OPCIONES_LOGIN, VERIFICAR_LOGIN
+from backend.tests.seguridad.passkeys.helpers_passkeys import alta, fallos, OPCIONES_REGISTRO, OPCIONES_LOGIN, VERIFICAR_LOGIN
 
 
 def test_challenge_reusado_falla(client):

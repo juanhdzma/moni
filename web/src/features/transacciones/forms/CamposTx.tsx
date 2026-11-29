@@ -11,8 +11,6 @@ import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
 import type { TipoRec } from '@/types'
 import { NuevaCategoria } from './NuevaCategoria'
 
-const SIN_CATEGORIAS = 'Sin categorías — agregá una con +'
-
 export interface ValoresTx {
   categoria: string
   descripcion: string
@@ -45,7 +43,8 @@ interface Props {
 }
 
 export function CamposTx({ tipo, categorias, valores, onCambio, fechaType, ayudaMonto, children }: Props) {
-  const limites = useMeta()?.limites
+  const meta = useMeta()
+  const limites = meta?.limites
   const conMoneda = useEtiquetaMoneda()
   return (
     <>
@@ -58,7 +57,7 @@ export function CamposTx({ tipo, categorias, valores, onCambio, fechaType, ayuda
             value={valores.categoria}
             onChange={(categoria) => onCambio({ categoria })}
             ariaLabel="Categoría"
-            options={categorias.length ? categorias.map((c) => ({ value: c, label: c })) : [{ value: '', label: SIN_CATEGORIAS }]}
+            options={categorias.length ? categorias.map((c) => ({ value: c, label: c })) : [{ value: '', label: meta?.textos.transacciones.sin_categorias ?? '' }]}
           />
         </NuevaCategoria>
       </div>

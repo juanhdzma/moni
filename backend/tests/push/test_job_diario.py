@@ -6,8 +6,8 @@ from backend.calculos.base.fechas import TZ
 from backend.core import db
 from backend.core.ops_ocultas import candidatas
 from backend.push import envio, job_diario
-from backend.tests.api.builders_api import editable
-from backend.tests.push.helpers import SUB, HOY
+from backend.tests.api.helpers_api import editable
+from backend.tests.push.helpers_push import SUB, HOY
 
 
 def test_operaciones_proximas_hoy_y_manana(client, prestamo):

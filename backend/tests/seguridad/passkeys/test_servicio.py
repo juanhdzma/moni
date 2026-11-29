@@ -4,7 +4,7 @@ from webauthn.helpers import bytes_to_base64url
 from backend.core import db
 from backend.seguridad.passkeys import servicio
 from backend.tests.conftest import CLAVE_TEST
-from backend.tests.seguridad.passkeys.helpers import (
+from backend.tests.seguridad.passkeys.helpers_passkeys import (
     OPCIONES_LOGIN, OPCIONES_REGISTRO, VERIFICAR_REGISTRO, Autenticador, alta, intento_login,
 )
 
@@ -108,7 +108,7 @@ def test_opciones_de_registro_con_rp_por_defecto_y_usuario_fijo(client, monkeypa
     assert o["rp"] == {"name": "Moni", "id": "moni.nufi.com.co"}
     assert o["user"] == {"id": bytes_to_base64url(servicio.USER_ID), "name": "moni", "displayName": "Moni"}
     assert o["authenticatorSelection"] == {
-        "authenticatorAttachment": "platform", "residentKey": "preferred", "requireResidentKey": False,
+        "authenticatorAttachment": "platform", "residentKey": "required", "requireResidentKey": True,
         "userVerification": "required",
     }
     assert servicio.origen() == "https://moni.nufi.com.co" and servicio.rp_id() == "moni.nufi.com.co"
@@ -126,20 +126,7 @@ def test_opciones_de_login_traen_rp_y_verificacion_obligatoria(client, monkeypat
     monkeypatch.setenv("MONI_RP_ID", "otro.example")
     o = client.post(OPCIONES_LOGIN).json()
     assert o["rpId"] == "otro.example" and o["userVerification"] == "required"
-    assert o["allowCredentials"] == [
-        {"id": bytes_to_base64url(auten.credential_id), "type": "public-key", "transports": ["internal"]}
-    ]
-
-
-def test_credencial_sin_transportes_no_los_declara_en_las_opciones(client):
-    auten, _ = alta(client)
-    conn = db.get_conn()
-    conn.execute("UPDATE passkeys SET transportes = ''")
-    conn.commit()
-    conn.close()
-    client.cookies.clear()
-    credencial = client.post(OPCIONES_LOGIN).json()["allowCredentials"][0]
-    assert "transports" not in credencial
+    assert o["allowCredentials"] == []
 
 
 @pytest.mark.parametrize("cuerpo,estado,detalle", [({}, 400, "Registro inválido")])
@@ -182,15 +169,20 @@ def test_los_challenges_guardados_llevan_tipo_ip_y_expiracion_de_5_minutos(clien
     assert _challenges() == [{"tipo": "registro", "ip": "198.51.100.7", "expira": "2026-01-01T12:05:00"}]
 
 
-def test_opciones_de_login_declaran_todos_los_transportes_guardados(client):
-    alta(client)
+def test_opciones_de_registro_excluyen_las_existentes_con_sus_transportes_validos(client):
+    auten, _ = alta(client)
     conn = db.get_conn()
     conn.execute("UPDATE passkeys SET transportes = 'usb,internal,otro'")
     conn.commit()
     conn.close()
-    client.cookies.clear()
-    credencial = client.post(OPCIONES_LOGIN).json()["allowCredentials"][0]
-    assert credencial["transports"] == ["usb", "internal"]
+    excluidas = client.post(OPCIONES_REGISTRO, json={"clave": CLAVE_TEST}).json()["excludeCredentials"]
+    assert excluidas == [{"id": bytes_to_base64url(auten.credential_id), "type": "public-key", "transports": ["usb", "internal"]}]
+    conn = db.get_conn()
+    conn.execute("UPDATE passkeys SET transportes = ''")
+    conn.commit()
+    conn.close()
+    excluidas = client.post(OPCIONES_REGISTRO, json={"clave": CLAVE_TEST}).json()["excludeCredentials"]
+    assert "transports" not in excluidas[0]
 
 
 def test_verificar_login_con_id_que_no_es_texto_o_desconocido_es_false(client):

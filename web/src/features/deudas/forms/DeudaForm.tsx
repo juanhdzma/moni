@@ -17,6 +17,7 @@ import { FormModal } from '@/controls/forms/FormModal'
 
 export function DeudaForm({ d }: { d: Deuda | null }) {
   const meta = useMeta()
+  const t = meta?.textos.deuda
   const conMoneda = useEtiquetaMoneda()
   const { guardar, eliminar, esEdicion: isEdit, etiquetaGuardar } = useGuardarEntidad('deuda', {
     item: d,
@@ -61,36 +62,36 @@ export function DeudaForm({ d }: { d: Deuda | null }) {
   return (
     <FormModal>
       <TipoToggle value={clase} opciones={meta?.clases_deuda ?? []} onChange={setClaseSel} />
-      <NombreField value={nombre} onChange={setNombre} placeholder={esTarjeta ? 'Ej. Tarjeta Visa' : 'Ej. Crédito de consumo'} />
+      <NombreField value={nombre} onChange={setNombre} placeholder={esTarjeta ? t?.placeholder_nombre_tarjeta : t?.placeholder_nombre_prestamo} />
       {!esTarjeta && (
         <div id="wrap-monto-ini">
-          <MoneyField id="m-monto-ini" label={conMoneda(isEdit ? 'Monto inicial' : 'Monto del crédito')} value={montoIni} onChange={setMontoIni} />
+          <MoneyField id="m-monto-ini" label={conMoneda(isEdit ? t?.label_monto_inicial : t?.label_monto_credito)} value={montoIni} onChange={setMontoIni} />
         </div>
       )}
       {esTarjeta && (
         <div id="wrap-cupo">
-          <MoneyField id="m-cupo" label={conMoneda('Cupo')} value={cupo} onChange={setCupo} />
-          <Campo id="m-franquicia" label="Franquicia">
+          <MoneyField id="m-cupo" label={conMoneda(t?.label_cupo)} value={cupo} onChange={setCupo} />
+          <Campo id="m-franquicia" label={t?.label_franquicia ?? ''}>
             <Select id="m-franquicia" value={franquiciaActual} onChange={setFranquicia} options={meta?.franquicias ?? []} />
           </Campo>
         </div>
       )}
       <MoneyField
         id="m-saldo"
-        label={conMoneda(esTarjeta ? 'Deuda actual' : 'Saldo actual')}
+        label={conMoneda(esTarjeta ? t?.label_deuda_tarjeta : t?.label_saldo)}
         value={saldo}
         onChange={setSaldo}
-        hint={esTarjeta ? 'Dejá 0 si la tarjeta todavía no tiene gastos.' : undefined}
+        hint={esTarjeta ? t?.hint_deuda_tarjeta : undefined}
       />
       {!esTarjeta && (
         <div id="wrap-prestamo-fields">
-          <TasaField label="Tasa (%)" value={tasa} onChange={setTasa} tipo={tipoTasa} onTipo={setTipoTasa} placeholder="24" />
-          <MoneyField id="m-cuota" label="Cuota mensual" value={cuota} onChange={setCuota} />
+          <TasaField label={t?.label_tasa ?? ''} value={tasa} onChange={setTasa} tipo={tipoTasa} onTipo={setTipoTasa} placeholder="24" />
+          <MoneyField id="m-cuota" label={t?.label_cuota_mensual ?? ''} value={cuota} onChange={setCuota} />
           <div className="form-row-2">
-            <Campo id="m-fecha-ini" label="Fecha inicio">
+            <Campo id="m-fecha-ini" label={t?.label_fecha_inicio ?? ''}>
               <DatePicker id="m-fecha-ini" value={fechaIni} onChange={setFechaIni} />
             </Campo>
-            <Campo id="m-proxima" label="Próxima cuota">
+            <Campo id="m-proxima" label={t?.label_proxima_cuota ?? ''}>
               <DatePicker id="m-proxima" value={proxima} onChange={setProxima} />
             </Campo>
           </div>

@@ -3,7 +3,7 @@ from backend.core.csrf import CSRF_HEADER
 from backend.core import db
 from backend.seguridad import bloqueo, password
 from backend.tests.conftest import CLAVE_TEST, IP_TEST
-from backend.tests.seguridad.helpers import login, cliente
+from backend.tests.seguridad.helpers_seguridad import login, cliente
 
 
 def test_tres_fallos_bloquean_aun_con_clave_correcta(anon_client, reloj):

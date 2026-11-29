@@ -2618,11 +2618,6 @@ export interface components {
         };
         /** PagoPreview */
         PagoPreview: {
-            /**
-             * Modo
-             * @enum {string}
-             */
-            modo: "cuota" | "abono" | "liquidar";
             /** Total Pagado */
             total_pagado: number;
             /** Nuevo Saldo */
@@ -3224,10 +3219,66 @@ export interface components {
             /** Archivo Invalido */
             archivo_invalido: string;
         };
+        /** TextosCampos */
+        TextosCampos: {
+            /** Label Nombre */
+            label_nombre: string;
+        };
+        /** TextosDeuda */
+        TextosDeuda: {
+            /** Placeholder Nombre Tarjeta */
+            placeholder_nombre_tarjeta: string;
+            /** Placeholder Nombre Prestamo */
+            placeholder_nombre_prestamo: string;
+            /** Label Monto Inicial */
+            label_monto_inicial: string;
+            /** Label Monto Credito */
+            label_monto_credito: string;
+            /** Label Cupo */
+            label_cupo: string;
+            /** Label Franquicia */
+            label_franquicia: string;
+            /** Label Deuda Tarjeta */
+            label_deuda_tarjeta: string;
+            /** Label Saldo */
+            label_saldo: string;
+            /** Hint Deuda Tarjeta */
+            hint_deuda_tarjeta: string;
+            /** Label Tasa */
+            label_tasa: string;
+            /** Label Cuota Mensual */
+            label_cuota_mensual: string;
+            /** Label Fecha Inicio */
+            label_fecha_inicio: string;
+            /** Label Proxima Cuota */
+            label_proxima_cuota: string;
+        };
         /** TextosInversion */
         TextosInversion: {
+            /** Placeholder Nombre */
+            placeholder_nombre: string;
+            /** Label Tipo */
+            label_tipo: string;
+            /** Label Monto Invertido */
+            label_monto_invertido: string;
+            /** Label Valor Actual */
+            label_valor_actual: string;
+            /** Label Tasa */
+            label_tasa: string;
             /** Label Pago */
             label_pago: string;
+            /** Label Dia Pago */
+            label_dia_pago: string;
+            /** Placeholder Dia Pago */
+            placeholder_dia_pago: string;
+            /** Label Fecha Inicio */
+            label_fecha_inicio: string;
+            /** Label Mensual Esperado */
+            label_mensual_esperado: string;
+            /** Hint Rendimiento Esperado */
+            hint_rendimiento_esperado: string;
+            /** Label Destino Rendimiento */
+            label_destino_rendimiento: string;
         };
         /** TextosMaterializar */
         TextosMaterializar: {
@@ -3246,7 +3297,10 @@ export interface components {
             materializar: components["schemas"]["TextosMaterializar"];
             activo: components["schemas"]["TextosActivo"];
             registro: components["schemas"]["TextosRegistro"];
+            campos: components["schemas"]["TextosCampos"];
+            deuda: components["schemas"]["TextosDeuda"];
             inversion: components["schemas"]["TextosInversion"];
+            notificaciones: components["schemas"]["TextosNotificaciones"];
             transacciones: components["schemas"]["TextosTransacciones"];
             moneda: components["schemas"]["TextosMoneda"];
             backup: components["schemas"]["TextosBackup"];
@@ -3260,6 +3314,25 @@ export interface components {
             label: string;
             /** Hint */
             hint: string;
+        };
+        /** TextosNotificaciones */
+        TextosNotificaciones: {
+            /** No Soportado */
+            no_soportado: string;
+            /** Como Funciona */
+            como_funciona: string;
+            /** Activar */
+            activar: string;
+            /** Desactivar */
+            desactivar: string;
+            /** Enviar Prueba */
+            enviar_prueba: string;
+            /** Activadas */
+            activadas: string;
+            /** Desactivadas */
+            desactivadas: string;
+            /** Prueba Enviada */
+            prueba_enviada: string;
         };
         /** TextosPago */
         TextosPago: {
@@ -3357,6 +3430,8 @@ export interface components {
             todas_categorias: string;
             /** Label Pagado Con */
             label_pagado_con: string;
+            /** Sin Categorias */
+            sin_categorias: string;
         };
         /** TopGasto */
         TopGasto: {

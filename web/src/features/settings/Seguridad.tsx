@@ -27,9 +27,7 @@ export function Seguridad() {
   const [disponible, setDisponible] = useState(false)
   const [nombre, setNombre] = useState(nombreDeDispositivo)
   const { cls, msg, ok: estadoOk, err: estadoErr } = useStatus()
-  const { data } = useVista(`seguridad:${refresco}`, cargarCuenta, [])
-  const [cuenta, setCuenta] = useState<Cuenta | null>(null)
-  if (data && data !== cuenta) setCuenta(data)
+  const { data: cuenta } = useVista(`seguridad:${refresco}`, cargarCuenta, [], true)
 
   useEffect(() => {
     let vigente = true

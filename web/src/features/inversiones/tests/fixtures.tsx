@@ -100,6 +100,7 @@ export const H = { 'X-Moni-Request': '1' }
 export type User = ReturnType<typeof userEvent.setup>
 
 export async function typeMoney(user: User, id: string, text: string) {
+  await waitFor(() => expect(document.getElementById(id)).not.toBeNull())
   const el = document.getElementById(id) as HTMLInputElement
   await user.clear(el)
   await user.type(el, text)

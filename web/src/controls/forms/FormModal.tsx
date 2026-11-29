@@ -1,3 +1,4 @@
+import { EsperaMeta } from '@/components/EsperaMeta'
 import { createContext, useCallback, useContext, useRef, type ReactNode } from 'react'
 
 type Registrar = (guardar: (() => void) | null) => void
@@ -20,7 +21,7 @@ export function FormModal({ children }: { children: ReactNode }) {
           guardar.current?.()
         }}
       >
-        {children}
+        <EsperaMeta>{children}</EsperaMeta>
       </form>
     </FormContext.Provider>
   )

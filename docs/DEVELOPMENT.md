@@ -41,7 +41,7 @@ cd web && npm ci && npm run build && cd ..   # test_static.py reads web/dist and
 python -m pytest backend/tests -q
 ```
 
-Tests mirror the code: `backend/tests/{api,push,seguridad}/` and `backend/tests/calculos/{base,catalogo,dinero,operaciones}/`. Each test gets a throwaway SQLite file through the `client` fixture in `backend/tests/conftest.py`, with a logged-in `client` and an `anon_client`. Row builders are `api/builders_api.py` and `calculos/builders_calculos.py`.
+Tests mirror the code: `backend/tests/{api,push,seguridad}/` and `backend/tests/calculos/{base,catalogo,dinero,operaciones}/`. Each test gets a throwaway SQLite file through the `client` fixture in `backend/tests/conftest.py`, with a logged-in `client` and an `anon_client`. Test helpers live in one `helpers_<area>.py` per test package (`api/helpers_api.py`, `calculos/helpers_calculos.py`, `calculos/helpers_operaciones.py`, `push/helpers_push.py`, `seguridad/helpers_seguridad.py`, `seguridad/passkeys/helpers_passkeys.py`).
 
 - `seguridad/test_csrf.py` walks `app.openapi()` and checks every `POST`/`PUT`/`DELETE` under `/api` answers 403 without `X-Moni-Request`, so a new mutating route is covered without writing a test.
 - `seguridad/test_respuestas_modeladas.py` checks every route declares a response model.

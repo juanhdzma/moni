@@ -20,6 +20,7 @@ export function InversionForm({ inv }: { inv: Inversion | null }) {
 }
 
 function InversionCampos({ inv, meta }: { inv: Inversion | null; meta: Meta }) {
+  const t = meta.textos.inversion
   const { estado } = useData()
   const { guardar, eliminar, esEdicion: isEdit, etiquetaGuardar } = useGuardarEntidad('inv', {
     item: inv,
@@ -64,10 +65,10 @@ function InversionCampos({ inv, meta }: { inv: Inversion | null; meta: Meta }) {
 
   return (
     <FormModal>
-      <NombreField value={nombre} onChange={setNombre} placeholder="Ej. CDT Bancolombia" />
+      <NombreField value={nombre} onChange={setNombre} placeholder={t.placeholder_nombre} />
       {isEdit ? (
         <div className="form-group">
-          <div className="form-label">Tipo</div>
+          <div className="form-label">{t.label_tipo}</div>
           <div className="rounded-md border bg-muted px-3 py-2 text-body font-medium text-muted-foreground">
             {meta.tipos_inversion.find((t) => t.value === tipo)?.label}
           </div>
@@ -76,21 +77,21 @@ function InversionCampos({ inv, meta }: { inv: Inversion | null; meta: Meta }) {
         <TipoToggle value={tipo} opciones={meta.tipos_inversion} onChange={setTipo} />
       )}
       <div className="form-row-2">
-        <MoneyField id="m-invertido" label="Monto invertido" value={invertido} onChange={setInvertido} />
-        <MoneyField id="m-actual" label="Valor actual" value={actual} onChange={setActual} />
+        <MoneyField id="m-invertido" label={t.label_monto_invertido} value={invertido} onChange={setInvertido} />
+        <MoneyField id="m-actual" label={t.label_valor_actual} value={actual} onChange={setActual} />
       </div>
-      {conTasa && <TasaField label="Tasa de rendimiento" value={tasa} onChange={setTasa} tipo={tipoTasa} onTipo={setTipoTasa} placeholder="0" />}
+      {conTasa && <TasaField label={t.label_tasa} value={tasa} onChange={setTasa} tipo={tipoTasa} onTipo={setTipoTasa} placeholder="0" />}
       {conPago && (
         <div id="m-pago-wrap">
-          <TipoToggle label={meta.textos.inversion.label_pago} value={pago} opciones={meta.pagos_inversion} idPrefix="rp" onChange={setPago} />
+          <TipoToggle label={t.label_pago} value={pago} opciones={meta.pagos_inversion} idPrefix="rp" onChange={setPago} />
         </div>
       )}
       {pideDia && (
         <div id="m-dia-pago-wrap">
-          <NumeroField id="m-dia-pago" label="Día del mes que paga" value={diaPago} onChange={setDiaPago} min={1} max={meta.limites.dia_pago_max} placeholder="Ej. 15" />
+          <NumeroField id="m-dia-pago" label={t.label_dia_pago} value={diaPago} onChange={setDiaPago} min={1} max={meta.limites.dia_pago_max} placeholder={t.placeholder_dia_pago} />
         </div>
       )}
-      <Campo id="m-fecha-ini" label="Fecha inicio">
+      <Campo id="m-fecha-ini" label={t.label_fecha_inicio}>
         <DatePicker id="m-fecha-ini" value={fecha} onChange={setFecha} />
       </Campo>
       {!isEdit && <CrearTxToggle checked={esNueva} onChange={setEsNueva} />}

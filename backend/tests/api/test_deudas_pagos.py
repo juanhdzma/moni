@@ -1,4 +1,4 @@
-from .builders_api import editable, fila_guardada, txs_guardadas
+from .helpers_api import editable, fila_guardada, txs_guardadas
 
 
 def _deuda(client, id_):
@@ -116,10 +116,11 @@ def test_el_pago_exige_modo(client, prestamo):
     assert r.json()["detail"][0]["msg"] == "Este valor es requerido"
 
 
-def test_el_preview_exige_modo_y_rechaza_uno_desconocido(client, prestamo):
+def test_el_preview_no_usa_modo(client, prestamo):
     url = f"/api/deuda/{prestamo['id']}/pago/preview"
-    assert client.post(url, json={"total_pagado": 1, "nuevo_saldo": 0}).status_code == 422
-    assert client.post(url, json={"modo": "x", "total_pagado": 1, "nuevo_saldo": 0}).status_code == 422
+    esperado = {"capital": 1_000_000, "intereses": 0}
+    assert client.post(url, json={"total_pagado": 1_000_000, "nuevo_saldo": 0}).json() == esperado
+    assert client.post(url, json={"modo": "x", "total_pagado": 1_000_000, "nuevo_saldo": 0}).json() == esperado
 
 
 def test_pago_deriva_intereses_y_arma_la_descripcion(client, prestamo):
@@ -149,6 +150,13 @@ def test_pago_usa_el_simbolo_de_moneda_de_ajustes(client, prestamo):
 def test_pago_que_sube_el_saldo_se_rechaza(client, prestamo):
     r = client.post(f"/api/deuda/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 1_100_000, "total_pagado": 100})
     assert r.status_code == 400 and "no puede superar" in r.json()["detail"]
+
+
+def test_pago_menor_al_capital_amortizado_se_permite_como_condonacion(client, prestamo):
+    r = client.post(f"/api/deuda/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 800_000, "total_pagado": 100_000})
+    assert r.status_code == 200 and r.json()["saldo_actual"] == 800_000
+    assert _deuda(client, prestamo["id"])["total_intereses"] == 0
+    assert txs_guardadas(client)[0]["monto"] == 100_000
 
 
 def test_pago_avanza_la_cuota_en_un_solo_update(client, prestamo):

@@ -5,7 +5,7 @@ import pytest
 
 from backend.seguridad import password, sesiones
 from backend.tests.conftest import CLAVE_TEST
-from backend.tests.seguridad.helpers import login
+from backend.tests.seguridad.helpers_seguridad import login
 
 
 def test_hash_roundtrip(monkeypatch):

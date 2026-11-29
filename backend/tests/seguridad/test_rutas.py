@@ -4,7 +4,7 @@ from backend import main
 from backend.core import db
 from backend.seguridad import sesiones
 from backend.tests.conftest import IP_TEST
-from backend.tests.seguridad.helpers import login, cliente, H
+from backend.tests.seguridad.helpers_seguridad import login, cliente, H
 
 
 def test_login_ok_y_cookie(anon_client):

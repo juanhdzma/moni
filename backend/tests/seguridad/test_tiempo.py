@@ -16,7 +16,7 @@ def test_texto_bogota_nunca():
 
 
 def test_sesiones_traen_texto_bogota(anon_client):
-    from backend.tests.seguridad.helpers import login
+    from backend.tests.seguridad.helpers_seguridad import login
 
     login(anon_client)
     fila = anon_client.get("/api/auth/sesiones").json()[0]

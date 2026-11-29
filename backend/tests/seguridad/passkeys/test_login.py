@@ -1,6 +1,6 @@
 from webauthn.helpers import bytes_to_base64url
 from backend.core import db
-from backend.tests.seguridad.passkeys.helpers import Autenticador, alta, intento_login, fallos, OPCIONES_LOGIN, VERIFICAR_LOGIN
+from backend.tests.seguridad.passkeys.helpers_passkeys import Autenticador, alta, intento_login, fallos, OPCIONES_LOGIN, VERIFICAR_LOGIN
 
 
 def test_registro_y_login_ok(client):
@@ -21,12 +21,13 @@ def test_login_sin_passkeys_404(anon_client):
     assert anon_client.post(OPCIONES_LOGIN).status_code == 404
 
 
-def test_opciones_login_listan_credenciales(client):
+def test_opciones_login_no_exponen_credenciales_sin_sesion(client):
     auten, _ = alta(client)
     client.cookies.clear()
-    o = client.post(OPCIONES_LOGIN).json()
-    assert [c["id"] for c in o["allowCredentials"]] == [bytes_to_base64url(auten.credential_id)]
-    assert o["userVerification"] == "required"
+    r = client.post(OPCIONES_LOGIN)
+    assert r.json()["allowCredentials"] == []
+    assert r.json()["userVerification"] == "required"
+    assert bytes_to_base64url(auten.credential_id) not in r.text
 
 
 def test_origin_incorrecto_falla_y_cuenta(client):

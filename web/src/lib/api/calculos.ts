@@ -1,5 +1,4 @@
 import type {
-  ModoPago,
   PreviewAdelanto,
   PreviewAporte,
   PreviewPago,
@@ -11,7 +10,7 @@ import { get, post, query } from './client'
 
 export const cargarTasa = (valor: number, tipo: string) => get<Tasa>(`/api/calc/tasa${query({ valor, tipo })}`)
 
-export const previewPago = (id: number, body: { total_pagado: number; nuevo_saldo?: number; modo: ModoPago }) =>
+export const previewPago = (id: number, body: { total_pagado: number; nuevo_saldo?: number }) =>
   post<PreviewPago | null>(`/api/deuda/${id}/pago/preview`, body)
 export const previewAdelanto = (id: number, body: { monto: number; nuevo_saldo?: number | null; disponible_nuevo?: number | null }) =>
   post<PreviewAdelanto>(`/api/deuda/${id}/adelanto/preview`, body)

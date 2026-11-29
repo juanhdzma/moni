@@ -8,7 +8,7 @@ import pytest
 from backend.core import db
 from backend.seguridad import bloqueo, tiempo
 from backend.tests.conftest import IP_TEST
-from backend.tests.seguridad.helpers import login
+from backend.tests.seguridad.helpers_seguridad import login
 
 
 def _req(ip=IP_TEST[0]):

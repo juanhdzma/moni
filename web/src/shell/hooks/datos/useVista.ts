@@ -16,7 +16,7 @@ interface Resultado<T> {
   error: string | null
 }
 
-export function useVista<T>(clave: string | null, cargar: () => Promise<T>, dependeDe: Entidad[]): Vista<T> {
+export function useVista<T>(clave: string | null, cargar: () => Promise<T>, dependeDe: Entidad[], conservarPrevio = false): Vista<T> {
   const { versiones, showBanner } = useData()
   const tabActiva = useTabActiva()
   const cargarRef = useRef(cargar)
@@ -53,5 +53,6 @@ export function useVista<T>(clave: string | null, cargar: () => Promise<T>, depe
   }, [clave, firma, tabActiva, showBanner])
 
   const vigente = res !== null && res.clave === clave
-  return { data: vigente ? res.data : null, loading: clave !== null && !vigente, error: vigente ? res.error : null }
+  const data = vigente ? res.data : conservarPrevio ? (res?.data ?? null) : null
+  return { data, loading: clave !== null && !vigente, error: vigente ? res.error : null }
 }

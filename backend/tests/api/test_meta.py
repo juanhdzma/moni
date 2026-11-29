@@ -150,3 +150,9 @@ def test_meta_trae_los_textos_de_formularios_y_ajustes(client):
     assert "Se conservan los ajustes" in textos["peligro"]["descripcion_confirmar"]
     assert textos["moneda"]["hint"].endswith("en COP.")
     assert textos["transacciones"]["todos_meses"] == "Todos los meses"
+    assert textos["transacciones"]["sin_categorias"].startswith("Sin categorías")
+    assert textos["campos"]["label_nombre"] == "Nombre"
+    assert textos["inversion"]["label_destino_rendimiento"] == "¿Dónde queda el rendimiento?"
+    assert textos["inversion"]["hint_rendimiento_esperado"].startswith("Pre-llenado")
+    assert textos["deuda"]["label_proxima_cuota"] == "Próxima cuota"
+    assert "no soporta notificaciones" in textos["notificaciones"]["no_soportado"]

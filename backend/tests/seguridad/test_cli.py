@@ -4,7 +4,7 @@ from backend.core import db
 from backend.seguridad import __main__ as cli, password
 from backend.seguridad.password import MIN_CLAVE
 from backend.tests.conftest import IP_TEST
-from backend.tests.seguridad.helpers import login
+from backend.tests.seguridad.helpers_seguridad import login
 
 
 def test_cli_blocked_y_unblock(anon_client, capsys):

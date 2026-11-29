@@ -9,17 +9,18 @@ export function Notificaciones() {
   const [activas, setActivas] = useState(false)
   const meta = useMeta()
   const status = useStatus()
+  const t = meta?.textos.notificaciones
 
   useEffect(() => {
     if (!soportado) return
     void suscripcionActual().then((s) => setActivas(s !== null))
   }, [soportado])
 
-  const correr = async (fn: () => Promise<unknown>, ok: string, activasDespues?: boolean) => {
+  const correr = async (fn: () => Promise<unknown>, ok: string | undefined, activasDespues?: boolean) => {
     try {
       await fn()
       if (activasDespues !== undefined) setActivas(activasDespues)
-      status.ok(ok)
+      if (ok) status.ok(ok)
     } catch (err) {
       status.err(err)
     }
@@ -28,7 +29,7 @@ export function Notificaciones() {
   if (!soportado) {
     return (
       <Hint className="mt-2">
-        Este navegador no soporta notificaciones. En iPhone agregá Moni a la pantalla de inicio (Compartir, Agregar a inicio) y abrila desde ahí.
+        {t?.no_soportado}
       </Hint>
     )
   }
@@ -39,21 +40,21 @@ export function Notificaciones() {
         {meta?.push.frase}
       </div>
       <div className="mb-3 text-xs text-muted-foreground">
-        Cómo funciona: al activarlo, este dispositivo se suscribe al servidor de Moni y recibe los avisos aunque la app esté cerrada. Al tocar un aviso se abre Moni en la sección correspondiente. Podés desactivarlo cuando quieras y cada dispositivo se activa por separado.
+        {t?.como_funciona}
       </div>
       <div className="flex flex-wrap items-center gap-2">
         {activas ? (
           <>
-            <button type="button" className="btn btn-dim btn-sm" onClick={() => void correr(desactivarPush, 'Notificaciones desactivadas', false)}>
-              Desactivar
+            <button type="button" className="btn btn-dim btn-sm" onClick={() => void correr(desactivarPush, t?.desactivadas, false)}>
+              {t?.desactivar}
             </button>
-            <button type="button" className="btn btn-dim btn-sm" onClick={() => void correr(probarPush, 'Notificación enviada')}>
-              Enviar prueba
+            <button type="button" className="btn btn-dim btn-sm" onClick={() => void correr(probarPush, t?.prueba_enviada)}>
+              {t?.enviar_prueba}
             </button>
           </>
         ) : (
-          <button type="button" className="btn btn-accent btn-sm" onClick={() => void correr(activarPush, 'Notificaciones activadas', true)}>
-            Activar en este dispositivo
+          <button type="button" className="btn btn-accent btn-sm" onClick={() => void correr(activarPush, t?.activadas, true)}>
+            {t?.activar}
           </button>
         )}
       </div>

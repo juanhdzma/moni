@@ -1,6 +1,6 @@
 import pytest
 
-from backend.tests.seguridad.passkeys.helpers import ORIGIN, RP_ID
+from backend.tests.seguridad.passkeys.helpers_passkeys import ORIGIN, RP_ID
 
 
 @pytest.fixture(autouse=True)
