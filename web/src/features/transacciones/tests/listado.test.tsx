@@ -151,7 +151,7 @@ describe('filtros obsoletos', () => {
 })
 
 describe('fila y columnas desde el backend', () => {
-  const transfer = { ...mercado, id: 3, tipo: 'transfer' as const, categoria: 'Pago deuda', descripcion: '', editable: false, tono: 'neutro', icono_metodo: 'efectivo', icono_url: '/assets/icons/efectivo.svg', monto_signo: '−', tarjeta_id: null, grupo: 'Marzo - 2026' }
+  const transfer = { ...mercado, id: 3, tipo: 'transfer' as const, categoria: 'Pago deuda', descripcion: '', editable: false, tono: 'neutro' as const, icono_metodo: 'efectivo', icono_url: '/assets/icons/efectivo.svg', monto_signo: '−' as const, tarjeta_id: null, grupo: 'Marzo - 2026' }
 
   it('editable decide si la fila es un botón; tono pinta el monto; icono_metodo elige el asset', async () => {
     mockFetch({ 'GET /api/tx': listado({ items: [salario, mercado, transfer] }) })

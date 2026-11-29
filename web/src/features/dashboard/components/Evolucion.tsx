@@ -44,9 +44,9 @@ export function Evolucion() {
       }
     >
       {loading ? (
-        <Skeleton className="h-[200px] rounded-lg" />
+        <Skeleton className="h-grafico rounded-lg" />
       ) : (
-        <ChartContainer config={config} className="aspect-auto h-[200px] w-full" aria-label={ev?.descripcion_grafico}>
+        <ChartContainer config={config} className="aspect-auto h-grafico w-full" aria-label={ev?.descripcion_grafico}>
           <AreaChart data={datos} margin={{ left: 4, right: 8, top: 8, bottom: 0 }}>
             <defs>
               <linearGradient id="evol-fill" x1="0" y1="0" x2="0" y2="1">

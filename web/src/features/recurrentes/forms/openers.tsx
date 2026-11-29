@@ -16,6 +16,6 @@ export function openRecurrenteMaterializeFormById(ctx: OpenerCtx, id: number, da
   openConFila(
     ctx,
     () => cargarRecurrente(id),
-    (r) => ctx.openModal(`Registrar · ${r.nombre}`, <MaterializeForm r={r} dateISO={dateISO} />),
+    (r) => ctx.openModal(r.textos.titulo_registrar, <MaterializeForm r={r} dateISO={dateISO} />),
   )
 }

@@ -27,6 +27,8 @@ The image runs as an unprivileged user (uid 1000) and has a healthcheck on `GET 
 
 ## Configuration
 
+The defaults below are the ones in `docker-compose.yml` and `.env.example`. `moni.nufi.com.co` is the author's domain: set `MONI_RP_ID`, `MONI_ORIGIN` and `VAPID_SUBJECT` to your own.
+
 | Variable | Default | Purpose |
 |---|---|---|
 | `MONI_PASSWORD_HASH` | empty | Owner password hash. Generate with `python -m backend.seguridad hash` and wrap it in single quotes (it contains `$`, which Compose would interpolate). Empty means every `/api/*` route answers 401. |
@@ -35,7 +37,7 @@ The image runs as an unprivileged user (uid 1000) and has a healthcheck on `GET 
 | `MONI_TRUSTED_PROXIES` | `127.0.0.0/8,::1/128` | CIDRs allowed to set `X-Forwarded-For` and `X-Forwarded-Proto`. Set the exact reverse proxy address (for example `172.18.0.5/32`), never a whole private range: any LAN host could then fake its IP and dodge the lockout. |
 | `MONI_BLOCK_HOURS` | `24` | Hours an IP stays blocked after 3 failed attempts within an hour. |
 | `MONI_PUSH_TOKEN` | empty | Bearer token (32+ characters) for `POST /api/push/enviar` from scripts without a session. Generate with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. |
-| `VAPID_SUBJECT` | `https://moni.nufi.com.co` | Contact (`https:` or `mailto:`) sent to push services in the VAPID claim. Set your own domain. |
+| `VAPID_SUBJECT` | `https://moni.nufi.com.co` | Contact (`https:` or `mailto:`) sent to push services in the VAPID claim. |
 
 If the reverse proxy is not listed in `MONI_TRUSTED_PROXIES`, every client shares the proxy's IP (three failures block everyone), the session cookie is not marked `Secure` and HSTS is not sent. If the proxy is the only entry point, publish the port as `127.0.0.1:8080:80`.
 

@@ -1,6 +1,6 @@
 import pytest
 
-from .helpers_api import sembrar, tx
+from .helpers_api import HOY_ISO, sembrar, tx
 
 
 def test_dashboard_resumen(client):
@@ -95,3 +95,18 @@ def test_dashboard_gastos_restantes_texto(client):
 
 def test_dashboard_evolucion_rechaza_1m(client):
     assert client.get("/api/dashboard/evolucion", params={"periodo": "1M"}).status_code == 422
+
+
+def test_te_quedo_es_la_misma_cifra_en_el_dashboard_y_en_transacciones(client, prestamo, tarjeta):
+    for body in (
+        {"tipo": "ingreso", "categoria": "Salario", "monto": 5_000},
+        {"tipo": "gasto", "categoria": "Mercado", "monto": 700},
+        {"tipo": "gasto", "categoria": "Ocio", "monto": 400, "tarjeta_id": tarjeta["id"]},
+    ):
+        assert client.post("/api/tx", json={"fecha": HOY_ISO, **body}).status_code == 200
+    pago = {"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 1_000, "fecha": HOY_ISO}
+    assert client.post(f"/api/deuda/{prestamo['id']}/pago", json=pago).status_code == 200
+    dashboard = client.get("/api/dashboard/este-mes").json()
+    pestana = client.get("/api/tx", params={"mes": HOY_ISO[:7]}).json()["resumen"]
+    assert dashboard["quedo"] == pestana["neto"] == 5_000 - 700 - 1_000
+    assert (dashboard["ingresos"], dashboard["gastos"]) == (pestana["ingresos"], pestana["gastos"])

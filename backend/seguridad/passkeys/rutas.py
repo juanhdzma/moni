@@ -15,6 +15,7 @@ from ..limite import limitar, nuevo_registro
 from ...schemas.respuestas.comun import Ok
 from ...schemas.respuestas.seguridad import OpcionesLoginPasskey, OpcionesRegistroPasskey, PasskeyCreado, PasskeyFila
 from ..step_up import ConClave, exigir_clave
+from ..textos import textos_passkey
 from . import servicio
 from .challenges import ChallengeVencido, consumir_challenge
 
@@ -111,7 +112,7 @@ def listar(request: Request):
     sesiones.sesion_obligatoria(request)
     with conexion() as conn:
         filas = conn.execute("SELECT id, nombre, creada, ultimo_uso FROM passkeys ORDER BY id").fetchall()
-    return [
+    passkeys = [
         {
             **dict(f),
             "creada_texto": tiempo.texto_bogota(f["creada"]),
@@ -119,14 +120,15 @@ def listar(request: Request):
         }
         for f in filas
     ]
+    return [{**p, **textos_passkey(p)} for p in passkeys]
 
 
 @router.delete("/passkeys/{passkey_id}", status_code=204)
-def borrar(passkey_id: int, request: Request):
+async def borrar(passkey_id: int, request: Request, body: ConClave | None = None):
     sesiones.sesion_obligatoria(request)
-    with conexion() as conn:
-        n = conn.execute("DELETE FROM passkeys WHERE id = ?", (passkey_id,)).rowcount
-        conn.commit()
-    if not n:
+    rechazo = await exigir_clave(request, body.clave if body else None)
+    if rechazo:
+        return rechazo
+    if not await run_in_threadpool(servicio.borrar, passkey_id):
         raise HTTPException(status_code=404, detail="Passkey no encontrado")
     logger.info("passkey eliminado id=%d", passkey_id)

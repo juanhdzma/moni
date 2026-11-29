@@ -15,6 +15,7 @@ logger = logging.getLogger("moni.auth")
 
 VENTANA_FALLOS_S = 3600
 MAX_FALLOS = 3
+HORAS_BLOQUEO = 24.0
 RETRASO_FALLO = 0.5
 
 _locks: "weakref.WeakValueDictionary[str, asyncio.Lock]" = weakref.WeakValueDictionary()
@@ -22,10 +23,10 @@ _locks: "weakref.WeakValueDictionary[str, asyncio.Lock]" = weakref.WeakValueDict
 
 def _horas_bloqueo() -> float:
     try:
-        v = float(os.environ.get("MONI_BLOCK_HOURS", "24"))
-        return v if v > 0 else 24.0
+        v = float(os.environ.get("MONI_BLOCK_HOURS") or 0)
     except ValueError:
-        return 24.0
+        v = 0
+    return v if v > 0 else HORAS_BLOQUEO
 
 
 def lock_ip(ip: str) -> asyncio.Lock:

@@ -4,9 +4,9 @@ import { describe, expect, it } from 'vitest'
 import { pct } from '@/lib/format'
 import { Monto, Tendencia, Variacion } from '@/components/Monto'
 
-const POS = { tono: 'positivo', signo: '+' }
-const NEG = { tono: 'negativo', signo: '−' }
-const CERO = { tono: 'neutro', signo: '' }
+const POS = { tono: 'positivo', signo: '+' } as const
+const NEG = { tono: 'negativo', signo: '−' } as const
+const CERO = { tono: 'neutro', signo: '' } as const
 
 describe('tono', () => {
   it('cero es neutro: sin signo, sin flecha y con el chip neutro', () => {
@@ -26,8 +26,13 @@ describe('tono', () => {
     ['deudas', 'text-deudas'],
     ['cartera', 'text-cartera'],
     ['activos', 'text-activos-text'],
-    ['desconocido', 'text-muted-foreground'],
-  ])('tono %s pinta %s', (tono, clase) => {
+    ['positivo', 'text-inversiones-text'],
+    ['inversiones', 'text-inversiones-text'],
+    ['negativo', 'text-deudas'],
+    ['alerta', 'text-alerta-text'],
+    ['transfer', 'text-muted-foreground'],
+    ['gasto', 'text-foreground'],
+  ] as const)('tono %s pinta %s', (tono, clase) => {
     renderWithProviders(<Monto valor={10} tono={tono} signo="+" />)
     expect(screen.getByText('+$10')).toHaveClass(clase)
   })

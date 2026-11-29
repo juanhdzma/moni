@@ -14,9 +14,9 @@ export function openActivoFormById(ctx: OpenerCtx, id: number): void {
 }
 
 export function openActivoUpdateFormById(ctx: OpenerCtx, id: number): void {
-  openConFila(ctx, () => cargarActivo(id), (a) => ctx.openModal(`Actualizar valor · ${a.nombre}`, <ActivoValorForm activo={a} />))
+  openConFila(ctx, () => cargarActivo(id), (a) => ctx.openModal(a.textos.titulo_valor, <ActivoValorForm activo={a} />))
 }
 
 export function openActivoSellFormById(ctx: OpenerCtx, id: number): void {
-  openConFila(ctx, () => cargarActivo(id), (a) => ctx.openModal(`Vender · ${a.nombre}`, <ActivoVentaForm activo={a} />))
+  openConFila(ctx, () => cargarActivo(id), (a) => ctx.openModal(a.textos.titulo_venta, <ActivoVentaForm activo={a} />))
 }

@@ -10,7 +10,7 @@ import { recurrente } from '@/test/factories'
 const DATA = { nombre: 'Luz', tipo: 'gasto' as const, monto: 5, frecuencia: 'mensual' as const, fecha_inicio: '2026-08-01', notas: '' }
 
 function Harness({ item }: { item: Recurrente | null }) {
-  const { guardar, eliminar, etiquetaGuardar } = useGuardarEntidad('rec', { item })
+  const { guardar, eliminar, etiquetaGuardar } = useGuardarEntidad('rec', { item, mensajeEliminar: item?.textos.confirmar_eliminar })
   return (
     <>
       <button onClick={() => void guardar(DATA)}>{etiquetaGuardar()}</button>

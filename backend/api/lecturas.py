@@ -3,15 +3,16 @@ from fastapi import APIRouter, Response
 from ..calculos.base.fechas import hoy_bogota
 from ..core.afectadas import afectar
 from ..core.db import conexion
-from ..core.estado import detalle
+from ..core.estado import detalle, simbolo
 from ..core.sql import delete_row
 
 
-def register_lectura(router: APIRouter, path, table, modelo):
+def register_lectura(router: APIRouter, path, table, modelo, anotar=None):
     @router.get(f"/api/{path}/{{row_id:int}}", name=f"get_{path}", response_model=modelo)
     def leer(row_id: int):
         with conexion() as conn:
-            return detalle(conn, table, row_id, hoy_bogota())
+            fila = detalle(conn, table, row_id, hoy_bogota())
+            return anotar(fila, simbolo(conn)) if anotar else fila
 
 
 def register_borrado(router: APIRouter, path, table, afectadas, al_borrar=None):

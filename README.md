@@ -18,6 +18,8 @@
 
 ![Dashboard](docs/img/dashboard.png)
 
+<!-- Demo video: paste the GitHub user-attachments URL here, on its own line -->
+
 > [!WARNING]
 > Moni stores your whole financial life in one SQLite file and has a single owner login. Without `MONI_PASSWORD_HASH` nobody can sign in, and the port should not be exposed to the internet without HTTPS. Details in [Security](#security).
 
@@ -122,7 +124,7 @@ Built for one owner on a home server or a private domain, not for multiple users
 - **One password, no registration.** Without `MONI_PASSWORD_HASH` the API fails closed (401). Passkeys are an optional second way in, registered from Ajustes after signing in.
 - **Sessions expire.** 30 days, or 7 days without use.
 - **Failed logins block the IP.** Three failures in an hour block it for `MONI_BLOCK_HOURS`. Manage with `python -m backend.seguridad blocked` and `unblock <ip>`.
-- **Destructive actions ask for the password again.** Importing, wiping the data and registering a passkey require it.
+- **Destructive actions ask for the password again.** Importing, wiping the data and registering or deleting a passkey require it.
 - **Only `web/dist` is public.** Backend code, the SQLite file and the frontend sources are not reachable over HTTP.
 - **Port 8080 listens on all interfaces by default.** If a reverse proxy is the only entry point, publish `127.0.0.1:8080:80` and set `MONI_TRUSTED_PROXIES` to its address; otherwise every client shares the proxy's IP and three failures block everyone.
 

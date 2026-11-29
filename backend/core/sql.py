@@ -79,6 +79,12 @@ def iniciar_escritura(conn):
         conn.execute("BEGIN IMMEDIATE")
 
 
+def iniciar_lectura(conn):
+    # en WAL fija un snapshot: todos los SELECT de la transaccion ven la misma version
+    if not conn.in_transaction:
+        conn.execute("BEGIN")
+
+
 def sumar_al_saldo(conn, deuda_id, delta):
     conn.execute("UPDATE deudas SET saldo_actual = ROUND(saldo_actual + ?) WHERE id = ?", (delta, deuda_id))
 

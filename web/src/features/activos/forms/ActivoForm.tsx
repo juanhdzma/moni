@@ -16,7 +16,7 @@ export function ActivoForm({ activo }: { activo: Activo | null }) {
   const { hoy } = useData().estado
   const t = useMeta()?.textos.activo
   const conMoneda = useEtiquetaMoneda()
-  const { guardar, eliminar, esEdicion, etiquetaGuardar } = useGuardarEntidad('activo', { item: activo, conNuevo: (d) => ({ ...d, crear_tx: esNueva }) })
+  const { guardar, eliminar, esEdicion, etiquetaGuardar } = useGuardarEntidad('activo', { item: activo, mensajeEliminar: activo?.textos.confirmar_eliminar, conNuevo: (d) => ({ ...d, crear_tx: esNueva }) })
   const [nombre, setNombre] = useState(activo?.nombre ?? '')
   const [valIni, setValIni] = useState(activo ? entero(activo.valor_inicial) : '')
   const [valAct, setValAct] = useState(activo ? entero(activo.valor_actual) : '')

@@ -53,11 +53,10 @@ const RUTAS_DE_LOGIN = ['/api/auth/login', '/api/auth/passkey/login/', '/api/aut
 const esRutaDeLogin = (path: string): boolean => RUTAS_DE_LOGIN.some((r) => path.startsWith(r))
 
 function datosDeBloqueo(j: unknown, mensaje: string): Bloqueo | null {
-  if (typeof j !== 'object' || j === null || !('reintentar_en_s' in j)) return null
-  const reintentarEnS = Number(j.reintentar_en_s)
+  const { reintentar_en_s, texto } = Object(j) as Record<string, unknown>
+  const reintentarEnS = Number(reintentar_en_s)
   if (!Number.isFinite(reintentarEnS) || reintentarEnS <= 0) return null
-  const texto = 'texto' in j && typeof j.texto === 'string' && j.texto ? j.texto : mensaje
-  return { reintentarEnS: Math.ceil(reintentarEnS), texto }
+  return { reintentarEnS: Math.ceil(reintentarEnS), texto: typeof texto === 'string' && texto ? texto : mensaje }
 }
 
 export async function apiFetch<T = unknown>(path: string, opts: ApiFetchOptions = {}): Promise<T> {
@@ -69,7 +68,7 @@ export async function apiFetch<T = unknown>(path: string, opts: ApiFetchOptions 
   const res = await fetch(path, {
     method,
     headers,
-    body: opts.body !== undefined ? JSON.stringify(opts.body) : undefined,
+    body: JSON.stringify(opts.body),
   })
   if (!res.ok) {
     let msg: string

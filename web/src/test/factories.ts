@@ -26,6 +26,14 @@ export const tx = (
   ...extra,
 })
 
+const confirmar = (nombre: string) => `¿Eliminar "${nombre}"?`
+
+export const frasesConNombre = (nombre: string) => ({
+  titulos_pago: { cuota: `Pagar cuota · ${nombre}`, abono: `Abonar · ${nombre}`, liquidar: `Liquidar · ${nombre}` },
+  titulo_adelanto: `Pedir adelanto · ${nombre}`,
+  confirmar_eliminar: confirmar(nombre),
+})
+
 export const deuda = (extra: Partial<Deuda> = {}): Deuda => ({
   id: 1,
   nombre: 'Deuda',
@@ -64,6 +72,8 @@ export const deuda = (extra: Partial<Deuda> = {}): Deuda => ({
     disponible_texto: null,
     saldada_badge: 'Saldado',
     capital_pagado_texto: 'capital total pagado',
+    columnas: [],
+    ...frasesConNombre(extra.nombre ?? 'Deuda'),
   },
   ...extra,
 })
@@ -89,6 +99,15 @@ export const inversion = (extra: Partial<Inversion> = {}): Inversion => ({
   desactualizado: false,
   texto_tasa: null,
   capitaliza_default: false,
+  textos: {
+    invertido: 'Invertido',
+    desde: extra.fecha_inicio ? `Desde ${extra.fecha_inicio}` : null,
+    titulo_rendimiento: `Registrar rendimiento · ${extra.nombre ?? 'Inv'}`,
+    titulo_valor: `Actualizar valor · ${extra.nombre ?? 'Inv'}`,
+    titulo_aporte: `Invertir más · ${extra.nombre ?? 'Inv'}`,
+    titulo_retiro: `Retirar · ${extra.nombre ?? 'Inv'}`,
+    confirmar_eliminar: confirmar(extra.nombre ?? 'Inv'),
+  },
   ...extra,
 })
 
@@ -103,6 +122,13 @@ export const activo = (extra: Partial<Activo> = {}): Activo => ({
   cambio_signo: '',
   cambio_pct: 0,
   desactualizado: false,
+  textos: {
+    compra: 'Compra',
+    desde: extra.fecha_adquisicion ? `Adquirido ${extra.fecha_adquisicion}` : null,
+    titulo_valor: `Actualizar valor · ${extra.nombre ?? 'Activo'}`,
+    titulo_venta: `Vender · ${extra.nombre ?? 'Activo'}`,
+    confirmar_eliminar: confirmar(extra.nombre ?? 'Activo'),
+  },
   ...extra,
 })
 
@@ -118,7 +144,14 @@ export const recurrente = (extra: Partial<Recurrente> = {}): Recurrente => ({
   categoria_sugerida: 'Servicios',
   frecuencia_label: 'Mensual',
   mensual: 0,
+  mensual_tono: 'gasto',
   proximo_pago: null,
+  textos: {
+    accion_alternar: (extra.activo ?? true) ? 'Pausar' : 'Activar',
+    aria_alternar: `${(extra.activo ?? true) ? 'Pausar' : 'Activar'}: ${extra.nombre ?? 'Rec'}`,
+    titulo_registrar: `Registrar · ${extra.nombre ?? 'Rec'}`,
+    confirmar_eliminar: confirmar(extra.nombre ?? 'Rec'),
+  },
   ...extra,
 })
 

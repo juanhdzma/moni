@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from .comun import Frase, ProximoPago, Segmento, TextoVacio
+from .comun import Frase, ProximoPago, Segmento, Signo, TextoVacio, Tono
 
 
 class RecCruda(BaseModel):
@@ -16,7 +16,16 @@ class RecCruda(BaseModel):
     notas: str
 
 
+class TextosFilaRecurrente(BaseModel):
+    accion_alternar: str
+    aria_alternar: str
+    titulo_registrar: str
+    confirmar_eliminar: str
+
+
 class Recurrente(RecCruda):
+    textos: TextosFilaRecurrente
+    mensual_tono: Tono
     activo: bool
     frecuencia_label: str
     mensual: float
@@ -26,8 +35,8 @@ class Recurrente(RecCruda):
 
 class ResumenRecurrentes(BaseModel):
     neto_mensual: float
-    neto_mensual_tono: str
-    neto_mensual_signo: str
+    neto_mensual_tono: Tono
+    neto_mensual_signo: Signo
     dato: Frase
     segmentos: list[Segmento]
     ingresos: list[Recurrente]

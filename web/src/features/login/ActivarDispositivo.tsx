@@ -7,7 +7,6 @@ import {
   dispositivoTienePasskey,
   esCancelacion,
   marcarOfertaMostrada,
-  nombreDeDispositivo,
   ofertaYaMostrada,
   passkeysDisponibles,
   registrarPasskey,
@@ -33,7 +32,7 @@ export function ActivarDispositivo() {
   const [faltan, setFaltan] = useState<Pendiente[]>([])
   const [oculto, setOculto] = useState(false)
   const [error, setError] = useState('')
-  const limiteClave = useMeta()?.limites.clave
+  const meta = useMeta()
   const [enviando, setEnviando] = useState(false)
   const [clave, setClave] = useState('')
   const dialogoRef = useRef<HTMLDivElement>(null)
@@ -64,7 +63,7 @@ export function ActivarDispositivo() {
     setEnviando(true)
     setError('')
     try {
-      if (cual === 'passkey') await registrarPasskey(nombreDeDispositivo(), clave)
+      if (cual === 'passkey') await registrarPasskey(meta?.dispositivo ?? '', clave)
       else await activarPush()
       setFaltan((f) => f.filter((x) => x !== cual))
     } catch (err) {
@@ -103,7 +102,7 @@ export function ActivarDispositivo() {
                       type="password"
                       id="activar-clave"
                       autoComplete="current-password"
-                      maxLength={limiteClave}
+                      maxLength={meta?.limites.clave}
                       value={clave}
                       onChange={(e) => setClave(e.target.value)}
                     />
@@ -112,7 +111,7 @@ export function ActivarDispositivo() {
                 <button
                   type="button"
                   className="btn btn-accent w-full py-4 text-base"
-                  disabled={enviando || (cual === 'passkey' && !clave)}
+                  disabled={enviando || (cual === 'passkey' && (!clave || !meta))}
                   onClick={() => void activar(cual)}
                 >
                   {boton}

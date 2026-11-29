@@ -5,9 +5,9 @@ import { IconButton } from '@/controls/forms/IconButton'
 import { useCategorias } from '@/shell/hooks/datos/useCategorias'
 import { CategoriaInput } from '@/features/transacciones'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
-import type { TipoTx } from '@/types'
+import type { TipoTx, Tono } from '@/types'
 
-function CategoriaGroup({ tipo, label, tono }: { tipo: TipoTx; label: string; tono: string }) {
+function CategoriaGroup({ tipo, label, tono }: { tipo: TipoTx; label: string; tono: Tono }) {
   const { categorias, addCategoria, removeCategoria } = useCategorias()
   const cats = categorias[tipo]
   const vacio = useMeta()?.textos.transacciones.sin_categorias

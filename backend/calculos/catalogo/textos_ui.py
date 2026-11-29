@@ -120,6 +120,13 @@ TEXTOS_UI = {
         "label": "Símbolo mostrado junto a los montos",
         "hint": f"Solo cambia el símbolo mostrado. Los montos se guardan y calculan igual, en {MONEDA_CODIGO}.",
     },
+    "seguridad": {
+        "sin_soporte": "Este dispositivo no soporta passkeys.",
+        "confirmar_agregar": "Confirmá con tu clave para activar la passkey en «{nombre}».",
+        "passkey_activada": "Passkey activada en este dispositivo",
+        "passkey_eliminada": "Passkey eliminada",
+        "sesion_revocada": "Sesión revocada",
+    },
     "backup": {
         "titulo": "Backup",
         "exportar": "Exportar JSON",

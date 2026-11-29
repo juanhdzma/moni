@@ -3,6 +3,12 @@ from typing import Literal
 from pydantic import BaseModel
 
 Nivel = Literal["alto", "medio", "bajo"]
+Tono = Literal[
+    "positivo", "negativo", "neutro", "alerta", "ingreso", "gasto", "transfer",
+    "cartera", "inversiones", "activos", "deudas",
+]
+TonoFrase = Literal["positivo", "negativo", "fuerte"]
+Signo = Literal["", "+", "−"]
 
 
 class Ok(BaseModel):
@@ -11,7 +17,7 @@ class Ok(BaseModel):
 
 class ParteFrase(BaseModel):
     texto: str
-    tono: str | None
+    tono: TonoFrase | None
 
 
 class Frase(BaseModel):
@@ -49,10 +55,10 @@ class Categorias(BaseModel):
 
 class PreviewValor(BaseModel):
     delta: float
-    delta_tono: str
-    delta_signo: str
+    delta_tono: Tono
+    delta_signo: Signo
     total: float
-    total_tono: str
-    total_signo: str
+    total_tono: Tono
+    total_signo: Signo
     total_pct: float
 

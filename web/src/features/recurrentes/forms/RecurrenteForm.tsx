@@ -16,7 +16,7 @@ import { FormModal } from '@/controls/forms/FormModal'
 export function RecurrenteForm({ item }: { item: Recurrente | null }) {
   const meta = useMeta()
   const conMoneda = useEtiquetaMoneda()
-  const { guardar, eliminar, etiquetaGuardar } = useGuardarEntidad('rec', { item })
+  const { guardar, eliminar, etiquetaGuardar } = useGuardarEntidad('rec', { item, mensajeEliminar: item?.textos.confirmar_eliminar })
   const [nombre, setNombre] = useState(item?.nombre || '')
   const [tipoElegido, setTipo] = useState<TipoRec | null>(item?.tipo ?? null)
   const tipo = tipoElegido ?? ((meta?.defaults.tipo_tx ?? '') as TipoRec)

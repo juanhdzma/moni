@@ -153,6 +153,14 @@ class TextosPeligro(BaseModel):
     error_palabra: str
 
 
+class TextosSeguridad(BaseModel):
+    sin_soporte: str
+    confirmar_agregar: str
+    passkey_activada: str
+    passkey_eliminada: str
+    sesion_revocada: str
+
+
 class TextosMeta(BaseModel):
     moneda_codigo: str
     retiro: TextosRetiro
@@ -169,3 +177,4 @@ class TextosMeta(BaseModel):
     moneda: TextosMoneda
     backup: TextosBackup
     peligro: TextosPeligro
+    seguridad: TextosSeguridad

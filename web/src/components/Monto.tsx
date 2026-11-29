@@ -4,14 +4,15 @@ import { pct } from '@/lib/format'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { cn } from '@/lib/utils'
 import { claseDeTono } from '@/components/tono'
+import type { Signo, Tono } from '@/types'
 
 type Cuando = 'siempre' | 'negativo' | 'ninguno'
 
 const aplica = (cuando: Cuando, activo: boolean): boolean => cuando === 'siempre' || (cuando === 'negativo' && activo)
 
-const SIGNO_NEGATIVO = '−'
+const SIGNO_NEGATIVO: Signo = '−'
 
-function Flecha({ signo }: { signo: string }) {
+function Flecha({ signo }: { signo: Signo }) {
   if (signo === '') return null
   const Icono = signo === SIGNO_NEGATIVO ? ArrowDown : ArrowUp
   return <Icono className="mr-0.5 inline size-3.5 -translate-y-px" aria-hidden="true" />
@@ -19,8 +20,8 @@ function Flecha({ signo }: { signo: string }) {
 
 interface MontoProps {
   valor: number
-  tono: string
-  signo: string
+  tono: Tono
+  signo: Signo
   formato?: (n: number) => string
   sufijo?: string
   mostrarSigno?: Cuando
@@ -44,7 +45,7 @@ export function Monto({ valor, tono, signo, formato, sufijo = '', mostrarSigno =
   )
 }
 
-export function Tendencia({ tono, signo, children }: { tono: string; signo: string; children: ReactNode }) {
+export function Tendencia({ tono, signo, children }: { tono: Tono; signo: Signo; children: ReactNode }) {
   return (
     <span className={claseDeTono(tono).texto}>
       <Flecha signo={signo} />
@@ -55,8 +56,8 @@ export function Tendencia({ tono, signo, children }: { tono: string; signo: stri
 
 interface VariacionProps {
   valor: number
-  tono: string
-  signo: string
+  tono: Tono
+  signo: Signo
   porcentaje?: number
 }
 

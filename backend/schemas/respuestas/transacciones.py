@@ -2,7 +2,7 @@ from pydantic import BaseModel
 
 from ..meta import Opcion
 from ..validadores import TipoTx
-from .comun import Frase, Segmento, TextoVacio
+from .comun import Frase, Segmento, Signo, TextoVacio, Tono
 
 
 class TxCruda(BaseModel):
@@ -18,17 +18,18 @@ class TxCruda(BaseModel):
 
 class Tx(TxCruda):
     monto_firmado: float
-    monto_signo: str
+    monto_signo: Signo
     tarjeta_nombre: str | None
     metodo_pago: str
     editable: bool
-    tono: str
+    tono: Tono
     icono_metodo: str
     icono_url: str
 
 
 class FilaTx(Tx):
     tipo_label: str
+    aria_editar: str
     grupo: str | None
 
 
@@ -54,8 +55,8 @@ class ResumenTx(BaseModel):
     gastos: float
     gastos_firmado: float
     neto: float
-    neto_tono: str
-    neto_signo: str
+    neto_tono: Tono
+    neto_signo: Signo
     dato: Frase
     segmentos: list[Segmento]
     titulo: str

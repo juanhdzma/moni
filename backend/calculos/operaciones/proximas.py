@@ -7,6 +7,7 @@ from ..base.errores import ErrorDeDominio
 from ..base.formato import cop, frase, plural, signo_de, tono_de_valor
 from .finanzas import proxima_fecha_inversion, rendimiento_esperado
 from .frecuencias import frecuencia_label, proxima_fecha_recurrente
+from .sugerencias_pago import monto_cuota
 
 PROX_OP_DEUDA_VENCIDA_DIAS = 10
 PROX_OP_ADELANTE_DIAS = 45
@@ -53,16 +54,13 @@ def calcular_proximas_operaciones(deudas: list, inversiones: list, recurrentes: 
             continue
         f = parse_fecha(d["proxima_cuota"])
         if f and pasado <= f <= limite:
-            ops.append(_candidato(f, d["nombre"], "Cuota deuda", -d["cuota_mensual"], "deuda", d["id"]))
+            ops.append(_candidato(f, d["nombre"], "Cuota deuda", -monto_cuota(d["saldo_actual"], d["cuota_mensual"]), "deuda", d["id"]))
 
     for i in inversiones:
         if not (i["tipo"] == "fija" and i.get("pago") == "mensual" and i.get("dia_pago") and i.get("tasa_ea")):
             continue
         f = proxima_fecha_inversion(i["dia_pago"], hoy)
-        if f <= limite:
-            ops.append(
-                _candidato(f, i["nombre"], "Rendimiento", rendimiento_esperado(i), "inversion", i["id"])
-            )
+        ops.append(_candidato(f, i["nombre"], "Rendimiento", rendimiento_esperado(i), "inversion", i["id"]))
 
     for r in recurrentes:
         if not (r["activo"] and r.get("fecha_inicio")):
@@ -104,6 +102,8 @@ def armar_proximas(candidatas: list[dict], hoy: datetime.date, simbolo: str = "$
                 "dia": c["fecha"].day,
                 "mes_corto": mes_corto(c["fecha"].month),
                 "etiqueta": c["etiqueta"],
+                "aria_omitir": f"No tomar esta vez: {c['etiqueta']}",
+                "aria_registrar": f"Registrar: {c['etiqueta']}",
                 "sub": c["sub"],
                 "monto": c["monto"],
                 "sin_monto": c["monto"] == 0,

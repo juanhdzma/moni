@@ -81,7 +81,10 @@ describe('Deudas render', () => {
         {
           ...credito,
           total_intereses: 0,
-          frases: { ...credito.frases, intereses_texto: '~$420.000', intereses_ayuda: 'Estimado por amortización — todavía no hay pagos registrados' },
+          frases: {
+            ...credito.frases,
+            columnas: [{ etiqueta: 'Intereses', texto: '~$420.000', ayuda: 'Estimado por amortización — todavía no hay pagos registrados', tono: 'deudas' }],
+          },
         },
       ],
       tarjetas: [],

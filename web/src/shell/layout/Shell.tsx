@@ -54,7 +54,7 @@ export function Shell() {
   return (
     <div className="min-h-dvh bg-background text-foreground">
       <header className="sticky top-0 z-40 border-b bg-background/90 pt-[env(safe-area-inset-top)] backdrop-blur-md">
-        <div className="mx-auto flex h-14 max-w-[1240px] items-center gap-6 px-4 md:px-6">
+        <div className="mx-auto flex h-14 max-w-pagina items-center gap-6 px-4 md:px-6">
           <h1 className="sr-only">Moni, finanzas personales</h1>
           <Sheet open={drawer} onOpenChange={setDrawer}>
             <SheetTrigger asChild>
@@ -122,7 +122,7 @@ export function Shell() {
         <Plus className="size-6" strokeWidth={2.25} />
       </button>
 
-      <main className="mx-auto max-w-[1240px] px-3 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-6 md:pt-6">
+      <main className="mx-auto max-w-pagina px-3 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-6 md:pt-6">
         <div
           id="err-banner"
           role="alert"

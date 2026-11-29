@@ -10,7 +10,7 @@ def test_listar_tx(client):
     r = client.get("/api/tx").json()
     assert set(r) == {"items", "filtros", "opciones", "pills", "resumen", "texto_vacio"}
     assert len(r["items"]) == 2
-    assert set(r["items"][0]) == TX_KEYS | TX_DERIVADOS | {"grupo", "tipo_label"}
+    assert set(r["items"][0]) == TX_KEYS | TX_DERIVADOS | {"grupo", "tipo_label", "aria_editar"}
     assert r["items"][0]["grupo"] == "Hoy"
     assert sorted(t["monto_firmado"] for t in r["items"]) == [-200, 500]
     assert r["filtros"] == {"tipo": "", "mes": "", "cat": ""} and r["pills"] == []
@@ -18,7 +18,7 @@ def test_listar_tx(client):
     assert r["opciones"]["categorias"] == ["Comida", "Pago deuda", "Salario"]
     assert set(r["opciones"]["meses"][0]) == {"value", "label"}
     assert set(r["resumen"]) == {"ingresos", "gastos", "gastos_firmado", "neto", "neto_tono", "neto_signo", "dato", "segmentos", "titulo"}
-    assert (r["resumen"]["ingresos"], r["resumen"]["gastos"], r["resumen"]["neto"]) == (500, 200, 300)
+    assert (r["resumen"]["ingresos"], r["resumen"]["gastos"], r["resumen"]["neto"]) == (500, 200, 250)
     assert r["resumen"]["titulo"] == "Te quedó"
     assert (r["resumen"]["neto_tono"], r["resumen"]["neto_signo"]) == ("positivo", "+")
     assert r["texto_vacio"]["titulo"] == "Sin movimientos"

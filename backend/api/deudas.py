@@ -52,6 +52,7 @@ def crear_deuda(body: DeudaCrear, response: Response):
 @router.put("/api/deuda/{deuda_id:int}", name="update_deuda", response_model=DeudaCruda)
 def actualizar_deuda(deuda_id: int, body: DeudaIn, response: Response):
     with conexion() as conn:
+        iniciar_escritura(conn)
         data = operaciones.normalizar_tasa(body.model_dump())
         actual = get_row(conn, "deudas", deuda_id)
         movimientos.validar_cambio_de_tipo(bool(actual["es_tarjeta"]), data["es_tarjeta"], tiene_tx_ligadas(conn, deuda_id))

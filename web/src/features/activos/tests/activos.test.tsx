@@ -279,3 +279,11 @@ describe('labels', () => {
     })
   })
 })
+
+describe('Activos textos del backend', () => {
+  it('la tarjeta pinta compra y fecha tal como llegan', async () => {
+    await setup([{ ...a1, textos: { ...a1.textos, compra: 'Compra US$100.000', desde: 'Adquirido 02/01/2026' } }])
+    expect(await screen.findByText('Compra US$100.000')).toBeInTheDocument()
+    expect(screen.getByText('Adquirido 02/01/2026')).toBeInTheDocument()
+  })
+})

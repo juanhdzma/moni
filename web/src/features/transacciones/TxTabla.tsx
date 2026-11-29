@@ -20,7 +20,7 @@ const CELDAS: Record<string, Celda> = {
   tipo: { clase: 'text-xs text-muted-foreground', contenido: (t) => t.tipo_label },
   categoria: { contenido: (t) => t.categoria },
   descripcion: {
-    clase: 'min-w-0 max-w-[14rem] truncate',
+    clase: 'min-w-0 max-w-etiqueta truncate',
     contenido: (t) => (
       <>
         <span className="block truncate">{t.descripcion || '—'}</span>
@@ -51,7 +51,7 @@ function TxRow({ t, columnas, onEdit }: { t: FilaTx; columnas: ColumnaTransaccio
         onKeyDown: alActivar(() => onEdit(t.id)),
         tabIndex: 0,
         role: 'button',
-        'aria-label': `Editar ${t.descripcion || t.categoria}`,
+        'aria-label': t.aria_editar,
       }
     : {}
   return (

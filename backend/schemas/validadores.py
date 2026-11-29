@@ -4,14 +4,16 @@ from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstra
 
 from ..calculos.catalogo.constantes import (
     DESCRIPCION_LARGO_MAX,
+    MONTO_MAX,
     NOMBRE_LARGO_MAX,
     NOTAS_LARGO_MAX,
     SERIES_EVOLUCION,
+    TASA_MAX,
     TIPOS_TASA,
     TIPOS_TX,
     valores,
 )
-from ..calculos.dinero import PERIODOS_EVOLUCION, PERIODOS_GASTOS
+from ..calculos.dinero import PERIODOS_EVOLUCION_VISIBLES, PERIODOS_GASTOS
 from ..calculos.base.fechas import es_fecha_iso, normalizar_fecha
 from ..calculos.operaciones.listados import COLUMNAS_ORDEN
 from ..calculos.base.numeros import pesos
@@ -22,7 +24,7 @@ ColumnaTx = Literal[COLUMNAS_ORDEN]
 TasaTipo = Literal[valores(TIPOS_TASA)]
 SerieEvolucion = Literal[valores(SERIES_EVOLUCION)]
 PeriodoGastos = Literal[PERIODOS_GASTOS]
-PeriodoEvolucion = Literal[PERIODOS_EVOLUCION]
+PeriodoEvolucion = Literal[PERIODOS_EVOLUCION_VISIBLES]
 
 
 class Entrada(BaseModel):
@@ -36,9 +38,9 @@ def _a_pesos(v: float) -> float:
     return redondeado
 
 
-MontoPesos = Annotated[float, Field(gt=0, allow_inf_nan=False), AfterValidator(_a_pesos)]
-MontoCero = Annotated[float, Field(ge=0, allow_inf_nan=False), AfterValidator(pesos)]
-Tasa = Annotated[float, Field(ge=0, allow_inf_nan=False)]
+MontoPesos = Annotated[float, Field(gt=0, le=MONTO_MAX, allow_inf_nan=False), AfterValidator(_a_pesos)]
+MontoCero = Annotated[float, Field(ge=0, le=MONTO_MAX, allow_inf_nan=False), AfterValidator(pesos)]
+Tasa = Annotated[float, Field(ge=0, le=TASA_MAX, allow_inf_nan=False)]
 Nombre = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=NOMBRE_LARGO_MAX)]
 Descripcion = Annotated[str, Field(max_length=DESCRIPCION_LARGO_MAX)]
 Notas = Annotated[str, Field(max_length=NOTAS_LARGO_MAX)]

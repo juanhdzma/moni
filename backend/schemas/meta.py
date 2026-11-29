@@ -4,6 +4,7 @@ from pydantic import BaseModel
 
 from ..core.afectadas import TODAS
 from .meta_textos import TextosMeta
+from .respuestas.comun import Tono
 
 Entidad = Literal[*TODAS]
 
@@ -14,7 +15,7 @@ class Opcion(BaseModel):
 
 
 class OpcionConTono(Opcion):
-    tono: str | None = None
+    tono: Tono | None = None
 
 
 class OpcionTipoInversion(OpcionConTono):
@@ -88,6 +89,8 @@ class LimitesMeta(BaseModel):
     notas: int
     dia_pago_max: int
     clave: int
+    monto_max: float
+    tasa_max: float
 
 
 class TruncateMeta(BaseModel):
@@ -123,5 +126,6 @@ class MetaOut(BaseModel):
     limites: LimitesMeta
     truncate: TruncateMeta
     textos: TextosMeta
+    dispositivo: str
     entidades: list[Entidad]
     entidades_del_bootstrap: list[Entidad]

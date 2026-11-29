@@ -1,4 +1,4 @@
-from fastapi import APIRouter
+from fastapi import APIRouter, Request
 
 from ..calculos import dinero
 from ..calculos.catalogo.textos_ui import TEXTOS_UI, textos_peligro
@@ -26,12 +26,13 @@ from ..push.job_diario import HORA_AVISO
 from ..core.afectadas import DEL_BOOTSTRAP, TODAS
 from ..core.backup import aviso_truncate
 from ..schemas.meta import MetaOut
+from ..seguridad.textos import nombre_dispositivo
 
 router = APIRouter()
 
 
 @router.get("/api/meta", response_model=MetaOut)
-def meta():
+def meta(request: Request):
     truncate = aviso_truncate()
     return {
         "frecuencias": opciones_frecuencia(),
@@ -58,6 +59,7 @@ def meta():
         "limites": LIMITES,
         "truncate": truncate,
         "textos": {**TEXTOS_UI, "peligro": textos_peligro(truncate["texto"])},
+        "dispositivo": nombre_dispositivo(request.headers.get("user-agent", "")),
         "entidades": TODAS,
         "entidades_del_bootstrap": DEL_BOOTSTRAP,
     }

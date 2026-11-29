@@ -31,16 +31,6 @@ export async function passkeysDisponibles(): Promise<boolean> {
   }
 }
 
-export function nombreDeDispositivo(): string {
-  const ua = navigator.userAgent
-  if (/iPhone/.test(ua)) return 'iPhone'
-  if (/iPad/.test(ua)) return 'iPad'
-  if (/Android/.test(ua)) return 'Android'
-  if (/Macintosh/.test(ua)) return 'Mac'
-  if (/Windows/.test(ua)) return 'Windows'
-  return 'Este dispositivo'
-}
-
 export async function loginConPasskey(): Promise<void> {
   const optionsJSON = await apiFetch<PublicKeyCredentialRequestOptionsJSON>('/api/auth/passkey/login/opciones', { method: 'POST' })
   const credencial = await startAuthentication({ optionsJSON })

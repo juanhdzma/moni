@@ -41,7 +41,7 @@ function BotonesPago({ d }: { d: Deuda }) {
   return (
     <>
       {modos.map((m, i) => (
-        <button key={m.value} className={cn('btn btn-sm', i === 0 ? 'btn-accent flex-1' : 'btn-dim')} onClick={() => openDeudaPayFormById(ctx, d.id, m.value as ModoPago)}>
+        <button type="button" key={m.value} className={cn('btn btn-sm', i === 0 ? 'btn-accent flex-1' : 'btn-dim')} onClick={() => openDeudaPayFormById(ctx, d.id, m.value as ModoPago)}>
           {m.label}
         </button>
       ))}
@@ -52,7 +52,7 @@ function BotonesPago({ d }: { d: Deuda }) {
 function BotonEditar({ id, children = 'Editar', className }: { id: number; children?: ReactNode; className?: string }) {
   const ctx = useOpenerCtx()
   return (
-    <button className={cn('btn btn-dim btn-sm', className)} onClick={() => openDeudaFormById(ctx, id)}>
+    <button type="button" className={cn('btn btn-dim btn-sm', className)} onClick={() => openDeudaFormById(ctx, id)}>
       {children}
     </button>
   )
@@ -82,22 +82,14 @@ export function PrestamoCard({ d }: { d: Deuda }) {
         <Barra pct={d.progreso_pct} className={claseDeTono(d.tono_progreso).fondo} />
       </div>
       <div className="mt-2 flex justify-between gap-1">
-        <div>
-          <div className={miniLabel}>Capital</div>
-          <div className={miniValue}>{cop(d.capital_pagado)}</div>
-        </div>
-        {frases.intereses_texto != null && (
-          <div className="text-center">
-            <div className={miniLabel}>Intereses</div>
-            <div className={cn(miniValue, 'text-deudas')} title={frases.intereses_ayuda}>
-              {frases.intereses_texto}
+        {frases.columnas.map((c, i) => (
+          <div key={c.etiqueta} className={i === 0 ? undefined : i === frases.columnas.length - 1 ? 'text-right' : 'text-center'}>
+            <div className={miniLabel}>{c.etiqueta}</div>
+            <div className={cn(miniValue, c.tono && claseDeTono(c.tono).texto)} title={c.ayuda ?? undefined}>
+              {c.texto}
             </div>
           </div>
-        )}
-        <div className="text-right">
-          <div className={miniLabel}>Total</div>
-          <div className={miniValue}>{cop(d.monto_inicial)}</div>
-        </div>
+        ))}
       </div>
       {d.proxima_cuota ? (
         <div className="mt-2 text-xs text-muted-foreground">
@@ -123,7 +115,7 @@ export function TarjetaCard({ d }: { d: Deuda }) {
       actions={
         <>
           <BotonesPago d={d} />
-          <button className="btn btn-dim btn-sm" onClick={() => openDeudaAdelantoFormById(ctx, d.id)}>
+          <button type="button" className="btn btn-dim btn-sm" onClick={() => openDeudaAdelantoFormById(ctx, d.id)}>
             Adelanto
           </button>
           <BotonEditar id={d.id} />

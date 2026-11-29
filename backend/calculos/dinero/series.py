@@ -2,6 +2,7 @@ import datetime
 
 from ..base.fechas import mes_corto, mes_de, normalizar_fecha, parse_fecha, sumar_meses
 from .flujos import flujo_inversiones, flujo_patrimonio
+from .periodos import MESES_POR_PERIODO
 
 
 def _mes_atras(hoy: datetime.date, k: int) -> tuple[int, int]:
@@ -52,9 +53,8 @@ def fechas_inversiones(inversiones) -> list[str | None]:
 
 
 def meses_periodo(periodo: str, fechas, hoy: datetime.date) -> int:
-    fijos = {"3M": 3, "6M": 6, "1Y": 12}
-    if periodo in fijos:
-        return fijos[periodo]
+    if periodo in MESES_POR_PERIODO:
+        return MESES_POR_PERIODO[periodo]
     validas = sorted(f for f in fechas if f)
     if not validas:
         return 6

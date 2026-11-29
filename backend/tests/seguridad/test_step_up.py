@@ -15,9 +15,15 @@ def _motivos():
         conn.close()
 
 
-@pytest.mark.parametrize("cuerpo", [None, {}, {"clave": None}, {"clave": ""}, {"clave": "mala"}])
-def test_sin_clave_o_clave_mala_da_403_con_detalle_exacto_y_cuenta_como_step_up(client, cuerpo):
+@pytest.mark.parametrize("cuerpo", [None, {}, {"clave": None}, {"clave": ""}])
+def test_sin_clave_da_403_con_detalle_exacto_y_no_cuenta_como_fallo(client, cuerpo):
     r = client.post(TRUNCATE, json=cuerpo)
+    assert r.status_code == 403 and r.json() == {"detail": DETALLE}
+    assert _motivos() == []
+
+
+def test_clave_mala_da_403_con_detalle_exacto_y_cuenta_como_step_up(client):
+    r = client.post(TRUNCATE, json={"clave": "mala"})
     assert r.status_code == 403 and r.json() == {"detail": DETALLE}
     assert _motivos() == ["step_up"]
 
@@ -38,3 +44,4 @@ def test_ip_bloqueada_responde_403_ip_bloqueada_sin_evaluar_la_clave(client):
 def test_clave_de_mas_de_256_caracteres_es_422(client):
     assert client.post(TRUNCATE, json={"clave": "x" * 257}).status_code == 422
     assert _motivos() == []
+

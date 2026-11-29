@@ -2,7 +2,7 @@ import { Monto } from '@/components/Monto'
 import { CabeceraTarjeta } from '@/components/CabeceraTarjeta'
 import { CLASE_TARJETA } from '@/components/Panel'
 import { cn } from '@/lib/utils'
-import { fmtDate, pct } from '@/lib/format'
+import { pct } from '@/lib/format'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
 import type { Activo } from '@/types'
@@ -19,14 +19,14 @@ export function ActivoCard({ activo: a }: { activo: Activo }) {
       </CabeceraTarjeta>
       <div className="mt-2.5 text-display leading-tight font-semibold tracking-tight text-activos-text">{cop(a.valor_actual)}</div>
       <div className="mt-2 flex items-baseline justify-between text-sm">
-        <span className="text-muted-foreground">Compra {cop(a.valor_inicial)}</span>
+        <span className="text-muted-foreground">{a.textos.compra}</span>
         <Monto valor={a.cambio} tono={a.cambio_tono} signo={a.cambio_signo} className="font-semibold" />
       </div>
-      {a.fecha_adquisicion && <div className="mt-0.5 text-xs text-muted-foreground">Adquirido {fmtDate(a.fecha_adquisicion)}</div>}
+      {a.textos.desde && <div className="mt-0.5 text-xs text-muted-foreground">{a.textos.desde}</div>}
       <div className="card-actions mt-4 flex gap-2">
-        <button className="btn btn-accent btn-sm flex-1" onClick={() => openActivoUpdateFormById(ctx, a.id)}>Actualizar valor</button>
-        <button className="btn btn-dim btn-sm text-deudas" onClick={() => openActivoSellFormById(ctx, a.id)}>Vender</button>
-        <button className="btn btn-dim btn-sm" onClick={() => openActivoFormById(ctx, a.id)}>Editar</button>
+        <button type="button" className="btn btn-accent btn-sm flex-1" onClick={() => openActivoUpdateFormById(ctx, a.id)}>Actualizar valor</button>
+        <button type="button" className="btn btn-dim btn-sm text-deudas" onClick={() => openActivoSellFormById(ctx, a.id)}>Vender</button>
+        <button type="button" className="btn btn-dim btn-sm" onClick={() => openActivoFormById(ctx, a.id)}>Editar</button>
       </div>
     </article>
   )

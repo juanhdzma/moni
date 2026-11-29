@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-from .comun import Segmento, TextoVacio
+from .comun import Segmento, Signo, TextoVacio, Tono
 
 
 class ActivoCrudo(BaseModel):
@@ -11,10 +11,19 @@ class ActivoCrudo(BaseModel):
     fecha_adquisicion: str
 
 
+class TextosFilaActivo(BaseModel):
+    compra: str
+    desde: str | None
+    titulo_valor: str
+    titulo_venta: str
+    confirmar_eliminar: str
+
+
 class Activo(ActivoCrudo):
+    textos: TextosFilaActivo
     cambio: float
-    cambio_tono: str
-    cambio_signo: str
+    cambio_tono: Tono
+    cambio_signo: Signo
     cambio_pct: float
     desactualizado: bool
 
@@ -22,8 +31,8 @@ class Activo(ActivoCrudo):
 class ResumenActivos(BaseModel):
     total_actual: float
     variacion: float
-    variacion_tono: str
-    variacion_signo: str
+    variacion_tono: Tono
+    variacion_signo: Signo
     mostrar_variacion: bool
     segmentos: list[Segmento]
     items: list[Activo]
@@ -34,8 +43,8 @@ class ResumenActivos(BaseModel):
 
 class PreviewVenta(BaseModel):
     vs_inicial: float
-    vs_inicial_tono: str
-    vs_inicial_signo: str
+    vs_inicial_tono: Tono
+    vs_inicial_signo: Signo
     vs_actual: float
-    vs_actual_tono: str
-    vs_actual_signo: str
+    vs_actual_tono: Tono
+    vs_actual_signo: Signo

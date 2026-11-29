@@ -34,14 +34,11 @@ def proxima_fecha_recurrente(fecha_inicio: str, frecuencia: str, hoy: datetime.d
     info = FRECUENCIAS.get(frecuencia)
     if not start or not info:
         return None
-    dias = info.get("dias", 0)
-    if dias:
+    if "dias" in info:
+        dias = info["dias"]
         periodos = max(0, math.ceil((hoy - start).days / dias))
         return start + datetime.timedelta(days=periodos * dias)
     meses = info["meses"]
     k = max(0, math.ceil(((hoy.year - start.year) * 12 + hoy.month - start.month) / meses))
     nxt = sumar_meses(start, k * meses, start.day)
-    while nxt < hoy:
-        k += 1
-        nxt = sumar_meses(start, k * meses, start.day)
-    return nxt
+    return nxt if nxt >= hoy else sumar_meses(start, (k + 1) * meses, start.day)

@@ -106,7 +106,7 @@ def test_meta_modos_de_pago(client):
 def test_meta_series_con_tono_limites_y_truncate(client):
     body = client.get("/api/meta").json()
     assert {s["value"]: s["tono"] for s in body["series_evolucion"]} == {"patrimonio": "cartera", "inversiones": "inversiones"}
-    assert body["limites"] == {"nombre": 40, "descripcion": 120, "notas": 200, "dia_pago_max": 31, "clave": 256}
+    assert body["limites"] == {"nombre": 40, "descripcion": 120, "notas": 200, "dia_pago_max": 31, "clave": 256, "monto_max": 1e12, "tasa_max": 1000.0}
     assert body["truncate"]["palabra"] == "BORRAR"
     assert set(body["truncate"]["entidades"]) == {
         "deudas", "inversiones", "activos", "recurrentes", "transacciones", "categorías", "operaciones ocultas",

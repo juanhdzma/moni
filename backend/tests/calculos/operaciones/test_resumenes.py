@@ -11,6 +11,7 @@ from backend.calculos.operaciones.textos import (
     texto_vacio_inversiones,
     texto_vacio_recurrentes,
 )
+from backend.calculos.operaciones.textos_filas import con_textos_activo, con_textos_inversion
 
 VACIO_INV = texto_vacio_inversiones("inversiones fijas")
 
@@ -62,7 +63,7 @@ def test_resumen_inversiones_ganancia_positiva():
         "total_actual": 1750, "ganancia": 250, "ganancia_pct": (250 / 1500) * 100, "mostrar_ganancia": True,
         "texto_ganancia": "$250 (16,7%) ganado", "ganancia_tono": "positivo", "ganancia_signo": "+",
         "segmentos": [{"key": "1", "label": "I1", "valor": 1300, "opacidad": 1}, {"key": "2", "label": "I2", "valor": 450, "opacidad": 0.65}],
-        "fijas": [fija], "variables": [variable], "texto_posiciones": "2 posiciones",
+        "fijas": [con_textos_inversion(fija, "$")], "variables": [con_textos_inversion(variable, "$")], "texto_posiciones": "2 posiciones",
         "texto_vacio_fijas": VACIO_INV, "texto_vacio_variables": texto_vacio_inversiones("inversiones variables"),
     }
 
@@ -98,7 +99,7 @@ def test_resumen_activos():
         "total_actual": 1600, "variacion": 100, "mostrar_variacion": True,
         "variacion_tono": "positivo", "variacion_signo": "+",
         "segmentos": [{"key": "1", "label": "A1", "valor": 1200, "opacidad": 1}, {"key": "2", "label": "A2", "valor": 400, "opacidad": 0.65}],
-        "items": [a, b], "texto_variacion": "6,7% sobre lo pagado", "texto_conteo": "2 activos",
+        "items": [con_textos_activo(a, "$"), con_textos_activo(b, "$")], "texto_variacion": "6,7% sobre lo pagado", "texto_conteo": "2 activos",
         "texto_vacio": texto_vacio_activos(),
     }
 

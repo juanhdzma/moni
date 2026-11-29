@@ -82,7 +82,6 @@ def crear_sesion(request: Request, response, metodo: str) -> int:
         COOKIE,
         token,
         max_age=SESION_DIAS * 86400,
-        path="/",
         httponly=True,
         samesite="strict",
         secure=es_https(request),
@@ -92,7 +91,7 @@ def crear_sesion(request: Request, response, metodo: str) -> int:
 
 
 def quitar_cookie(request: Request, response) -> None:
-    response.delete_cookie(COOKIE, path="/", httponly=True, samesite="strict", secure=es_https(request))
+    response.delete_cookie(COOKIE, httponly=True, samesite="strict", secure=es_https(request))
 
 
 def borrar_sesion(sesion_id: int) -> int:

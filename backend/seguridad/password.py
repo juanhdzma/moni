@@ -36,8 +36,7 @@ def _parse_hash(valor: str):
 
 
 def _hash_configurado():
-    valor = os.environ.get("MONI_PASSWORD_HASH", "").strip().strip("'\"")
-    return _parse_hash(valor) if valor else None
+    return _parse_hash(os.environ.get("MONI_PASSWORD_HASH", "").strip().strip("'\""))
 
 
 def configurado() -> bool:

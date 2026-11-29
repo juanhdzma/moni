@@ -19,6 +19,8 @@ class Sesion(BaseModel):
     creada_texto: str
     ultimo_uso_texto: str
     actual: bool
+    titulo: str
+    detalle: str
 
 
 class PasskeyFila(BaseModel):
@@ -28,6 +30,8 @@ class PasskeyFila(BaseModel):
     ultimo_uso: str
     creada_texto: str
     ultimo_uso_texto: str
+    detalle: str
+    confirmar_eliminar: str
 
 
 class PasskeyCreado(Ok):

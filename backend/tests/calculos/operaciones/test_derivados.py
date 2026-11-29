@@ -164,3 +164,9 @@ def test_derivar_recurrente_mensualiza_segun_la_frecuencia():
 def test_cuota_no_aplica_a_las_tarjetas():
     assert op.derivar_deuda(deuda(es_tarjeta=0))["modos_disponibles"] == ["cuota", "abono", "liquidar"]
     assert op.derivar_deuda(deuda(es_tarjeta=1))["modos_disponibles"] == ["abono", "liquidar"]
+
+
+@pytest.mark.parametrize("franquicia,archivo", [("Visa", "visa"), ("Mastercard", "mastercard"), ("Amex", "americanexpress")])
+def test_tarjeta_deriva_el_icono_de_su_franquicia(franquicia, archivo):
+    d = op.derivar_deuda(deuda(es_tarjeta=1, franquicia=franquicia))
+    assert d["icono_url"] == f"/assets/franquicias/{archivo}.svg"

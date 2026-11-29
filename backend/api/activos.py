@@ -2,10 +2,11 @@ from fastapi import APIRouter, Response
 
 from ..calculos import operaciones
 from ..calculos.operaciones import asientos, movimientos
+from ..calculos.operaciones.textos_filas import con_textos_activo
 from ..calculos.base.fechas import ahora_bogota_iso, fecha_o_ahora, hoy_bogota
 from ..core.afectadas import ACTIVOS, afectar, con_movimiento
 from ..core.db import conexion
-from ..core.estado import coleccion
+from ..core.estado import coleccion, simbolo
 from ..core.sql import actualizar_columnas, delete_row, get_row, guardar_y_leer, insert_row, insert_tx, update_row, iniciar_escritura
 from ..core.sql import ACTIVO_COLS
 from ..schemas.activo import ActivoIn, ActivoValor, ActivoVenta
@@ -15,7 +16,7 @@ from ..schemas.respuestas.comun import Ok, PreviewValor
 from .lecturas import register_borrado, register_lectura
 
 router = APIRouter()
-register_lectura(router, "activo", "activos", Activo)
+register_lectura(router, "activo", "activos", Activo, con_textos_activo)
 register_borrado(router, "activo", "activos", (ACTIVOS,))
 
 
@@ -38,6 +39,7 @@ def crear_activo(body: ActivoIn, response: Response):
 @router.put("/api/activo/{activo_id:int}", name="update_activo", response_model=ActivoCrudo)
 def actualizar_activo(activo_id: int, body: ActivoIn, response: Response):
     with conexion() as conn:
+        iniciar_escritura(conn)
         datos = _datos_activo(body, get_row(conn, "activos", activo_id))
         update_row(conn, "activos", ACTIVO_COLS, activo_id, datos)
         afectar(response, ACTIVOS)
@@ -84,5 +86,4 @@ def activo_venta_preview(activo_id: int, body: PrecioPreview):
 @router.get("/api/activos/resumen", response_model=ResumenActivos)
 def activos_resumen():
     with conexion() as conn:
-        activos = coleccion(conn, "activos", hoy_bogota())
-    return operaciones.resumen_activos(activos)
+        return operaciones.resumen_activos(coleccion(conn, "activos", hoy_bogota()), simbolo(conn))

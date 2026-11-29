@@ -94,5 +94,6 @@ def derivar_recurrente(fila: dict, hoy: datetime.date) -> dict:
         "activo": activo,
         "frecuencia_label": frecuencia_label(fila["frecuencia"]),
         "mensual": to_mensual(fila["monto"], fila["frecuencia"]),
+        "mensual_tono": "cartera" if fila["tipo"] == "ingreso" else "gasto",
         "proximo_pago": _proximo_pago(prox, hoy) if prox else None,
     }

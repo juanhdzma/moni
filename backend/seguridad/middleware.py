@@ -18,6 +18,7 @@ PUBLICAS = {
     ("POST", "/api/auth/passkey/login/verificar"),
 }
 PUSH_ENVIAR = "/api/push/enviar"
+# style-src inline: ChartStyle (components/ui/chart.tsx), Radix y react-remove-scroll insertan <style> en runtime
 CSP = (
     "default-src 'self'; img-src 'self' data:; style-src 'self' 'unsafe-inline'; "
     "script-src 'self'; connect-src 'self'; frame-ancestors 'none'; base-uri 'self'; form-action 'self'"

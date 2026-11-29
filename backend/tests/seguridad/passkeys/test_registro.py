@@ -59,6 +59,10 @@ def test_limite_de_10_passkeys(client):
 def test_borrar_passkey(client):
     _, r = alta(client)
     pid = r.json()["id"]
-    assert client.delete(f"/api/auth/passkeys/{pid}").status_code == 204
-    assert client.delete(f"/api/auth/passkeys/{pid}").status_code == 404
+    ruta = f"/api/auth/passkeys/{pid}"
+    for cuerpo in (None, {"clave": "mala"}):
+        assert client.request("DELETE", ruta, json=cuerpo).status_code == 403
+    assert len(client.get("/api/auth/passkeys").json()) == 1
+    assert client.request("DELETE", ruta, json={"clave": CLAVE_TEST}).status_code == 204
+    assert client.request("DELETE", ruta, json={"clave": CLAVE_TEST}).status_code == 404
     assert client.get("/api/auth/passkeys").json() == []

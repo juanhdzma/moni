@@ -4,6 +4,7 @@ from ..calculos import operaciones
 from ..calculos.base.fechas import ahora_bogota_iso, fecha_o_ahora, hoy_bogota
 from ..calculos.operaciones import asientos, movimientos, textos
 from ..calculos.operaciones.movimientos import CambioInversion
+from ..calculos.operaciones.textos_filas import con_textos_inversion
 from ..core.afectadas import INVERSIONES, afectar, con_movimiento, con_op_oculta
 from ..core.db import conexion
 from ..core.estado import coleccion, simbolo
@@ -17,7 +18,7 @@ from ..schemas.respuestas.inversiones import InvCruda, Inversion, PreviewAporte,
 from .lecturas import register_borrado, register_lectura
 
 router = APIRouter()
-register_lectura(router, "inv", "inversiones", Inversion)
+register_lectura(router, "inv", "inversiones", Inversion, con_textos_inversion)
 register_borrado(router, "inv", "inversiones", (INVERSIONES,))
 
 def _datos_inversion(body: InvIn, anterior: dict | None) -> dict:
@@ -39,6 +40,7 @@ def crear_inv(body: InvIn, response: Response):
 @router.put("/api/inv/{row_id:int}", name="update_inv", response_model=InvCruda)
 def actualizar_inv(row_id: int, body: InvIn, response: Response):
     with conexion() as conn:
+        iniciar_escritura(conn)
         data = _datos_inversion(body, get_row(conn, "inversiones", row_id))
         update_row(conn, "inversiones", INV_COLS, row_id, data)
         afectar(response, INVERSIONES)

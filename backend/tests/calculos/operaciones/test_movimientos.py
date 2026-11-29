@@ -1,7 +1,7 @@
 import pytest
 
 from backend.calculos.base.errores import ErrorDeDominio
-
+from backend.calculos.catalogo.constantes import SALDO_MINIMO
 from backend.calculos.operaciones.movimientos import (
     aplicar_pago,
     saldo_tras_adelanto,
@@ -12,6 +12,7 @@ from backend.calculos.operaciones.movimientos import (
     validar_adelanto,
     validar_cambio_de_tipo,
     validar_pago,
+    validar_retiro_parcial,
     valor_estimado_tras_aporte,
 )
 
@@ -45,6 +46,12 @@ def test_retiro_parcial_sin_saldo_queda():
 def test_retiro_parcial_saldo_queda_supera_valor():
     with pytest.raises(ErrorDeDominio, match="no puede superar el valor actual"):
         retiro_parcial(1000, 800, 250, 1001)
+
+
+def test_retiro_parcial_admite_dejar_exactamente_el_saldo_minimo():
+    validar_retiro_parcial(1000, 999, SALDO_MINIMO)
+    with pytest.raises(ErrorDeDominio, match="retiro total"):
+        validar_retiro_parcial(1000, 999, SALDO_MINIMO - 0.01)
 
 
 def test_valor_estimado_tras_aporte():

@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as webauthn from '@simplewebauthn/browser'
 import { failure, mockFetch } from '@/test/mockFetch'
+import { META } from '@/test/meta'
 import { renderWithProviders } from '@/test/render'
 import { useAuth } from '@/shell/providers/AuthProvider'
 import { Seguridad } from '@/features/settings/Seguridad'
@@ -18,10 +19,10 @@ vi.mock('@simplewebauthn/browser', () => ({
   startRegistration: vi.fn(),
 }))
 
-const PASSKEYS = [{ id: 3, nombre: 'iPhone de Juan', creada: '2026-11-01T10:00:00', ultimo_uso: '2026-11-20T08:30:00', creada_texto: '2026-11-01 05:00', ultimo_uso_texto: '2026-11-20 03:30' }]
+const PASSKEYS = [{ id: 3, nombre: 'iPhone de Juan', creada: '2026-11-01T10:00:00', ultimo_uso: '2026-11-20T08:30:00', creada_texto: '2026-11-01 05:00', ultimo_uso_texto: '2026-11-20 03:30', detalle: 'Último uso: 2026-11-20 03:30', confirmar_eliminar: 'Confirmá con tu clave para eliminar la passkey «iPhone de Juan».' }]
 const SESIONES = [
-  { id: 1, creada: '2026-11-20T08:00:00', ultimo_uso: '2026-11-22T09:00:00', creada_texto: '2026-11-20 03:00', ultimo_uso_texto: '2026-11-22 04:00', ip: '1.2.3.4', user_agent: 'Safari', metodo: 'clave', actual: true },
-  { id: 2, creada: '2026-11-10T08:00:00', ultimo_uso: '2026-11-11T09:00:00', creada_texto: '2026-11-10 03:00', ultimo_uso_texto: '2026-11-11 04:00', ip: '5.6.7.8', user_agent: 'Chrome', metodo: 'passkey', actual: false },
+  { id: 1, creada: '2026-11-20T08:00:00', ultimo_uso: '2026-11-22T09:00:00', creada_texto: '2026-11-20 03:00', ultimo_uso_texto: '2026-11-22 04:00', ip: '1.2.3.4', user_agent: 'Safari', titulo: 'Safari', detalle: '1.2.3.4 · clave · 2026-11-22 04:00', metodo: 'clave', actual: true },
+  { id: 2, creada: '2026-11-10T08:00:00', ultimo_uso: '2026-11-11T09:00:00', creada_texto: '2026-11-10 03:00', ultimo_uso_texto: '2026-11-11 04:00', ip: '5.6.7.8', user_agent: 'Chrome', titulo: 'Chrome', detalle: '5.6.7.8 · passkey · 2026-11-11 04:00', metodo: 'passkey', actual: false },
 ]
 
 beforeEach(() => {
@@ -51,12 +52,16 @@ describe('Seguridad', () => {
     await waitFor(() => expect(m.callsTo('GET', '/api/auth/sesiones')).toHaveLength(2))
   })
 
-  it('eliminar un passkey hace DELETE por id', async () => {
+  it('eliminar un passkey pide la clave y la manda en el DELETE', async () => {
     const m = mockFetch({ 'GET /api/auth/passkeys': PASSKEYS, 'DELETE /api/auth/passkeys/3': null })
     const user = userEvent.setup()
     renderWithProviders(<Seguridad />)
     await user.click(await screen.findByRole('button', { name: 'Eliminar' }))
+    expect(await screen.findByText(/eliminar la passkey «iPhone de Juan»/)).toBeInTheDocument()
+    expect(m.callsTo('DELETE', '/api/auth/passkeys/3')).toHaveLength(0)
+    await user.type(await screen.findByLabelText('Clave'), 'secreta{Enter}')
     await waitFor(() => expect(m.callsTo('DELETE', '/api/auth/passkeys/3')).toHaveLength(1))
+    expect(m.callsTo('DELETE', '/api/auth/passkeys/3')[0]?.body).toEqual({ clave: 'secreta' })
     expect(m.callsTo('DELETE', '/api/auth/passkeys/3')[0]?.headers['X-Moni-Request']).toBe('1')
   })
 
@@ -139,5 +144,37 @@ describe('Seguridad', () => {
     await user.click(await screen.findByRole('button', { name: 'Cerrar sesión' }))
     expect(await screen.findByRole('alert')).toBeInTheDocument()
     expect(screen.getByLabelText('fase')).toHaveTextContent('autenticado')
+  })
+})
+
+describe('Seguridad: textos del backend', () => {
+  it('pinta titulo y detalle de cada sesion y passkey', async () => {
+    mockFetch({
+      'GET /api/auth/passkeys': [{ ...PASSKEYS[0], detalle: 'Usada ayer' }],
+      'GET /api/auth/sesiones': SESIONES.map((s) => ({ ...s, titulo: `Equipo ${s.id}`, detalle: `Detalle ${s.id}` })),
+    })
+    renderWithProviders(<Seguridad />)
+    expect(await screen.findByText('Equipo 2')).toBeInTheDocument()
+    expect(screen.getByText('Esta sesión')).toBeInTheDocument()
+    expect(screen.queryByText('Equipo 1')).toBeNull()
+    expect(screen.getByText('Detalle 2')).toBeInTheDocument()
+    expect(screen.getByText('Usada ayer')).toBeInTheDocument()
+  })
+
+  it('propone el nombre de dispositivo de meta y lo interpola en la confirmacion', async () => {
+    mockFetch()
+    const user = userEvent.setup()
+    renderWithProviders(<Seguridad />)
+    await waitFor(() => expect(screen.getByLabelText('Nombre del dispositivo')).toHaveValue(META.dispositivo))
+    await user.click(screen.getByRole('button', { name: 'Agregar passkey' }))
+    expect(await screen.findByText(META.textos.seguridad.confirmar_agregar.replace('{nombre}', META.dispositivo))).toBeInTheDocument()
+  })
+
+  it('revocar muestra el mensaje de estado de meta', async () => {
+    mockFetch({ 'GET /api/auth/sesiones': SESIONES.map((s) => ({ ...s, titulo: 't', detalle: 'd' })), 'DELETE /api/auth/sesiones/2': null })
+    const user = userEvent.setup()
+    renderWithProviders(<Seguridad />)
+    await user.click(await screen.findByRole('button', { name: 'Revocar' }))
+    expect(await screen.findByText(META.textos.seguridad.sesion_revocada)).toBeInTheDocument()
   })
 })

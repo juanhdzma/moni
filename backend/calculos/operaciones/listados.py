@@ -2,6 +2,7 @@ import unicodedata
 from datetime import timedelta
 
 from ..catalogo.constantes import DEFAULTS_FORMULARIOS, TIPOS_TX, icono_url
+from ..base.cartera import balance_cartera, es_gasto_cartera
 from ..base.errores import ErrorDeDominio
 from ..base.fechas import es_desactualizado, mes_de, nombre_mes, normalizar_fecha, parse_fecha
 from ..base.formato import con_variacion, frase_flujo, signo_de, top_segmentos
@@ -121,29 +122,24 @@ def texto_vacio_movimientos():
 
 
 def resumen_tx(txs, simbolo="$"):
-    ingresos = 0
-    gastos = 0
+    balance = balance_cartera(txs)
     por_cat = {}
     for t in txs:
-        if t["tipo"] == "ingreso":
-            ingresos += t["monto"]
-        elif t["tipo"] == "gasto":
-            gastos += t["monto"]
+        if es_gasto_cartera(t):
             por_cat[t["categoria"]] = por_cat.get(t["categoria"], 0) + t["monto"]
     segmentos = [{"key": c, "label": c, "valor": v} for c, v in por_cat.items()]
     return con_variacion({
-        "ingresos": ingresos,
-        "gastos": gastos,
-        "gastos_firmado": -gastos,
-        "neto": ingresos - gastos,
-        "dato": frase_flujo("entró", "salió", ingresos, gastos, simbolo),
+        "ingresos": balance["ingresos"],
+        "gastos": balance["gastos"],
+        "gastos_firmado": -balance["gastos"],
+        "neto": balance["quedo"],
+        "dato": frase_flujo("entró", "salió", balance["ingresos"], balance["gastos"], simbolo),
         "segmentos": top_segmentos(segmentos),
     }, "neto")
 
 
-def _titulo_resumen(items, filtrado):
-    base = "Ingresos menos gastos" if any(t.get("tarjeta_nombre") is not None for t in items) else "Te quedó"
-    return f"{base} con estos filtros" if filtrado else base
+def _titulo_resumen(filtrado):
+    return "Te quedó con estos filtros" if filtrado else "Te quedó"
 
 
 def _clave_texto(v):
@@ -168,18 +164,17 @@ def listar_transacciones(txs, col="fecha", dir=-1, tipo="", mes="", cat="", hoy=
         def clave(t):
             return _clave_texto(str(t.get(col) or ""))
 
-    items = sorted((t for t in txs if t["tipo"] != "transfer"), key=clave, reverse=dir == -1)
-    if tipo:
-        items = [t for t in items if t["tipo"] == tipo]
-    if mes:
-        items = [t for t in items if mes_de(t["fecha"]) == mes]
-    if cat:
-        items = [t for t in items if t["categoria"] == cat]
+    filtradas = [
+        t for t in txs
+        if (not tipo or t["tipo"] == tipo) and (not mes or mes_de(t["fecha"]) == mes) and (not cat or t["categoria"] == cat)
+    ]
+    items = sorted((t for t in filtradas if t["tipo"] != "transfer"), key=clave, reverse=dir == -1)
 
     items = [
         {
             **t,
             "tipo_label": ETIQUETAS_TIPO_FILA[t["tipo"]],
+            "aria_editar": f"Editar {t['descripcion'] or t['categoria']}",
             "grupo": grupo_fecha(t["fecha"], hoy) if col == "fecha" else None,
         }
         for t in items
@@ -200,7 +195,7 @@ def listar_transacciones(txs, col="fecha", dir=-1, tipo="", mes="", cat="", hoy=
             "tipos": [{"value": k, "label": ETIQUETAS_TIPO_FILA[k] + "s"} for k in TIPOS_FILTRABLES],
         },
         "pills": pills,
-        "resumen": {**resumen_tx(items, simbolo), "titulo": _titulo_resumen(items, bool(pills))},
+        "resumen": {**resumen_tx(filtradas, simbolo), "titulo": _titulo_resumen(bool(pills))},
         "texto_vacio": TEXTO_VACIO_TX,
     }
 

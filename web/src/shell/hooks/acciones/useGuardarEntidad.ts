@@ -4,8 +4,8 @@ import { useGuardar } from '@/shell/hooks/acciones/useGuardar'
 import { useMutations } from '@/shell/hooks/acciones/useMutations'
 
 interface Options<E extends CrudEntity> {
-  item: { id: number; nombre?: string } | null
-  mensajeEliminar?: string
+  item: { id: number } | null
+  mensajeEliminar: string | undefined
   conNuevo?: (data: CrudPayloads[E]) => CrudPayloads[E]
 }
 
@@ -19,7 +19,7 @@ interface GuardarEntidad<E extends CrudEntity> {
 export function useGuardarEntidad<E extends CrudEntity>(entidad: E, { item, mensajeEliminar, conNuevo }: Options<E>): GuardarEntidad<E> {
   const conEstado = useGuardar()
   const { crudOp } = useMutations()
-  const eliminar = useConfirmDelete(entidad, item, mensajeEliminar ?? `¿Eliminar "${item?.nombre}"?`)
+  const eliminar = useConfirmDelete(entidad, item, mensajeEliminar ?? '')
 
   const guardar = (data: CrudPayloads[E]) =>
     conEstado(() => (item ? crudOp(entidad, 'update', { ...data, id: item.id }) : crudOp(entidad, 'add', conNuevo ? conNuevo(data) : data)))

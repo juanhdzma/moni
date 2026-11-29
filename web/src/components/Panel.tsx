@@ -163,7 +163,7 @@ export function Resumen({
             {segmentos.map((s) => (
               <li key={s.key} className="flex min-w-0 items-center gap-2">
                 <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', color)} style={{ opacity: s.opacidad }} />
-                <span className="max-w-[14rem] truncate">{s.label}</span>
+                <span className="max-w-etiqueta truncate">{s.label}</span>
                 <span className="text-muted-foreground">{copShort(s.valor)}</span>
               </li>
             ))}

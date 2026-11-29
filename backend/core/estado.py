@@ -1,7 +1,7 @@
 from ..calculos import operaciones
 from ..calculos.operaciones import listados
 from ..calculos.catalogo.categorias import categorias_con_custom
-from .sql import get_row
+from .sql import get_row, iniciar_lectura
 
 
 def filas(conn, table):
@@ -60,6 +60,7 @@ def _derivar(conn, nombre, hoy, por_id):
 
 
 def cargar_estado(conn, hoy, nombres=tuple(DERIVADORES)):
+    iniciar_lectura(conn)
     por_id = _deudas_por_id(conn) if "transacciones" in nombres else None
     return {nombre: _derivar(conn, nombre, hoy, por_id) for nombre in nombres}
 

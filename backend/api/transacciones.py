@@ -68,6 +68,7 @@ def afectar_tx(response: Response, tarjetas: tuple, op_clave: Optional[str] = No
 @router.post("/api/tx", name="create_tx", response_model=TxCruda)
 def create_tx(body: TxIn, response: Response):
     with conexion() as conn:
+        iniciar_escritura(conn)
         data = {**body.model_dump(), "fecha": fecha_o_ahora(body.fecha)}
         _exigir_tarjeta(conn, data["tarjeta_id"])
         new_id = insert_row(conn, "transacciones", TX_COLS, data)

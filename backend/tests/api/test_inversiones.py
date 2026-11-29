@@ -147,10 +147,10 @@ def test_aporte_y_retiro_registran_tx_con_su_texto(client):
     inv = _crear(client, valor_actual=1000)
     client.post(f"/api/inv/{inv['id']}/aporte", json={"monto": 200, "fecha": "2026-06-01"})
     assert (_inv(client, inv["id"])["monto_invertido"], _inv(client, inv["id"])["valor_actual"]) == (1200, 1200)
-    client.post(f"/api/inv/{inv['id']}/retiro", json={"tipo": "total", "monto": 1300, "fecha": "2026-06-02"})
+    client.post(f"/api/inv/{inv['id']}/retiro", json={"tipo": "total", "monto": 1200, "fecha": "2026-06-02"})
     descripciones = [t["descripcion"] for t in client.get("/api/backup").json()["transacciones"]]
     assert descripciones == ["Aporte · CDT", "Retiro total · CDT"]
-    assert [t["monto"] for t in client.get("/api/backup").json()["transacciones"]] == [200, 1300]
+    assert [t["monto"] for t in client.get("/api/backup").json()["transacciones"]] == [200, 1200]
     assert client.get("/api/backup").json()["inversiones"] == []
 
 

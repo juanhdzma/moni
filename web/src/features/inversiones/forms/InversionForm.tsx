@@ -24,6 +24,7 @@ function InversionCampos({ inv, meta }: { inv: Inversion | null; meta: Meta }) {
   const { estado } = useData()
   const { guardar, eliminar, esEdicion: isEdit, etiquetaGuardar } = useGuardarEntidad('inv', {
     item: inv,
+    mensajeEliminar: inv?.textos.confirmar_eliminar,
     conNuevo: (data) => ({ ...data, crear_tx: esNueva }),
   })
   const [nombre, setNombre] = useState(inv?.nombre ?? '')

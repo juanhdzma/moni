@@ -6,7 +6,6 @@ import {
   esCancelacion,
   loginConPasskey,
   marcarOfertaMostrada,
-  nombreDeDispositivo,
   ofertaYaMostrada,
   passkeysDisponibles,
   registrarPasskey,
@@ -130,31 +129,6 @@ describe('passkeysDisponibles', () => {
   it('si la consulta falla responde false en vez de lanzar', async () => {
     disponibles(true, 'lanza')
     expect(await passkeysDisponibles()).toBe(false)
-  })
-})
-
-describe('nombreDeDispositivo', () => {
-  const conUa = (ua: string) => {
-    vi.spyOn(navigator, 'userAgent', 'get').mockReturnValue(ua)
-    return nombreDeDispositivo()
-  }
-
-  it.each([
-    ['Mozilla/5.0 (iPhone; CPU iPhone OS 17_0 like Mac OS X) Safari', 'iPhone'],
-    ['Mozilla/5.0 (iPad; CPU OS 17_0 like Mac OS X) Safari', 'iPad'],
-    ['Mozilla/5.0 (Linux; Android 14; Pixel 8) Chrome', 'Android'],
-    ['Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) Safari', 'Mac'],
-    ['Mozilla/5.0 (Windows NT 10.0; Win64; x64) Chrome', 'Windows'],
-    ['Mozilla/5.0 (X11; Linux x86_64) Firefox', 'Este dispositivo'],
-    ['', 'Este dispositivo'],
-  ])('%s se llama %s', (ua, nombre) => {
-    expect(conUa(ua)).toBe(nombre)
-  })
-
-  it('el orden resuelve UAs ambiguos: iPad en modo escritorio es Mac, iPhone gana sobre Macintosh', () => {
-    expect(conUa('Mozilla/5.0 (iPad) Macintosh')).toBe('iPad')
-    expect(conUa('Mozilla/5.0 (iPhone) Macintosh')).toBe('iPhone')
-    expect(conUa('Mozilla/5.0 (Linux; Android 14) Windows')).toBe('Android')
   })
 })
 

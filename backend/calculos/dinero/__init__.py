@@ -1,8 +1,3 @@
-from .gastos import (
-    PERIODOS_EVOLUCION_VISIBLES,
-    PERIODOS_GASTOS,
-    gastos_periodo,
-    movimientos_dashboard,
-    opciones_periodo,
-)
-from .resumen import PERIODOS_EVOLUCION, este_mes, evolucion, partes_patrimonio, resumen_dashboard
+from .gastos import gastos_periodo, movimientos_dashboard
+from .periodos import PERIODOS_EVOLUCION_VISIBLES, PERIODOS_GASTOS, opciones_periodo
+from .resumen import este_mes, evolucion, partes_patrimonio, resumen_dashboard

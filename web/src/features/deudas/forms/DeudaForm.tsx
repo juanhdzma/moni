@@ -21,6 +21,7 @@ export function DeudaForm({ d }: { d: Deuda | null }) {
   const conMoneda = useEtiquetaMoneda()
   const { guardar, eliminar, esEdicion: isEdit, etiquetaGuardar } = useGuardarEntidad('deuda', {
     item: d,
+    mensajeEliminar: d?.frases.confirmar_eliminar,
     conNuevo: (data) => ({ ...data, crear_tx: esNueva }),
   })
   const [claseSel, setClaseSel] = useState<string | null>(null)

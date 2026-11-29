@@ -81,7 +81,7 @@ export function Gastos() {
                     <ul id={`gasto-detalle-${idx}`} className="mx-2 mb-2 divide-y rounded-md border text-small">
                       {c.detalle.map((t) => (
                         <li key={t.id} className="flex items-baseline gap-3 px-3 py-1.5">
-                          <span className="w-[4.5rem] shrink-0 whitespace-nowrap text-muted-foreground">{fmtDateShort(t.fecha)}</span>
+                          <span className="w-fecha shrink-0 whitespace-nowrap text-muted-foreground">{fmtDateShort(t.fecha)}</span>
                           <span className="min-w-0 flex-1 truncate">{t.descripcion || t.categoria}</span>
                           <span className="font-medium">{cop(t.monto)}</span>
                         </li>

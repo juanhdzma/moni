@@ -3,13 +3,16 @@ import datetime
 import pytest
 
 from backend.calculos.dinero.gastos import (
-    PERIODOS_EVOLUCION_VISIBLES,
-    PERIODOS_GASTOS,
     agrupar_gastos,
     gastos_en_periodo,
     gastos_periodo,
     movimientos_dashboard,
     movimientos_recientes,
+)
+from backend.calculos.dinero.periodos import (
+    MESES_POR_PERIODO,
+    PERIODOS_EVOLUCION_VISIBLES,
+    PERIODOS_GASTOS,
     opciones_periodo,
 )
 
@@ -155,3 +158,11 @@ def test_gastos_en_periodo_ignora_fechas_invalidas_y_ventana_semanal():
     txs = [tx("gasto", "x", 1, fecha="basura"), tx("gasto", "x", 1, fecha="2026-08-08"), tx("gasto", "x", 1, fecha="2026-08-07")]
     assert [t["fecha"] for t in gastos_en_periodo(txs, "1W", HOY)] == ["2026-08-08"]
     assert len(gastos_en_periodo(txs, "ALL", HOY)) == 3
+
+
+def test_todo_periodo_con_meses_tiene_etiqueta_y_es_visible_en_alguna_serie():
+    from backend.calculos.dinero.periodos import LABEL_PERIODO
+
+    for periodo in MESES_POR_PERIODO:
+        assert periodo in LABEL_PERIODO
+        assert periodo in PERIODOS_GASTOS

@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { StatusMessage } from '@/controls/forms/FormStatus'
 import { borrarPasskey, cargarPasskeys, cargarSesiones, revocarSesion, type Passkey, type Sesion } from '@/lib/seguridad/auth'
-import { nombreDeDispositivo, passkeysDisponibles, registrarPasskey } from '@/lib/seguridad/passkeys'
+import { passkeysDisponibles, registrarPasskey } from '@/lib/seguridad/passkeys'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useStatus } from '@/shell/hooks/formulario/useStatus'
 import { useVista } from '@/shell/hooks/datos/useVista'
@@ -22,10 +22,12 @@ const cargarCuenta = async (): Promise<Cuenta> => {
 export function Seguridad() {
   const { salir } = useAuth()
   const { openModal } = useModal()
-  const limiteNombre = useMeta()?.limites.nombre
+  const meta = useMeta()
+  const textos = meta?.textos.seguridad
   const [refresco, setRefresco] = useState(0)
   const [disponible, setDisponible] = useState(false)
-  const [nombre, setNombre] = useState(nombreDeDispositivo)
+  const [nombreEscrito, setNombre] = useState<string | null>(null)
+  const nombre = nombreEscrito ?? meta?.dispositivo ?? ''
   const { cls, msg, ok: estadoOk, err: estadoErr } = useStatus()
   const { data: cuenta } = useVista(`seguridad:${refresco}`, cargarCuenta, [], true)
 
@@ -49,17 +51,32 @@ export function Seguridad() {
     }
   }
 
+  const eliminar = (p: Passkey) =>
+    openModal(
+      'Eliminar passkey',
+      <ConfirmarClave
+        etiqueta="Eliminar passkey"
+        peligro
+        descripcion={p.confirmar_eliminar}
+        onConfirmar={async (clave) => {
+          await borrarPasskey(p.id, clave)
+          estadoOk(textos?.passkey_eliminada ?? '')
+          setRefresco((n) => n + 1)
+        }}
+      />,
+    )
+
   const agregar = () => {
     const limpio = nombre.trim()
-    if (!limpio) return
+    if (!limpio || !textos) return
     openModal(
       'Agregar passkey',
       <ConfirmarClave
         etiqueta="Agregar passkey"
-        descripcion={`Confirmá con tu clave para activar la passkey en «${limpio}».`}
+        descripcion={textos.confirmar_agregar.replace('{nombre}', () => limpio)}
         onConfirmar={async (clave) => {
           await registrarPasskey(limpio, clave)
-          estadoOk('Passkey activada en este dispositivo')
+          estadoOk(textos.passkey_activada)
           setRefresco((n) => n + 1)
         }}
       />,
@@ -77,7 +94,7 @@ export function Seguridad() {
               type="text"
               id="seguridad-nombre"
               aria-label="Nombre del dispositivo"
-              maxLength={limiteNombre}
+              maxLength={meta?.limites.nombre}
               value={nombre}
               onChange={(e) => setNombre(e.target.value)}
             />
@@ -86,7 +103,7 @@ export function Seguridad() {
             </button>
           </div>
         ) : (
-          <p className="text-xs text-muted-foreground">Este dispositivo no soporta passkeys.</p>
+          <p className="text-xs text-muted-foreground">{textos?.sin_soporte}</p>
         )}
         {cuenta && cuenta.passkeys.length > 0 && (
           <ul className="mt-3 divide-y">
@@ -94,9 +111,9 @@ export function Seguridad() {
               <li className="flex items-center justify-between gap-3 py-2" key={p.id}>
                 <span className="text-sm">
                   {p.nombre}
-                  <span className="ml-2 text-xs text-muted-foreground">Último uso: {p.ultimo_uso_texto}</span>
+                  <span className="ml-2 text-xs text-muted-foreground">{p.detalle}</span>
                 </span>
-                <button type="button" className="btn btn-dim btn-sm" onClick={() => void correr(() => borrarPasskey(p.id), 'Passkey eliminada')}>
+                <button type="button" className="btn btn-dim btn-sm" onClick={() => eliminar(p)}>
                   Eliminar
                 </button>
               </li>
@@ -112,12 +129,12 @@ export function Seguridad() {
             {cuenta.sesiones.map((s) => (
               <li className="flex items-center justify-between gap-3 py-2" key={s.id}>
                 <span className="min-w-0 text-xs text-muted-foreground">
-                  <span className="text-sm text-foreground">{s.actual ? 'Esta sesión' : s.user_agent || 'Sesión'}</span>
+                  <span className="text-sm text-foreground">{s.actual ? 'Esta sesión' : s.titulo}</span>
                   <br />
-                  {s.ip} · {s.metodo} · {s.ultimo_uso_texto}
+                  {s.detalle}
                 </span>
                 {!s.actual && (
-                  <button type="button" className="btn btn-dim btn-sm" onClick={() => void correr(() => revocarSesion(s.id), 'Sesión revocada')}>
+                  <button type="button" className="btn btn-dim btn-sm" onClick={() => void correr(() => revocarSesion(s.id), textos?.sesion_revocada ?? '')}>
                     Revocar
                   </button>
                 )}

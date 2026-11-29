@@ -1,6 +1,6 @@
 import { within } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
-import { deuda, estado } from '@/test/factories'
+import { deuda, estado, frasesConNombre } from '@/test/factories'
 import { mockFetch } from '@/test/mockFetch'
 
 export const credito = deuda({
@@ -30,6 +30,12 @@ export const credito = deuda({
     disponible_texto: null,
     saldada_badge: 'Saldada',
     capital_pagado_texto: 'capital pagado en total',
+    columnas: [
+      { etiqueta: 'Capital', texto: '$4.000.000', ayuda: null, tono: null },
+      { etiqueta: 'Intereses', texto: '$800.000', ayuda: 'Suma de los pagos registrados en Moni', tono: 'deudas' },
+      { etiqueta: 'Total', texto: '$10.000.000', ayuda: null, tono: null },
+    ],
+    ...frasesConNombre('Crédito carro'),
   },
 })
 export const tarjeta = deuda({
@@ -55,6 +61,8 @@ export const tarjeta = deuda({
     disponible_texto: '$4.000.000',
     saldada_badge: 'Saldada',
     capital_pagado_texto: 'capital pagado en total',
+    columnas: [],
+    ...frasesConNombre('Visa Oro'),
   },
 })
 export const saldado = deuda({
@@ -78,6 +86,8 @@ export const saldado = deuda({
     disponible_texto: null,
     saldada_badge: 'Saldada',
     capital_pagado_texto: 'capital pagado en total',
+    columnas: [],
+    ...frasesConNombre('Moto'),
   },
 })
 

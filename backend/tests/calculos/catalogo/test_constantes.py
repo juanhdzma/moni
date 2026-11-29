@@ -29,7 +29,13 @@ def test_frase_aviso_diario():
 
 
 def test_limites_y_textos_de_contrato():
-    assert C.LIMITES == {"nombre": 40, "descripcion": 120, "notas": 200, "dia_pago_max": 31, "clave": 256}
+    assert C.LIMITES == {"nombre": 40, "descripcion": 120, "notas": 200, "dia_pago_max": 31, "clave": 256, "monto_max": 1e12, "tasa_max": 1000.0}
     assert C.CATEGORIA_LARGO_MAX == 25 and C.DIAS_DESACTUALIZADO == 30 and C.PALABRA_TRUNCATE == "BORRAR"
     assert C.TEXTO_DESACTUALIZADO == "Valor sin actualizar hace más de 1 mes"
     assert C.DEFAULTS_FORMULARIOS["orden_tx"] == {"col": "fecha", "dir": -1}
+
+
+def test_icono_url_cae_a_otra_sin_clave_o_con_clave_desconocida():
+    for clave in (None, "", "Diners"):
+        assert C.icono_url(clave) == "/assets/franquicias/otra.svg"
+    assert C.icono_url("efectivo") == "/assets/icons/efectivo.svg"

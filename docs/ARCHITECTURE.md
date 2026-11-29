@@ -33,7 +33,7 @@ backend/
                       backup.py (import/export), ops_ocultas.py (hidden upcoming operations),
                       mensajes.py (Spanish validation messages), csrf.py, ruta.py (path normalization)
   calculos/           Pure logic
-    base/             Dates (America/Bogota), number rounding, formatting, domain errors
+    base/             Dates (America/Bogota), number rounding, formatting, cash flow, domain errors
     catalogo/         System categories and option lists served by /api/meta
     dinero/           The two money definitions: cash flow and net worth
     operaciones/      Derived fields, rates, upcoming operations, listings, payment logic
@@ -66,13 +66,13 @@ One SQLite file, `backend/data/moni.db`, in WAL mode with `synchronous=NORMAL` (
 - **Migrations:** `SCHEMA` is a `CREATE TABLE IF NOT EXISTS` script; changes to existing tables are `ALTER TABLE` statements in `MIGRATIONS`, and `PRAGMA user_version` stores how many have been applied, so each runs once.
 - **Money** is stored as plain COP numbers in `REAL` columns, rounded half-up to whole pesos (`pesos()`) before every write.
 - **Invariants the code relies on:** there is no foreign key on `transacciones.tarjeta_id`, so deleting a debt nulls it in its transactions and card balance adjustments no-op on a missing card. A card expense must adjust `deudas.saldo_actual`, undoing the old effect before applying the new one. A yield counts on one side only: capitalized into `valor_actual` or paid out as income, never both.
-- **Concurrency:** composite actions (payment, contribution, withdrawal, sale, transaction writes) start with `BEGIN IMMEDIATE` (`core/sql.iniciar_escritura`), so two requests on the same row serialize instead of reading the same balance.
+- **Concurrency:** composite actions (payment, contribution, withdrawal, sale, transaction writes) start with `BEGIN IMMEDIATE` (`core/sql.iniciar_escritura`), so two requests on the same row serialize instead of reading the same balance. Reads that span several tables (derived collections, backup export) open a transaction first (`iniciar_lectura`) so they see one snapshot.
 
 ## Request flow
 
 - **Reads:** `GET /api/bootstrap` carries session context (today, categories, settings, alerts); `GET /api/meta` carries every static option list; each tab reads its own calculated endpoint (`/api/dashboard/*`, `/api/tx`, `/api/*/resumen`, `/api/proximas-operaciones`). Responses include domain phrases and chart series, so the frontend computes nothing.
 - **Writes:** `POST`/`PUT`/`DELETE` need the `X-Moni-Request` header and a session. The response carries `X-Moni-Afectadas` with the entities whose views must refetch, and the frontend refetches only those. There is no optimistic update.
-- **Auth:** a middleware requires the session cookie on every `/api/*` route except the login and status ones. Import, wipe and passkey registration additionally require the password again (`seguridad/step_up.py`). `seguridad/limite_body.py` rejects request bodies over 1 MB (10 MB for `/api/import`) with 413.
+- **Auth:** a middleware requires the session cookie on every `/api/*` route except the login and status ones. Import, wipe and registering or deleting a passkey additionally require the password again (`seguridad/step_up.py`); a wrong password counts toward the IP lockout, an empty one is rejected without counting. `seguridad/limite_body.py` rejects request bodies over 1 MB (10 MB for `/api/import`) with 413.
 - **Contract:** every route declares a `response_model`; `python -m backend.openapi` prints the schema and `npm run gen:types` in `web/` turns it into `web/src/types/api.gen.ts`. CI fails if the committed file is stale.
 
 ## Glossary

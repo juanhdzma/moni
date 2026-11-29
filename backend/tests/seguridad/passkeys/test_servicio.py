@@ -147,7 +147,7 @@ def test_registro_duplicado_y_limite_con_detalle_exacto(client):
 
 
 def test_borrar_passkey_inexistente_detalle_exacto(client):
-    r = client.delete("/api/auth/passkeys/999")
+    r = client.request("DELETE", "/api/auth/passkeys/999", json={"clave": CLAVE_TEST})
     assert r.status_code == 404 and r.json() == {"detail": "Passkey no encontrado"}
 
 

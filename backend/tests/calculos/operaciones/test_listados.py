@@ -151,14 +151,18 @@ def test_atributos_visuales_tx():
     assert gasto_tarjeta["icono_url"] == "/assets/franquicias/mastercard.svg" and ingreso["icono_url"] == "/assets/icons/efectivo.svg"
 
 
-def test_resumen_tx_firma_gastos_y_rotula_segun_tarjeta():
+def test_resumen_tx_usa_el_flujo_de_cartera_con_tarjeta_y_pagos():
     deudas = {7: {"nombre": "Visa", "franquicia": "Visa"}}
-    efectivo = [L.derivar_tx(tx("gasto", "A", 5), deudas), L.derivar_tx(tx("ingreso", "S", 20), deudas)]
-    r = L.listar_transacciones(efectivo, hoy=HOY)["resumen"]
-    assert r["titulo"] == "Te quedó" and r["gastos_firmado"] == -5
-    con_tarjeta = efectivo + [L.derivar_tx(tx("gasto", "B", 3, tarjeta_id=7), deudas)]
-    assert L.listar_transacciones(con_tarjeta, hoy=HOY)["resumen"]["titulo"] == "Ingresos menos gastos"
-    assert L.listar_transacciones(con_tarjeta, cat="B", hoy=HOY)["resumen"]["titulo"] == "Ingresos menos gastos con estos filtros"
+    txs = [
+        L.derivar_tx(t, deudas)
+        for t in (tx("gasto", "A", 5), tx("ingreso", "S", 20), tx("gasto", "B", 3, tarjeta_id=7), tx("transfer", "Pago deuda", 2))
+    ]
+    r = L.listar_transacciones(txs, hoy=HOY)
+    assert len(r["items"]) == 3
+    assert (r["resumen"]["titulo"], r["resumen"]["gastos_firmado"], r["resumen"]["neto"]) == ("Te quedó", -5, 13)
+    assert [s["key"] for s in r["resumen"]["segmentos"]] == ["A"]
+    por_categoria = L.listar_transacciones(txs, cat="B", hoy=HOY)["resumen"]
+    assert (por_categoria["titulo"], por_categoria["neto"]) == ("Te quedó con estos filtros", 0)
 
 
 def test_columnas_transaccion_marcan_ordenable_y_oculta_en_movil():
@@ -246,8 +250,8 @@ def test_listar_devuelve_la_estructura_completa():
     txs = [tx("gasto", "Comida", 30, fecha="2026-08-20", id=1), tx("ingreso", "Salario", 100, fecha="2026-07-01", id=2)]
     r = L.listar_transacciones(txs, hoy=HOY)
     assert r["items"] == [
-        {**txs[0], "tipo_label": "Gasto", "grupo": "Hoy"},
-        {**txs[1], "tipo_label": "Ingreso", "grupo": "Julio - 2026"},
+        {**txs[0], "tipo_label": "Gasto", "grupo": "Hoy", "aria_editar": "Editar Comida"},
+        {**txs[1], "tipo_label": "Ingreso", "grupo": "Julio - 2026", "aria_editar": "Editar Salario"},
     ]
     assert r["filtros"] == {"tipo": "", "mes": "", "cat": ""} and r["pills"] == []
     assert r["opciones"] == {
@@ -292,4 +296,4 @@ def test_derivar_tx_firma_el_monto_y_trunca_el_metodo_de_pago_en_el_borde():
 
 def test_resumen_tx_suma_varios_ingresos_y_gastos():
     r = L.resumen_tx([tx("ingreso", "S", 100), tx("ingreso", "S", 50), tx("gasto", "A", 10), tx("gasto", "A", 5), tx("transfer", "P", 999)])
-    assert (r["ingresos"], r["gastos"], r["neto"], r["gastos_firmado"]) == (150, 15, 135, -15)
+    assert (r["ingresos"], r["gastos"], r["neto"], r["gastos_firmado"]) == (150, 15, -864, -15)

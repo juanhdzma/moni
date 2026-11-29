@@ -14,7 +14,7 @@ def test_proximas_operaciones_forma_y_no_poda(client):
     assert set(r) == {"items", "extra", "texto_ver_todas", "texto_ver_menos", "frase", "texto_vacio"}
     deuda = next(i for i in r["items"] if i["tipo"] == "deuda")
     assert set(deuda) == {
-        "clave", "tipo", "fuente_id", "fecha", "dia", "mes_corto", "etiqueta", "sub", "monto", "sin_monto", "monto_tono", "monto_signo", "texto_dias", "vencida",
+        "clave", "tipo", "fuente_id", "fecha", "dia", "mes_corto", "etiqueta", "sub", "monto", "sin_monto", "monto_tono", "monto_signo", "texto_dias", "vencida", "aria_omitir", "aria_registrar",
     }
     fecha = (HOY + datetime.timedelta(days=3)).isoformat()
     assert deuda["clave"] == f"deuda:{s['deuda']['id']}:{fecha}"

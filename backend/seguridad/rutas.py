@@ -6,6 +6,7 @@ from fastapi.responses import JSONResponse
 from pydantic import BaseModel, Field
 
 from . import password, sesiones, tiempo
+from .textos import textos_sesion
 from .bloqueo import fallo_generico, lock_ip, respuesta_si_bloqueada
 from ..core.db import conexion
 from .ip import client_ip
@@ -66,7 +67,7 @@ def listar_sesiones(request: Request):
             f"SELECT id, creada, ultimo_uso, ip, user_agent, metodo FROM sesiones WHERE {sesiones.VIGENTE_SQL} ORDER BY ultimo_uso DESC",
             sesiones.limites_vigencia(tiempo.ahora()),
         ).fetchall()
-    return [
+    sesiones_con_hora = [
         {
             **dict(f),
             "creada_texto": tiempo.texto_bogota(f["creada"]),
@@ -75,6 +76,7 @@ def listar_sesiones(request: Request):
         }
         for f in filas
     ]
+    return [{**s, **textos_sesion(s)} for s in sesiones_con_hora]
 
 
 @router.delete("/sesiones/{sesion_id}", status_code=204)

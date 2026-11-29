@@ -5,6 +5,7 @@ from ..calculos.base.fechas import ahora_bogota_iso, hoy_bogota
 from ..core.afectadas import TODAS, afectar
 from ..core.backup import IMPORT_TABLES, insertar_import, validar_import
 from ..core.db import conexion
+from ..core.sql import iniciar_lectura
 from ..schemas.backup import ImportPayload
 from ..schemas.respuestas.comun import Ok
 from ..schemas.respuestas.sistema import Backup, ResultadoImport
@@ -20,6 +21,7 @@ class ImportConClave(ImportPayload, ConClave):
 @router.get("/api/backup", response_model=Backup)
 def exportar():
     with conexion() as conn:
+        iniciar_lectura(conn)
         filas = {
             table: [dict(r) for r in conn.execute(f"SELECT * FROM {table} ORDER BY rowid")]
             for table, *_ in IMPORT_TABLES

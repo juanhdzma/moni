@@ -12,7 +12,7 @@ export interface Dia {
   d: number
 }
 
-export interface Cell extends Dia {
+interface Cell extends Dia {
   dim: boolean
 }
 

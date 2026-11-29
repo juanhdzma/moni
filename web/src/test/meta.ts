@@ -130,6 +130,13 @@ export const TEXTOS: Meta['textos'] = {
     descripcion_confirmar: "Importar agrega las filas del archivo a tus datos. Confirmá con tu clave para continuar.",
     archivo_invalido: "El archivo no es un backup válido",
   },
+  seguridad: {
+    sin_soporte: "Este dispositivo no soporta passkeys.",
+    confirmar_agregar: "Confirmá con tu clave para activar la passkey en «{nombre}».",
+    passkey_activada: "Passkey activada en este dispositivo",
+    passkey_eliminada: "Passkey eliminada",
+    sesion_revocada: "Sesión revocada",
+  },
   peligro: {
     titulo: "Zona de peligro",
     boton: "Borrar todos los datos",
@@ -143,6 +150,7 @@ export const TEXTOS: Meta['textos'] = {
 }
 
 export const META: Meta = {
+  dispositivo: 'Este dispositivo',
   frecuencias: [
     { value: 'semanal', label: 'Semanal' },
     { value: 'quincenal', label: 'Quincenal' },
@@ -233,7 +241,7 @@ export const META: Meta = {
     etiqueta_efectivo: 'Efectivo / Débito',
   },
   categoria_largo_max: 25,
-  limites: { nombre: 40, descripcion: 120, notas: 200, dia_pago_max: 31, clave: 256 },
+  limites: { nombre: 40, descripcion: 120, notas: 200, dia_pago_max: 31, clave: 256, monto_max: 1000000000000, tasa_max: 1000 },
   truncate: {
     palabra: 'BORRAR',
     texto:

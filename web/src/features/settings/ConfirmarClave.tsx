@@ -16,8 +16,6 @@ interface Props {
   onConfirmar: (clave: string) => Promise<unknown>
 }
 
-export const CLAVE_REQUERIDA = 'Ingresá tu clave para confirmar esta acción'
-
 const mensajeDe = (err: unknown): string => (err instanceof ApiError && err.textoBloqueo ? err.textoBloqueo : errMsg(err))
 
 export function ConfirmarClave({ descripcion, etiqueta, peligro = false, extra, validar, onConfirmar }: Props) {
@@ -26,7 +24,7 @@ export function ConfirmarClave({ descripcion, etiqueta, peligro = false, extra, 
   const limiteClave = useMeta()?.limites.clave
 
   const confirmar = async () => {
-    const invalido = validar?.() ?? (clave ? null : CLAVE_REQUERIDA)
+    const invalido = validar?.()
     if (invalido) {
       setModalStatus('err', invalido)
       return

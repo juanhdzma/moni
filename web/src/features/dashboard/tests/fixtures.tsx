@@ -106,9 +106,9 @@ export const PROXIMAS: ProximasOperaciones = {
   frase: frase(['$70.000', 'fuerte'], ' por pagar en los próximos 45 días.'),
   texto_vacio: 'Sin operaciones en los próximos 45 días.',
   items: [
-    { clave: 'recurrente:3:2026-08-17', tipo: 'recurrente', fuente_id: 3, fecha: '2026-08-17', dia: 17, mes_corto: 'ago', etiqueta: 'Gym', sub: 'Mensual', monto: -50000, monto_tono: 'negativo', monto_signo: '−', sin_monto: false, texto_dias: 'en 2d', vencida: false },
-    { clave: 'deuda:1:2026-08-20', tipo: 'deuda', fuente_id: 1, fecha: '2026-08-20', dia: 20, mes_corto: 'ago', etiqueta: 'Banco', sub: 'Cuota deuda', monto: -20000, monto_tono: 'negativo', monto_signo: '−', sin_monto: false, texto_dias: 'en 5d', vencida: false },
-    { clave: 'inversion:2:2026-08-20', tipo: 'inversion', fuente_id: 2, fecha: '2026-08-20', dia: 20, mes_corto: 'ago', etiqueta: 'CDT', sub: 'Rendimiento', monto: 3800, monto_tono: 'positivo', monto_signo: '+', sin_monto: false, texto_dias: 'en 5d', vencida: false },
+    { clave: 'recurrente:3:2026-08-17', tipo: 'recurrente', fuente_id: 3, fecha: '2026-08-17', dia: 17, mes_corto: 'ago', etiqueta: 'Gym', aria_omitir: 'No tomar esta vez: Gym', aria_registrar: 'Registrar: Gym', sub: 'Mensual', monto: -50000, monto_tono: 'negativo', monto_signo: '−', sin_monto: false, texto_dias: 'en 2d', vencida: false },
+    { clave: 'deuda:1:2026-08-20', tipo: 'deuda', fuente_id: 1, fecha: '2026-08-20', dia: 20, mes_corto: 'ago', etiqueta: 'Banco', aria_omitir: 'No tomar esta vez: Banco', aria_registrar: 'Registrar: Banco', sub: 'Cuota deuda', monto: -20000, monto_tono: 'negativo', monto_signo: '−', sin_monto: false, texto_dias: 'en 5d', vencida: false },
+    { clave: 'inversion:2:2026-08-20', tipo: 'inversion', fuente_id: 2, fecha: '2026-08-20', dia: 20, mes_corto: 'ago', etiqueta: 'CDT', aria_omitir: 'No tomar esta vez: CDT', aria_registrar: 'Registrar: CDT', sub: 'Rendimiento', monto: 3800, monto_tono: 'positivo', monto_signo: '+', sin_monto: false, texto_dias: 'en 5d', vencida: false },
   ],
 }
 

@@ -5,6 +5,7 @@ import { Monto } from '@/components/Monto'
 import { FraseTexto, Panel, Resumen } from '@/components/Panel'
 import { Skeleton } from '@/components/Skeleton'
 import { IconButton } from '@/controls/forms/IconButton'
+import { claseDeTono } from '@/components/tono'
 import { cn } from '@/lib/utils'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { useData } from '@/shell/providers/DataProvider'
@@ -44,13 +45,13 @@ function RecCard({ r }: { r: Recurrente }) {
         {r.notas && <div className="truncate text-xs text-muted-foreground">{r.notas}</div>}
       </div>
       <div className="text-right leading-tight">
-        <div data-rec-amount className={cn('text-sm font-semibold', r.tipo === 'ingreso' && 'text-cartera')}>
+        <div data-rec-amount className={cn('text-sm font-semibold', claseDeTono(r.mensual_tono).texto)}>
           {cop(r.mensual)}
         </div>
         <div className="text-label text-muted-foreground">por mes</div>
       </div>
       <div className="flex shrink-0 items-center gap-1">
-        <IconButton label={`${r.activo ? 'Pausar' : 'Activar'}: ${r.nombre}`} title={r.activo ? 'Pausar' : 'Activar'} onClick={() => void toggle()}>
+        <IconButton label={r.textos.aria_alternar} title={r.textos.accion_alternar} onClick={() => void toggle()}>
           <Icono className="size-4" strokeWidth={2.25} />
         </IconButton>
         <button

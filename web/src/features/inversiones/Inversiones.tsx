@@ -5,7 +5,7 @@ import { Monto, Tendencia } from '@/components/Monto'
 import { CabeceraTarjeta } from '@/components/CabeceraTarjeta'
 import { Panel, Resumen } from '@/components/Panel'
 import { cargarResumenInversiones } from '@/lib/api'
-import { fmtDate, pct } from '@/lib/format'
+import { pct } from '@/lib/format'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { useData } from '@/shell/providers/DataProvider'
 import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
@@ -56,27 +56,27 @@ function InvCard({ inv }: { inv: Inversion }) {
       )}
       <div className="mt-1 text-2xl font-semibold tracking-tight text-inversiones-text">{cop(inv.valor_actual)}</div>
       <div className="mt-0.5 flex items-center justify-between gap-3 text-sm">
-        <span className="text-muted-foreground">Invertido {cop(inv.monto_invertido)}</span>
+        <span className="text-muted-foreground">{inv.textos.invertido}</span>
         <Monto valor={inv.ganancia} tono={inv.ganancia_tono} signo={inv.ganancia_signo} className="font-semibold" />
       </div>
-      {inv.fecha_inicio ? <div className="mt-0.5 text-xs text-muted-foreground">Desde {fmtDate(inv.fecha_inicio)}</div> : null}
+      {inv.textos.desde && <div className="mt-0.5 text-xs text-muted-foreground">{inv.textos.desde}</div>}
       <div className="card-actions mt-4 flex flex-wrap gap-2">
         {inv.accion_principal === 'rendimiento' ? (
-          <button className="btn btn-accent btn-sm flex-1" onClick={() => openInvYieldFormById(ctx, inv.id)}>
+          <button type="button" className="btn btn-accent btn-sm flex-1" onClick={() => openInvYieldFormById(ctx, inv.id)}>
             Rendimiento
           </button>
         ) : (
-          <button className="btn btn-accent btn-sm flex-1" onClick={() => openInvUpdateValueFormById(ctx, inv.id)}>
+          <button type="button" className="btn btn-accent btn-sm flex-1" onClick={() => openInvUpdateValueFormById(ctx, inv.id)}>
             Actualizar
           </button>
         )}
-        <button className="btn btn-dim btn-sm" onClick={() => openInvAddMoreFormById(ctx, inv.id)}>
+        <button type="button" className="btn btn-dim btn-sm" onClick={() => openInvAddMoreFormById(ctx, inv.id)}>
           + Más
         </button>
-        <button className="btn btn-dim btn-sm text-deudas" onClick={() => openInvRetirarFormById(ctx, inv.id)}>
+        <button type="button" className="btn btn-dim btn-sm text-deudas" onClick={() => openInvRetirarFormById(ctx, inv.id)}>
           Retirar
         </button>
-        <button className="btn btn-dim btn-sm" onClick={() => openInvFormById(ctx, inv.id)}>
+        <button type="button" className="btn btn-dim btn-sm" onClick={() => openInvFormById(ctx, inv.id)}>
           Editar
         </button>
       </div>

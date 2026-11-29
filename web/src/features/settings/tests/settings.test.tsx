@@ -146,14 +146,15 @@ describe('backup', () => {
     expect(f.callsTo('GET', '/api/bootstrap')).toHaveLength(1)
   })
 
-  it('sin clave no manda nada y pide la clave', async () => {
-    const f = mockFetch({})
+  it('sin clave la manda vacia y muestra el rechazo del backend', async () => {
+    const f = mockFetch({ 'POST /api/import': failure(403, 'Ingresá tu clave para confirmar esta acción') })
     renderWithProviders(<Settings active />)
     elegirArchivo('{}')
     await screen.findByLabelText('Clave')
     await userEvent.click(screen.getByRole('button', { name: 'Importar' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('Ingresá tu clave para confirmar esta acción')
-    expect(f.mutations()).toHaveLength(0)
+    expect(f.mutations()).toHaveLength(1)
+    expect(f.mutations()[0]).toMatchObject({ method: 'POST', url: '/api/import', headers: { 'X-Moni-Request': '1' }, body: { clave: '' } })
   })
 
   it('un 403 por clave incorrecta muestra el mensaje del backend en el modal y no cierra', async () => {

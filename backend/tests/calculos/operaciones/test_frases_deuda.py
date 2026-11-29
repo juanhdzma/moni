@@ -38,6 +38,14 @@ def test_frases_prestamo_activo_con_intereses_estimados():
         "intereses_saldada_texto": "~$46 en intereses",
         "saldada_badge": "Saldado",
         "capital_pagado_texto": "capital total pagado",
+        "columnas": [
+            {"etiqueta": "Capital", "texto": "$500", "ayuda": None, "tono": None},
+            {"etiqueta": "Intereses", "texto": "~$46", "ayuda": ESTIMADO, "tono": "deudas"},
+            {"etiqueta": "Total", "texto": "$1.000", "ayuda": None, "tono": None},
+        ],
+        "titulos_pago": {"cuota": "Pagar cuota · Deuda", "abono": "Abonar · Deuda", "liquidar": "Liquidar · Deuda"},
+        "titulo_adelanto": "Pedir adelanto · Deuda",
+        "confirmar_eliminar": '¿Eliminar "Deuda"?',
     }
 
 
@@ -127,3 +135,7 @@ def test_bordes_de_cuota_cupo_e_intereses_de_un_peso():
     r = {"total_cuotas": 1500, "total_intereses": 1, "intereses_aproximado": False}
     assert frases_resumen(r, "€")["cuotas"] == "€1.500"
     assert frases_resumen(r)["intereses"] == "$1"
+
+
+def test_una_tarjeta_trae_titulo_para_todo_modo_de_pago_que_la_api_acepta():
+    assert frases_deuda(derivada(es_tarjeta=1))["titulos_pago"]["cuota"] == "Pagar cuota · Deuda"

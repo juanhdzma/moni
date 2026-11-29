@@ -71,7 +71,7 @@ export function ProximasOperaciones() {
                       type="button"
                       onClick={() => void skip(e.clave)}
                       title="No tomar esta vez"
-                      aria-label={`No tomar esta vez: ${e.etiqueta}`}
+                      aria-label={e.aria_omitir}
                       className="grid size-11 cursor-pointer place-items-center rounded-md text-muted-foreground sm:size-8 transition-colors hover:bg-muted hover:text-deudas"
                     >
                       <X className="size-4" strokeWidth={2.25} />
@@ -80,7 +80,7 @@ export function ProximasOperaciones() {
                       type="button"
                       onClick={() => materialize(e.clave)}
                       title="Registrar"
-                      aria-label={`Registrar: ${e.etiqueta}`}
+                      aria-label={e.aria_registrar}
                       className="grid size-11 cursor-pointer place-items-center rounded-md bg-primary sm:size-8 text-primary-foreground transition-opacity hover:opacity-85"
                     >
                       <Check className="size-4" strokeWidth={2.5} />

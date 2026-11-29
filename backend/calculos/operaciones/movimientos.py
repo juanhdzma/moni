@@ -57,6 +57,15 @@ def validar_pago(saldo_actual: float, nuevo_saldo: float, liquidar: bool = False
         raise ErrorDeDominio("Para liquidar, el saldo después del pago debe ser 0")
 
 
+def validar_coherencia_pago(
+    saldo_actual: float, nuevo_saldo: float, total_pagado: float, intereses: Optional[float], liquidar: bool
+) -> None:
+    if intereses is not None and intereses > total_pagado:
+        raise ErrorDeDominio("Los intereses no pueden superar el total pagado", 422)
+    if nuevo_saldo == 0 and saldo_actual > total_pagado and not liquidar:
+        raise ErrorDeDominio("Pagar menos que el saldo y dejarlo en 0 solo se admite al liquidar", 422)
+
+
 def validar_adelanto(es_tarjeta: bool, saldo_actual: float, nuevo_saldo: float) -> None:
     if not es_tarjeta:
         raise ErrorDeDominio("Solo las tarjetas admiten adelantos")
@@ -94,6 +103,7 @@ def aplicar_pago(
     fecha: str, descripcion: str, notas: str, simbolo: str, liquidar: bool = False,
 ) -> PagoAplicado:
     validar_pago(deuda["saldo_actual"], nuevo_saldo, liquidar)
+    validar_coherencia_pago(deuda["saldo_actual"], nuevo_saldo, total_pagado, intereses, liquidar)
     desglose = desglose_pago(deuda["saldo_actual"], total_pagado, nuevo_saldo)
     intereses_pago = desglose["intereses"] if intereses is None else intereses
     return PagoAplicado(
@@ -167,6 +177,8 @@ def aplicar_retiro(
     inv: dict, tipo: str, monto: float, saldo_queda: Optional[float], fecha: str, notas: str, registrar_tx: bool
 ) -> CambioInversion:
     if tipo == "total":
+        if monto > inv["valor_actual"]:
+            raise ErrorDeDominio("El monto retirado no puede superar el valor actual", 422)
         prefijo, cambios, borrar = "retiro_total", {}, True
     else:
         nuevo = retiro_parcial(inv["valor_actual"], inv["monto_invertido"], monto, saldo_queda)

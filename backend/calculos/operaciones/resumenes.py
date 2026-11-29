@@ -1,6 +1,7 @@
 from ..base.formato import con_variacion, cop_corto, frase_flujo, porcentaje_texto, top_segmentos
 from ..base.numeros import porcentaje
 from .finanzas import intereses_pagados
+from .textos_filas import con_textos_activo, con_textos_inversion, con_textos_recurrente
 from .textos import categoria_sugerida, texto_activos, texto_posiciones, texto_vacio_activos, texto_vacio_inversiones, texto_vacio_recurrentes
 
 
@@ -29,6 +30,7 @@ def _texto_ganancia(ganancia: float, ganancia_pct: float, simbolo: str) -> str:
 
 
 def resumen_inversiones(filas: list[dict], simbolo: str = "$") -> dict:
+    filas = [con_textos_inversion(i, simbolo) for i in filas]
     invertido = sum(i["monto_invertido"] for i in filas)
     actual = sum(i["valor_actual"] for i in filas)
     ganancia = actual - invertido
@@ -51,7 +53,8 @@ def resumen_inversiones(filas: list[dict], simbolo: str = "$") -> dict:
     }
 
 
-def resumen_activos(filas: list[dict]) -> dict:
+def resumen_activos(filas: list[dict], simbolo: str = "$") -> dict:
+    filas = [con_textos_activo(a, simbolo) for a in filas]
     inicial = sum(a["valor_inicial"] for a in filas)
     actual = sum(a["valor_actual"] for a in filas)
     resumen = con_variacion({
@@ -78,7 +81,7 @@ def con_categoria_sugerida(rec: dict, categorias: dict) -> dict:
 
 def _ordenadas(filas: list[dict], incluir, categorias: dict) -> list[dict]:
     elegidas = sorted((r for r in filas if incluir(r)), key=lambda r: r["mensual"], reverse=True)
-    return [con_categoria_sugerida(r, categorias) for r in elegidas]
+    return [con_textos_recurrente(con_categoria_sugerida(r, categorias)) for r in elegidas]
 
 
 def resumen_recurrentes(filas: list[dict], categorias: dict, simbolo: str = "$") -> dict:

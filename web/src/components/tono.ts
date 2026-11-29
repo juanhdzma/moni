@@ -1,4 +1,6 @@
-export interface ClaseTono {
+import type { Tono } from '@/types'
+
+interface ClaseTono {
   texto: string
   fondo: string
   chip: string
@@ -20,6 +22,6 @@ const TONO_A_CLASE = {
   gasto: { texto: 'text-foreground', fondo: 'bg-foreground', chip: 'bg-muted text-foreground' },
   cartera: { texto: 'text-cartera', fondo: 'bg-cartera', chip: 'bg-cartera/15 text-cartera' },
   activos: { texto: 'text-activos-text', fondo: 'bg-activos', chip: 'bg-activos/15 text-activos-text' },
-} satisfies Record<string, ClaseTono>
+} satisfies Record<Tono, ClaseTono>
 
-export const claseDeTono = (tono: string): ClaseTono => (TONO_A_CLASE as Record<string, ClaseTono>)[tono] ?? neutro
+export const claseDeTono = (tono: Tono): ClaseTono => TONO_A_CLASE[tono]

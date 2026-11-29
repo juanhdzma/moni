@@ -52,6 +52,13 @@ def contar() -> int:
         return conn.execute("SELECT COUNT(*) FROM passkeys").fetchone()[0]
 
 
+def borrar(passkey_id: int) -> bool:
+    with conexion() as conn:
+        n = conn.execute("DELETE FROM passkeys WHERE id = ?", (passkey_id,)).rowcount
+        conn.commit()
+    return bool(n)
+
+
 def opciones_registro(ip: str) -> str:
     with conexion() as conn:
         opciones = generate_registration_options(

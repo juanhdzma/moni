@@ -11,4 +11,4 @@ export const cerrarSesion = () => apiFetch<{ ok: boolean }>('/api/auth/logout', 
 export const cargarSesiones = () => apiFetch<Sesion[]>('/api/auth/sesiones')
 export const revocarSesion = (id: number) => apiFetch<null>(`/api/auth/sesiones/${id}`, { method: 'DELETE' })
 export const cargarPasskeys = () => apiFetch<Passkey[]>('/api/auth/passkeys')
-export const borrarPasskey = (id: number) => apiFetch<null>(`/api/auth/passkeys/${id}`, { method: 'DELETE' })
+export const borrarPasskey = (id: number, clave: string) => apiFetch<null>(`/api/auth/passkeys/${id}`, { method: 'DELETE', body: { clave } })

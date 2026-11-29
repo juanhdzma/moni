@@ -14,7 +14,7 @@ interface CrudOp {
   (entity: CrudEntity, action: 'delete', payload: Identificada): Promise<void>
 }
 
-export type Llamada = (opciones: OpcionesMutacion) => Promise<unknown>
+type Llamada = (opciones: OpcionesMutacion) => Promise<unknown>
 
 interface Mutations {
   crudOp: CrudOp

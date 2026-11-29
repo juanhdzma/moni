@@ -3,6 +3,8 @@ from typing import Optional
 
 from ..base.formato import cop, porcentaje_texto
 from .finanzas import intereses_pagados
+from .textos_filas import confirmar_eliminar
+from ..catalogo.constantes import MODOS_PAGO
 
 SIMBOLO_POR_DEFECTO = "$"
 
@@ -25,12 +27,32 @@ def _intereses_texto(intereses: Optional[dict], simbolo: str) -> Optional[str]:
     return ("" if intereses["exacto"] else "~") + cop(intereses["valor"], simbolo)
 
 
+def _columnas(deuda: dict, intereses: Optional[str], ayuda: str, simbolo: str) -> list[dict]:
+    def columna(etiqueta, texto, ayuda=None, tono=None):
+        return {"etiqueta": etiqueta, "texto": texto, "ayuda": ayuda, "tono": tono}
+
+    return [
+        columna("Capital", cop(deuda["capital_pagado"], simbolo)),
+        *([columna("Intereses", intereses, ayuda, "deudas")] if intereses is not None else []),
+        columna("Total", cop(deuda["monto_inicial"], simbolo)),
+    ]
+
+
+def _titulos_pago(deuda: dict) -> dict:
+    return {m["value"]: f"{m['label']} · {deuda['nombre']}" for m in MODOS_PAGO}
+
+
 def frases_deuda(deuda: dict, simbolo: str = SIMBOLO_POR_DEFECTO) -> dict:
     cupo = deuda.get("cupo") or 0
     cuota = deuda["cuota_mensual"]
     meses = math.ceil(deuda["saldo_actual"] / cuota) if cuota > 0 else None
     pagados = intereses_pagados(deuda)
     intereses = _intereses_texto(pagados, simbolo)
+    ayuda = (
+        "Suma de los pagos registrados en Moni"
+        if pagados and pagados["exacto"]
+        else "Estimado por amortización — todavía no hay pagos registrados"
+    )
     return {
         "detalle": (
             f"Cupo {cop(cupo, simbolo)}" if cupo > 0 else "Sin cupo definido"
@@ -41,15 +63,15 @@ def frases_deuda(deuda: dict, simbolo: str = SIMBOLO_POR_DEFECTO) -> dict:
         "meses_restantes_texto": f"~{meses}m" if meses else None,
         "progreso_texto": f"{porcentaje_texto(deuda['progreso_pct'])}% pagado",
         "intereses_texto": intereses,
-        "intereses_ayuda": (
-            "Suma de los pagos registrados en Moni"
-            if pagados and pagados["exacto"]
-            else "Estimado por amortización — todavía no hay pagos registrados"
-        ),
+        "intereses_ayuda": ayuda,
         "disponible_texto": cop(deuda["disponible"], simbolo) if deuda["tiene_cupo"] else None,
         "intereses_saldada_texto": f"{intereses} en intereses" if intereses else None,
         "saldada_badge": "Saldado",
         "capital_pagado_texto": "capital total pagado",
+        "columnas": _columnas(deuda, intereses, ayuda, simbolo),
+        "titulos_pago": _titulos_pago(deuda),
+        "titulo_adelanto": f"Pedir adelanto · {deuda['nombre']}",
+        "confirmar_eliminar": confirmar_eliminar(deuda["nombre"]),
     }
 
 

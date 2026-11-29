@@ -1,5 +1,9 @@
 from concurrent.futures import ThreadPoolExecutor
 
+import pytest
+
+from backend.api import activos, deudas, inversiones, transacciones
+
 HILOS = 4
 PETICIONES = 24
 
@@ -68,3 +72,29 @@ def test_delete_simultaneo_de_la_misma_tx_devuelve_el_saldo_una_sola_vez(client,
     codigos = _en_paralelo(lambda _: client.delete(f"/api/tx/{tx_id}").status_code)
     assert sorted(codigos) == [204] + [404] * (PETICIONES - 1)
     assert _saldo(client, tarjeta["id"]) == 500
+
+
+@pytest.mark.parametrize(
+    "modulo, lectura, metodo, ruta, cuerpo",
+    [
+        (transacciones, "_leer_tarjeta", "post", "/api/tx", {"tipo": "gasto", "categoria": "A", "monto": 1, "tarjeta_id": "TARJETA"}),
+        (deudas, "get_row", "put", "/api/deuda/PRESTAMO", {"nombre": "X", "saldo_actual": 1}),
+        (inversiones, "get_row", "put", "/api/inv/1", {"nombre": "X", "tipo": "fija", "monto_invertido": 1}),
+        (activos, "get_row", "put", "/api/activo/1", {"nombre": "X", "valor_inicial": 1}),
+    ],
+)
+def test_las_escrituras_que_leen_primero_toman_el_lock_antes_de_leer(client, tarjeta, prestamo, monkeypatch, modulo, lectura, metodo, ruta, cuerpo):
+    client.post("/api/inv", json={"nombre": "I", "tipo": "fija", "monto_invertido": 1})
+    client.post("/api/activo", json={"nombre": "A", "valor_inicial": 1})
+    original = getattr(modulo, lectura)
+    en_transaccion = []
+
+    def espia(conn, *args):
+        en_transaccion.append(conn.in_transaction)
+        return original(conn, *args)
+
+    monkeypatch.setattr(modulo, lectura, espia)
+    if cuerpo.get("tarjeta_id") == "TARJETA":
+        cuerpo = {**cuerpo, "tarjeta_id": tarjeta["id"]}
+    r = getattr(client, metodo)(ruta.replace("PRESTAMO", str(prestamo["id"])), json=cuerpo)
+    assert r.status_code == 200 and en_transaccion[0] is True

@@ -92,6 +92,11 @@ def restar_meses(d: datetime.datetime, n: int) -> datetime.datetime:
     return datetime.datetime.combine(f, d.time())
 
 
+def fecha_dma(s: Optional[str]) -> str:
+    d = parse_fecha(s)
+    return d.strftime("%d/%m/%Y") if d else s or ""
+
+
 def mes_corto(m: int) -> str:
     return MESES_CORTOS[m - 1]
 

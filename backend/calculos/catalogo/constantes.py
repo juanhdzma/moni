@@ -37,7 +37,7 @@ ICONOS_METODO = {
 
 
 def icono_url(clave: str | None) -> str:
-    return ICONOS_METODO.get(clave or "Otra", ICONOS_METODO["Otra"])
+    return ICONOS_METODO.get(clave, ICONOS_METODO["Otra"])
 
 
 MODOS_PAGO = [
@@ -103,12 +103,16 @@ DESCRIPCION_LARGO_MAX = 120
 NOTAS_LARGO_MAX = 200
 DIA_PAGO_MAX = 31
 CLAVE_LARGO_MAX = 256
+MONTO_MAX = 1e12
+TASA_MAX = 1000.0
 LIMITES = {
     "nombre": NOMBRE_LARGO_MAX,
     "descripcion": DESCRIPCION_LARGO_MAX,
     "notas": NOTAS_LARGO_MAX,
     "dia_pago_max": DIA_PAGO_MAX,
     "clave": CLAVE_LARGO_MAX,
+    "monto_max": MONTO_MAX,
+    "tasa_max": TASA_MAX,
 }
 
 PALABRA_TRUNCATE = "BORRAR"

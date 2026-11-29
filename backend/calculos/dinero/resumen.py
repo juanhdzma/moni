@@ -2,9 +2,9 @@ import datetime
 
 from ..base.fechas import mes_de
 from ..base.numeros import porcentaje
-from .flujos import es_gasto_cartera, flujo_cartera, net_worth
+from ..base.cartera import balance_cartera, es_gasto_cartera, flujo_cartera
+from .flujos import net_worth
 from ..base.formato import con_variacion, cop, cop_corto, frase, plural, porcentaje_texto, signo_de, tono_de_valor
-from .gastos import PERIODOS_EVOLUCION_VISIBLES
 from .series import (
     clave_mes,
     etiquetas_meses,
@@ -17,7 +17,6 @@ from .series import (
     serie_mensual,
 )
 
-PERIODOS_EVOLUCION = PERIODOS_EVOLUCION_VISIBLES
 MESES_ESTE_MES = 6
 MESES_PROYECCION = 12
 MESES_VENTANA_PROYECCION = 12
@@ -38,23 +37,9 @@ def _del_mes(txs, hoy: datetime.date) -> list:
     return [t for t in txs if mes_de(t["fecha"]) == clave]
 
 
-def _ingresos_gastos(txs) -> tuple[float, float]:
-    ingresos = sum(t["monto"] for t in txs if t["tipo"] == "ingreso")
-    gastos = sum(t["monto"] for t in txs if es_gasto_cartera(t))
-    return ingresos, gastos
-
-
 def _balance_mes(txs, hoy: datetime.date) -> dict:
-    mes = _del_mes(txs, hoy)
-    ingresos, gastos = _ingresos_gastos(mes)
-    quedo = flujo_cartera(mes)
-    ahorro_pct = porcentaje(quedo, ingresos)
-    return {
-        "ingresos": ingresos,
-        "gastos": gastos,
-        "quedo": quedo,
-        "frase": frase_mes(ahorro_pct, ingresos),
-    }
+    balance = balance_cartera(_del_mes(txs, hoy))
+    return {**balance, "frase": frase_mes(porcentaje(balance["quedo"], balance["ingresos"]), balance["ingresos"])}
 
 
 def resumen_dashboard(estado, hoy: datetime.date) -> dict:

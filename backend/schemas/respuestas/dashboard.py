@@ -3,7 +3,7 @@ from typing import Annotated, Literal, Union
 from pydantic import BaseModel, Field
 
 from ..validadores import PeriodoEvolucion, PeriodoGastos, SerieEvolucion, TipoTx
-from .comun import Frase, TextoVacio
+from .comun import Frase, Signo, TextoVacio, Tono
 
 
 class ParteResumen(BaseModel):
@@ -11,20 +11,20 @@ class ParteResumen(BaseModel):
     nombre: str
     valor: float
     valor_firmado: float
-    valor_signo: str
+    valor_signo: Signo
     proporcion: float
     negativo: bool
     detalle: str
-    tono: str
+    tono: Tono
 
 
 class ResumenDashboard(BaseModel):
     patrimonio: float
-    patrimonio_tono: str
-    patrimonio_signo: str
+    patrimonio_tono: Tono
+    patrimonio_signo: Signo
     proy_delta: float
-    proy_delta_tono: str
-    proy_delta_signo: str
+    proy_delta_tono: Tono
+    proy_delta_signo: Signo
     texto_proyeccion: str
     total_barra: float
     partes: list[ParteResumen]
@@ -43,7 +43,7 @@ class Evolucion(BaseModel):
     desde: float
     cambio: float
     nombre_serie: str
-    tono: str
+    tono: Tono
     descripcion_grafico: str
     frase: Frase
 
@@ -76,12 +76,12 @@ class EsteMes(BaseModel):
     gastos: float
     gastos_firmado: float
     quedo: float
-    tono_ingresos: str
-    tono_gastos: str
-    tono_quedo: str
-    signo_ingresos: str
-    signo_gastos: str
-    signo_quedo: str
+    tono_ingresos: Tono
+    tono_gastos: Tono
+    tono_quedo: Tono
+    signo_ingresos: Signo
+    signo_gastos: Signo
+    signo_quedo: Signo
     titulo: str
     etiqueta_ingresos: str
     etiqueta_gastos: str
@@ -134,9 +134,9 @@ class Movimiento(BaseModel):
     descripcion: str
     monto: float
     monto_firmado: float
-    monto_signo: str
+    monto_signo: Signo
     editable: bool
-    tono: str
+    tono: Tono
     icono_metodo: str
     icono_url: str
 

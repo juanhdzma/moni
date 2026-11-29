@@ -5,6 +5,7 @@ import pytest
 from backend.calculos import operaciones as op
 from backend.calculos.base.errores import ErrorDeDominio
 from backend.calculos.operaciones.proximas import sin_ocultas
+from backend.calculos.operaciones.sugerencias_pago import sugerencia_pago
 
 from ..helpers_operaciones import D, deuda, inversion, recurrente
 
@@ -93,7 +94,7 @@ def test_armar_proximas_frase_con_y_sin_vencidas():
     r = op.armar_proximas(candidatas_mixtas(), HOY)
     assert r["frase"]["texto"] == "Tenés 1 pago vencido y $430.010 por pagar en 45 días."
     assert [p["tono"] for p in r["frase"]["partes"]] == [None, "negativo", None, "fuerte", None]
-    sin_vencidas = op.calcular_proximas_operaciones([deuda(1, cuota_mensual=70_000, proxima_cuota="2026-08-20")], [], [], HOY)
+    sin_vencidas = op.calcular_proximas_operaciones([deuda(1, saldo_actual=1_000_000, cuota_mensual=70_000, proxima_cuota="2026-08-20")], [], [], HOY)
     assert op.armar_proximas(sin_vencidas, HOY, "US$")["frase"]["texto"] == "US$70.000 por pagar en los próximos 45 días."
 
 
@@ -195,9 +196,23 @@ def test_en_ventana_incluye_hoy_y_el_ultimo_dia():
     assert op.proximas.en_ventana(cands, HOY, 0) == [cands[1]]
 
 
+@pytest.mark.parametrize("dia", [1, 28, 31])
+def test_todo_rendimiento_mensual_cae_dentro_de_la_ventana_desde_cualquier_dia(dia):
+    for n in range(366):
+        hoy = D(2027, 1, 1) + datetime.timedelta(days=n)
+        (operacion,) = op.calcular_proximas_operaciones([], [inversion(dia_pago=dia)], [], hoy)
+        assert 0 <= (operacion["fecha"] - hoy).days <= op.proximas.PROX_OP_ADELANTE_DIAS
+
+
 def test_total_por_pagar_solo_suma_salidas():
     ops = op.calcular_proximas_operaciones(
         [deuda(1, cuota_mensual=100, proxima_cuota="2026-08-20")], [],
         [recurrente(2, tipo="ingreso", monto=0.9, fecha_inicio="2026-08-21"), recurrente(3, monto=0, fecha_inicio="2026-08-22")], HOY,
     )
     assert op.armar_proximas(ops, HOY)["frase"]["texto"] == "$100 por pagar en los próximos 45 días."
+
+
+def test_la_ultima_cuota_muestra_el_saldo_igual_que_la_sugerencia_del_formulario():
+    ultima = deuda(saldo_actual=300, cuota_mensual=1_000, proxima_cuota="2026-08-20")
+    (operacion,) = op.calcular_proximas_operaciones([ultima], [], [], HOY)
+    assert operacion["monto"] == -300 == -sugerencia_pago(300, 1_000)["cuota"]["monto"]

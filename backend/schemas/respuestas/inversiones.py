@@ -2,7 +2,7 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from .comun import ProximoPago, Segmento, TextoVacio
+from .comun import ProximoPago, Segmento, Signo, TextoVacio, Tono
 
 
 class InvCruda(BaseModel):
@@ -17,12 +17,23 @@ class InvCruda(BaseModel):
     dia_pago: int | None
 
 
+class TextosFilaInversion(BaseModel):
+    invertido: str
+    desde: str | None
+    titulo_rendimiento: str
+    titulo_valor: str
+    titulo_aporte: str
+    titulo_retiro: str
+    confirmar_eliminar: str
+
+
 class Inversion(InvCruda):
+    textos: TextosFilaInversion
     capitaliza_default: bool
     accion_principal: Literal["rendimiento", "valor"]
     ganancia: float
-    ganancia_tono: str
-    ganancia_signo: str
+    ganancia_tono: Tono
+    ganancia_signo: Signo
     ganancia_pct: float
     monto_retiro_total: float
     texto_tasa: str | None
@@ -34,8 +45,8 @@ class Inversion(InvCruda):
 class ResumenInversiones(BaseModel):
     total_actual: float
     ganancia: float
-    ganancia_tono: str
-    ganancia_signo: str
+    ganancia_tono: Tono
+    ganancia_signo: Signo
     ganancia_pct: float
     mostrar_ganancia: bool
     texto_ganancia: str

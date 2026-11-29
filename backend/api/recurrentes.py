@@ -2,6 +2,7 @@ from fastapi import APIRouter, Response
 
 from ..calculos import operaciones
 from ..calculos.operaciones import movimientos
+from ..calculos.operaciones.textos_filas import con_textos_recurrente
 from ..calculos.base.fechas import hoy_bogota
 from ..core.afectadas import RECURRENTES, afectar
 from ..core.db import conexion
@@ -20,7 +21,7 @@ register_borrado(router, "rec", "recurrentes", (RECURRENTES,))
 def leer_rec(row_id: int):
     with conexion() as conn:
         rec = detalle(conn, "recurrentes", row_id, hoy_bogota())
-        return operaciones.con_categoria_sugerida(rec, categorias(conn))
+        return con_textos_recurrente(operaciones.con_categoria_sugerida(rec, categorias(conn)))
 
 
 @router.post("/api/rec", name="create_rec", response_model=RecCruda)

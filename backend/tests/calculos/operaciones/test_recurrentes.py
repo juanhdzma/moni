@@ -1,6 +1,9 @@
+import datetime
+
 import pytest
 
 from backend.calculos import operaciones as op
+from backend.calculos.base.fechas import sumar_meses
 
 from ..helpers_operaciones import D, fecha, recurrente
 
@@ -78,3 +81,24 @@ def test_proxima_trimestral_y_semestral_con_inicio_en_el_pasado():
     assert proxima("2026-01-15", "semestral", "2026-07-15") == D(2026, 7, 15)
     assert proxima("2026-01-15", "semestral", "2026-07-16") == D(2027, 1, 15)
     assert proxima("2025-12-01", "bimestral", "2026-08-01") == D(2026, 8, 1)
+
+
+@pytest.mark.parametrize("inicio,frec,hoy,esperado", [
+    ("2019-03-10", "mensual", "2026-08-15", D(2026, 9, 10)),
+    ("2019-03-20", "mensual", "2026-08-15", D(2026, 8, 20)),
+    ("2021-11-05", "trimestral", "2026-08-15", D(2026, 11, 5)),
+    ("2021-08-05", "trimestral", "2026-08-15", D(2026, 11, 5)),
+    ("2020-08-31", "semestral", "2026-09-01", D(2027, 2, 28)),
+    ("2015-12-01", "anual", "2026-12-02", D(2027, 12, 1)),
+])
+def test_inicio_de_varios_ciclos_atras(inicio, frec, hoy, esperado):
+    assert proxima(inicio, frec, hoy) == esperado
+
+
+def test_proxima_es_la_primera_ocurrencia_desde_hoy():
+    for frec, meses in [("mensual", 1), ("bimestral", 2), ("trimestral", 3), ("semestral", 6), ("anual", 12)]:
+        for inicio in [D(2020, 1, 31), D(2024, 2, 29), D(2025, 12, 15)]:
+            for n in range(0, 800, 7):
+                hoy = D(2026, 1, 1) + datetime.timedelta(days=n)
+                esperado = next(f for k in range(200) if (f := sumar_meses(inicio, k * meses, inicio.day)) >= hoy)
+                assert op.frecuencias.proxima_fecha_recurrente(inicio.isoformat(), frec, hoy) == esperado

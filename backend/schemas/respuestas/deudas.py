@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
-from ..deuda import ClaseDeuda, Franquicia
-from .comun import Nivel, Segmento, TextoVacio
+from ..deuda import ClaseDeuda, Franquicia, ModoPago
+from .comun import Nivel, Segmento, TextoVacio, Tono
 
 
 class DeudaCruda(BaseModel):
@@ -31,6 +31,13 @@ class PagoSugerido(BaseModel):
     liquidar: SugerenciaPago
 
 
+class ColumnaDeuda(BaseModel):
+    etiqueta: str
+    texto: str
+    ayuda: str | None
+    tono: Tono | None
+
+
 class FrasesDeuda(BaseModel):
     detalle: str
     meses_restantes_texto: str | None
@@ -41,17 +48,21 @@ class FrasesDeuda(BaseModel):
     intereses_saldada_texto: str | None
     saldada_badge: str
     capital_pagado_texto: str
+    columnas: list[ColumnaDeuda]
+    titulos_pago: dict[ModoPago, str]
+    titulo_adelanto: str
+    confirmar_eliminar: str
 
 
 class Deuda(DeudaCruda):
     progreso_pct: float
     capital_pagado: float
     nivel_progreso: Nivel
-    tono_progreso: str
+    tono_progreso: Tono
     tiene_cupo: bool
     disponible: float | None
     uso_pct: float
-    tono_uso: str
+    tono_uso: Tono
     icono_url: str
     pago: PagoSugerido
     modos_disponibles: list[str]

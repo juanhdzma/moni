@@ -4,8 +4,8 @@ from ..base.fechas import parse_fecha_hora, sumar_meses
 from ..base.formato import frase, pct_barra, porcentaje_texto, signo_de
 from ..operaciones.listados import atributos_visuales_tx, texto_vacio_movimientos
 from ..base.numeros import monto_firmado
+from .periodos import MESES_POR_PERIODO
 
-PERIODOS_GASTOS = ("1W", "1M", "3M", "6M", "1Y", "ALL")
 NOMBRE_PERIODO_GASTOS = {
     "1W": "la última semana",
     "1M": "el último mes",
@@ -14,22 +14,15 @@ NOMBRE_PERIODO_GASTOS = {
     "1Y": "el último año",
     "ALL": "todo el historial",
 }
-LABEL_PERIODO = {"1W": "1S", "1M": "1M", "3M": "3M", "6M": "6M", "1Y": "1A", "ALL": "Todo"}
-PERIODOS_EVOLUCION_VISIBLES = ("3M", "6M", "1Y", "ALL")
 MAX_DETALLE = 6
-
-
-def opciones_periodo(periodos) -> list[dict]:
-    return [{"value": p, "label": LABEL_PERIODO[p]} for p in periodos]
 
 
 def gastos_en_periodo(txs, periodo: str, hoy: datetime.date) -> list[dict]:
     gastos = [t for t in txs if t["tipo"] == "gasto"]
-    meses = {"1M": 1, "3M": 3, "6M": 6, "1Y": 12}
     if periodo == "1W":
         dia_desde = hoy - datetime.timedelta(days=7)
-    elif periodo in meses:
-        dia_desde = sumar_meses(hoy, -meses[periodo], hoy.day)
+    elif periodo in MESES_POR_PERIODO:
+        dia_desde = sumar_meses(hoy, -MESES_POR_PERIODO[periodo], hoy.day)
     else:
         return gastos
     desde = datetime.datetime.combine(dia_desde, datetime.time.min)
