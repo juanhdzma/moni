@@ -117,7 +117,7 @@ describe('Últimos movimientos', () => {
     expect(items[0]).toHaveTextContent('Pago pasivo')
     expect(items[0]?.querySelector('.recent-amount')).toHaveTextContent('−$100.000')
     expect(items[0]?.querySelector('.recent-amount > span')).toHaveClass('text-muted-foreground')
-    expect(items[1]?.querySelector('.recent-amount > span')).toHaveClass('text-foreground')
+    expect(items[1]?.querySelector('.recent-amount > span')).toHaveClass('text-pasivos')
     expect(items[2]?.querySelector('.recent-amount > span')).toHaveClass('text-inversiones-text')
     expect(items[2]?.querySelector('.recent-amount')).toHaveTextContent('+$1.000.000')
   })

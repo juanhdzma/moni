@@ -19,7 +19,7 @@ const TONO_A_CLASE = {
   alerta: { texto: 'text-alerta-text', fondo: 'bg-alerta', chip: 'bg-alerta/15 text-alerta-text' },
   neutro,
   transfer: neutro,
-  gasto: { texto: 'text-foreground', fondo: 'bg-foreground', chip: 'bg-muted text-foreground' },
+  gasto: negativo,
   cartera: { ...positivo, fondo: 'bg-cartera' },
   activos: { ...positivo, fondo: 'bg-activos' },
 } satisfies Record<Tono, ClaseTono>

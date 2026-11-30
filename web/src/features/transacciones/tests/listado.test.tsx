@@ -160,7 +160,7 @@ describe('fila y columnas desde el backend', () => {
     expect(screen.getByRole('button', { name: 'Editar Mercado' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Editar Pago pasivo' })).toBeNull()
     const montos = [...document.querySelectorAll('td[data-label="Monto"] span')]
-    expect(montos.map((m) => m.className)).toEqual(['text-inversiones-text', 'text-foreground', 'text-muted-foreground'])
+    expect(montos.map((m) => m.className)).toEqual(['text-inversiones-text', 'text-pasivos', 'text-muted-foreground'])
     const iconos = [...document.querySelectorAll('td[data-label="Método de pago"] img')].map((i) => i.getAttribute('src'))
     expect(iconos).toEqual(['/assets/icons/efectivo.svg', '/assets/franquicias/visa.svg', '/assets/icons/efectivo.svg'])
   })

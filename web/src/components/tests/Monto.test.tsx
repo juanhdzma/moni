@@ -17,7 +17,7 @@ describe('tono', () => {
 
   it('el tono del backend manda sobre el signo', () => {
     renderWithProviders(<Monto valor={-5000} tono="gasto" signo="−" />)
-    expect(screen.getByText('−$5.000')).toHaveClass('text-foreground')
+    expect(screen.getByText('−$5.000')).toHaveClass('text-pasivos')
   })
 
   it.each([
@@ -31,7 +31,7 @@ describe('tono', () => {
     ['negativo', 'text-pasivos'],
     ['alerta', 'text-alerta-text'],
     ['transfer', 'text-muted-foreground'],
-    ['gasto', 'text-foreground'],
+    ['gasto', 'text-pasivos'],
   ] as const)('tono %s pinta %s', (tono, clase) => {
     renderWithProviders(<Monto valor={10} tono={tono} signo="+" />)
     expect(screen.getByText('+$10')).toHaveClass(clase)
