@@ -6,7 +6,7 @@
     @apply flex;
   }
   .modal {
-    @apply max-h-[88vh] w-full overflow-y-auto rounded-t-2xl border bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-card-foreground shadow-2xl sm:max-w-[30rem] sm:rounded-xl sm:p-6;
+    @apply max-h-[88dvh] w-full overflow-y-auto rounded-t-2xl border bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-card-foreground shadow-2xl sm:max-w-[30rem] sm:rounded-xl sm:p-6;
     animation: moni-sheet-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .modal-header {
@@ -69,7 +69,7 @@
     @apply flex items-center rounded-md border bg-background px-3 text-foreground outline-none transition-[border-color,box-shadow] placeholder:text-muted-foreground;
   }
   .form-input {
-    @apply h-10 w-full text-body;
+    @apply h-10 w-full text-base sm:text-body;
   }
   .select-styled {
     @apply h-9 w-auto gap-2 text-sm;
@@ -252,7 +252,7 @@
     @apply mt-2 flex items-center justify-center gap-1.5;
   }
   .cdp-time-input {
-    @apply h-11 w-12 rounded-md border bg-muted p-1 text-center text-sm sm:h-auto sm:w-10;
+    @apply h-11 w-12 rounded-md border bg-muted p-1 text-center text-base sm:text-sm sm:h-auto sm:w-10;
   }
   .cdp-time-sep {
     @apply font-bold text-muted-foreground;

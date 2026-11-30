@@ -55,7 +55,7 @@ export function Intro({ active }: TabProps) {
             <h2 className="text-xl font-semibold">{data.titulo}</h2>
             <p className="text-sm text-muted-foreground">{data.texto}</p>
           </div>
-          <ol className="flex gap-1.5">
+          <ol className="grid grid-cols-3 gap-1.5 sm:flex">
             {data.pasos.map((p, i) => (
               <li key={p.id} className="min-w-0 flex-1">
                 <button
