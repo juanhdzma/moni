@@ -1,18 +1,16 @@
 from ..base.cartera import es_gasto_cartera, flujo_cartera, saldo_cartera
-from ..catalogo.constantes import CATEGORIAS_SISTEMA
+from ..catalogo.constantes import CATEGORIAS_INTERNAS, CATEGORIAS_SISTEMA
 from ..operaciones.derivados import es_vigente
 
 _INGRESO = CATEGORIAS_SISTEMA["ingreso"]
 _GASTO = CATEGORIAS_SISTEMA["gasto"]
-CATEGORIAS_NEUTRAS_PATRIMONIO = {
-    nombre for grupo in CATEGORIAS_SISTEMA.values() for nombre in grupo.values()
-} - {_INGRESO["intereses"]}
 
 
 def flujo_patrimonio(txs) -> float:
     total = 0
     for t in txs:
-        if t["categoria"] in CATEGORIAS_NEUTRAS_PATRIMONIO:
+        total -= t.get("costo") or 0
+        if t["categoria"] in CATEGORIAS_INTERNAS:
             continue
         if t["tipo"] == "ingreso":
             total += t["monto"]
@@ -26,7 +24,7 @@ def flujo_inversiones(txs) -> float:
     for t in txs:
         if t["categoria"] == _GASTO["inversion"]:
             total += t["monto"]
-        elif t["categoria"] == _INGRESO["dividendos"]:
+        elif t["categoria"] == _INGRESO["retiro_inversion"]:
             total -= t["monto"]
     return total
 

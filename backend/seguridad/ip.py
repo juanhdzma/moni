@@ -1,13 +1,12 @@
 import functools
 import ipaddress
 import logging
-import os
 
 from fastapi import Request
 
-logger = logging.getLogger("moni.auth")
+from ..core import config
 
-DEFAULT_PROXIES = "127.0.0.0/8,::1/128"
+logger = logging.getLogger("moni.auth")
 
 
 @functools.lru_cache(maxsize=8)
@@ -16,9 +15,8 @@ def _redes(csv: str):
 
 
 def _proxies_confiables():
-    csv = os.environ.get("MONI_TRUSTED_PROXIES")
     try:
-        return _redes(DEFAULT_PROXIES if csv is None else csv)
+        return _redes(config.env("MONI_TRUSTED_PROXIES"))
     except ValueError:
         logger.error("MONI_TRUSTED_PROXIES invalido, no se confia en ningun proxy")
         return ()
@@ -63,7 +61,7 @@ _xff_avisado = False
 
 def _avisar_xff_de_peer_no_confiable(request: Request) -> None:
     global _xff_avisado
-    if _xff_avisado or "MONI_TRUSTED_PROXIES" in os.environ or not request.headers.getlist("x-forwarded-for"):
+    if _xff_avisado or config.definida("MONI_TRUSTED_PROXIES") or not request.headers.getlist("x-forwarded-for"):
         return
     _xff_avisado = True
     logger.warning(
@@ -80,11 +78,14 @@ def client_ip(request: Request) -> str:
         _avisar_xff_de_peer_no_confiable(request)
     if peer and _es_confiable(peer, redes):
         xff = ",".join(request.headers.getlist("x-forwarded-for"))
-        partes = [p.strip() for p in xff.split(",") if _es_ip(p.strip())]
+        partes = [p.strip() for p in xff.split(",")]
         for p in reversed(partes):
+            # lo que está a la izquierda de una entrada ilegible lo pudo escribir el cliente
+            if not _es_ip(p):
+                break
             if not _es_confiable(p, redes):
                 return normalizar_ip(p)
-        if partes:
+        else:
             return normalizar_ip(partes[0])
     return normalizar_ip(peer) if peer else "desconocida"
 

@@ -1,7 +1,7 @@
 from typing import Literal
 
 from ..calculos.operaciones.frecuencias import FRECUENCIAS
-from .validadores import Entrada, MontoPesos, Nombre, Notas, TipoRec, fecha_opcional
+from .validadores import Entrada, FechaOpcional, MontoPesos, Nombre, Notas, TipoRec
 
 Frecuencia = Literal[tuple(FRECUENCIAS)]
 
@@ -12,7 +12,5 @@ class RecIn(Entrada):
     monto: MontoPesos
     frecuencia: Frecuencia
     activo: bool = True
-    fecha_inicio: str = ""
+    fecha_inicio: FechaOpcional = ""
     notas: Notas = ""
-
-    _v_fecha = fecha_opcional("fecha_inicio")

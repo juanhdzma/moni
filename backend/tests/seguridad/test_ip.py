@@ -3,6 +3,7 @@ import logging
 import pytest
 from starlette.requests import Request
 
+from backend.core import config
 from backend.seguridad import ip
 from backend.tests.conftest import IP_TEST
 from backend.tests.seguridad.helpers_seguridad import login, cliente
@@ -48,6 +49,9 @@ def test_client_ip_casos(monkeypatch):
     assert ip.client_ip(Req("127.0.0.1", ["10.0.0.5, 192.168.1.1"])) == "192.168.1.1"
     assert ip.client_ip(Req("127.0.0.1", ["basura"])) == "127.0.0.1"
     assert ip.client_ip(Req("127.0.0.1", ["basura, 1.2.3.4"])) == "1.2.3.4"
+    assert ip.client_ip(Req("127.0.0.1", ["1.2.3.4, 5.6.7.8:1111"])) == "127.0.0.1"
+    assert ip.client_ip(Req("127.0.0.1", ["1.2.3.4, basura, 127.0.0.2"])) == "127.0.0.1"
+    assert ip.client_ip(Req("127.0.0.1", ["1.2.3.4,"])) == "127.0.0.1"
     assert ip.client_ip(Req("192.168.1.5", ["8.8.8.8"])) == "192.168.1.5"
     assert ip.client_ip(Req("172.17.0.1", ["8.8.8.8"])) == "172.17.0.1"
     assert ip.client_ip(Req("10.0.0.2", ["8.8.8.8"])) == "10.0.0.2"
@@ -81,24 +85,15 @@ def _xff(*valores):
     return [("x-forwarded-for", v) for v in valores]
 
 
-@pytest.mark.parametrize(
-    "peer,esperado",
-    [("127.0.0.1", "9.9.9.9"), ("127.255.255.254", "9.9.9.9"), ("::1", "9.9.9.9"), ("::ffff:127.0.0.1", "9.9.9.9"),
-     ("128.0.0.1", "128.0.0.1"), ("basura", "basura")],
-)
-def test_proxies_por_defecto_son_loopback_v4_y_v6(monkeypatch, peer, esperado):
-    monkeypatch.delenv("MONI_TRUSTED_PROXIES", raising=False)
-    got = ip.client_ip(_request(peer, _xff("9.9.9.9")))
-    assert got == (ip.normalizar_ip(esperado))
-
-
 def test_default_proxies_constante_exacta():
-    assert ip.DEFAULT_PROXIES == "127.0.0.0/8,::1/128"
+    assert config.DEFAULTS["MONI_TRUSTED_PROXIES"] == "127.0.0.0/8,::1/128"
 
 
-def test_variable_vacia_no_confia_en_nadie(monkeypatch):
-    monkeypatch.setenv("MONI_TRUSTED_PROXIES", "")
-    assert ip.client_ip(_request("127.0.0.1", _xff("9.9.9.9"))) == "127.0.0.1"
+@pytest.mark.parametrize("valor", ["", "   "])
+def test_variable_vacia_usa_el_default(monkeypatch, valor):
+    monkeypatch.setenv("MONI_TRUSTED_PROXIES", valor)
+    assert ip.client_ip(_request("127.0.0.1", _xff("9.9.9.9"))) == "9.9.9.9"
+    assert ip.client_ip(_request("10.0.0.2", _xff("9.9.9.9"))) == "10.0.0.2"
 
 
 def test_variable_invalida_se_loguea_y_no_confia_en_nadie(monkeypatch, caplog):

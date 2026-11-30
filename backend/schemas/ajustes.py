@@ -1,5 +1,3 @@
-from pydantic import ConfigDict
-
 from .validadores import Entrada, TipoTx, clave_opcional
 
 
@@ -8,12 +6,7 @@ class CategoriaIn(Entrada):
     nombre: str
 
 
-class OpOculta(Entrada):
+class OpOcultaIn(Entrada):
     clave: str
 
     _v_clave = clave_opcional("clave")
-
-
-class OpOcultaBackup(OpOculta):
-    model_config = ConfigDict(extra="ignore")
-    creada_en: str = ""

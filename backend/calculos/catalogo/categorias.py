@@ -1,4 +1,4 @@
-from .constantes import CATEGORIA_LARGO_MAX, CATEGORIAS_SISTEMA
+from .constantes import CATEGORIA_LARGO_MAX, CATEGORIAS_INTERNAS, CATEGORIAS_SISTEMA
 from ..base.errores import ErrorDeDominio
 
 TIPOS = tuple(CATEGORIAS_SISTEMA)
@@ -27,6 +27,16 @@ def categorias_con_custom(custom_rows):
         if tipo in cats and not any(c["nombre"] == nombre for c in cats[tipo]):
             cats[tipo].append({"nombre": nombre, "sistema": False})
     return cats
+
+
+def categorias_manuales(categorias, tipo) -> list[str]:
+    elegibles = [c for c in categorias[tipo] if c["nombre"] not in CATEGORIAS_INTERNAS]
+    return [c["nombre"] for c in sorted(elegibles, key=lambda c: c["sistema"])]
+
+
+def validar_borrado(tipo, nombre):
+    if es_categoria_sistema(tipo, nombre):
+        raise ErrorDeDominio("Las categorías de sistema no se pueden borrar", 409)
 
 
 def validar_categoria(tipo, nombre, existentes):

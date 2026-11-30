@@ -1,5 +1,4 @@
 import hashlib
-import os
 import sqlite3
 
 from webauthn import (
@@ -20,6 +19,7 @@ from webauthn.helpers.structs import (
 )
 
 from .. import tiempo
+from ...core import config
 from ...core.db import conexion
 from .challenges import guardar_challenge
 
@@ -29,11 +29,11 @@ USER_ID = hashlib.sha256(b"moni-owner").digest()
 
 
 def rp_id() -> str:
-    return os.environ.get("MONI_RP_ID", "moni.nufi.com.co").strip()
+    return config.env("MONI_RP_ID")
 
 
 def origen() -> str:
-    return os.environ.get("MONI_ORIGIN", "https://moni.nufi.com.co").strip()
+    return config.env("MONI_ORIGIN")
 
 
 def _descriptores(conn: sqlite3.Connection) -> list[PublicKeyCredentialDescriptor]:
@@ -47,9 +47,13 @@ def _descriptores(conn: sqlite3.Connection) -> list[PublicKeyCredentialDescripto
     ]
 
 
+def _contar_en(conn: sqlite3.Connection) -> int:
+    return conn.execute("SELECT COUNT(*) FROM passkeys").fetchone()[0]
+
+
 def contar() -> int:
     with conexion() as conn:
-        return conn.execute("SELECT COUNT(*) FROM passkeys").fetchone()[0]
+        return _contar_en(conn)
 
 
 def borrar(passkey_id: int) -> bool:
@@ -103,7 +107,7 @@ def registrar(credencial: dict, challenge: bytes, nombre: str) -> int | None:
     transportes = credencial.get("response", {}).get("transports") or []
     transportes = ",".join(t for t in transportes if isinstance(t, str) and t in TRANSPORTES)
     with conexion() as conn:
-        if conn.execute("SELECT COUNT(*) FROM passkeys").fetchone()[0] >= MAX_PASSKEYS:
+        if _contar_en(conn) >= MAX_PASSKEYS:
             return None
         cur = conn.execute(
             "INSERT INTO passkeys (credential_id, public_key, sign_count, transportes, nombre, creada) VALUES (?, ?, ?, ?, ?, ?)",

@@ -26,10 +26,10 @@ def test_valores_exactos_de_los_headers_de_seguridad(anon_client):
 
 
 def test_headers_tambien_en_respuestas_de_error_y_en_el_frontend(anon_client):
-    for r in (anon_client.get("/api/backup"), anon_client.get("/ruta-que-no-existe"), anon_client.get("/")):
+    for r in (anon_client.get("/api/bootstrap"), anon_client.get("/ruta-que-no-existe"), anon_client.get("/")):
         assert r.headers["content-security-policy"] == CSP
         assert r.headers["permissions-policy"] == PERMISSIONS
-    assert anon_client.get("/api/backup").headers["cache-control"] == "no-store"
+    assert anon_client.get("/api/bootstrap").headers["cache-control"] == "no-store"
     assert anon_client.get("/").headers.get("cache-control") != "no-store"
 
 

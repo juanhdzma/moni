@@ -1,8 +1,9 @@
 import base64
 import hashlib
 import hmac
-import os
 import secrets
+
+from ..core import config
 
 MIN_CLAVE = 12
 SCRYPT_N = 2**15
@@ -35,8 +36,12 @@ def _parse_hash(valor: str):
         return None
 
 
+def hash_actual() -> str:
+    return config.env("MONI_PASSWORD_HASH").strip("'\"")
+
+
 def _hash_configurado():
-    return _parse_hash(os.environ.get("MONI_PASSWORD_HASH", "").strip().strip("'\""))
+    return _parse_hash(hash_actual())
 
 
 def configurado() -> bool:

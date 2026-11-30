@@ -97,8 +97,10 @@ DEFAULTS_FORMULARIOS = {
 NOMBRE_LARGO_MAX = 40
 DESCRIPCION_LARGO_MAX = 120
 NOTAS_LARGO_MAX = 200
+CATEGORIA_LARGO_MAX = 25
 DIA_PAGO_MAX = 31
 CLAVE_LARGO_MAX = 256
+ID_MAX = 2**53
 MONTO_MAX = 1e12
 TASA_MAX = 1000.0
 LIMITES = {
@@ -107,8 +109,7 @@ LIMITES = {
     "notas": NOTAS_LARGO_MAX,
     "dia_pago_max": DIA_PAGO_MAX,
     "clave": CLAVE_LARGO_MAX,
-    "monto_max": MONTO_MAX,
-    "tasa_max": TASA_MAX,
+    "categoria": CATEGORIA_LARGO_MAX,
 }
 
 PALABRA_TRUNCATE = "BORRAR"
@@ -120,7 +121,15 @@ def frase_aviso_diario(hora: str) -> str:
 
 
 def clase_pasivo_de(es_tarjeta) -> str:
-    return "tarjeta" if es_tarjeta else "prestamo"
+    return next(o["value"] for o in CLASES_PASIVO if o["es_tarjeta"] == bool(es_tarjeta))
+
+
+def es_clase_tarjeta(clase: str) -> bool:
+    return next(o["es_tarjeta"] for o in CLASES_PASIVO if o["value"] == clase)
+
+
+def con_clase(pasivo: dict) -> dict:
+    return {**pasivo, "es_tarjeta": bool(pasivo.get("es_tarjeta")), "clase_pasivo": clase_pasivo_de(pasivo.get("es_tarjeta"))}
 
 
 def valores(opciones: list[dict]) -> tuple:
@@ -130,8 +139,6 @@ def valores(opciones: list[dict]) -> tuple:
 TIPOS_TX_EDITABLES = valores([o for o in TIPOS_TX if o["editable"]])
 
 
-CATEGORIA_LARGO_MAX = 25
-
 CATEGORIAS_SISTEMA = {
     "ingreso": {
         "credito_recibido": "Crédito recibido",
@@ -140,6 +147,7 @@ CATEGORIAS_SISTEMA = {
         "dividendos": "Dividendos",
         "venta_activos": "Venta activos",
         "cobro_prestamo": "Cobro préstamo",
+        "retiro_inversion": "Retiro inversión",
     },
     "gasto": {
         "inversion": "Inversión",
@@ -150,6 +158,20 @@ CATEGORIAS_SISTEMA = {
         "pago_pasivo": "Pago pasivo",
     },
 }
+
+
+# las genera la app: neutras para el patrimonio y fuera del formulario manual
+CATEGORIAS_INTERNAS = frozenset(
+    nombre
+    for grupo in CATEGORIAS_SISTEMA.values()
+    for clave, nombre in grupo.items()
+    if clave not in ("intereses", "dividendos")
+)
+CATEGORIAS_INICIALES = {"gasto": ("Mercado", "Transporte", "Otros"), "ingreso": ("Salario", "Otros")}
+
+
+SALDO_PRESTAMO_NEGATIVO = "El saldo de un préstamo no puede ser negativo"
+SALDO_SOBRE_PRESTADO = "El saldo no puede superar lo prestado"
 
 
 def tiene_saldo(pasivo):

@@ -1,11 +1,11 @@
-from .helpers_api import PASIVO_DERIVADOS, HOY, INV_DERIVADOS, REC_DERIVADOS, TX_DERIVADOS, sembrar
+from .helpers_api import PASIVO_DERIVADOS, HOY, INV_DERIVADOS, REC_DERIVADOS, TX_DERIVADOS, guardadas, sembrar
 
 
 def _crear_uno_de_cada(client):
     sembrar(client)
     ids = {}
     for ruta, nombre in (("tx", "transacciones"), ("pasivo", "pasivos"), ("inv", "inversiones"), ("rec", "recurrentes")):
-        ids[ruta] = [r["id"] for r in client.get("/api/backup").json()[nombre]]
+        ids[ruta] = [r["id"] for r in guardadas(nombre)]
     return ids
 
 
@@ -20,7 +20,7 @@ def test_detalle_devuelve_la_fila_con_derivados(client):
 
 
 def test_detalle_no_pisa_rutas_fijas(client):
-    assert "texto_posiciones" in client.get("/api/inv/resumen").json()
+    assert "fijas" in client.get("/api/inv/resumen").json()
     assert "neto_mensual" in client.get("/api/rec/resumen").json()
     assert {"categorias", "inicial"} <= set(client.get("/api/tx/opciones").json())
 

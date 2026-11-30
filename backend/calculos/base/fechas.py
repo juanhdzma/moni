@@ -1,11 +1,8 @@
 import calendar
 import datetime
-import math
 import re
 from typing import Optional
 from zoneinfo import ZoneInfo
-
-from ..catalogo.constantes import DIAS_DESACTUALIZADO
 
 TZ = ZoneInfo("America/Bogota")
 
@@ -18,7 +15,6 @@ MESES = (
 _ISO_HORA = re.compile(r"^\d{4}-\d{2}-\d{2}[T ]")
 _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _HORA = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
-_LEGACY = re.compile(r"^(\d{1,2})[/-](\d{1,2})[/-](\d{4})(?:[\s,]+(\d{1,2}:\d{2}))?")
 
 
 def ahora_bogota() -> datetime.datetime:
@@ -33,8 +29,8 @@ def ahora_bogota_iso() -> str:
     return ahora_bogota().strftime("%Y-%m-%dT%H:%M")
 
 
-def fecha_o_ahora(fecha: Optional[str]) -> str:
-    return fecha or ahora_bogota_iso()
+def fecha_o_hoy(fecha: Optional[str]) -> str:
+    return fecha or hoy_bogota().isoformat()
 
 
 def normalizar_fecha(s: Optional[str]) -> str:
@@ -43,12 +39,6 @@ def normalizar_fecha(s: Optional[str]) -> str:
     s = str(s).strip()
     if _ISO_HORA.match(s):
         return s[:10] + "T" + s[11:16]
-    if _ISO.match(s):
-        return s
-    m = _LEGACY.match(s)
-    if m:
-        iso = f"{m.group(3)}-{m.group(2).zfill(2)}-{m.group(1).zfill(2)}"
-        return f"{iso}T{m.group(4).zfill(5)}" if m.group(4) else iso
     return s
 
 
@@ -111,15 +101,4 @@ def texto_dias(dias: int) -> str:
 
 
 def texto_dias_corto(dias: int) -> str:
-    return "hoy" if dias == 0 else f"en {dias}d"
-
-
-def redondear_js(x: float) -> int:
-    return math.floor(x + 0.5)
-
-
-def es_desactualizado(fecha: Optional[str], hoy: datetime.date, dias: int = DIAS_DESACTUALIZADO) -> bool:
-    d = parse_fecha(fecha) if fecha else None
-    if d is None:
-        return False
-    return (hoy - d).days >= dias
+    return "en 1d" if dias == 1 else texto_dias(dias)

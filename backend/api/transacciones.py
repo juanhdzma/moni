@@ -1,123 +1,96 @@
-import logging
-from typing import Literal, Optional
-from fastapi import APIRouter, Response
+from typing import Annotated, Literal, Optional
+from fastapi import APIRouter, Query, Response
 
-from ..calculos.catalogo.constantes import SIMBOLO
-from ..calculos.operaciones import listados
-from ..calculos.base.fechas import ahora_bogota_iso, fecha_o_ahora, hoy_bogota
-from ..calculos.operaciones import tarjetas
-from ..core.afectadas import PASIVOS, OPS_OCULTAS, TRANSACCIONES, afectar
+from ..calculos.catalogo.constantes import ID_MAX
+from ..calculos import operaciones
+from ..calculos.operaciones import listados, movimientos
+from ..calculos.base.fechas import ahora_bogota_iso, fecha_o_hoy, hoy_bogota
+from ..core.afectadas import PASIVOS, TRANSACCIONES, afectar, con_op_oculta
 from ..core.db import conexion
 from ..core import estado as store
 from ..core.estado import coleccion
 from ..core.ops_ocultas import ocultar_op
-from ..core.sql import buscar_row, delete_row, get_row, guardar_y_leer, insert_row, iniciar_escritura, sumar_al_saldo, update_row
-from ..core.sql import TX_COLS
+from ..core.sql import (
+    TX_COLS, actualizar_columnas, buscar_row, delete_row, get_row, guardar_y_leer, iniciar_escritura, iniciar_lectura,
+    insert_row, update_row,
+)
+from ..core.tarjetas import aplicar_efecto_en_tarjeta, deshacer_efecto_en_tarjeta, exigir_tarjeta
 from ..schemas.respuestas.transacciones import ListadoTx, OpcionesTx, Tx, TxCruda
-from ..schemas.transaccion import TxIn
-from ..schemas.validadores import ColumnaTx, TipoTx
+from ..schemas.transaccion import TxCrear, TxIn
+from ..schemas.validadores import ColumnaTx, DireccionOrden, Id, TipoTx
 from .lecturas import register_lectura
 
-logger = logging.getLogger("moni")
 router = APIRouter()
 register_lectura(router, "tx", "transacciones", Tx)
 
 
-def ajustar_saldo_tarjeta(conn, tarjeta_id, delta):
-    if tarjeta_id is None or delta == 0:
-        return
-    iniciar_escritura(conn)
-    tarjeta = buscar_row(conn, "pasivos", tarjeta_id)
-    if tarjeta is None:
-        logger.warning("tx apunta a tarjeta %s inexistente; se ignora el ajuste de saldo", tarjeta_id)
-        return
-    nuevo_saldo = tarjetas.saldo_tras_delta(tarjeta, delta)
-    sumar_al_saldo(conn, tarjeta_id, delta)
-    logger.info(
-        "tarjeta %s: saldo_actual %.2f -> %.2f (delta %.2f)",
-        tarjeta_id, tarjeta["saldo_actual"], nuevo_saldo, delta,
-    )
-
-
-def _exigir_tarjeta(conn, tarjeta_id):
-    if tarjeta_id is not None:
-        tarjetas.validar_tarjeta(buscar_row(conn, "pasivos", tarjeta_id))
-
-
-def _deshacer_efecto_en_tarjeta(conn, tx):
-    ajustar_saldo_tarjeta(conn, tx["tarjeta_id"], tarjetas.delta_saldo_tarjeta(tx, deshacer=True))
-
-
-def _aplicar_efecto_en_tarjeta(conn, tx):
-    ajustar_saldo_tarjeta(conn, tx["tarjeta_id"], tarjetas.delta_saldo_tarjeta(tx))
-
-
 def afectar_tx(response: Response, tarjetas: tuple, op_clave: Optional[str] = None) -> None:
-    entidades = [TRANSACCIONES]
-    if any(t is not None for t in tarjetas):
-        entidades.append(PASIVOS)
-    if op_clave:
-        entidades.append(OPS_OCULTAS)
-    afectar(response, *entidades)
+    entidades = (TRANSACCIONES, PASIVOS) if any(t is not None for t in tarjetas) else (TRANSACCIONES,)
+    afectar(response, *con_op_oculta(entidades, op_clave))
 
 
 @router.post("/api/tx", name="create_tx", response_model=TxCruda)
-def create_tx(body: TxIn, response: Response):
+def create_tx(body: TxCrear, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
-        data = {**body.model_dump(), "fecha": fecha_o_ahora(body.fecha)}
-        _exigir_tarjeta(conn, data["tarjeta_id"])
+        data = {**body.model_dump(), "fecha": fecha_o_hoy(body.fecha)}
+        exigir_tarjeta(conn, data["tarjeta_id"])
         new_id = insert_row(conn, "transacciones", TX_COLS, data)
-        _aplicar_efecto_en_tarjeta(conn, data)
+        aplicar_efecto_en_tarjeta(conn, data)
         ocultar_op(conn, data["op_clave"], ahora_bogota_iso())
         afectar_tx(response, (data["tarjeta_id"],), data["op_clave"])
         return guardar_y_leer(conn, "transacciones", new_id)
 
 
 @router.put("/api/tx/{row_id:int}", name="update_tx", response_model=TxCruda)
-def update_tx(row_id: int, body: TxIn, response: Response):
+def update_tx(row_id: Id, body: TxIn, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
         anterior = get_row(conn, "transacciones", row_id)
-        data = {**body.model_dump(), "fecha": fecha_o_ahora(body.fecha)}
-        _exigir_tarjeta(conn, data["tarjeta_id"])
-        _deshacer_efecto_en_tarjeta(conn, anterior)
+        data = operaciones.completar_tx(body.model_dump(), anterior, body.model_fields_set)
+        exigir_tarjeta(conn, data["tarjeta_id"], ya_ligada=anterior["tarjeta_id"])
+        deshacer_efecto_en_tarjeta(conn, anterior)
         update_row(conn, "transacciones", TX_COLS, row_id, data)
-        _aplicar_efecto_en_tarjeta(conn, data)
+        actualizar_columnas(conn, "transacciones", row_id, {"costo": movimientos.costo_tras_editar(anterior, data)})
+        aplicar_efecto_en_tarjeta(conn, data)
         afectar_tx(response, (anterior["tarjeta_id"], data["tarjeta_id"]))
         return guardar_y_leer(conn, "transacciones", row_id)
 
 
 @router.delete("/api/tx/{row_id:int}", status_code=204, name="delete_tx")
-def delete_tx(row_id: int, response: Response):
+def delete_tx(row_id: Id, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
         anterior = get_row(conn, "transacciones", row_id)
-        _deshacer_efecto_en_tarjeta(conn, anterior)
+        deshacer_efecto_en_tarjeta(conn, anterior)
         delete_row(conn, "transacciones", row_id)
         conn.commit()
         afectar_tx(response, (anterior["tarjeta_id"],))
 
 
 @router.get("/api/tx/opciones", response_model=OpcionesTx)
-def opciones_tx(tx_id: Optional[int] = None):
+def opciones_tx(tx_id: Optional[Id] = None):
     with conexion() as conn:
+        iniciar_lectura(conn)
         tx = get_row(conn, "transacciones", tx_id) if tx_id is not None else None
+        ligada = buscar_row(conn, "pasivos", tx["tarjeta_id"]) if tx and tx["tarjeta_id"] else None
+        hoy = hoy_bogota()
         return listados.opciones_tx(
-            store.categorias(conn), coleccion(conn, "pasivos", hoy_bogota()), tx, ahora_bogota_iso()
+            store.categorias(conn), coleccion(conn, "pasivos", hoy), tx, hoy.isoformat(), ligada
         )
 
 
 @router.get("/api/tx", response_model=ListadoTx)
 def listar_tx(
     col: ColumnaTx = "fecha",
-    dir: Literal["1", "-1"] = "-1",
+    dir: DireccionOrden = -1,
     tipo: TipoTx | Literal[""] = "",
     mes: str = "",
     cat: str = "",
+    limite: Annotated[int, Query(ge=1, le=ID_MAX)] = listados.PAGINA_TX,
 ):
     with conexion() as conn:
         hoy = hoy_bogota()
         return listados.listar_transacciones(
-            coleccion(conn, "transacciones", hoy), col, int(dir), tipo, mes, cat, hoy, SIMBOLO
+            coleccion(conn, "transacciones", hoy), col, dir, tipo, mes, cat, hoy=hoy, limite=limite
         )

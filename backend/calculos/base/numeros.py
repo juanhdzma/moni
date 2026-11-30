@@ -1,4 +1,8 @@
-from .fechas import redondear_js
+import math
+
+
+def redondear_js(x: float) -> int:
+    return math.floor(x + 0.5)
 
 
 def porcentaje(parte: float, base: float) -> float:

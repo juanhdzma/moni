@@ -6,16 +6,16 @@ def test_crear_pasivo_con_crear_tx_registra_el_credito(client):
         "/api/pasivo",
         json={"nombre": "Credito", "monto_inicial": 500_000, "saldo_actual": 500_000, "crear_tx": True},
     )
-    tx = txs_guardadas(client)[0]
+    tx = txs_guardadas()[0]
     assert (tx["tipo"], tx["monto"], tx["categoria"]) == ("ingreso", 500_000, "Crédito recibido")
 
 
-def test_crear_tarjeta_nunca_registratxs_guardadas(client):
+def test_crear_tarjeta_nunca_registra_tx(client):
     client.post(
         "/api/pasivo",
         json={"nombre": "Visa", "monto_inicial": 0, "saldo_actual": 0, "clase_pasivo": "tarjeta", "crear_tx": True},
     )
-    assert txs_guardadas(client) == []
+    assert txs_guardadas() == []
 
 
 def test_tarjeta_ignora_los_campos_de_prestamo(client):
@@ -23,13 +23,13 @@ def test_tarjeta_ignora_los_campos_de_prestamo(client):
         "/api/pasivo",
         json={
             "nombre": "  Visa  ", "clase_pasivo": "tarjeta", "monto_inicial": 5, "tasa_ea": 30, "cuota_mensual": 9,
-            "fecha_inicio": "2026-01-01", "proxima_cuota": "2026-02-01", "cupo": 1000, "franquicia": "Visa",
+            "fecha_inicio": "2026-01-01", "dia_cuota": 1, "cupo": 1000, "franquicia": "Visa",
             "crear_tx": True,
         },
     ).json()
     assert r["nombre"] == "Visa" and r["cupo"] == 1000 and r["franquicia"] == "Visa"
-    assert (r["monto_inicial"], r["tasa_ea"], r["cuota_mensual"], r["fecha_inicio"], r["proxima_cuota"]) == (0, 0, 0, "", "")
-    assert txs_guardadas(client) == []
+    assert (r["monto_inicial"], r["tasa_ea"], r["cuota_mensual"], r["fecha_inicio"], r["proxima_cuota"], r["dia_cuota"]) == (0, 0, 0, "", "", None)
+    assert txs_guardadas() == []
 
 
 def test_prestamo_ignora_cupo_y_exige_saldo(client):
@@ -52,7 +52,7 @@ def test_resumen_trae_frases_resueltas(client, prestamo, tarjeta):
         "intereses": None, "intereses_sufijo": "pagados en intereses",
     }
     credito = r["creditos"][0]["frases"]
-    assert credito["detalle"] == "24,0% EA · $100.000/mes"
+    assert credito["detalle"] == "24,00% EA · $100.000/mes"
     assert credito["progreso_texto"] == "0,0% pagado"
     assert r["tarjetas"][0]["frases"]["detalle"] == "Cupo $1.000.000"
 
@@ -90,9 +90,9 @@ def test_credito_con_crear_tx_sin_fecha_usa_hoy_y_el_listado_responde(client):
         "/api/pasivo", json={"nombre": "Libre", "monto_inicial": 500_000, "saldo_actual": 500_000, "crear_tx": True}
     ).json()
     assert pasivo["fecha_inicio"] == hoy_bogota().isoformat()
-    assert txs_guardadas(client)[0]["fecha"] == pasivo["fecha_inicio"]
+    assert txs_guardadas()[0]["fecha"] == pasivo["fecha_inicio"]
     listado = client.get("/api/tx").json()["items"]
-    assert [(t["monto"], t["categoria"], t["fecha"]) for t in listado] == [(500_000, "Crédito recibido", pasivo["fecha_inicio"])]
+    assert [(t["monto_firmado"], t["categoria"], t["fecha"]) for t in listado] == [(500_000, "Crédito recibido", pasivo["fecha_inicio"])]
 
 
 def test_resumen_frases_de_tarjeta_texto_vacio_y_campos_retirados(client, tarjeta):
@@ -121,7 +121,7 @@ def test_montos_de_pasivo_se_redondean_a_pesos(client):
         "nombre": "P", "monto_inicial": 100.5, "saldo_actual": 100.5, "cuota_mensual": 10.5, "crear_tx": True,
     }).json()
     assert (r["monto_inicial"], r["saldo_actual"], r["cuota_mensual"]) == (101, 101, 11)
-    assert [t["monto"] for t in client.get("/api/tx").json()["items"]] == [101]
+    assert [t["monto_firmado"] for t in client.get("/api/tx").json()["items"]] == [101]
     assert client.post("/api/pasivo", json={"nombre": "P", "saldo_actual": 0.4}).status_code == 422
 
 
@@ -148,7 +148,7 @@ def test_es_tarjeta_en_el_body_se_rechaza_en_espanol(client, prestamo):
     body = {"nombre": "Visa", "es_tarjeta": True, "cupo": 1000}
     for r in (client.post("/api/pasivo", json=body), client.put(f"/api/pasivo/{prestamo['id']}", json=body)):
         assert r.status_code == 422
-        assert r.json()["detail"][0]["msg"] == "es_tarjeta fue reemplazado por clase_pasivo"
+        assert r.json()["detail"][0]["msg"] == "Campo no permitido"
 
 
 def test_sugerencia_de_pago_de_un_prestamo(client, prestamo):

@@ -26,6 +26,15 @@ def monthly_patrimonio(txs, count: int, hoy: datetime.date) -> list[float]:
     return serie_mensual(txs, count, flujo_patrimonio, hoy)
 
 
+def deltas_meses_completos(txs, maximo: int, hoy: datetime.date) -> list[float]:
+    fechas = [d for t in txs if (d := parse_fecha(t["fecha"]))]
+    if not fechas:
+        return []
+    primera = min(fechas)
+    completos = min(maximo, max(0, (hoy.year - primera.year) * 12 + hoy.month - primera.month))
+    return monthly_patrimonio(txs, completos + 1, hoy)[:-1]
+
+
 def monthly_inv_delta(txs, count: int, hoy: datetime.date) -> list[float]:
     return serie_mensual(txs, count, flujo_inversiones, hoy)
 

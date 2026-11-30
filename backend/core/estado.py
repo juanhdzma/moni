@@ -1,11 +1,13 @@
 from ..calculos import operaciones
+from ..calculos.base.errores import ErrorDeDominio
 from ..calculos.operaciones import listados
 from ..calculos.catalogo.categorias import categorias_con_custom
 from .sql import get_row, iniciar_lectura
 
 
 def filas(conn, table):
-    return [dict(r) for r in conn.execute(f"SELECT * FROM {table} ORDER BY id")]
+    vivas = " WHERE eliminado = 0" if table == "pasivos" else ""
+    return [dict(r) for r in conn.execute(f"SELECT * FROM {table}{vivas} ORDER BY id")]
 
 
 def categorias(conn):
@@ -21,7 +23,8 @@ def agregar_categoria(conn, tipo, nombre):
 
 
 def borrar_categoria(conn, tipo, nombre):
-    return conn.execute("DELETE FROM categorias WHERE tipo = ? AND nombre = ?", (tipo, nombre)).rowcount
+    if conn.execute("DELETE FROM categorias WHERE tipo = ? AND nombre = ?", (tipo, nombre)).rowcount == 0:
+        raise ErrorDeDominio("Categoría no encontrada", 404)
 
 
 DERIVADORES = {
@@ -36,7 +39,7 @@ DERIVADORES = {
 
 
 def _pasivos_por_id(conn):
-    return {d["id"]: d for d in filas(conn, "pasivos")}
+    return {d["id"]: dict(d) for d in conn.execute("SELECT * FROM pasivos")}
 
 
 def _derivar(conn, nombre, hoy, por_id):
@@ -51,10 +54,12 @@ def cargar_estado(conn, hoy, nombres=tuple(DERIVADORES)):
 
 
 def coleccion(conn, nombre, hoy):
+    iniciar_lectura(conn)
     por_id = _pasivos_por_id(conn) if nombre == "transacciones" else None
     return _derivar(conn, nombre, hoy, por_id)
 
 
 def detalle(conn, nombre, row_id, hoy):
+    iniciar_lectura(conn)
     por_id = _pasivos_por_id(conn) if nombre == "transacciones" else None
     return DERIVADORES[nombre](get_row(conn, nombre, row_id), hoy, por_id)

@@ -1,22 +1,22 @@
 # Entornos y caches de Python
-.venv/
-venv/
+**/.venv/
+**/venv/
 **/__pycache__/
 **/*.pyc
-.pytest_cache/
-.ruff_cache/
-.mypy_cache/
-mutants/
-.coverage
-htmlcov/
-coverage/
+**/.pytest_cache/
+**/.ruff_cache/
+**/.mypy_cache/
+**/mutants/
+**/.coverage
+**/htmlcov/
+**/coverage/
 
 # Estado local: la db de dev NO va dentro de la imagen
 data/
 backend/data/
-*.db
-*.db-wal
-*.db-shm
+**/*.db
+**/*.db-wal
+**/*.db-shm
 
 # Secretos y notas locales
 .env

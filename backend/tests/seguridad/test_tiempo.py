@@ -20,7 +20,7 @@ def test_sesiones_traen_texto_bogota(anon_client, reloj):
 
     login(anon_client)
     fila = anon_client.get("/api/auth/sesiones").json()[0]
-    assert fila["ultimo_uso_texto"] == "2026-01-01 07:00"
+    assert fila["detalle"].endswith(" · 2026-01-01 07:00")
 
 
 def test_passkeys_sin_uso_dicen_nunca(client):
@@ -36,7 +36,7 @@ def test_passkeys_sin_uso_dicen_nunca(client):
     finally:
         conn.close()
     fila = client.get("/api/auth/passkeys").json()[0]
-    assert fila["ultimo_uso_texto"] == "nunca"
+    assert fila["detalle"] == "Último uso: nunca"
 
 
 def test_texto_bogota_no_depende_de_la_zona_del_proceso(monkeypatch):

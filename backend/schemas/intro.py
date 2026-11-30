@@ -1,6 +1,5 @@
-from pydantic import BaseModel, ConfigDict
+from .validadores import Entrada
 
 
-class IntroIn(BaseModel):
-    model_config = ConfigDict(extra="forbid")
+class IntroIn(Entrada):
     abierta: bool

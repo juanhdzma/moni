@@ -2,13 +2,14 @@ import datetime
 import hashlib
 import logging
 import secrets
+import sqlite3
 
 from fastapi import HTTPException, Request
 
 from . import tiempo
 from ..core.db import conexion
 from .ip import client_ip, es_https
-from .password import configurado
+from .password import configurado, hash_actual
 
 logger = logging.getLogger("moni.auth")
 
@@ -26,7 +27,19 @@ def limites_vigencia(t: datetime.datetime) -> tuple[str, str]:
 
 
 def hash_token(token: str) -> str:
-    return hashlib.sha256(token.encode()).hexdigest()
+    # con la clave dentro del digest, cambiar MONI_PASSWORD_HASH invalida las sesiones abiertas
+    return hashlib.sha256((token + hash_actual()).encode()).hexdigest()
+
+
+def _escribir_si_se_puede(conn, consulta: str, params: tuple) -> bool:
+    try:
+        conn.execute(consulta, params)
+        conn.commit()
+    except sqlite3.OperationalError as e:
+        conn.rollback()
+        logger.warning("mantenimiento de sesion aplazado error=%s", e)
+        return False
+    return True
 
 
 def requiere_sesion(request: Request):
@@ -46,14 +59,12 @@ def requiere_sesion(request: Request):
         if fila is None:
             return None
         if not fila["vigente"]:
-            conn.execute("DELETE FROM sesiones WHERE id = ?", (fila["id"],))
-            conn.commit()
+            _escribir_si_se_puede(conn, "DELETE FROM sesiones WHERE id = ?", (fila["id"],))
             return None
         sesion = {k: v for k, v in dict(fila).items() if k != "vigente"}
         if fila["ultimo_uso"] <= tiempo.iso(t - datetime.timedelta(seconds=REFRESCO_USO_S)):
-            conn.execute("UPDATE sesiones SET ultimo_uso = ? WHERE id = ?", (tiempo.iso(t), fila["id"]))
-            conn.commit()
-            sesion["ultimo_uso"] = tiempo.iso(t)
+            if _escribir_si_se_puede(conn, "UPDATE sesiones SET ultimo_uso = ? WHERE id = ?", (tiempo.iso(t), fila["id"])):
+                sesion["ultimo_uso"] = tiempo.iso(t)
     request.state.sesion = sesion
     return sesion
 

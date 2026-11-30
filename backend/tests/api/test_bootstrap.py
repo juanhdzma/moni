@@ -2,7 +2,7 @@ import datetime
 
 from backend.calculos.catalogo.constantes import DIAS_DESACTUALIZADO, TEXTO_DESACTUALIZADO
 
-from .helpers_api import HOY, sembrar
+from .helpers_api import HOY, envejecer, sembrar
 
 
 def test_bootstrap_lleva_solo_el_contexto_de_la_sesion(client):
@@ -18,5 +18,6 @@ def test_bootstrap_lleva_solo_el_contexto_de_la_sesion(client):
 
 def test_bootstrap_alerta_de_activo_desactualizado(client):
     viejo = (HOY - datetime.timedelta(days=DIAS_DESACTUALIZADO + 1)).isoformat()
-    client.post("/api/activo", json={"nombre": "Casa", "valor_inicial": 10, "valor_actualizado_en": viejo})
+    activo = client.post("/api/activo", json={"nombre": "Casa", "valor_inicial": 10}).json()
+    envejecer("activos", activo["id"], viejo)
     assert client.get("/api/bootstrap").json()["alertas"]["activos"] is True

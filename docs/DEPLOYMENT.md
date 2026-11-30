@@ -13,9 +13,9 @@ services:
   moni-page:
     image: ghcr.io/juanhdzma/moni:latest
     ports:
-      - "8080:80"
+      - "${MONI_BIND:-0.0.0.0}:8080:80"
     restart: unless-stopped
-    # add the environment block from docker-compose.yml; the variables are listed under Configuration
+    # add the environment, security_opt, cap_drop, sysctls and logging blocks from docker-compose.yml
     volumes:
       - moni-data:/app/backend/data
 
@@ -27,10 +27,11 @@ The image runs as an unprivileged user (uid 1000) and has a healthcheck on `GET 
 
 ## Configuration
 
-The defaults below are the ones in `docker-compose.yml` and `.env.example`. `moni.nufi.com.co` is the author's domain: set `MONI_RP_ID`, `MONI_ORIGIN` and `VAPID_SUBJECT` to your own.
+An empty or unset variable uses its default, defined in `backend/core/config.py` (`MONI_BIND` is read only by Compose). `moni.nufi.com.co` is the author's domain: set `MONI_RP_ID`, `MONI_ORIGIN` and `VAPID_SUBJECT` to your own.
 
 | Variable | Default | Purpose |
 |---|---|---|
+| `MONI_BIND` | `0.0.0.0` | Host address where Compose publishes port 8080. The default serves plain HTTP to the LAN; use `127.0.0.1` behind a reverse proxy on the same host. |
 | `MONI_PASSWORD_HASH` | empty | Owner password hash. Generate with `python -m backend.seguridad hash` and wrap it in single quotes (it contains `$`, which Compose would interpolate). Empty means every `/api/*` route answers 401. |
 | `MONI_RP_ID` | `moni.nufi.com.co` | WebAuthn relying party id: the domain users see, without scheme or port. Use `localhost` locally. |
 | `MONI_ORIGIN` | `https://moni.nufi.com.co` | WebAuthn origin. Must match the URL in the browser exactly. |
@@ -39,7 +40,7 @@ The defaults below are the ones in `docker-compose.yml` and `.env.example`. `mon
 | `MONI_PUSH_TOKEN` | empty | Bearer token (32+ characters) for `POST /api/push/enviar` from scripts without a session. Generate with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. |
 | `VAPID_SUBJECT` | `https://moni.nufi.com.co` | Contact (`https:` or `mailto:`) sent to push services in the VAPID claim. |
 
-If the reverse proxy is not listed in `MONI_TRUSTED_PROXIES`, every client shares the proxy's IP (three failures block everyone), the session cookie is not marked `Secure` and HSTS is not sent. If the proxy is the only entry point, publish the port as `127.0.0.1:8080:80`.
+If the reverse proxy is not listed in `MONI_TRUSTED_PROXIES`, every client shares the proxy's IP (three failures block everyone), the session cookie is not marked `Secure` and HSTS is not sent. If the proxy is the only entry point, set `MONI_BIND=127.0.0.1`.
 
 Blocked IPs are managed from inside the container:
 
@@ -60,27 +61,51 @@ VAPID keys are generated on first start and saved as `vapid_private.pem` in the 
 
 All state is in the `moni-data` volume (mounted at `/app/backend/data`): `moni.db` with its `-wal` and `-shm` files, and `vapid_private.pem`. Compose may prefix the volume name with the project or stack name (check with `docker volume ls | grep moni-data`).
 
-Back up the volume to a tarball in the current directory. Stop the container first so the SQLite file is not written during the copy:
+The tarball holds the whole financial database and the VAPID private key, so both commands run under `umask 077`: only your user can read the file. Keep it that way wherever you copy it.
+
+Set the volume name once, then back up to a tarball in the current directory. Stop the container first so the SQLite file is not written during the copy (with Portainer, stop and start the stack from its UI):
 
 ```bash
+VOLUME=moni-data   # the name shown by: docker volume ls | grep moni-data
+FILE=moni-data-$(date +%F).tgz
+
 docker compose stop moni-page
-docker run --rm -v moni-data:/data -v "$PWD":/backup alpine \
-  tar czf /backup/moni-data-$(date +%F).tgz -C /data .
+docker run --rm -v "$VOLUME":/data:ro -v "$PWD":/backup alpine:3.24.4 \
+  sh -c "umask 077 && tar czf /backup/$FILE -C /data . && chown $(id -u):$(id -g) /backup/$FILE"
 docker compose start moni-page
 ```
 
-Restore into an empty or existing volume (this overwrites the files in it):
+Restore replaces everything in the volume:
 
-```bash
-docker compose stop moni-page
-docker run --rm -v moni-data:/data -v "$PWD":/backup alpine \
-  sh -c "rm -rf /data/* && tar xzf /backup/moni-data-YYYY-MM-DD.tgz -C /data && chown -R 1000:1000 /data"
-docker compose start moni-page
-```
+1. Pick the file and check that it opens and contains `moni.db`:
 
-The `chown` matters: the app runs as uid 1000 and cannot write files owned by root.
+   ```bash
+   VOLUME=moni-data
+   FILE=moni-data-YYYY-MM-DD.tgz
+   tar tzf "$FILE" | grep moni.db
+   ```
 
-There is also a logical backup that needs no shell access. In Ajustes, Datos, "Exportar JSON" downloads the five collections, custom categories and hidden operations (`GET /api/backup`, the same rows `POST /api/import` accepts). It does not include sessions, passkeys, push subscriptions or the VAPID key. Importing adds the file's rows to the existing data (it does not replace them, and colliding ids fail) and asks for the password again; to restore into a clean install, start from an empty database or wipe it first from Ajustes, Datos, "Zona de peligro".
+2. Stop the app and save the current state under another name, in case you picked the wrong file:
+
+   ```bash
+   docker compose stop moni-page
+   docker run --rm -v "$VOLUME":/data:ro -v "$PWD":/backup alpine:3.24.4 \
+     sh -c "umask 077 && tar czf /backup/before-restore.tgz -C /data . && chown $(id -u):$(id -g) /backup/before-restore.tgz"
+   ```
+
+3. Empty the volume, extract the backup and give the files back to uid 1000, the user the app runs as:
+
+   ```bash
+   docker run --rm -v "$VOLUME":/data -v "$PWD":/backup:ro alpine:3.24.4 \
+     sh -c "umask 077 && find /data -mindepth 1 -delete && tar xzf /backup/$FILE -C /data && chown -R 1000:1000 /data"
+   ```
+
+4. Start the app, sign in and check your balances:
+
+   ```bash
+   docker compose start moni-page
+   docker compose ps moni-page   # should become healthy
+   ```
 
 ## Upgrades and migrations
 

@@ -1,4 +1,8 @@
 
+import logging
+
+import requests
+
 from backend.core import db
 from backend.push import envio, vapid
 
@@ -57,3 +61,28 @@ def test_enviar_no_hace_commit_si_hay_excepcion(client, monkeypatch):
     conn = db.get_conn()
     assert conn.execute("SELECT COUNT(*) FROM push_subs").fetchone()[0] == 1
     conn.close()
+
+
+def test_el_log_de_un_fallo_no_incluye_el_endpoint(client, monkeypatch, caplog):
+    conn = db.get_conn()
+    for ep in ("secreto-red", "secreto-http"):
+        conn.execute("INSERT INTO push_subs (endpoint, p256dh, auth) VALUES (?, 'k', 'a')", (f"https://fcm.googleapis.com/{ep}",))
+    conn.commit()
+    conn.close()
+
+    class Resp:
+        status_code = 500
+
+    def falso(info, *a, **k):
+        if info["endpoint"].endswith("red"):
+            raise requests.ConnectionError(f"Max retries exceeded with url: {info['endpoint']}")
+        raise envio.WebPushException(f"fallo en {info['endpoint']}", response=Resp())
+
+    monkeypatch.setattr(envio, "webpush", falso)
+    with caplog.at_level(logging.WARNING, logger="moni"):
+        envio.enviar_a_todos("t", "b")
+    assert "secreto" not in caplog.text
+    assert [r.getMessage() for r in caplog.records] == [
+        "push falló sub=1 error=ConnectionError status=None",
+        "push falló sub=2 error=WebPushException status=500",
+    ]

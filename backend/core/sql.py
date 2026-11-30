@@ -2,7 +2,10 @@ from ..calculos.base.errores import ErrorDeDominio
 from ..calculos.base.numeros import pesos
 
 TX_COLS = ["fecha", "tipo", "categoria", "descripcion", "monto", "notas", "tarjeta_id"]
-PASIVO_COLS = ["nombre", "monto_inicial", "saldo_actual", "tasa_ea", "cuota_mensual", "fecha_inicio", "proxima_cuota", "es_tarjeta", "cupo", "franquicia"]
+PASIVO_COLS = [
+    "nombre", "monto_inicial", "saldo_actual", "tasa_ea", "cuota_mensual", "fecha_inicio", "proxima_cuota", "dia_cuota",
+    "es_tarjeta", "cupo", "franquicia",
+]
 INV_COLS = ["nombre", "tipo", "monto_invertido", "valor_actual", "tasa_ea", "fecha_inicio", "pago", "dia_pago", "valor_actualizado_en"]
 ACTIVO_COLS = ["nombre", "valor_inicial", "valor_actual", "fecha_adquisicion", "valor_actualizado_en"]
 REC_COLS = ["nombre", "tipo", "monto", "frecuencia", "activo", "fecha_inicio", "notas"]
@@ -34,7 +37,7 @@ def insert_row(conn, table, cols, values):
 
 
 def insert_tx(conn, **campos):
-    return insert_row(conn, "transacciones", TX_COLS, campos)
+    return insert_row(conn, "transacciones", [*TX_COLS, "costo"], {"costo": 0, **campos})
 
 
 def update_row(conn, table, cols, row_id, values):
@@ -54,7 +57,7 @@ def buscar_row(conn, table, row_id):
 
 def get_row(conn, table, row_id):
     row = buscar_row(conn, table, row_id)
-    if row is None:
+    if row is None or row.get("eliminado"):
         raise _no_encontrado(table, row_id)
     return row
 
@@ -97,6 +100,10 @@ def sumar_al_saldo(conn, pasivo_id, delta):
     conn.execute("UPDATE pasivos SET saldo_actual = ROUND(saldo_actual + ?) WHERE id = ?", (delta, pasivo_id))
 
 
+def fijar_base_cartera(conn, base):
+    conn.execute("INSERT OR REPLACE INTO cartera (id, base) VALUES (1, ?)", (base,))
+
+
 def aplicar_pago_pasivo(conn, pasivo_id, saldo, intereses, proxima_cuota):
     conn.execute(
         "UPDATE pasivos SET saldo_actual = ?, total_intereses = total_intereses + ?,"
@@ -107,7 +114,3 @@ def aplicar_pago_pasivo(conn, pasivo_id, saldo, intereses, proxima_cuota):
 
 def tiene_tx_ligadas(conn, tarjeta_id) -> bool:
     return conn.execute("SELECT 1 FROM transacciones WHERE tarjeta_id = ? LIMIT 1", (tarjeta_id,)).fetchone() is not None
-
-
-def desligar_tx(conn, tarjeta_id):
-    conn.execute("UPDATE transacciones SET tarjeta_id = NULL WHERE tarjeta_id = ?", (tarjeta_id,))

@@ -59,17 +59,11 @@ def test_truncate_exige_clave_del_dueno(client, cuerpo):
     client.post("/api/tx", json={"fecha": "2026-07-01", "tipo": "gasto", "categoria": "Mercado", "monto": 100})
     r = client.post(TRUNCATE, json=cuerpo)
     assert r.status_code == 403 and "clave" in r.json()["detail"]
-    assert client.get("/api/backup").json()["transacciones"]
+    assert client.get("/api/tx").json()["hay_movimientos"] is True
 
 
 def test_truncate_con_clave_correcta_vacia(client):
     assert client.post(TRUNCATE, json={"clave": CLAVE_TEST}).status_code == 200
-
-
-def test_import_exige_clave(client):
-    assert client.post("/api/import", json={}).status_code == 403
-    assert client.post("/api/import", json={"clave": "mala"}).status_code == 403
-    assert client.post("/api/import", json={"clave": CLAVE_TEST}).status_code == 200
 
 
 def test_registro_de_passkey_exige_clave(client):
@@ -89,7 +83,7 @@ def test_clave_incorrecta_en_paso_extra_cuenta_para_el_bloqueo(client):
 def test_nombre_de_passkey_invalido_responde_detail_en_lista(client):
     r = client.post(VERIFICAR_REGISTRO, json={"nombre": ""})
     assert r.status_code == 422
-    assert r.json()["detail"] == [{"loc": ["body", "nombre"], "msg": "Nombre inválido", "type": "value_error"}]
+    assert r.json()["detail"] == [{"loc": ["body", "nombre"], "msg": "Nombre: No puede estar vacío", "type": "string_too_short"}]
 
 
 def test_body_grande_en_login_da_413(anon_client):
@@ -125,14 +119,6 @@ def test_body_sin_content_length_que_se_pasa_da_413(entorno):
     assert salida["status"] == 413
 
 
-def test_import_acepta_hasta_10mb_pero_no_mas(client):
-    relleno = "x" * 2_000_000
-    r = client.post("/api/import", json={"clave": CLAVE_TEST, "ajustes": [], "relleno": relleno})
-    assert r.status_code == 200
-    r = client.post("/api/import", content=b" " * 11_000_000, headers={"content-type": "application/json"})
-    assert r.status_code == 413
-
-
 def test_csrf_y_afectadas_usan_ruta_normalizada(client):
     del client.headers["x-moni-request"]
     assert client.post("/API/tx", json={}).status_code == 403
@@ -163,7 +149,7 @@ def test_sin_warning_si_el_peer_es_proxy_confiable_o_la_variable_esta_definida(e
     assert not [r for r in caplog.records if "MONI_TRUSTED_PROXIES" in r.getMessage()]
 
 
-def test_logging_info_a_stdout_con_clave_valor():
+def test_logging_info_a_stderr_con_clave_valor():
     codigo = (
         "import logging, sys, backend.main;"
         "r = logging.getLogger();"
@@ -171,8 +157,9 @@ def test_logging_info_a_stdout_con_clave_valor():
         "print(r.level)"
     )
     r = subprocess.run([sys.executable, "-c", codigo], capture_output=True, text=True, cwd=RAIZ)
-    assert r.stdout.splitlines()[0].startswith('ts=') and 'level=INFO logger=moni.x msg="hola"' in r.stdout.splitlines()[0]
-    assert r.stdout.splitlines()[-1] == str(logging.INFO)
+    linea = next(l for l in r.stderr.splitlines() if "logger=moni.x" in l)
+    assert linea.startswith("ts=") and 'level=INFO logger=moni.x msg="hola"' in linea
+    assert r.stdout.splitlines() == [str(logging.INFO)]
 
 
 def test_vapid_guarda_la_clave_con_permisos_0600_sin_ventana(client):

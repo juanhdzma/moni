@@ -3,16 +3,13 @@ import threading
 
 from backend.core import db
 from backend.core.sql import tiene_tx_ligadas
-from backend.api.transacciones import ajustar_saldo_tarjeta
+from backend.core.tarjetas import ajustar_saldo_tarjeta
 
 
-def test_indices_de_transacciones_se_usan(client):
+def test_el_indice_de_tarjeta_se_usa(client):
     with db.conexion() as conn:
-        plan_fecha = " ".join(r["detail"] for r in conn.execute(
-            "EXPLAIN QUERY PLAN SELECT * FROM transacciones WHERE fecha >= '2026-01-01'"))
         plan_tarjeta = " ".join(r["detail"] for r in conn.execute(
             "EXPLAIN QUERY PLAN SELECT 1 FROM transacciones WHERE tarjeta_id = 1 LIMIT 1"))
-        assert "idx_tx_fecha" in plan_fecha
         assert "idx_tx_tarjeta" in plan_tarjeta
         assert tiene_tx_ligadas(conn, 1) is False
 
@@ -22,18 +19,16 @@ def _base_vieja(path):
     conn.executescript(
         "CREATE TABLE transacciones (id INTEGER PRIMARY KEY, fecha TEXT NOT NULL, tipo TEXT NOT NULL,"
         " categoria TEXT NOT NULL, descripcion TEXT NOT NULL DEFAULT '', monto REAL NOT NULL, notas TEXT NOT NULL DEFAULT '');"
-        "CREATE TABLE deudas (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, monto_inicial REAL NOT NULL, saldo_actual REAL NOT NULL,"
+        "CREATE TABLE pasivos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, monto_inicial REAL NOT NULL, saldo_actual REAL NOT NULL,"
         " tasa_ea REAL NOT NULL DEFAULT 0, cuota_mensual REAL NOT NULL DEFAULT 0, fecha_inicio TEXT NOT NULL DEFAULT '',"
         " proxima_cuota TEXT NOT NULL DEFAULT '');"
         "CREATE TABLE inversiones (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, tipo TEXT NOT NULL, monto_invertido REAL NOT NULL,"
         " valor_actual REAL NOT NULL, tasa_ea REAL, fecha_inicio TEXT NOT NULL DEFAULT '', pago TEXT, dia_pago INTEGER);"
         "CREATE TABLE activos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, valor_inicial REAL NOT NULL, valor_actual REAL NOT NULL,"
         " fecha_adquisicion TEXT NOT NULL DEFAULT '');"
-        "INSERT INTO deudas (nombre, monto_inicial, saldo_actual) VALUES ('Vieja', 10, 10);"
-        "INSERT INTO transacciones (fecha, tipo, categoria, monto) VALUES ('2026-01-01', 'transfer', 'Pago deuda', 5);"
-        "CREATE TABLE ops_ocultas (clave TEXT PRIMARY KEY, tipo TEXT NOT NULL, fuente_id INTEGER NOT NULL,"
-        " fecha TEXT NOT NULL, creada_en TEXT NOT NULL);"
-        "INSERT INTO ops_ocultas VALUES ('deuda:1:2030-01-01', 'deuda', 1, '2030-01-01', 'x');"
+        "INSERT INTO pasivos (nombre, monto_inicial, saldo_actual) VALUES ('Vieja', 10, 10);"
+        "INSERT INTO transacciones (fecha, tipo, categoria, monto) VALUES ('2026-01-01', 'transfer', 'Pago pasivo', 5);"
+        "CREATE INDEX idx_tx_fecha ON transacciones (fecha);"
     )
     conn.commit()
     conn.close()
@@ -48,6 +43,7 @@ def test_user_version_migra_una_base_vieja_y_no_repite(monkeypatch, tmp_path):
     try:
         assert conn.execute("PRAGMA user_version").fetchone()[0] == len(db.MIGRATIONS)
         assert conn.execute("SELECT es_tarjeta, total_intereses FROM pasivos").fetchone()[:] == (0, 0)
+        assert conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'idx_tx_fecha'").fetchone() is None
         assert conn.execute("SELECT COUNT(*) FROM pragma_table_info('transacciones') WHERE name='tarjeta_id'").fetchone()[0] == 1
     finally:
         conn.close()
@@ -87,17 +83,3 @@ def test_conexion_usa_wal_con_synchronous_normal(client):
     with db.conexion() as conn:
         assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
         assert conn.execute("PRAGMA synchronous").fetchone()[0] == 1
-
-
-def test_renombra_deudas_a_pasivos_sin_perder_datos(monkeypatch, tmp_path):
-    ruta = tmp_path / "vieja.db"
-    _base_vieja(ruta)
-    monkeypatch.setattr(db, "DB_PATH", ruta)
-    db.init_db()
-    db.init_db()
-    with db.conexion() as conn:
-        assert conn.execute("SELECT nombre FROM pasivos").fetchone()["nombre"] == "Vieja"
-        assert conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'deudas'").fetchone() is None
-        assert conn.execute("SELECT categoria FROM transacciones").fetchone()["categoria"] == "Pago pasivo"
-        op = conn.execute("SELECT clave, tipo FROM ops_ocultas").fetchone()
-        assert (op["clave"], op["tipo"]) == ("pasivo:1:2030-01-01", "pasivo")

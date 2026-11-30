@@ -27,7 +27,7 @@ TEXTOS_UI = {
         "placeholder_saldo_nuevo": "Lo que muestra tu banco después",
         "label_pasivo_total": "Pasivo total después",
         "label_comision": "Comisión / cargos",
-        "label_fecha": "Fecha (ahora si se omite)",
+        "label_fecha": "Fecha (hoy si se omite)",
         "placeholder_notas": "Ej. Adelanto cajero",
         "label_registrar": "Registrar como ingreso",
         "guardar": "Pedir adelanto",
@@ -40,7 +40,7 @@ TEXTOS_UI = {
         "placeholder_saldo_nuevo": "Lo que muestra tu banco después",
         "label_capital": "A capital",
         "label_intereses": "A intereses",
-        "label_fecha": "Fecha del pago (ahora si se omite)",
+        "label_fecha": "Fecha del pago (hoy si se omite)",
         "label_editar": "Editar pasivo",
     },
     "materializar": {
@@ -74,7 +74,7 @@ TEXTOS_UI = {
         "label_notas": "Notas",
         "label_monto_cobro": "Monto que te pagan",
         "label_monto_prestar": "Monto que prestas",
-        "label_fecha_movimiento": "Fecha (ahora si se omite)",
+        "label_fecha_movimiento": "Fecha (hoy si se omite)",
         "guardar": "Agregar préstamo",
         "guardar_cobro": "Registrar cobro",
         "guardar_prestar": "Prestar",
@@ -93,6 +93,8 @@ TEXTOS_UI = {
         "label_cuota_mensual": "Cuota mensual",
         "label_fecha_inicio": "Fecha inicio",
         "label_proxima_cuota": "Próxima cuota",
+        "label_dia_cuota": "Día de pago",
+        "placeholder_dia_cuota": "Ej. 15",
     },
     "inversion": {
         "placeholder_nombre": "Ej. CDT Bancolombia",
@@ -110,7 +112,7 @@ TEXTOS_UI = {
     },
     "notificaciones": {
         "no_soportado": "Este navegador no soporta notificaciones. En iPhone agrega Moni a la pantalla de inicio (Compartir, Agregar a inicio) y ábrela desde ahí.",
-        "como_funciona": "Cómo funciona: al activarlo, este dispositivo se suscribe al servidor de Moni y recibe los avisos aunque la app esté cerrada. Al tocar un aviso se abre Moni en la sección correspondiente. Puedes desactivarlo cuando quieras y cada dispositivo se activa por separado.",
+        "como_funciona": "Cómo funciona: al activarlo, este dispositivo se suscribe al servidor de Moni y recibe los avisos aunque la app esté cerrada. Puedes desactivarlo cuando quieras y cada dispositivo se activa por separado.",
         "activar": "Activar en este dispositivo",
         "enviar_prueba": "Enviar prueba",
         "activadas": "Notificaciones activadas",
@@ -137,16 +139,6 @@ TEXTOS_UI = {
         "passkey_eliminada": "Passkey eliminada",
         "sesion_revocada": "Sesión revocada",
     },
-    "backup": {
-        "titulo": "Backup",
-        "exportar": "Exportar JSON",
-        "importar": "Importar JSON",
-        "hint": "Importar solo agrega filas del archivo; no reemplaza lo que ya tienes. Si los ids chocan con datos existentes, fallará.",
-        "titulo_modal": "Importar backup",
-        "etiqueta_confirmar": "Importar",
-        "descripcion_confirmar": "Importar agrega las filas del archivo a tus datos. Confirma con tu clave para continuar.",
-        "archivo_invalido": "El archivo no es un backup válido",
-    },
 }
 
 
@@ -157,7 +149,7 @@ def textos_peligro(aviso_truncate: str) -> dict:
         "nota": f"{aviso_truncate} No se puede deshacer.",
         "titulo_modal": "Borrar todos los datos",
         "etiqueta_confirmar": "Borrar todo",
-        "descripcion_confirmar": f"{aviso_truncate} Esta acción no se puede deshacer. Exporta un backup antes si no estás seguro.",
+        "descripcion_confirmar": f"{aviso_truncate} Esta acción no se puede deshacer.",
         "label_palabra": f"Escribe {PALABRA_TRUNCATE} para confirmar",
         "error_palabra": f"Escribe {PALABRA_TRUNCATE} (en mayúsculas) para confirmar",
     }

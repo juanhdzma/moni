@@ -1,4 +1,5 @@
 import datetime
+import json
 
 import pytest
 
@@ -6,12 +7,13 @@ from backend.calculos.base.fechas import TZ
 from backend.core import db
 from backend.core.ops_ocultas import candidatas
 from backend.push import envio, job_diario
-from backend.tests.api.helpers_api import editable
 from backend.tests.push.helpers_push import SUB, HOY
 
 
 def test_operaciones_proximas_hoy_y_manana(client, prestamo):
-    client.put(f"/api/pasivo/{prestamo['id']}", json={**editable(prestamo), "proxima_cuota": "2026-06-16"})
+    with db.conexion() as conn:
+        conn.execute("UPDATE pasivos SET proxima_cuota = '2026-06-16', dia_cuota = 16 WHERE id = ?", (prestamo["id"],))
+        conn.commit()
     client.post("/api/rec", json={"nombre": "Salario", "tipo": "ingreso", "monto": 3_000_000, "frecuencia": "mensual", "fecha_inicio": "2026-05-15"})
     client.post("/api/rec", json={"nombre": "Lejano", "tipo": "gasto", "monto": 5, "frecuencia": "mensual", "fecha_inicio": "2026-05-25"})
     client.post("/api/rec", json={"nombre": "Pausado", "tipo": "gasto", "monto": 5, "frecuencia": "mensual", "fecha_inicio": "2026-05-15", "activo": False})
@@ -25,7 +27,7 @@ def test_operaciones_proximas_hoy_y_manana(client, prestamo):
     ]
     msg = job_diario.armar_mensaje(ops, HOY)
     assert msg["title"] == "Moni: 2 operaciones"
-    assert msg["body"] == "Hoy: Salario +$3.000.000\nMañana: Credito -$100.000"
+    assert msg["body"] == "Hoy: Salario +$3.000.000\nMañana: Credito −$100.000"
 
 
 def test_operacion_oculta_no_se_avisa(client, monkeypatch):
@@ -41,7 +43,8 @@ def test_operacion_oculta_no_se_avisa(client, monkeypatch):
     enviados = []
     monkeypatch.setattr(envio, "webpush", lambda info, data, **kw: enviados.append(data))
     assert job_diario.avisar(HOY) == 1
-    assert "Gym -$50.000" in enviados[0] and "Netflix" not in enviados[0]
+    body = json.loads(enviados[0])["body"]
+    assert "Gym −$50.000" in body and "Netflix" not in body
 
 
 def test_avisar_envia_y_poda_subs_muertas(client, monkeypatch):
@@ -72,6 +75,11 @@ def test_avisar_sin_operaciones_no_envia(client, monkeypatch):
     client.post("/api/push/subscribe", json=SUB)
     monkeypatch.setattr(envio, "webpush", lambda *a, **k: pytest.fail("no debía enviar"))
     assert job_diario.avisar(HOY) == 0
+
+
+def test_el_aviso_sin_monto_no_muestra_cero_ni_signo():
+    ops = [(HOY, "Credito", 0), (HOY, "CDT", 0.2), (HOY, "Arriendo", -1)]
+    assert job_diario.armar_mensaje(ops, HOY)["body"] == "Hoy: Credito\nHoy: CDT\nHoy: Arriendo −$1"
 
 
 def test_segundos_hasta_aviso():

@@ -36,10 +36,6 @@ class ProximasOperaciones(BaseModel):
 
 class OpOculta(BaseModel):
     clave: str
-    tipo: str
-    fuente_id: int
-    fecha: str
-    etiqueta: str | None
     texto: str
 
 

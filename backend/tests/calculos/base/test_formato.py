@@ -2,7 +2,6 @@ import pytest
 
 from backend.calculos.base.formato import (
     cop,
-    cop_corto,
     frase,
     frase_flujo,
     pct_barra,
@@ -10,16 +9,18 @@ from backend.calculos.base.formato import (
     porcentaje_texto,
     signo_de,
     top_segmentos,
+    texto_ganancia,
     tono_de_valor,
 )
+from backend.tests.helpers_frases import texto_de
 
 
 def test_cop_formatea_como_es_co():
     assert cop(1234) == "$1.234"
     assert cop(2.5) == "$3"
-    assert cop(1_000_000, "US$") == "US$1.000.000"
+    assert cop(1_000_000) == "$1.000.000"
     assert cop(0) == "$0"
-    assert cop(-1234.5) == "$-1.235"
+    assert cop(-1234.5) == "−$1.235" and cop(-5) == "−$5"
     assert cop(999) == "$999"
 
 
@@ -27,26 +28,18 @@ def test_cop_de_negativo_que_redondea_a_cero_no_lleva_signo():
     assert cop(-0.4) == "$0"
 
 
-def test_cop_corto_escala_como_el_front():
-    assert cop_corto(950) == "$950"
-    assert cop_corto(1_500) == "$2k"
-    assert cop_corto(1_320_000) == "$1,3M"
-    assert cop_corto(-2_500_000_000) == "−$2,5MM"
+def test_cop_no_abrevia_montos_grandes():
+    assert cop(1_320_000) == "$1.320.000" and cop(-2_500_000_000) == "−$2.500.000.000"
 
 
-@pytest.mark.parametrize("valor,esperado", [
-    (999, "$999"), (1_000, "$1k"), (999_499, "$999k"), (999_500, "$1000k"), (999_999, "$1000k"),
-    (1_000_000, "$1,0M"), (1_040_000, "$1,0M"), (999_999_999, "$1000,0M"), (1_000_000_000, "$1,0MM"), (1_000_000_000_000, "$1,0B"), (999_999_999_999, "$1000,0MM"),
-    (-999, "−$999"), (-1_000, "−$1k"), (-1_000_000, "−$1,0M"), (-1_000_000_000, "−$1,0MM"), (-1_000_000_000_000, "−$1,0B"), (0, "$0"),
+@pytest.mark.parametrize("ganancia,pct,veredicto,firmado", [
+    (1_500_000, 12.5, "$1.500.000 (12,5%) ganado", "+$1.500.000 (+12,5%)"),
+    (-500, -5, "$500 (5,0%) perdido", "−$500 (−5,0%)"),
+    (0, 0, "$0 (0,0%) ganado", "$0 (0,0%)"),
 ])
-def test_cop_corto_en_los_bordes_de_cada_escala(valor, esperado):
-    assert cop_corto(valor) == esperado
-
-
-def test_cop_corto_con_simbolo():
-    assert cop_corto(950, "US$") == "US$950" and cop_corto(1_500, "€") == "€2k"
-    assert cop_corto(1_320_000, "€") == "€1,3M" and cop_corto(-3_000_000_000, "£") == "−£3,0MM"
-    assert cop_corto(-950, "€") == "−€950"
+def test_texto_ganancia(ganancia, pct, veredicto, firmado):
+    assert texto_ganancia(ganancia, pct) == veredicto
+    assert texto_ganancia(ganancia, pct, veredicto=False) == firmado
 
 
 def test_porcentaje_texto():
@@ -84,21 +77,20 @@ def test_plural():
 
 def test_frase_une_partes_y_conserva_tonos():
     f = frase("a ", ("b", "fuerte"))
-    assert f == {"texto": "a b", "partes": [{"texto": "a ", "tono": None}, {"texto": "b", "tono": "fuerte"}]}
-    assert frase() == {"texto": "", "partes": []}
+    assert f == {"partes": [{"texto": "a ", "tono": None}, {"texto": "b", "tono": "fuerte"}]}
+    assert frase() == {"partes": []}
 
 
 def test_frase_flujo_arma_partes_con_tonos():
     assert frase_flujo("entró", "salió", 1500, 700) == {
-        "texto": "entró $1.500 · salió $700",
         "partes": [
             {"texto": "entró ", "tono": None}, {"texto": "$1.500", "tono": "positivo"},
             {"texto": " · salió ", "tono": None}, {"texto": "$700", "tono": "fuerte"},
         ],
     }
-    assert frase_flujo("entró", "salió", 0, 5)["texto"] == "salió $5"
-    assert frase_flujo("entró", "salió", 5, 0)["texto"] == "entró $5"
-    assert frase_flujo("entran", "salen", 1, 2, "€", " en fijos")["texto"] == "entran €1 · salen €2 en fijos"
+    assert texto_de(frase_flujo("entró", "salió", 0, 5)) == "salió $5"
+    assert texto_de(frase_flujo("entró", "salió", 5, 0)) == "entró $5"
+    assert texto_de(frase_flujo("entran", "salen", 1, 2, " en fijos")) == "entran $1 · salen $2 en fijos"
 
 
 def seg(k, v):
@@ -127,10 +119,6 @@ def test_top_segmentos_con_n_personalizado():
     assert top_segmentos(tres, 2) == con_opacidad(*tres)
     cuatro = tres + [seg("d", 0.5)]
     assert top_segmentos(cuatro, 2) == con_opacidad(seg("a", 3), seg("b", 2), {"key": "__otros", "label": "Otros", "valor": 1.5})
-
-
-def test_cop_corto_miles_de_millones_redondea_a_un_decimal():
-    assert cop_corto(1_050_000_000) == "$1,1MM" and cop_corto(1_949_000_000) == "$1,9MM"
 
 
 def test_pct_barra_con_maximo_de_un_peso():

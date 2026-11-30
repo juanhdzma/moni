@@ -11,19 +11,23 @@ class EstadoAuth(BaseModel):
 
 class Sesion(BaseModel):
     id: int
-    ip: str
-    user_agent: str
-    metodo: str
-    ultimo_uso_texto: str
     actual: bool
     titulo: str
     detalle: str
+    confirmar_eliminar: str
+
+
+class SuscripcionPush(BaseModel):
+    id: int
+    titulo: str
+    detalle: str
+    actual: bool
+    confirmar_eliminar: str
 
 
 class PasskeyFila(BaseModel):
     id: int
     nombre: str
-    ultimo_uso_texto: str
     detalle: str
     confirmar_eliminar: str
 

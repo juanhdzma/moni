@@ -47,11 +47,11 @@ def test_aplicar_aporte_con_y_sin_nuevo_valor():
     assert c == CambioInversion({"monto_invertido": 1000.0, "valor_actual": 1500, "valor_actualizado_en": "2026-03-03"}, None)
 
 
-def test_aplicar_retiro_total_borra_y_registra_dividendos():
+def test_aplicar_retiro_total_borra_y_registra_el_retiro():
     c = aplicar_retiro(INV, "total", 1000, None, "2026-03-03", "n", True)
     assert c.cambios == {} and c.borrar is True
     assert c.tx == {
-        "fecha": "2026-03-03", "tipo": "ingreso", "categoria": "Dividendos",
+        "fecha": "2026-03-03", "tipo": "ingreso", "categoria": "Retiro inversión",
         "descripcion": "Retiro total · CDT", "monto": 1000, "notas": "n",
     }
 
@@ -68,7 +68,7 @@ def test_aplicar_retiro_sin_registrar_tx_devuelve_none():
 
 
 def test_aplicar_retiro_parcial_exige_saldo_queda():
-    assert mensaje_de_error(aplicar_retiro, INV, "parcial", 250, None, "2026-03-03", "", True)[0] == "saldo_queda requerido para retiro parcial"
+    assert mensaje_de_error(aplicar_retiro, INV, "parcial", 250, None, "2026-03-03", "", True)[0] == "Ingresa el saldo que queda en el fondo"
 
 
 def test_alternar_activo_invierte():

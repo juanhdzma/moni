@@ -5,9 +5,9 @@ import threading
 from cryptography.hazmat.primitives import serialization
 from py_vapid import Vapid02
 
-from ..core import db
+from ..core import config, db
 
-VAPID_SUBJECT = os.environ.get("VAPID_SUBJECT", "https://moni.nufi.com.co")
+VAPID_SUBJECT = config.env("VAPID_SUBJECT")
 _lock = threading.Lock()
 
 

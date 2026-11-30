@@ -1,4 +1,4 @@
-from .helpers_api import sembrar
+from .helpers_api import guardadas, sembrar
 
 NO_LEIDOS_PASIVO = {"es_tarjeta", "activa", "vigente"}
 
@@ -22,13 +22,30 @@ def test_inversion_y_activo_salen_sin_valor_actualizado_en(client):
         *client.get("/api/activos/resumen").json()["items"],
     ]
     assert all("valor_actualizado_en" not in f for f in filas)
-    assert "valor_actualizado_en" in client.get("/api/backup").json()["inversiones"][0]
+    assert "valor_actualizado_en" in guardadas("inversiones")[0]
 
 
 def test_proximas_no_trae_hoy(client):
     assert "hoy" not in client.get("/api/proximas-operaciones").json()
 
 
-def test_frase_del_mes_sin_ingresos_no_trae_pct(client):
+def test_las_frases_solo_traen_partes(client):
     frase = client.get("/api/dashboard/este-mes").json()["frase"]
-    assert frase["tipo"] == "sin_ingresos" and "pct" not in frase
+    assert set(frase) == {"partes"}
+
+
+def test_meta_trae_columnas_tipadas_y_los_limites_completos(client):
+    meta = client.get("/api/meta").json()
+    assert "categoria_largo_max" not in meta and meta["limites"]["categoria"] == 25
+    assert [c["col"] for c in meta["columnas_transaccion"] if not c["ordenable"]] == ["metodo_pago"]
+
+
+def test_las_sesiones_las_ocultas_y_la_lista_de_tx_no_traen_campos_sin_lector(client):
+    sembrar(client)
+    (sesion,) = client.get("/api/auth/sesiones").json()
+    assert not {"ip", "user_agent", "metodo", "ultimo_uso_texto"} & set(sesion)
+    assert client.post("/api/ops-ocultas", json={"clave": "pasivo:1:2026-01-01"}).status_code == 201
+    assert set(client.get("/api/ops-ocultas").json()["items"][0]) == {"clave", "texto"}
+    listado = client.get("/api/tx").json()
+    assert not {"monto", "notas", "tarjeta_id"} & set(listado["items"][0])
+    assert set(listado["filtros"]) == {"mes", "cat"}

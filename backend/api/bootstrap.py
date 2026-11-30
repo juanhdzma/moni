@@ -1,10 +1,11 @@
 from fastapi import APIRouter
 
-from ..calculos.operaciones.listados import alertas
+from ..calculos.operaciones.derivados import alertas
 from ..calculos.base.fechas import ahora_bogota_iso, hoy_bogota
 from ..core import estado as store
 from ..core.db import conexion
 from ..core.intro import mostrar_intro
+from ..core.sql import iniciar_lectura
 from ..schemas.respuestas.sistema import Bootstrap
 
 router = APIRouter()
@@ -13,6 +14,7 @@ router = APIRouter()
 @router.get("/api/bootstrap", response_model=Bootstrap)
 def bootstrap():
     with conexion() as conn:
+        iniciar_lectura(conn)
         hoy = hoy_bogota()
         return {
             "hoy": hoy.isoformat(),

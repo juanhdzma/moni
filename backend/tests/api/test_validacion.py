@@ -1,4 +1,5 @@
 import pytest
+from .helpers_api import guardadas
 
 INV_OK = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1000, "tasa_ea": 10, "fecha_inicio": "2026-01-01"}
 TX_OK = {"fecha": "2026-07-01", "tipo": "gasto", "categoria": "Mercado", "monto": 100}
@@ -55,7 +56,7 @@ def test_adelanto_no_puede_bajar_el_saldo(client, tarjeta):
     client.post("/api/tx", json={**TX_OK, "monto": 500, "tarjeta_id": tarjeta["id"]})
     r = client.post(
         f"/api/pasivo/{tarjeta['id']}/adelanto",
-        json={"monto": 100, "nuevo_saldo": 0, "fecha": "2026-07-01", "descripcion": "x"},
+        json={"monto": 100, "nuevo_saldo": 0, "fecha": "2026-07-01"},
     )
     assert r.status_code == 400
 
@@ -91,7 +92,7 @@ def test_monto_infinito_en_activo_es_422(client):
     cuerpo = '{"nombre": "Casa", "valor_inicial": Infinity}'
     r = client.post("/api/activo", content=cuerpo, headers={"content-type": "application/json"})
     assert r.status_code == 422
-    assert r.json()["detail"][0]["msg"] == "Debe ser un número finito"
+    assert r.json()["detail"][0]["msg"] == "Valor inicial: Debe ser un número finito"
 
 
 @pytest.mark.parametrize(
@@ -147,18 +148,18 @@ def _errores(client, payload):
 def test_422_formato_y_mensajes(client):
     errores = _errores(client, {"tipo": "otro", "monto": 0, "fecha": "ayer"})
     assert set(errores["monto"]) == {"loc", "msg", "type"}
-    assert errores["monto"]["msg"] == "Debe ser mayor que 0"
-    assert errores["tipo"]["msg"] == "Opción inválida"
-    assert errores["fecha"]["msg"].startswith("fecha debe ser")
+    assert errores["monto"]["msg"] == "Monto: Debe ser mayor que 0"
+    assert errores["tipo"]["msg"] == "Tipo: Opción inválida"
+    assert errores["fecha"]["msg"].startswith("Fecha: Usa una fecha válida")
 
 
 def test_422_valor_requerido(client):
     errores = _errores(client, {})
-    assert errores["tipo"]["msg"] == "Este valor es requerido"
+    assert errores["tipo"]["msg"] == "Tipo: Este valor es requerido"
 
 
 def _ledger(client):
-    return client.get("/api/backup").json()["transacciones"]
+    return guardadas("transacciones")
 
 
 def test_acciones_compuestas_redondean_el_monto_con_pesos(client, prestamo):
@@ -185,7 +186,7 @@ def test_accion_compuesta_con_monto_que_redondea_a_cero_es_422(client):
 
 def test_fecha_con_espacio_se_guarda_normalizada(client):
     r = client.post("/api/tx", json={**TX_OK, "fecha": "2026-07-01 14:30:59"})
-    assert r.status_code == 200 and r.json()["fecha"] == "2026-07-01T14:30"
+    assert r.status_code == 200 and r.json()["fecha"] == "2026-07-01"
 
 
 @pytest.mark.parametrize(

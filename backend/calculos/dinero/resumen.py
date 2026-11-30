@@ -2,11 +2,13 @@ import datetime
 
 from ..base.fechas import mes_de
 from ..base.numeros import porcentaje
-from ..base.cartera import balance_cartera, es_gasto_cartera, saldo_cartera
+from ..base.cartera import balance_cartera, saldo_cartera
 from .flujos import net_worth
-from ..base.formato import con_variacion, cop, cop_corto, frase, plural, porcentaje_texto, signo_de, tono_de_valor
+from ..operaciones.cartera import DETALLE_CARTERA, tono_cartera
+from ..base.formato import con_variacion, cop, frase, plural, porcentaje_texto, signo_de, texto_ganancia, tono_de_valor
 from .series import (
     clave_mes,
+    deltas_meses_completos,
     etiquetas_meses,
     fechas_inversiones,
     fechas_transacciones,
@@ -19,19 +21,23 @@ from .series import (
 
 TEXTO_VACIO_DASHBOARD = {"titulo": "Todavía no hay datos", "texto": "Registra un movimiento, un activo o un pasivo y aquí aparece tu resumen."}
 
+CAMPOS_RESUMEN = ("patrimonio", "patrimonio_tono", "patrimonio_signo", "proy_delta", "proy_delta_tono", "proy_delta_signo", "texto_proyeccion")
+COLECCIONES_PATRIMONIO = ("transacciones", "pasivos", "inversiones", "activos", "por_cobrar", "cartera")
+
 MESES_ESTE_MES = 6
 MESES_PROYECCION = 12
 MESES_VENTANA_PROYECCION = 12
+TEXTO_SIN_PROYECCION = "de proyección hasta cerrar tu primer mes"
 
 
 def frase_mes(ahorro_pct: float, ingresos: float) -> dict:
     if ingresos <= 0:
-        return {"tipo": "sin_ingresos", **frase("Todavía no entró plata este mes.")}
+        return frase("Todavía no entró plata este mes.")
     if ahorro_pct >= 0:
         porcentaje = (f"{porcentaje_texto(ahorro_pct)}%", "positivo")
-        return {"tipo": "quedo", "pct": ahorro_pct, **frase("Te quedó el ", porcentaje, " de lo que entró.")}
+        return frase("Te quedó el ", porcentaje, " de lo que entró.")
     porcentaje = (f"{porcentaje_texto(-ahorro_pct)}%", "negativo")
-    return {"tipo": "excedio", "pct": -ahorro_pct, **frase("Salió ", porcentaje, " más de lo que entró.")}
+    return frase("Salió ", porcentaje, " más de lo que entró.")
 
 
 def _del_mes(txs, hoy: datetime.date) -> list:
@@ -55,7 +61,7 @@ def resumen_dashboard(estado, hoy: datetime.date) -> dict:
     total_pasivo = sum(d["saldo_actual"] for d in vigentes)
     total_inv = sum(i["valor_actual"] for i in inversiones)
     total_activos = sum(a["valor_actual"] for a in activos)
-    ultimos12 = monthly_patrimonio(txs, MESES_VENTANA_PROYECCION, hoy)
+    completos = deltas_meses_completos(txs, MESES_VENTANA_PROYECCION, hoy)
     total_invertido = sum(i["monto_invertido"] for i in inversiones)
     ganancia = total_inv - total_invertido
     cartera = estado.get("cartera", [])
@@ -69,8 +75,8 @@ def resumen_dashboard(estado, hoy: datetime.date) -> dict:
         "total_pasivo": total_pasivo,
         "total_inv": total_inv,
         "total_activos": total_activos,
-        "proy_delta": sum(ultimos12) / len(ultimos12) * MESES_PROYECCION,
-        "texto_proyeccion": f"proyectados en {MESES_PROYECCION} meses",
+        "proy_delta": sum(completos) / len(completos) * MESES_PROYECCION if completos else 0,
+        "texto_proyeccion": f"proyectados en {MESES_PROYECCION} meses" if completos else TEXTO_SIN_PROYECCION,
         "cuota_total": sum(d["cuota_mensual"] for d in vigentes),
         "pasivos_activos": len(vigentes),
         "total_invertido": total_invertido,
@@ -79,59 +85,67 @@ def resumen_dashboard(estado, hoy: datetime.date) -> dict:
     }, "patrimonio", "proy_delta")
 
 
-def _parte(id: str, nombre: str, valor: float, negativo: bool, detalle: str, tono: str) -> dict:
-    firmado = -abs(valor) if negativo else abs(valor)
+def _parte(id: str, nombre: str, firmado: float, detalle: str, tono: str) -> dict:
     return {
         "id": id,
         "nombre": nombre,
-        "valor": valor,
         "valor_firmado": firmado,
         "valor_signo": signo_de(firmado),
-        "negativo": negativo,
         "detalle": detalle,
         "tono": tono,
     }
 
 
-def _detalle_ganancia(resumen: dict, simbolo: str) -> str:
-    ganancia, ganancia_pct = resumen["ganancia_inv"], resumen["ganancia_inv_pct"]
-    signo = "+" if ganancia >= 0 else ""
-    signo_pct = "+" if ganancia_pct >= 0 else "−"
-    return f"{signo}{cop_corto(ganancia, simbolo)} ({signo_pct}{porcentaje_texto(abs(ganancia_pct))}%)"
-
-
-def partes_patrimonio(resumen: dict, conteos: dict, simbolo: str = "$") -> list[dict]:
+def partes_patrimonio(resumen: dict, conteos: dict) -> list[dict]:
     detalle_inversiones = (
-        _detalle_ganancia(resumen, simbolo)
+        texto_ganancia(resumen["ganancia_inv"], resumen["ganancia_inv_pct"], veredicto=False)
         if resumen["total_invertido"] > 0
         else plural(conteos["inversiones"], "posición", "posiciones")
     )
-    detalle_pasivos = f"{cop(resumen['cuota_total'], simbolo)}/mes · {plural(resumen['pasivos_activos'], 'pasivo', 'pasivos')}"
+    a_favor = resumen["total_pasivo"] < 0
+    cuotas = "Saldo a favor" if a_favor else f"{cop(resumen['cuota_total'])}/mes"
+    detalle_pasivos = f"{cuotas} · {plural(resumen['pasivos_activos'], 'pasivo', 'pasivos')}"
+    efectivo = resumen["efectivo"]
+    deuda = -resumen["total_pasivo"] if resumen["total_pasivo"] else 0
     partes = [
-        _parte("activos", "Bienes", resumen["total_activos"], False, plural(conteos["activos"], "bien", "bienes"), "activos"),
-        _parte("inversiones", "Inversiones", resumen["total_inv"], False, detalle_inversiones, "inversiones"),
-        _parte("balance", "Cartera", resumen["efectivo"], resumen["efectivo"] < 0, "Efectivo y cuentas", "pasivos" if resumen["efectivo"] < 0 else "cartera"),
-        _parte("pasivos", "Pasivos", resumen["total_pasivo"], True, detalle_pasivos, "pasivos"),
+        _parte("activos", "Bienes", resumen["total_activos"], plural(conteos["activos"], "bien", "bienes"), "activos"),
+        _parte("inversiones", "Inversiones", resumen["total_inv"], detalle_inversiones, "inversiones"),
+        _parte("cartera", "Cartera", efectivo, DETALLE_CARTERA, tono_cartera(efectivo)),
+        _parte("pasivos", "Pasivos", deuda, detalle_pasivos, "cartera" if a_favor else "pasivos"),
     ]
     if resumen.get("total_por_cobrar"):
         detalle_cobrar = plural(resumen["deudores"], "préstamo", "préstamos")
-        partes.insert(2, _parte("porCobrar", "Me deben", resumen["total_por_cobrar"], False, detalle_cobrar, "cartera"))
-    total = sum(abs(p["valor"]) for p in partes)
-    return [{**p, "proporcion": abs(p["valor"]) / total * 100 if total > 0 else 0} for p in partes]
+        partes.insert(2, _parte("porCobrar", "Me deben", resumen["total_por_cobrar"], detalle_cobrar, "cartera"))
+    total = sum(abs(p["valor_firmado"]) for p in partes)
+    return [{**p, "proporcion": abs(p["valor_firmado"]) / total * 100 if total > 0 else 0} for p in partes]
 
 
-def _frase_evolucion(verbo: str, sujeto: str, mes_desde: str, desde: float, hasta: float, simbolo: str) -> dict:
+def armar_resumen_dashboard(estado: dict, hoy: datetime.date) -> dict:
+    resumen = resumen_dashboard(estado, hoy)
+    conteos = {nombre: len(estado[nombre]) for nombre in ("activos", "inversiones")}
+    return {
+        **{k: resumen[k] for k in CAMPOS_RESUMEN},
+        "partes": partes_patrimonio(resumen, conteos),
+        "texto_vacio": None if any(estado.values()) else TEXTO_VACIO_DASHBOARD,
+    }
+
+
+def colecciones_evolucion(serie: str) -> tuple[str, ...]:
+    return ("transacciones", "inversiones") if serie == "inversiones" else COLECCIONES_PATRIMONIO
+
+
+def _frase_evolucion(verbo: str, sujeto: str, mes_desde: str, desde: float, hasta: float) -> dict:
     cambio = hasta - desde
     partes = [verbo]
     if cambio != 0:
         signo = "+" if cambio > 0 else "−"
         tono = "negativo" if cambio < 0 else "positivo"
-        partes += [" ", (f"{signo}{cop_corto(abs(cambio), simbolo)}", tono)]
-    partes += [f"{sujeto} desde fin de {mes_desde}: de {cop_corto(desde, simbolo)} a ", (cop_corto(hasta, simbolo), "fuerte"), "."]
+        partes += [" ", (f"{signo}{cop(abs(cambio))}", tono)]
+    partes += [f"{sujeto} desde fin de {mes_desde}: de {cop(desde)} a ", (cop(hasta), "fuerte"), "."]
     return frase(*partes)
 
 
-def evolucion(estado, serie: str, periodo: str, hoy: datetime.date, simbolo: str = "$") -> dict:
+def evolucion(estado, serie: str, periodo: str, hoy: datetime.date) -> dict:
     txs = estado["transacciones"]
     inv = serie == "inversiones"
     fechas = fechas_transacciones(txs)
@@ -153,24 +167,18 @@ def evolucion(estado, serie: str, periodo: str, hoy: datetime.date, simbolo: str
     verbo = "Subiste" if cambio > 0 else "Bajaste" if cambio < 0 else "Te mantuviste"
     sujeto = " en inversiones" if inv else ""
     return {
-        "serie": serie,
-        "periodo": periodo,
-        "meses": count,
         "puntos": puntos,
-        "desde": desde,
-        "cambio": cambio,
         "nombre_serie": serie.capitalize(),
         "tono": "inversiones" if inv else "cartera",
         "descripcion_grafico": f"Evolución mensual de {serie}",
-        "frase": _frase_evolucion(verbo, sujeto, puntos[0]["mes"], desde, hasta, simbolo),
+        "frase": _frase_evolucion(verbo, sujeto, puntos[0]["mes"], desde, hasta),
     }
 
 
 def este_mes(estado, hoy: datetime.date) -> dict:
     txs = estado["transacciones"]
     mes = _balance_mes(txs, hoy)
-    entro = serie_mensual(txs, MESES_ESTE_MES, lambda l: sum(t["monto"] for t in l if t["tipo"] == "ingreso"), hoy)
-    salio = serie_mensual(txs, MESES_ESTE_MES, lambda l: sum(t["monto"] for t in l if es_gasto_cartera(t)), hoy)
+    balances = serie_mensual(txs, MESES_ESTE_MES, balance_cartera, hoy)
     etiquetas = etiquetas_meses(MESES_ESTE_MES, hoy)
     return {
         "ingresos": mes["ingresos"],
@@ -190,5 +198,5 @@ def este_mes(estado, hoy: datetime.date) -> dict:
         "texto_tarjeta": "Lo pagado con tarjeta no sale de la cartera.",
         "frase": mes["frase"],
         "descripcion_grafico": f"Entró y salió por mes, últimos {MESES_ESTE_MES} meses",
-        "meses": [{"mes": etiquetas[i], "entro": entro[i], "salio": salio[i]} for i in range(MESES_ESTE_MES)],
+        "meses": [{"mes": m, "entro": b["ingresos"], "salio": b["gastos"]} for m, b in zip(etiquetas, balances)],
     }

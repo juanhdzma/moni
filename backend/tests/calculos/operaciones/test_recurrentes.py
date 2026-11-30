@@ -26,10 +26,9 @@ def test_inicio_a_futuro_devuelve_el_inicio():
     assert proxima("2026-12-10", "mensual", "2026-08-01") == D(2026, 12, 10)
 
 
-def test_semanal_y_quincenal():
+def test_semanal():
     assert proxima("2026-07-28", "semanal", "2026-08-01") == D(2026, 8, 4)
     assert proxima("2026-08-01", "semanal", "2026-08-01") == D(2026, 8, 1)
-    assert proxima("2026-07-20", "quincenal", "2026-08-01") == D(2026, 8, 3)
     assert proxima("2026-06-01", "semanal", "2026-06-09") == D(2026, 6, 15)
 
 
@@ -52,7 +51,7 @@ def test_frecuencia_desconocida_o_fecha_vacia():
 
 def test_derivar_recurrente():
     d = op.derivar_recurrente(recurrente(fecha_inicio="2026-01-15"), D(2026, 8, 1))
-    assert d["proximo_pago"] == {"fecha": "2026-08-15", "texto": "en 14d"}
+    assert d["proximo_pago"] == {"texto": "en 14d"}
     assert d["activo"] is True and d["frecuencia_label"] == "Mensual" and d["mensual"] == 100
     assert op.derivar_recurrente(recurrente(fecha_inicio="2026-08-01"), D(2026, 8, 1))["proximo_pago"]["texto"] == "hoy"
     pausada = op.derivar_recurrente(recurrente(activo=0), D(2026, 8, 1))
@@ -62,7 +61,7 @@ def test_derivar_recurrente():
 
 def test_opciones_frecuencia_en_orden_con_value_y_label():
     assert op.frecuencias.opciones_frecuencia() == [
-        {"value": "semanal", "label": "Semanal"}, {"value": "quincenal", "label": "Quincenal"},
+        {"value": "semanal", "label": "Semanal"},
         {"value": "mensual", "label": "Mensual"}, {"value": "bimestral", "label": "Bimestral"},
         {"value": "trimestral", "label": "Trimestral"}, {"value": "semestral", "label": "Semestral"},
         {"value": "anual", "label": "Anual"},
@@ -72,7 +71,7 @@ def test_opciones_frecuencia_en_orden_con_value_y_label():
 def test_to_mensual_por_frecuencia():
     m = op.frecuencias.to_mensual
     assert m(1200, "mensual") == 1200 and m(1200, "anual") == 100 and m(600, "bimestral") == 300
-    assert m(900, "trimestral") == 300 and m(600, "semestral") == 100 and m(100, "quincenal") == 200
+    assert m(900, "trimestral") == 300 and m(600, "semestral") == 100
     assert m(12, "semanal") == pytest.approx(52) and m(100, "desconocida") == 100
 
 

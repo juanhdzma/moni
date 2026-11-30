@@ -38,7 +38,7 @@ def test_mover_plata_entre_bolsillos_no_cambia_el_patrimonio():
         tx("ingreso", "Crédito recibido", 2_000_000),
         tx("ingreso", "Avance de tarjeta", 300_000),
         tx("ingreso", "Venta activos", 900_000),
-        tx("ingreso", "Dividendos", 100_000),
+        tx("ingreso", "Retiro inversión", 100_000),
     ]
     assert flujo_patrimonio(neutras) == 0
     for t in neutras:
@@ -105,7 +105,7 @@ def test_el_rendimiento_no_infla_el_patrimonio_por_los_dos_lados():
 def test_la_curva_de_inversiones_sigue_aportes_y_retiros_no_rendimientos():
     txs = [
         tx("gasto", "Inversión", 500_000, fecha="2026-08-04"),
-        tx("ingreso", "Dividendos", 200_000, fecha="2026-08-06"),
+        tx("ingreso", "Retiro inversión", 200_000, fecha="2026-08-06"),
         tx("ingreso", "Intereses", 95_000, fecha="2026-08-08"),
     ]
     assert monthly_inv_delta(txs, 2, HOY) == [0, 300_000]
@@ -136,3 +136,16 @@ def test_net_worth_ignora_pasivo_saldado_pero_cuenta_tarjeta_en_cero():
     tarjeta = {**pasivo(500_000), "es_tarjeta": 1}
     assert net_worth([], [], [activo(1_000_000)], [saldada, tarjeta]) == 500_000
     assert net_worth([], [], [], [saldada]) == 0
+
+
+def test_un_dividendo_manual_suma_al_patrimonio_y_no_mueve_las_inversiones():
+    t = [tx("ingreso", "Dividendos", 100, fecha="2026-08-06")]
+    assert flujo_patrimonio(t) == 100 and monthly_inv_delta(t, 1, HOY) == [0]
+
+
+def test_el_costo_resta_al_patrimonio_una_sola_vez_y_no_toca_la_cartera():
+    pago = {**tx("transfer", "Pago pasivo", 100), "costo": 20}
+    adelanto = {**tx("ingreso", "Avance de tarjeta", 300), "costo": 15}
+    condonado = {**tx("transfer", "Pago pasivo", 50), "costo": -30}
+    assert flujo_patrimonio([pago, adelanto, condonado]) == -5
+    assert flujo_cartera([pago, adelanto, condonado]) == 150

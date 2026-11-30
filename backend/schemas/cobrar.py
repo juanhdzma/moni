@@ -2,25 +2,22 @@ from typing import Optional
 
 from pydantic import model_validator
 
-from .validadores import ConOpClave, Entrada, MontoCero, MontoPesos, Nombre, Notas, fecha_opcional
+from ..calculos.catalogo.constantes import SALDO_SOBRE_PRESTADO
+from .validadores import ConOpClave, Entrada, FechaOpcional, MontoCero, MontoPesos, Movimiento, Nombre, Notas
 
 
 class CobrarIn(Entrada):
     nombre: Nombre
     monto_prestado: MontoPesos
     saldo_actual: Optional[MontoCero] = None
-    fecha: str = ""
-    fecha_cobro: str = ""
+    fecha: FechaOpcional = ""
+    fecha_cobro: FechaOpcional = ""
     notas: Notas = ""
-
-    _v_fecha = fecha_opcional("fecha", "fecha_cobro")
 
     @model_validator(mode="after")
     def saldo_dentro_de_lo_prestado(self):
-        if self.saldo_actual is None:
-            self.saldo_actual = self.monto_prestado
-        if self.saldo_actual > self.monto_prestado:
-            raise ValueError("El saldo no puede superar lo prestado")
+        if self.saldo_actual is not None and self.saldo_actual > self.monto_prestado:
+            raise ValueError(SALDO_SOBRE_PRESTADO)
         return self
 
 
@@ -28,19 +25,9 @@ class CobrarCrear(CobrarIn):
     crear_tx: bool = False
 
 
-class Cobro(ConOpClave):
+class Cobro(ConOpClave, Movimiento):
     monto: MontoPesos
-    fecha: str = ""
-    notas: Notas = ""
-    registrar_tx: bool = True
-
-    _v_fecha = fecha_opcional("fecha")
 
 
-class Prestamo(Entrada):
+class Prestamo(Movimiento):
     monto: MontoPesos
-    fecha: str = ""
-    notas: Notas = ""
-    registrar_tx: bool = True
-
-    _v_fecha = fecha_opcional("fecha")

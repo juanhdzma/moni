@@ -10,8 +10,13 @@ import os
 import random
 from pathlib import Path
 
-from ..calculos.base.fechas import ahora_bogota_iso, hoy_bogota, sumar_meses
+from ..calculos.base.fechas import hoy_bogota, sumar_meses
+from ..calculos.catalogo.categorias import es_categoria_sistema
+from ..calculos.catalogo.constantes import CATEGORIAS_INTERNAS
 from ..core import db
+from ..core.estado import agregar_categoria, nombres_categorias
+from ..core.intro import guardar_intro
+from ..core.sql import insert_row
 
 
 def _dia(hoy: datetime.date, meses_atras: int, dia: int) -> str:
@@ -49,31 +54,32 @@ def payload(hoy: datetime.date) -> dict:
     return {
         "transacciones": _transacciones(hoy),
         "pasivos": [
-            {"id": 1, "nombre": "Tarjeta Visa", "clase_pasivo": "tarjeta", "saldo_actual": 1_850_000,
-             "cupo": 8_000_000, "franquicia": "Visa", "total_intereses": 0},
-            {"id": 2, "nombre": "Préstamo vehículo", "clase_pasivo": "prestamo", "monto_inicial": 28_000_000,
+            {"id": 1, "nombre": "Tarjeta Visa", "es_tarjeta": 1, "monto_inicial": 0, "saldo_actual": 1_850_000,
+             "cupo": 8_000_000, "franquicia": "Visa"},
+            {"id": 2, "nombre": "Préstamo vehículo", "es_tarjeta": 0, "monto_inicial": 28_000_000,
              "saldo_actual": 19_400_000, "tasa_ea": 17.5, "cuota_mensual": 780_000,
-             "total_intereses": 1_900_000, "fecha_inicio": _dia(hoy, 14, 10), "proxima_cuota": (hoy + datetime.timedelta(days=5)).isoformat()},
+             "total_intereses": 1_900_000, "fecha_inicio": _dia(hoy, 14, 10), "proxima_cuota": (hoy + datetime.timedelta(days=5)).isoformat(),
+             "dia_cuota": (hoy + datetime.timedelta(days=5)).day},
         ],
         "inversiones": [
             {"id": 1, "nombre": "CDT a 12 meses", "tipo": "fija", "monto_invertido": 10_000_000,
-             "valor_actual": 10_450_000, "tasa_ea": 11.2, "fecha_inicio": _dia(hoy, 4, 16), "pago": "vencimiento"},
+             "valor_actual": 10_450_000, "tasa_ea": 11.2, "fecha_inicio": _dia(hoy, 4, 16), "valor_actualizado_en": _dia(hoy, 4, 16), "pago": "vencimiento"},
             {"id": 2, "nombre": "CDT rendimiento mensual", "tipo": "fija", "monto_invertido": 6_000_000,
-             "valor_actual": 6_000_000, "tasa_ea": 10.4, "fecha_inicio": _dia(hoy, 6, 15), "pago": "mensual",
+             "valor_actual": 6_000_000, "tasa_ea": 10.4, "fecha_inicio": _dia(hoy, 6, 15), "valor_actualizado_en": _dia(hoy, 6, 15), "pago": "mensual",
              "dia_pago": 15},
             {"id": 3, "nombre": "Fondo de inversión", "tipo": "variable", "monto_invertido": 4_000_000,
-             "valor_actual": 4_380_000, "fecha_inicio": _dia(hoy, 8, 2)},
+             "valor_actual": 4_380_000, "fecha_inicio": _dia(hoy, 8, 2), "valor_actualizado_en": _dia(hoy, 8, 2)},
         ],
         "activos": [
             {"id": 1, "nombre": "Apartamento", "valor_inicial": 240_000_000, "valor_actual": 262_000_000,
-             "fecha_adquisicion": _dia(hoy, 30, 1)},
+             "fecha_adquisicion": _dia(hoy, 30, 1), "valor_actualizado_en": _dia(hoy, 30, 1)},
             {"id": 2, "nombre": "Moto", "valor_inicial": 9_000_000, "valor_actual": 7_400_000,
-             "fecha_adquisicion": _dia(hoy, 20, 1)},
+             "fecha_adquisicion": _dia(hoy, 20, 1), "valor_actualizado_en": _dia(hoy, 20, 1)},
         ],
         "por_cobrar": [
             {"id": 1, "nombre": "Préstamo a un amigo", "monto_prestado": 2_000_000, "saldo_actual": 1_200_000,
              "fecha": _dia(hoy, 3, 10), "fecha_cobro": _dia(hoy, 0, hoy.day)},
-            {"id": 2, "nombre": "Préstamo familiar", "monto_prestado": 500_000, "fecha": _dia(hoy, 1, 2)},
+            {"id": 2, "nombre": "Préstamo familiar", "monto_prestado": 500_000, "saldo_actual": 500_000, "fecha": _dia(hoy, 1, 2)},
         ],
         "recurrentes": [
             {"id": 1, "nombre": "Nómina", "tipo": "ingreso", "monto": 6_800_000, "frecuencia": "mensual",
@@ -91,11 +97,18 @@ def payload(hoy: datetime.date) -> dict:
 
 
 def sembrar() -> None:
-    from ..core.backup import insertar_import, validar_import
-
     db.init_db()
     with db.conexion() as conn:
-        insertar_import(conn, validar_import(payload(hoy_bogota()), hoy_bogota(), ahora_bogota_iso()))
+        datos = payload(hoy_bogota())
+        usadas = {(t["tipo"], t["categoria"]) for t in datos["transacciones"] if t["categoria"] not in CATEGORIAS_INTERNAS}
+        for tipo, nombre in sorted(usadas):
+            if tipo != "transfer" and not es_categoria_sistema(tipo, nombre) and nombre not in nombres_categorias(conn, tipo):
+                agregar_categoria(conn, tipo, nombre)
+        for tabla, filas in datos.items():
+            for fila in filas:
+                insert_row(conn, tabla, list(fila), fila)
+        guardar_intro(conn, False)
+        conn.commit()
 
 
 def main() -> None:

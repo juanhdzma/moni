@@ -33,14 +33,14 @@ def test_editar_con_activo_explicito_lo_aplica(client):
 
 def test_resumen_y_detalle_exponen_categoria_sugerida(client):
     cats = client.get("/api/bootstrap").json()["categorias"]
-    conocida = cats["ingreso"][0]["nombre"]
+    conocida = cats["ingreso"][-1]["nombre"]
     propia = _crear(client, nombre=conocida, tipo="ingreso")
     _crear(client, nombre="Inventado")
     resumen = client.get("/api/rec/resumen").json()
     assert "frecuencias" not in resumen
     assert client.get(f"/api/rec/{propia['id']}").json()["categoria_sugerida"] == conocida
     assert resumen["ingresos"][0]["categoria_sugerida"] == conocida
-    assert resumen["gastos"][0]["categoria_sugerida"] == cats["gasto"][-1]["nombre"]
+    assert resumen["gastos"][0]["categoria_sugerida"] == "Mercado"
 
 
 def test_validacion_de_dominio_en_422(client):

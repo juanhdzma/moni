@@ -1,16 +1,23 @@
 import pytest
 
-from .helpers_api import editable, fila_guardada, txs_guardadas
+from backend.core import db
+from .helpers_api import dominio_422, fila_guardada, txs_guardadas
 
 
-def _pasivo(client, id_):
-    return fila_guardada(client, "pasivos", id_)
+def _vence(pasivo_id, fecha):
+    with db.conexion() as conn:
+        conn.execute("UPDATE pasivos SET proxima_cuota = ?, dia_cuota = ? WHERE id = ?", (fecha, int(fecha[8:10]), pasivo_id))
+        conn.commit()
+
+
+def _pasivo(id_):
+    return fila_guardada("pasivos", id_)
 
 
 def _pago(client, pasivo_id, **extra):
     body = {
-        "modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100_000, "intereses": 0,
-        "fecha": "2026-08-01", "descripcion": "Cuota", "registrar_tx": False,
+        "modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100_000,
+        "fecha": "2026-08-01", "registrar_tx": False,
     }
     body.update(extra)
     return client.post(f"/api/pasivo/{pasivo_id}/pago", json=body)
@@ -19,91 +26,91 @@ def _pago(client, pasivo_id, **extra):
 def test_pago_baja_saldo_acumula_intereses_y_deja_rastro(client, prestamo):
     client.post(
         f"/api/pasivo/{prestamo['id']}/pago",
-        json={"modo": "abono", "nuevo_saldo": 920_000, "total_pagado": 100_000, "intereses": 20_000,
-              "fecha": "2026-07-01", "descripcion": "Cuota 1"},
+        json={"modo": "abono", "nuevo_saldo": 920_000, "total_pagado": 100_000,
+              "fecha": "2026-07-01"},
     )
-    d = fila_guardada(client, "pasivos", prestamo["id"])
+    d = fila_guardada("pasivos", prestamo["id"])
     assert d["saldo_actual"] == 920_000
     assert d["total_intereses"] == 20_000
 
-    tx = txs_guardadas(client)
+    tx = txs_guardadas()
     assert len(tx) == 1
     assert tx[0]["tipo"] == "transfer" and tx[0]["monto"] == 100_000
 
 
 def test_intereses_se_acumulan_entre_pagos(client, prestamo):
-    for saldo, interes in ((920_000, 20_000), (850_000, 18_000)):
+    for saldo in (920_000, 850_000):
         client.post(
             f"/api/pasivo/{prestamo['id']}/pago",
-            json={"modo": "abono", "nuevo_saldo": saldo, "total_pagado": 100_000, "intereses": interes,
-                  "fecha": "2026-07-01", "descripcion": "Cuota"},
+            json={"modo": "abono", "nuevo_saldo": saldo, "total_pagado": 100_000, "fecha": "2026-07-01"},
         )
-    assert fila_guardada(client, "pasivos", prestamo["id"])["total_intereses"] == 38_000
+    assert fila_guardada("pasivos", prestamo["id"])["total_intereses"] == 50_000
 
 
 def test_registrar_tx_false_no_ensucia_el_ledger(client, prestamo):
     client.post(
         f"/api/pasivo/{prestamo['id']}/pago",
-        json={"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100_000, "fecha": "2026-07-01",
-              "descripcion": "x", "registrar_tx": False},
+        json={"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100_000, "fecha": "2026-07-01", "registrar_tx": False},
     )
-    assert txs_guardadas(client) == []
-    assert fila_guardada(client, "pasivos", prestamo["id"])["saldo_actual"] == 900_000
+    assert txs_guardadas() == []
+    assert fila_guardada("pasivos", prestamo["id"])["saldo_actual"] == 900_000
 
 
 def test_adelanto_sube_el_pasivo_y_registra_ingreso(client, tarjeta):
     client.post(
         f"/api/pasivo/{tarjeta['id']}/adelanto",
-        json={"monto": 200_000, "nuevo_saldo": 210_000, "fecha": "2026-07-01", "descripcion": "Avance"},
+        json={"monto": 200_000, "nuevo_saldo": 210_000, "fecha": "2026-07-01"},
     )
-    assert fila_guardada(client, "pasivos", tarjeta["id"])["saldo_actual"] == 210_000
-    assert txs_guardadas(client)[0]["tipo"] == "ingreso"
+    assert fila_guardada("pasivos", tarjeta["id"])["saldo_actual"] == 210_000
+    assert txs_guardadas()[0]["tipo"] == "ingreso"
 
 
 def test_pagar_la_cuota_corre_el_vencimiento_un_mes(client, prestamo):
-    client.put(f"/api/pasivo/{prestamo['id']}", json={**editable(prestamo), "proxima_cuota": "2026-08-05"})
+    _vence(prestamo["id"], "2026-08-05")
     r = _pago(client, prestamo["id"], modo="cuota")
     assert r.json()["proxima_cuota"] == "2026-09-05"
 
 
 def test_el_abono_extraordinario_no_corre_el_vencimiento(client, prestamo):
-    client.put(f"/api/pasivo/{prestamo['id']}", json={**editable(prestamo), "proxima_cuota": "2026-08-05"})
+    _vence(prestamo["id"], "2026-08-05")
     r = _pago(client, prestamo["id"])
     assert r.json()["proxima_cuota"] == "2026-08-05"
 
 
 def test_el_vencimiento_ancla_el_dia_en_meses_cortos(client, prestamo):
-    client.put(f"/api/pasivo/{prestamo['id']}", json={**editable(prestamo), "proxima_cuota": "2026-01-31"})
+    _vence(prestamo["id"], "2026-01-31")
     r = _pago(client, prestamo["id"], modo="cuota")
     assert r.json()["proxima_cuota"] == "2026-02-28"
 
 
 def test_saldar_el_pasivo_limpia_el_vencimiento(client, prestamo):
-    client.put(f"/api/pasivo/{prestamo['id']}", json={**editable(prestamo), "proxima_cuota": "2026-08-05"})
+    _vence(prestamo["id"], "2026-08-05")
     r = _pago(client, prestamo["id"], nuevo_saldo=0, total_pagado=1_000_000, modo="liquidar")
     assert r.json()["proxima_cuota"] == ""
 
 
-def test_la_tarjeta_no_tiene_vencimiento_que_correr(client, tarjeta):
+def test_la_tarjeta_no_admite_pago_de_cuota(client, tarjeta):
     r = _pago(client, tarjeta["id"], nuevo_saldo=0, total_pagado=50_000, modo="cuota")
-    assert r.status_code == 200
-    assert (r.json()["proxima_cuota"], r.json()["saldo_actual"]) == ("", 0)
+    assert (r.status_code, r.json()) == (422, dominio_422("Las tarjetas no tienen cuota: usa Abonar o Liquidar"))
+    assert txs_guardadas() == []
+    r = _pago(client, tarjeta["id"], nuevo_saldo=0, total_pagado=50_000, modo="liquidar")
+    assert (r.status_code, r.json()["proxima_cuota"], r.json()["saldo_actual"]) == (200, "", 0)
 
 
 def test_saldar_el_pasivo_deja_el_saldo_exacto_en_cero(client, prestamo):
     client.post(
         f"/api/pasivo/{prestamo['id']}/pago",
         json={
-            "modo": "liquidar", "nuevo_saldo": 0.0000000001, "total_pagado": 1_000_000, "intereses": 0,
-            "fecha": "2026-08-01", "descripcion": "Liquidación", "registrar_tx": False,
+            "modo": "liquidar", "nuevo_saldo": 0.0000000001, "total_pagado": 1_000_000,
+            "fecha": "2026-08-01", "registrar_tx": False,
         },
     )
-    d = fila_guardada(client, "pasivos", prestamo["id"])
+    d = fila_guardada("pasivos", prestamo["id"])
     assert d["saldo_actual"] == 0
 
 
 def test_el_modo_liquidar_exige_saldo_cero(client, prestamo):
-    client.put(f"/api/pasivo/{prestamo['id']}", json={**editable(prestamo), "proxima_cuota": "2026-08-05"})
+    _vence(prestamo["id"], "2026-08-05")
     r = _pago(client, prestamo["id"], modo="liquidar")
     assert r.status_code == 400 and "liquidar" in r.json()["detail"]
     assert client.get(f"/api/pasivo/{prestamo['id']}").json()["saldo_actual"] == prestamo["saldo_actual"]
@@ -115,32 +122,41 @@ def test_el_pago_exige_modo(client, prestamo):
     r = client.post(f"/api/pasivo/{prestamo['id']}/pago", json=body)
     assert r.status_code == 422
     assert r.json()["detail"][0]["loc"][-1] == "modo"
-    assert r.json()["detail"][0]["msg"] == "Este valor es requerido"
+    assert r.json()["detail"][0]["msg"] == "Modo de pago: Este valor es requerido"
 
 
 def test_el_preview_no_usa_modo(client, prestamo):
     url = f"/api/pasivo/{prestamo['id']}/pago/preview"
     esperado = {"capital": 1_000_000, "intereses": 0}
     assert client.post(url, json={"total_pagado": 1_000_000, "nuevo_saldo": 0}).json() == esperado
-    assert client.post(url, json={"modo": "x", "total_pagado": 1_000_000, "nuevo_saldo": 0}).json() == esperado
+    assert client.post(url, json={"modo": "x", "total_pagado": 1_000_000, "nuevo_saldo": 0}).status_code == 422
 
 
 def test_pago_deriva_intereses_y_arma_la_descripcion(client, prestamo):
     r = client.post(f"/api/pasivo/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 920_000, "total_pagado": 100_000})
     assert r.status_code == 200
     assert r.json()["saldo_actual"] == 920_000
-    assert _pasivo(client, prestamo["id"])["total_intereses"] == 20_000
-    tx = txs_guardadas(client)[0]
-    assert tx["descripcion"] == "Cuota · Credito (capital $80.000, intereses $20.000)"
-    assert len(tx["fecha"]) == 16 and tx["fecha"][10] == "T"
+    assert _pasivo(prestamo["id"])["total_intereses"] == 20_000
+    tx = txs_guardadas()[0]
+    assert tx["descripcion"] == "Abono · Credito (capital $80.000, intereses $20.000)"
+    assert len(tx["fecha"]) == 10
 
 
-def test_pago_respeta_descripcion_y_fecha_enviadas(client, prestamo):
+@pytest.mark.parametrize("modo,saldo,total,prefijo", [
+    ("cuota", 920_000, 100_000, "Cuota"), ("abono", 900_000, 100_000, "Abono"), ("liquidar", 0, 1_000_000, "Liquidación"),
+])
+def test_la_descripcion_del_pago_sigue_el_modo(client, prestamo, modo, saldo, total, prefijo):
+    r = client.post(f"/api/pasivo/{prestamo['id']}/pago", json={"modo": modo, "nuevo_saldo": saldo, "total_pagado": total})
+    assert r.status_code == 200
+    assert txs_guardadas()[0]["descripcion"].startswith(f"{prefijo} · Credito (")
+
+
+def test_pago_respeta_la_fecha_enviada(client, prestamo):
     client.post(
         f"/api/pasivo/{prestamo['id']}/pago",
-        json={"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100_000, "descripcion": "Mia", "fecha": "2026-07-01"},
+        json={"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100_000, "fecha": "2026-07-01"},
     )
-    assert (txs_guardadas(client)[0]["descripcion"], txs_guardadas(client)[0]["fecha"]) == ("Mia", "2026-07-01")
+    assert txs_guardadas()[0]["fecha"] == "2026-07-01"
 
 
 def test_pago_que_sube_el_saldo_se_rechaza(client, prestamo):
@@ -151,19 +167,19 @@ def test_pago_que_sube_el_saldo_se_rechaza(client, prestamo):
 def test_pago_menor_al_capital_amortizado_se_permite_como_condonacion(client, prestamo):
     r = client.post(f"/api/pasivo/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 800_000, "total_pagado": 100_000})
     assert r.status_code == 200 and r.json()["saldo_actual"] == 800_000
-    assert _pasivo(client, prestamo["id"])["total_intereses"] == 0
-    assert txs_guardadas(client)[0]["monto"] == 100_000
+    assert _pasivo(prestamo["id"])["total_intereses"] == 0
+    assert txs_guardadas()[0]["monto"] == 100_000
 
 
 def test_pago_avanza_la_cuota_en_un_solo_update(client, prestamo):
-    client.put(f"/api/pasivo/{prestamo['id']}", json={**editable(prestamo), "proxima_cuota": "2026-01-31"})
+    _vence(prestamo["id"], "2026-01-31")
     client.post(
         f"/api/pasivo/{prestamo['id']}/pago",
         json={"modo": "cuota", "nuevo_saldo": 900_000, "total_pagado": 100_000},
     )
-    assert _pasivo(client, prestamo["id"])["proxima_cuota"] == "2026-02-28"
+    assert _pasivo(prestamo["id"])["proxima_cuota"] == "2026-02-28"
     client.post(f"/api/pasivo/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 800_000, "total_pagado": 100_000})
-    assert _pasivo(client, prestamo["id"])["proxima_cuota"] == "2026-02-28"
+    assert _pasivo(prestamo["id"])["proxima_cuota"] == "2026-02-28"
 
 
 def test_adelanto_deriva_saldo_desde_el_disponible(client, tarjeta):
@@ -173,8 +189,8 @@ def test_adelanto_deriva_saldo_desde_el_disponible(client, tarjeta):
     assert r.json() == {"nuevo_saldo": 110_000, "comision": 10_000}
     r = client.post(f"/api/pasivo/{tarjeta['id']}/adelanto", json={"monto": 100_000, "disponible_nuevo": 890_000})
     assert r.status_code == 200 and r.json()["saldo_actual"] == 110_000
-    assert _pasivo(client, tarjeta["id"])["saldo_actual"] == 110_000
-    tx = txs_guardadas(client)[0]
+    assert _pasivo(tarjeta["id"])["saldo_actual"] == 110_000
+    tx = txs_guardadas()[0]
     assert tx["descripcion"] == "Adelanto · Visa" and tx["tipo"] == "ingreso"
 
 
@@ -201,4 +217,4 @@ def test_pago_sin_saldo_nuevo_responde_un_mensaje_claro_y_no_mueve_nada(client, 
     assert r.status_code == 422
     assert r.json()["detail"][0]["msg"] == "Ingresa el saldo capital que queda después del pago"
     assert client.get(f"/api/pasivo/{prestamo['id']}").json()["saldo_actual"] == prestamo["saldo_actual"]
-    assert txs_guardadas(client) == []
+    assert txs_guardadas() == []

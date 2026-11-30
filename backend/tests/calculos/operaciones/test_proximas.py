@@ -8,6 +8,7 @@ from backend.calculos.operaciones.proximas import sin_ocultas
 from backend.calculos.operaciones.sugerencias_pago import sugerencia_pago
 
 from ..helpers_operaciones import D, pasivo, inversion, recurrente
+from backend.tests.helpers_frases import texto_de
 
 
 def test_clave_op():
@@ -31,7 +32,7 @@ def candidatas_mixtas():
         ],
         [
             recurrente(7, "Netflix", monto=30_000, fecha_inicio="2026-01-18"),
-            recurrente(8, "Sueldo", tipo="ingreso", monto=5_000_000, frecuencia="quincenal", fecha_inicio="2026-08-01"),
+            recurrente(8, "Sueldo", tipo="ingreso", monto=5_000_000, frecuencia="semanal", fecha_inicio="2026-08-01"),
             recurrente(9, "Pausado", activo=0),
         ],
         HOY,
@@ -41,6 +42,7 @@ def candidatas_mixtas():
 def test_proximas_juntan_ventana_y_orden():
     ops = candidatas_mixtas()
     assert [o["clave"] for o in ops] == [
+        "pasivo:3:2026-07-01",
         "pasivo:4:2026-08-10",
         "recurrente:8:2026-08-15",
         "recurrente:7:2026-08-18",
@@ -57,19 +59,21 @@ def test_armar_proximas_filtra_ocultas_y_arma_textos():
     ops = candidatas_mixtas()
     r = op.armar_proximas(sin_ocultas(ops, {"pasivo:1:2026-08-25", "pasivo:9:2026-01-01"}), HOY)
     assert [i["clave"] for i in r["items"] + r["extra"]] == [
+        "pasivo:3:2026-07-01",
         "pasivo:4:2026-08-10",
         "recurrente:8:2026-08-15",
         "recurrente:7:2026-08-18",
         "inversion:5:2026-08-20",
     ]
     assert r["extra"] == [] and r["texto_ver_todas"] is None
-    assert r["hoy"] == "2026-08-15"
+    r["items"] = r["items"][1:]
+    assert "hoy" not in r
     assert "vencidas" not in r and "visibles" not in r and "dias" not in r["items"][0]
     assert "salen_total" not in r and "dias_ventana" not in r
     primero, segundo = r["items"][0], r["items"][1]
     assert primero["texto_dias"] == "vencido 5d" and primero["vencida"] is True
     assert segundo["texto_dias"] == "hoy" and segundo["dia"] == 15 and segundo["mes_corto"] == "ago."
-    assert segundo["sub"] == "Quincenal" and primero["sub"] == "Cuota pasivo"
+    assert segundo["sub"] == "Semanal" and primero["sub"] == "Cuota pasivo"
     assert r["items"][2]["texto_dias"] == "en 3d"
     assert all(i["monto_signo"] == ("−" if i["monto"] < 0 else "+" if i["monto"] > 0 else "") for i in r["items"])
     assert all(i["monto_tono"] == ("negativo" if i["monto"] < 0 else "positivo" if i["monto"] > 0 else "neutro") for i in r["items"])
@@ -92,17 +96,17 @@ def test_inversion_dia_31_en_febrero_cae_el_28():
 
 def test_armar_proximas_frase_con_y_sin_vencidas():
     r = op.armar_proximas(candidatas_mixtas(), HOY)
-    assert r["frase"]["texto"] == "Tienes 1 pago vencido y $430.010 por pagar en 45 días."
+    assert texto_de(r["frase"]) == "Tienes 2 pagos vencidos y $430.011 por pagar en 45 días, contando solo el próximo pago de cada cosa."
     assert [p["tono"] for p in r["frase"]["partes"]] == [None, "negativo", None, "fuerte", None]
     sin_vencidas = op.calcular_proximas_operaciones([pasivo(1, saldo_actual=1_000_000, cuota_mensual=70_000, proxima_cuota="2026-08-20")], [], [], HOY)
-    assert op.armar_proximas(sin_vencidas, HOY, "US$")["frase"]["texto"] == "US$70.000 por pagar en los próximos 45 días."
+    assert texto_de(op.armar_proximas(sin_vencidas, HOY)["frase"]) == "$70.000 por pagar en los próximos 45 días, contando solo el próximo pago de cada cosa."
 
 
 def test_armar_proximas_plural_vencidas_y_vacio():
     ops = op.calcular_proximas_operaciones(
         [pasivo(1, proxima_cuota="2026-08-10"), pasivo(2, proxima_cuota="2026-08-11")], [], [], HOY
     )
-    assert "2 pagos vencidos" in op.armar_proximas(ops, HOY)["frase"]["texto"]
+    assert "2 pagos vencidos" in texto_de(op.armar_proximas(ops, HOY)["frase"])
     vacio = op.armar_proximas([], HOY)
     assert vacio["frase"] is None and vacio["items"] == []
     assert vacio["texto_vacio"] == "Sin operaciones en los próximos 45 días."
@@ -129,20 +133,21 @@ def test_rendimiento_proximo_usa_valor_actual_igual_que_la_ficha():
     assert ops[0]["monto"] == 11_387 == op.derivar_inversion(inv, HOY)["rendimiento_esperado"]
 
 
-def test_recurrente_sin_limite_de_vencida_y_pasivo_viejo_fuera():
+def test_una_cuota_atrasada_con_saldo_no_desaparece():
     ops = op.calcular_proximas_operaciones(
-        [pasivo(1, proxima_cuota="2026-08-04"), pasivo(2, proxima_cuota="2026-08-05")], [], [recurrente(3, fecha_inicio="2020-01-01")], HOY
+        [pasivo(1, proxima_cuota="2025-01-05"), pasivo(2, saldo_actual=0, proxima_cuota="2025-01-05")], [],
+        [recurrente(3, fecha_inicio="2020-01-01")], HOY
     )
-    assert [o["clave"] for o in ops] == ["pasivo:2:2026-08-05", "recurrente:3:2026-09-01"]
+    assert [o["clave"] for o in ops] == ["pasivo:1:2025-01-05", "recurrente:3:2026-09-01"]
+
+
+def test_un_cobro_atrasado_con_saldo_no_desaparece():
+    cobros = [{"id": i, "nombre": "A", "saldo_actual": s, "fecha_cobro": "2025-01-05"} for i, s in ((1, 50), (2, 0))]
+    assert [o["clave"] for o in op.calcular_proximas_operaciones([], [], [], HOY, cobros)] == ["cobro:1:2025-01-05"]
 
 
 def _claves(pasivos=(), invs=(), recs=(), hoy=HOY):
     return [o["clave"] for o in op.calcular_proximas_operaciones(list(pasivos), list(invs), list(recs), hoy)]
-
-
-def test_pasivo_en_el_borde_inferior_de_la_ventana():
-    assert _claves([pasivo(1, proxima_cuota="2026-08-05")]) == ["pasivo:1:2026-08-05"]
-    assert _claves([pasivo(1, proxima_cuota="2026-08-04")]) == []
 
 
 def test_pasivo_y_recurrente_en_el_borde_superior_de_la_ventana():
@@ -187,7 +192,7 @@ def test_parse_clave_valida():
 def test_parse_clave_invalida_con_mensaje_exacto(mala):
     with pytest.raises(ErrorDeDominio) as e:
         op.proximas.parse_clave(mala)
-    assert e.value.mensaje == "clave de operación inválida" and e.value.status == 400
+    assert e.value.mensaje == "Operación inválida" and e.value.status == 400
 
 
 def test_en_ventana_incluye_hoy_y_el_ultimo_dia():
@@ -209,7 +214,7 @@ def test_total_por_pagar_solo_suma_salidas():
         [pasivo(1, cuota_mensual=100, proxima_cuota="2026-08-20")], [],
         [recurrente(2, tipo="ingreso", monto=0.9, fecha_inicio="2026-08-21"), recurrente(3, monto=0, fecha_inicio="2026-08-22")], HOY,
     )
-    assert op.armar_proximas(ops, HOY)["frase"]["texto"] == "$100 por pagar en los próximos 45 días."
+    assert texto_de(op.armar_proximas(ops, HOY)["frase"]) == "$100 por pagar en los próximos 45 días, contando solo el próximo pago de cada cosa."
 
 
 def test_la_ultima_cuota_muestra_el_saldo_igual_que_la_sugerencia_del_formulario():

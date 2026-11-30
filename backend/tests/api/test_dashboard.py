@@ -1,27 +1,29 @@
 import pytest
 
 from .helpers_api import HOY_ISO, sembrar, tx
+from backend.tests.helpers_frases import texto_de
 
 
 def test_dashboard_resumen(client):
     sembrar(client)
     r = client.get("/api/dashboard/resumen").json()
     assert set(r) == {"patrimonio", "patrimonio_tono", "patrimonio_signo", "proy_delta", "proy_delta_tono", "proy_delta_signo", "texto_proyeccion", "partes", "texto_vacio"}
-    assert r["texto_proyeccion"] == "proyectados en 12 meses"
+    assert r["texto_proyeccion"] == "de proyección hasta cerrar tu primer mes"
+    assert r["proy_delta"] == 0
     assert r["patrimonio"] == 3_000_000 + 1_500_000 + 3_500_000 - 500_000
-    assert [p["id"] for p in r["partes"]] == ["activos", "inversiones", "balance", "pasivos"]
-    assert r["partes"][1]["detalle"].startswith("+$") and r["partes"][1]["detalle"].endswith("%)")
+    assert [p["id"] for p in r["partes"]] == ["activos", "inversiones", "cartera", "pasivos"]
+    assert r["partes"][1]["detalle"] == "$0 (0,0%)"
     assert r["partes"][3]["detalle"] == "$100.000/mes · 1 pasivo"
 
 
 def test_dashboard_evolucion(client):
     sembrar(client)
     r = client.get("/api/dashboard/evolucion").json()
-    assert set(r) == {"serie", "periodo", "meses", "puntos", "desde", "cambio", "nombre_serie", "tono", "descripcion_grafico", "frase"}
-    assert r["serie"] == "patrimonio" and r["periodo"] == "6M" and r["meses"] == 6 and len(r["puntos"]) == 6
+    assert set(r) == {"puntos", "nombre_serie", "tono", "descripcion_grafico", "frase"}
+    assert r["nombre_serie"] == "Patrimonio" and len(r["puntos"]) == 6
     assert set(r["puntos"][0]) == {"mes", "valor"}
     inv = client.get("/api/dashboard/evolucion", params={"serie": "inversiones", "periodo": "3M"}).json()
-    assert inv["frase"]["texto"].startswith("Te mantuviste en inversiones") and inv["meses"] == 3 and inv["puntos"][-1]["valor"] == 1_500_000
+    assert texto_de(inv["frase"]).startswith("Te mantuviste en inversiones") and len(inv["puntos"]) == 3 and inv["puntos"][-1]["valor"] == 1_500_000
 
 
 @pytest.mark.parametrize("params", [{"periodo": "2W"}, {"serie": "otra"}])
@@ -33,7 +35,8 @@ def test_dashboard_este_mes(client):
     sembrar(client)
     r = client.get("/api/dashboard/este-mes").json()
     assert set(r) == {"ingresos", "gastos", "gastos_firmado", "quedo", "tono_ingresos", "tono_gastos", "tono_quedo", "signo_ingresos", "signo_gastos", "signo_quedo", "titulo", "etiqueta_ingresos", "etiqueta_gastos", "titulo_quedo", "texto_tarjeta", "frase", "descripcion_grafico", "meses"}
-    assert (r["ingresos"], r["gastos"], r["quedo"], r["frase"]["pct"]) == (4_000_000, 1_000_000, 3_000_000, 75.0)
+    assert (r["ingresos"], r["gastos"], r["quedo"]) == (4_000_000, 1_000_000, 3_000_000)
+    assert texto_de(r["frase"]) == "Te quedó el 75,0% de lo que entró."
     assert r["titulo_quedo"] == "Te quedó"
     assert (r["gastos_firmado"], r["tono_ingresos"], r["tono_gastos"], r["tono_quedo"]) == (-1_000_000, "positivo", "pasivos", "positivo")
     assert r["texto_tarjeta"] == "Lo pagado con tarjeta no sale de la cartera."
@@ -44,23 +47,22 @@ def test_dashboard_este_mes(client):
 def test_dashboard_gastos(client):
     sembrar(client)
     r = client.get("/api/dashboard/gastos", params={"periodo": "1W"}).json()
-    assert set(r) == {"periodo", "total", "max", "top", "frase", "categorias", "texto_vacio", "texto_total"}
+    assert set(r) == {"total", "frase", "categorias", "texto_vacio", "texto_total"}
     assert (r["texto_vacio"], r["texto_total"]) == ("Sin gastos para este período", "Total gastado, con tarjetas")
-    assert "la última semana" in r["frase"]["texto"] and r["total"] == 1_000_000 and r["max"] == 900_000
-    assert r["top"] == {"categoria": "Comida", "valor": 900_000, "pct": 90.0}
+    assert "la última semana" in texto_de(r["frase"]) and r["total"] == 1_000_000
     assert [c["categoria"] for c in r["categorias"]] == ["Comida", "Transporte"]
-    assert set(r["categorias"][0]) == {"categoria", "valor", "n", "detalle", "restantes_texto", "pct"}
+    assert set(r["categorias"][0]) == {"categoria", "valor", "detalle", "restantes_texto", "pct"}
     assert r["categorias"][0]["restantes_texto"] is None
     assert r["categorias"][0]["pct"] == 100 and r["categorias"][1]["pct"] == pytest.approx(100 / 9)
     assert set(r["categorias"][0]["detalle"][0]) == {"id", "fecha", "descripcion", "categoria", "monto"}
-    assert r["frase"]["texto"] == "Comida se lleva el 90% de lo que gastaste en la última semana."
-    assert client.get("/api/dashboard/gastos").json()["periodo"] == "1M"
+    assert texto_de(r["frase"]) == "Comida se lleva el 90% de lo que gastaste en la última semana."
+    assert client.get("/api/dashboard/gastos").status_code == 200
     assert client.get("/api/dashboard/gastos", params={"periodo": "9Y"}).status_code == 422
 
 
 def test_dashboard_gastos_vacio(client):
     r = client.get("/api/dashboard/gastos").json()
-    assert r["top"] is None and r["categorias"] == [] and r["total"] == 0 and r["max"] == 0
+    assert r["frase"] is None and r["categorias"] == [] and r["total"] == 0
 
 
 def test_dashboard_movimientos(client):
@@ -69,10 +71,10 @@ def test_dashboard_movimientos(client):
     r = client.get("/api/dashboard/movimientos").json()
     assert set(r) == {"items", "texto_vacio"} and len(r["items"]) == 5
     assert r["texto_vacio"] == {"titulo": "Sin movimientos", "texto": "Registra un ingreso o gasto y aparece aquí."}
-    assert set(r["items"][0]) == {"id", "fecha", "tipo", "categoria", "descripcion", "monto", "monto_firmado", "monto_signo", "tono"}
+    assert set(r["items"][0]) == {"id", "fecha", "tipo", "categoria", "descripcion", "monto_firmado", "monto_signo", "tono"}
     assert r["items"][0]["tono"] == "gasto"
     assert r["items"][0]["descripcion"] == "t6"
-    assert r["items"][0]["monto_firmado"] == -r["items"][0]["monto"]
+    assert r["items"][0]["monto_firmado"] < 0
     assert r["items"][0]["monto_signo"] == "−"
 
 
@@ -99,10 +101,17 @@ def test_te_quedo_es_la_misma_cifra_en_el_dashboard_y_en_transacciones(client, p
     dashboard = client.get("/api/dashboard/este-mes").json()
     pestana = client.get("/api/tx", params={"mes": HOY_ISO[:7]}).json()["resumen"]
     assert dashboard["quedo"] == pestana["neto"] == 5_000 - 700 - 1_000
-    assert (dashboard["ingresos"], dashboard["gastos"]) == (pestana["ingresos"], pestana["gastos"])
+    resumen_tx = client.get("/api/tx", params={"mes": HOY_ISO[:7]}).json()["resumen"]
+    assert texto_de(resumen_tx["dato"]) == "entró $5.000 · salió $700"
+    assert (dashboard["ingresos"], dashboard["gastos"]) == (5_000, 700)
 
 
 def test_resumen_sin_datos_trae_un_solo_vacio_y_con_datos_ninguno(client):
     assert client.get("/api/dashboard/resumen").json()["texto_vacio"]["titulo"] == "Todavía no hay datos"
     client.post("/api/activo", json={"nombre": "Moto", "valor_inicial": 100, "valor_actual": 100})
     assert client.get("/api/dashboard/resumen").json()["texto_vacio"] is None
+
+
+def test_solo_un_recurrente_deja_el_dashboard_vacio(client):
+    client.post("/api/rec", json={"nombre": "Netflix", "tipo": "gasto", "monto": 10, "frecuencia": "mensual"})
+    assert client.get("/api/dashboard/resumen").json()["texto_vacio"]["titulo"] == "Todavía no hay datos"

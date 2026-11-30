@@ -7,8 +7,7 @@ from .pasivo import ClasePasivo, Franquicia, ModoPago
 from .inversion import PagoInversion, TipoInversion, TipoRetiro
 from .meta_textos import TextosMeta
 from .recurrente import Frecuencia
-from .validadores import ColumnaTx as ColumnaOrden
-from .validadores import PeriodoEvolucion, PeriodoGastos, SerieEvolucion, TasaTipo, TipoRec
+from .validadores import ColumnaTx, PeriodoEvolucion, PeriodoGastos, SerieEvolucion, TasaTipo, TipoRec
 from .respuestas.comun import Tono
 
 Entidad = Literal[*TODAS]
@@ -89,16 +88,24 @@ class PeriodosMeta(BaseModel):
     evolucion: list[OpcionPeriodoEvolucion]
 
 
-class ColumnaTx(BaseModel):
-    col: str
+class ColumnaBase(BaseModel):
     label: str
-    dir_defecto: int
-    ordenable: bool
+    dir_defecto: Literal[1, -1]
     oculta_en_movil: bool
 
 
+class ColumnaOrdenable(ColumnaBase):
+    col: ColumnaTx
+    ordenable: Literal[True]
+
+
+class ColumnaFija(ColumnaBase):
+    col: Literal["metodo_pago"]
+    ordenable: Literal[False]
+
+
 class OrdenTx(BaseModel):
-    col: ColumnaOrden
+    col: ColumnaTx
     dir: Literal[1, -1]
 
 
@@ -124,14 +131,11 @@ class LimitesMeta(BaseModel):
     notas: int
     dia_pago_max: int
     clave: int
-    monto_max: float
-    tasa_max: float
+    categoria: int
 
 
 class TruncateMeta(BaseModel):
     palabra: str
-    texto: str
-    entidades: list[str]
 
 
 class PushMeta(BaseModel):
@@ -151,11 +155,10 @@ class MetaOut(BaseModel):
     tipos_retiro: list[OpcionRetiro]
     destinos_rendimiento: list[OpcionConAyuda]
     series_evolucion: list[OpcionSerie]
-    columnas_transaccion: list[ColumnaTx]
+    columnas_transaccion: list[ColumnaOrdenable | ColumnaFija]
     periodos: PeriodosMeta
     defaults: DefaultsMeta
     push: PushMeta
-    categoria_largo_max: int
     limites: LimitesMeta
     truncate: TruncateMeta
     textos: TextosMeta

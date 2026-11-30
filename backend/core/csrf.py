@@ -12,5 +12,5 @@ async def require_csrf_header(request, call_next):
         and ruta_de(request).startswith("/api/")
         and CSRF_HEADER not in request.headers
     ):
-        return JSONResponse({"detail": f"Falta el header {CSRF_HEADER}"}, status_code=403)
+        return JSONResponse({"detail": "Solicitud rechazada: falta la cabecera de seguridad. Recarga la página e intenta de nuevo"}, status_code=403)
     return await call_next(request)

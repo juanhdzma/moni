@@ -1,5 +1,3 @@
-import pytest
-
 from backend.calculos.operaciones.tasas import equivalencia_tasa, normalizar_tasa
 
 
@@ -21,16 +19,12 @@ def test_normalizar_tasa_sin_tasa_solo_quita_el_tipo():
 
 
 def test_equivalencia_tasa_ea_a_mv():
-    r = equivalencia_tasa(12, "ea")
-    assert r["ea"] == 12 and r["mv"] == pytest.approx(0.9489, abs=1e-4)
-    assert r["texto"] == "Equivale a 0,9489% MV"
+    assert equivalencia_tasa(12, "ea") == {"texto": "Equivale a 0,95% MV"}
 
 
 def test_equivalencia_tasa_mv_a_ea():
-    r = equivalencia_tasa(1, "mv")
-    assert r["mv"] == 1 and r["ea"] == pytest.approx(12.68, abs=1e-2)
-    assert r["texto"] == "Equivale a 12,68% EA"
+    assert equivalencia_tasa(1, "mv") == {"texto": "Equivale a 12,68% EA"}
 
 
 def test_equivalencia_tasa_invalida():
-    assert equivalencia_tasa(-1, "mv") == {"ea": None, "mv": None, "texto": None}
+    assert equivalencia_tasa(0, "ea") == equivalencia_tasa(-1, "mv") == {"texto": None}

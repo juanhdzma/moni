@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
 from ..pasivo import ClasePasivo, Franquicia, ModoPago
-from .comun import Nivel, Segmento, TextoVacio, Tono
+from .comun import Segmento, TextoVacio, Tono
 
 
 class PasivoCruda(BaseModel):
@@ -13,6 +13,7 @@ class PasivoCruda(BaseModel):
     cuota_mensual: float
     fecha_inicio: str
     proxima_cuota: str
+    dia_cuota: int | None
     cupo: float
     franquicia: Franquicia
     clase_pasivo: ClasePasivo
@@ -38,6 +39,9 @@ class ColumnaPasivo(BaseModel):
 
 
 class FrasesPasivo(BaseModel):
+    saldo_texto: str
+    saldo_nota: str | None
+    saldo_tono: Tono
     detalle: str
     meses_restantes_texto: str | None
     progreso_texto: str
@@ -55,11 +59,8 @@ class FrasesPasivo(BaseModel):
 
 class Pasivo(PasivoCruda):
     progreso_pct: float
-    capital_pagado: float
-    nivel_progreso: Nivel
     tono_progreso: Tono
     tiene_cupo: bool
-    disponible: float | None
     uso_pct: float
     tono_uso: Tono
     icono_url: str

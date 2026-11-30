@@ -9,7 +9,7 @@ INV = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1_000_000, "valor_act
        "tasa_ea": 12, "pago": "mensual", "dia_pago": 15}
 ACTIVO = {"nombre": "Casa", "valor_inicial": 100, "valor_actual": 100}
 REC = {"nombre": "Arriendo", "tipo": "gasto", "monto": 800_000, "frecuencia": "mensual", "fecha_inicio": "2026-01-05"}
-PAGO = {"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100_000, "fecha": "2026-07-01", "descripcion": "x"}
+PAGO = {"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100_000, "fecha": "2026-07-01"}
 CLAVE = "recurrente:1:2026-07-01"
 
 
@@ -158,13 +158,11 @@ def test_categorias_y_ops_ocultas(client):
     assert afectadas(client.delete("/api/ops-ocultas")) == ["opsOcultas"]
 
 
-from backend.tests.api.test_backup import importar, truncar
+from backend.tests.api.test_truncate import truncar
 
 
-def test_import_y_truncate_afectan_todo(client):
+def test_truncate_afecta_todo(client):
     assert afectadas(truncar(client)) == list(TODAS)
-    backup = client.get("/api/backup").json()
-    assert afectadas(importar(client, backup)) == list(TODAS)
 
 
 def test_error_no_trae_header(client):
@@ -173,7 +171,7 @@ def test_error_no_trae_header(client):
 
 
 def test_preview_y_lecturas_no_traen_header(client, prestamo):
-    r = client.post(f"/api/pasivo/{prestamo['id']}/pago/preview", json={"modo": "abono", "total_pagado": 100_000, "nuevo_saldo": 900_000})
+    r = client.post(f"/api/pasivo/{prestamo['id']}/pago/preview", json={"total_pagado": 100_000, "nuevo_saldo": 900_000})
     assert r.status_code == 200 and HEADER_AFECTADAS not in r.headers
     assert r.json() == {"capital": 100_000, "intereses": 0}
     assert HEADER_AFECTADAS not in client.get("/api/meta").headers
@@ -190,4 +188,3 @@ def test_ruta_mutante_sin_declarar_recibe_todas(client):
         assert afectadas(client.post("/api/__sin_declarar")) == list(TODAS)
     finally:
         app.router.routes.remove(ruta)
-

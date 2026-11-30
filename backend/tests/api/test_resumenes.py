@@ -1,6 +1,7 @@
 from backend.schemas.activo import ActivoIn
 
 from .helpers_api import ACTIVO_DERIVADOS, PASIVO_DERIVADOS, sembrar
+from backend.tests.helpers_frases import texto_de
 
 
 def test_put_ignora_campos_derivados(client):
@@ -42,22 +43,18 @@ def test_pasivos_resumen(client, tarjeta):
 def test_inv_resumen(client):
     s = sembrar(client)
     r = client.get("/api/inv/resumen").json()
-    assert set(r) == {"total_actual", "ganancia", "ganancia_tono", "ganancia_signo", "ganancia_pct", "mostrar_ganancia", "texto_ganancia", "segmentos", "fijas", "variables", "texto_posiciones"}
-    assert (r["total_actual"], r["ganancia"]) == (1_500_000, 0)
+    assert set(r) == {"total_actual", "fijas", "variables"}
+    assert r["total_actual"] == 1_500_000
     assert [i["id"] for i in r["fijas"]] == [s["inv"]["id"]] and [i["id"] for i in r["variables"]] == [s["var"]["id"]]
-    assert [x["valor"] for x in r["segmentos"]] == [1_100_000, 400_000]
     assert r["fijas"][0]["desactualizado"] is False and r["variables"][0]["desactualizado"] is True
-    assert r["mostrar_ganancia"] is True and r["texto_ganancia"] == "$0 (0,0%) ganado"
-    assert r["fijas"][0]["texto_tasa"] == "12,00% EA · 0,9489% MV" and r["variables"][0]["texto_tasa"] is None
+    assert r["fijas"][0]["texto_tasa"] == "12,00% EA · 0,95% MV" and r["variables"][0]["texto_tasa"] is None
 
 
 def test_activos_resumen(client):
     sembrar(client)
     r = client.get("/api/activos/resumen").json()
-    assert set(r) == {"total_actual", "variacion", "variacion_tono", "variacion_signo", "mostrar_variacion", "segmentos", "items", "texto_variacion", "texto_conteo"}
-    assert (r["total_actual"], r["variacion"]) == (3_500_000, 500_000)
-    assert r["mostrar_variacion"] is True and r["texto_variacion"] == "16,7% sobre lo pagado"
-    assert r["segmentos"][0]["label"] == "Casa" and len(r["items"]) == 1
+    assert set(r) == {"total_actual", "items"}
+    assert r["total_actual"] == 3_500_000 and len(r["items"]) == 1
 
 
 def test_rec_resumen(client):
@@ -68,7 +65,7 @@ def test_rec_resumen(client):
     assert set(r) == {"neto_mensual", "neto_mensual_tono", "neto_mensual_signo", "dato", "segmentos", "ingresos", "gastos", "texto_vacio", "texto_cero"}
     assert r["neto_mensual"] == 3_200_000
     assert (r["neto_mensual_tono"], r["neto_mensual_signo"]) == ("positivo", "+")
-    assert r["dato"]["texto"] == "entran $4.000.000 · salen $800.000 en fijos"
+    assert texto_de(r["dato"]) == "entran $4.000.000 · salen $800.000 en fijos"
     assert [x["nombre"] for x in r["ingresos"]] == ["Sueldo"]
     assert [x["nombre"] for x in r["gastos"]] == ["Arriendo", "Pausada"]
     assert [x["label"] for x in r["segmentos"]] == ["Arriendo"]

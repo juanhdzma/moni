@@ -1,11 +1,11 @@
 import unicodedata
 from datetime import timedelta
 
+from ..catalogo.categorias import categorias_manuales
 from ..catalogo.constantes import DEFAULTS_FORMULARIOS, TIPOS_TX, TIPOS_TX_EDITABLES, icono_url
 from ..base.cartera import balance_cartera, es_gasto_cartera
-from ..base.errores import ErrorDeDominio
-from ..base.fechas import es_desactualizado, mes_de, nombre_mes, normalizar_fecha, parse_fecha
-from ..base.formato import con_variacion, frase_flujo, signo_de, top_segmentos
+from ..base.fechas import mes_de, nombre_mes, normalizar_fecha, parse_fecha
+from ..base.formato import con_variacion, frase_flujo, signo_de, texto_neto_cero, top_segmentos
 from ..base.numeros import monto_firmado
 
 COLUMNAS_ORDEN = ("fecha", "tipo", "categoria", "descripcion", "monto")
@@ -21,6 +21,8 @@ DIRECCION_INICIAL = {"fecha": -1, "tipo": 1, "categoria": 1, "descripcion": 1, "
 ETIQUETAS_TIPO_FILA = {o["value"]: o["label"] for o in TIPOS_TX}
 TONO_TX = {"ingreso": "ingreso", "gasto": "gasto", "transfer": "neutro"}
 EFECTIVO_DEBITO = "Efectivo / Débito"
+PAGINA_TX = 50
+TEXTO_VER_MAS = "Ver más"
 
 
 def columnas_transaccion():
@@ -47,16 +49,6 @@ def atributos_visuales_tx(tx):
         "editable": tx["tipo"] in TIPOS_TX_EDITABLES,
         "tono": TONO_TX[tx["tipo"]],
         "icono_url": icono_url(icono),
-    }
-
-
-def alertas(activos, inversiones, hoy):
-    return {
-        "activos": any(es_desactualizado(a.get("valor_actualizado_en"), hoy) for a in activos),
-        "inversiones": any(
-            i.get("tipo") == "variable" and es_desactualizado(i.get("valor_actualizado_en"), hoy)
-            for i in inversiones
-        ),
     }
 
 
@@ -114,7 +106,7 @@ def grupo_fecha(fecha, hoy):
 TEXTO_VACIO_TX = {"titulo": "Sin movimientos", "texto": "Registra un ingreso o gasto y aparece aquí."}
 
 
-def resumen_tx(txs, simbolo="$"):
+def resumen_tx(txs):
     balance = balance_cartera(txs)
     por_cat = {}
     for t in txs:
@@ -122,12 +114,9 @@ def resumen_tx(txs, simbolo="$"):
             por_cat[t["categoria"]] = por_cat.get(t["categoria"], 0) + t["monto"]
     segmentos = [{"key": c, "label": c, "valor": v} for c, v in por_cat.items()]
     return con_variacion({
-        "ingresos": balance["ingresos"],
-        "gastos": balance["gastos"],
-        "gastos_firmado": -balance["gastos"],
         "neto": balance["quedo"],
-        "texto_cero": None if balance["quedo"] else "Quedas a mano",
-        "dato": frase_flujo("entró", "salió", balance["ingresos"], balance["gastos"], simbolo) if balance["ingresos"] or balance["gastos"] else None,
+        "texto_cero": texto_neto_cero(balance["quedo"]),
+        "dato": frase_flujo("entró", "salió", balance["ingresos"], balance["gastos"]) if balance["ingresos"] or balance["gastos"] else None,
         "segmentos": top_segmentos(segmentos),
     }, "neto")
 
@@ -142,9 +131,11 @@ def _clave_texto(v):
     return (base, plano, v.swapcase())
 
 
-def listar_transacciones(txs, col="fecha", dir=-1, tipo="", mes="", cat="", hoy=None, simbolo="$"):
-    if col not in COLUMNAS_ORDEN:
-        raise ErrorDeDominio("columna inválida")
+def orden_por_dia(t):
+    return (t["fecha"][:10], t["id"])
+
+
+def listar_transacciones(txs, col="fecha", dir=-1, tipo="", mes="", cat="", *, hoy, limite=PAGINA_TX):
     meses = meses_disponibles(txs)
     categorias = categorias_disponibles(txs)
     tipo = tipo if tipo in TIPOS_TX_EDITABLES else ""
@@ -154,6 +145,8 @@ def listar_transacciones(txs, col="fecha", dir=-1, tipo="", mes="", cat="", hoy=
     if col == "monto":
         def clave(t):
             return t["monto"]
+    elif col == "fecha":
+        clave = orden_por_dia
     else:
         def clave(t):
             return _clave_texto(str(t.get(col) or ""))
@@ -163,6 +156,7 @@ def listar_transacciones(txs, col="fecha", dir=-1, tipo="", mes="", cat="", hoy=
         if (not tipo or t["tipo"] == tipo) and (not mes or mes_de(t["fecha"]) == mes) and (not cat or t["categoria"] == cat)
     ]
     items = sorted((t for t in filtradas if t["tipo"] != "transfer"), key=clave, reverse=dir == -1)
+    hay_mas = len(items) > limite
 
     items = [
         {
@@ -171,7 +165,7 @@ def listar_transacciones(txs, col="fecha", dir=-1, tipo="", mes="", cat="", hoy=
             "aria_editar": f"Editar {t['descripcion'] or t['categoria']}",
             "grupo": grupo_fecha(t["fecha"], hoy) if col == "fecha" else None,
         }
-        for t in items
+        for t in items[:limite]
     ]
     pills = []
     if mes:
@@ -182,33 +176,35 @@ def listar_transacciones(txs, col="fecha", dir=-1, tipo="", mes="", cat="", hoy=
         pills.append({"campo": "cat", "label": cat})
     return {
         "items": items,
+        "siguiente_limite": limite + PAGINA_TX if hay_mas else None,
+        "texto_ver_mas": TEXTO_VER_MAS if hay_mas else None,
         "hay_movimientos": any(t["tipo"] != "transfer" for t in txs),
-        "filtros": {"tipo": tipo, "mes": mes, "cat": cat},
+        "filtros": {"mes": mes, "cat": cat},
         "opciones": {
             "meses": [{"value": m, "label": etiqueta_mes(m)} for m in meses],
             "categorias": categorias,
             "tipos": [{"value": k, "label": ETIQUETAS_TIPO_FILA[k] + "s"} for k in TIPOS_TX_EDITABLES],
         },
         "pills": pills,
-        "resumen": {**resumen_tx(filtradas, simbolo), "titulo": _titulo_resumen(bool(pills))},
+        "resumen": {**resumen_tx(filtradas), "titulo": _titulo_resumen(bool(pills))},
         "texto_vacio": TEXTO_VACIO_TX,
     }
 
 
-def _fecha_con_hora(fecha):
-    f = normalizar_fecha(fecha)
-    if len(f) == 10:
-        return f"{f}T00:00"
-    return f if len(f) == 16 else ""
+def _solo_dia(fecha):
+    d = parse_fecha(fecha)
+    return d.isoformat() if d else ""
 
 
-def opciones_tx(categorias, pasivos, tx, ahora):
+def opciones_tx(categorias, pasivos, tx, hoy_iso, tarjeta_ligada=None):
     tipo = "ingreso" if tx and tx["tipo"] == "ingreso" else DEFAULTS_FORMULARIOS["tipo_tx"]
-    nombres = {t: [c["nombre"] for c in categorias[t]] for t in ("ingreso", "gasto")}
+    nombres = {t: categorias_manuales(categorias, t) for t in ("ingreso", "gasto")}
+    por_defecto = {t: n[0] if n else "" for t, n in nombres.items()}
     if tx and tx["categoria"] not in nombres[tipo]:
         nombres[tipo].append(tx["categoria"])
-    por_defecto = {t: n[0] if n else "" for t, n in nombres.items()}
     tarjetas = [{"id": d["id"], "nombre": d["nombre"]} for d in pasivos if d["es_tarjeta"]]
+    if tarjeta_ligada and tarjeta_ligada.get("eliminado"):
+        tarjetas.append({"id": tarjeta_ligada["id"], "nombre": f"{tarjeta_ligada['nombre']} (eliminada)"})
     tarjeta_id = tx["tarjeta_id"] if tx and any(t["id"] == tx["tarjeta_id"] for t in tarjetas) else None
     return {
         "tarjetas": tarjetas,
@@ -218,6 +214,6 @@ def opciones_tx(categorias, pasivos, tx, ahora):
             "tipo": tipo,
             "categoria": tx["categoria"] if tx and tx["categoria"] else por_defecto[tipo],
             "tarjeta_id": tarjeta_id,
-            "fecha": _fecha_con_hora(tx["fecha"]) if tx else ahora,
+            "fecha": _solo_dia(tx["fecha"]) if tx else hoy_iso,
         },
     }

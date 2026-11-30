@@ -1,3 +1,4 @@
+from ..base.numeros import pesos
 from ..catalogo.constantes import CATEGORIAS_SISTEMA
 from .frases_pasivo import descripcion_adelanto
 from .textos import descripcion_tx
@@ -30,7 +31,7 @@ def tx_rendimiento(nombre: str, monto: float, fecha: str, notas: str) -> dict:
 
 
 def tx_retiro(prefijo: str, nombre: str, monto: float, fecha: str, notas: str) -> dict:
-    return _tx(fecha, "ingreso", _INGRESO["dividendos"], prefijo, nombre, monto, notas)
+    return _tx(fecha, "ingreso", _INGRESO["retiro_inversion"], prefijo, nombre, monto, notas)
 
 
 def tx_compra_activo(activo: dict) -> dict:
@@ -49,12 +50,13 @@ def tx_cobro(nombre: str, monto: float, fecha: str, notas: str) -> dict:
     return _tx(fecha, "ingreso", _INGRESO["cobro_prestamo"], "cobro", nombre, monto, notas)
 
 
-def tx_adelanto_tarjeta(nombre: str, monto: float, fecha: str, descripcion: str | None, notas: str) -> dict:
+def tx_adelanto_tarjeta(nombre: str, monto: float, fecha: str, notas: str, comision: float) -> dict:
     return {
         "fecha": fecha,
         "tipo": "ingreso",
         "categoria": _INGRESO["avance_tarjeta"],
-        "descripcion": descripcion or descripcion_adelanto(nombre),
+        "descripcion": descripcion_adelanto(nombre),
         "monto": monto,
         "notas": notas,
+        "costo": pesos(comision),
     }

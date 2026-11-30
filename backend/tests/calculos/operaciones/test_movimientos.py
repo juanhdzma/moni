@@ -7,12 +7,13 @@ from backend.calculos.operaciones.movimientos import (
     saldo_tras_adelanto,
     tx_credito_recibido,
     proxima_cuota_tras_pago,
-    retiro_parcial,
     sumar_un_mes,
+    costo_tras_editar,
     validar_adelanto,
     validar_cambio_de_tipo,
     validar_pago,
-    validar_retiro_parcial,
+    validar_retiro,
+    invertido_tras_retiro,
     valor_estimado_tras_aporte,
 )
 
@@ -20,35 +21,28 @@ from ..helpers_operaciones import mensaje_de_error
 
 
 def test_retiro_parcial_prorratea_invertido():
-    r = retiro_parcial(1000, 800, 250, 750)
-    assert (r.valor_actual, r.monto_invertido) == (750.0, 600.0)
+    assert invertido_tras_retiro(1000, 800, 250) == 600.0
 
 
 def test_retiro_parcial_redondeo_en_borde_medio_peso():
-    assert retiro_parcial(1000, 5, 500, 500).monto_invertido == 3.0
-    assert retiro_parcial(1000, 7, 500, 500).monto_invertido == 4.0
+    assert invertido_tras_retiro(1000, 5, 500) == 3.0
+    assert invertido_tras_retiro(1000, 7, 500) == 4.0
 
 
-def test_retiro_parcial_valor_cero_no_divide():
-    r = retiro_parcial(0, 100, 10, 0)
-    assert (r.valor_actual, r.monto_invertido) == (0.0, 100.0)
-
-
-def test_retiro_mayor_al_valor_no_deja_invertido_negativo():
-    assert retiro_parcial(100, 50, 200, 0).monto_invertido == 0.0
-
-
-def test_retiro_parcial_sin_saldo_queda():
-    with pytest.raises(ErrorDeDominio) as e:
-        retiro_parcial(1000, 800, 250, None)
-    assert e.value.mensaje == "saldo_queda requerido para retiro parcial"
-    assert e.value.status == 400
+@pytest.mark.parametrize("tipo,valor,monto,saldo,mensaje", [
+    ("total", 1000, 1001, None, "El monto retirado no puede superar el valor actual"),
+    ("parcial", 1000, 1001, 0, "El monto retirado no puede superar el valor actual"),
+    ("parcial", 0, 10, 0, "El monto retirado no puede superar el valor actual"),
+    ("parcial", 1000, 250, None, "Ingresa el saldo que queda en el fondo"),
+    ("parcial", 1000, 999, SALDO_MINIMO - 0.01, "Para retirar todo el valor usa el retiro total"),
+    ("parcial", 1000, 500, 501, "El monto retirado más el saldo que queda no puede superar el valor actual"),
+])
+def test_cada_retiro_invalido_responde_422(tipo, valor, monto, saldo, mensaje):
+    assert mensaje_de_error(validar_retiro, valor, tipo, monto, saldo) == (mensaje, 422)
 
 
 def test_retiro_parcial_admite_dejar_exactamente_el_saldo_minimo():
-    validar_retiro_parcial(1000, 999, SALDO_MINIMO)
-    with pytest.raises(ErrorDeDominio, match="retiro total"):
-        validar_retiro_parcial(1000, 999, SALDO_MINIMO - 0.01)
+    validar_retiro(1000, "parcial", 999, SALDO_MINIMO)
 
 
 def test_valor_estimado_tras_aporte():
@@ -63,12 +57,14 @@ def test_validar_pago():
 
 
 def test_validar_adelanto():
-    validar_adelanto(True, 100, 100)
-    validar_adelanto(True, 100, 150)
+    validar_adelanto(True, 100, 150, 50)
+    validar_adelanto(True, -100, 0, 80)
     with pytest.raises(ErrorDeDominio, match="Solo las tarjetas"):
-        validar_adelanto(False, 100, 150)
+        validar_adelanto(False, 100, 150, 50)
     with pytest.raises(ErrorDeDominio, match="no puede ser menor"):
-        validar_adelanto(True, 100, 99)
+        validar_adelanto(True, 100, 99, 1)
+    with pytest.raises(ErrorDeDominio, match="al menos lo que recibes"):
+        validar_adelanto(True, 100, 149, 50)
 
 
 def test_sumar_un_mes_recorta_fin_de_mes():
@@ -94,8 +90,8 @@ def _pasivo(**kw):
 
 def _pago(pasivo, **kw):
     base = dict(
-        total_pagado=100_000, nuevo_saldo=920_000, intereses=None, avanzar_cuota=True,
-        fecha="2026-02-01", descripcion="", notas="", simbolo="$",
+        total_pagado=100_000, nuevo_saldo=920_000, avanzar_cuota=True,
+        fecha="2026-02-01", notas="",
     )
     return aplicar_pago(pasivo, **{**base, **kw})
 
@@ -107,9 +103,15 @@ def test_aplicar_pago_deriva_intereses_cuota_y_tx():
     assert p.tx["monto"] == 100_000 and p.tx["tipo"] == "transfer"
 
 
-def test_aplicar_pago_respeta_intereses_y_descripcion_explicitos():
-    p = _pago(_pasivo(), intereses=5_000, descripcion="Mia", avanzar_cuota=False)
-    assert (p.intereses, p.proxima_cuota, p.tx["descripcion"]) == (5_000, None, "Mia")
+def test_aplicar_pago_sin_avanzar_no_mueve_la_fecha_y_los_intereses_nunca_son_negativos():
+    p = _pago(_pasivo(), total_pagado=50_000, avanzar_cuota=False)
+    assert (p.intereses, p.proxima_cuota) == (0, None)
+
+
+def test_solo_la_tarjeta_puede_quedar_a_favor():
+    assert _pago(_pasivo(es_tarjeta=1), total_pagado=1_000_005, nuevo_saldo=-5, avanzar_cuota=False).saldo_actual == -5
+    with pytest.raises(ErrorDeDominio):
+        _pago(_pasivo(), total_pagado=1_000_005, nuevo_saldo=-5)
 
 
 def test_aplicar_pago_rechaza_subir_el_saldo():
@@ -133,10 +135,6 @@ def test_sumar_un_mes_con_fecha_invalida_es_error_de_dominio():
     for mala in ["", "nope", "2026-13-45"]:
         with pytest.raises(ErrorDeDominio):
             sumar_un_mes(mala)
-
-
-def test_sumar_un_mes_acepta_formato_legacy():
-    assert sumar_un_mes("31/1/2025") == "2025-02-28"
 
 
 def test_validar_pago_liquidar_exige_saldo_cero():
@@ -172,8 +170,8 @@ def test_parse_clave_invalida_es_error_de_dominio():
 def test_mensajes_exactos_de_validaciones():
     assert mensaje_de_error(validar_pago, 100, 101) == ("El saldo después del pago no puede superar el saldo actual", 400)
     assert mensaje_de_error(validar_pago, 100, 5, True) == ("Para liquidar, el saldo después del pago debe ser 0", 400)
-    assert mensaje_de_error(validar_adelanto, False, 1, 2) == ("Solo las tarjetas admiten adelantos", 400)
-    assert mensaje_de_error(validar_adelanto, True, 100, 99) == ("El saldo después del adelanto no puede ser menor al saldo actual", 400)
+    assert mensaje_de_error(validar_adelanto, False, 1, 2, 1) == ("Solo las tarjetas admiten adelantos", 400)
+    assert mensaje_de_error(validar_adelanto, True, 100, 99, 1) == ("El saldo después del adelanto no puede ser menor al saldo actual", 400)
     assert mensaje_de_error(sumar_un_mes, "nope") == ("Fecha inválida: nope", 400)
     assert mensaje_de_error(saldo_tras_adelanto, None, None, 5) == ("La tarjeta no tiene cupo definido", 400)
     assert mensaje_de_error(validar_cambio_de_tipo, True, False, True) == (
@@ -189,10 +187,9 @@ def test_validar_cambio_de_tipo_solo_falla_si_cambia_y_hay_tx():
     assert mensaje_de_error(validar_cambio_de_tipo, False, True, True)[1] == 400
 
 
-def test_retiro_parcial_prorratea_con_valor_actual_de_un_peso():
-    r = retiro_parcial(1, 100, 1, 0)
-    assert (r.valor_actual, r.monto_invertido) == (0, 0.0)
-    assert retiro_parcial(1, 100, 0.5, 0).monto_invertido == 50.0
+def test_el_capital_nunca_baja_del_saldo_minimo():
+    assert invertido_tras_retiro(1, 100, 1) == SALDO_MINIMO
+    assert invertido_tras_retiro(1, 100, 0.5) == 50.0
 
 
 def test_aplicar_pago_con_saldo_residual_de_un_peso_no_liquida_la_cuota():
@@ -202,16 +199,16 @@ def test_aplicar_pago_con_saldo_residual_de_un_peso_no_liquida_la_cuota():
 
 
 def test_aplicar_pago_de_tarjeta_no_toca_la_fecha_y_deja_la_tx_exacta():
-    p = _pago(_pasivo(es_tarjeta=1), notas="n", simbolo="US$")
+    p = _pago(_pasivo(es_tarjeta=1), notas="n", avanzar_cuota=False)
     assert p.proxima_cuota is None
     assert p.tx == {
         "fecha": "2026-02-01", "tipo": "transfer", "categoria": "Pago pasivo",
-        "descripcion": "Cuota · Credito (capital US$80.000, intereses US$20.000)", "monto": 100_000, "notas": "n",
+        "descripcion": "Abono · Credito (capital $80.000, intereses $20.000)", "monto": 100_000, "notas": "n", "costo": 20_000,
     }
 
 
 def test_aplicar_pago_redondea_saldo_e_intereses():
-    p = _pago(_pasivo(), nuevo_saldo=920_000.4, intereses=10.5)
+    p = _pago(_pasivo(), nuevo_saldo=920_000.4, total_pagado=80_010.1)
     assert (p.saldo_actual, p.intereses) == (920_000.0, 11.0)
 
 
@@ -227,3 +224,33 @@ def test_aplicar_pago_propaga_la_bandera_liquidar():
     assert _pago(_pasivo(), total_pagado=1_000_000, nuevo_saldo=0, liquidar=True).saldo_actual == 0
     assert mensaje_de_error(_pago, _pasivo(), nuevo_saldo=5, liquidar=True)[0] == "Para liquidar, el saldo después del pago debe ser 0"
     assert _pago(_pasivo(), nuevo_saldo=5).saldo_actual == 5
+
+
+def test_la_cuota_avanza_anclada_en_el_dia_de_pago():
+    fecha = "2026-01-31"
+    for esperada in ("2026-02-28", "2026-03-31", "2026-04-30", "2026-05-31"):
+        fecha = proxima_cuota_tras_pago(False, fecha, 50, True, 31)
+        assert fecha == esperada
+
+
+def test_el_pago_guarda_como_costo_lo_que_baja_el_patrimonio():
+    assert _pago(_pasivo()).tx["costo"] == 20_000
+    assert _pago(_pasivo(), total_pagado=50_000).tx["costo"] == -30_000
+    assert _pago(_pasivo(), total_pagado=80_000).tx["costo"] == 0
+    with pytest.raises(ErrorDeDominio, match="no tienen cuota"):
+        _pago(_pasivo(es_tarjeta=1))
+
+
+def test_editar_un_movimiento_conserva_el_costo_solo_si_no_cambia_de_naturaleza():
+    anterior = {"tipo": "transfer", "categoria": "Pago pasivo", "monto": 100, "costo": 20}
+    assert costo_tras_editar(anterior, dict(anterior)) == 20
+    assert costo_tras_editar(anterior, {"tipo": "gasto", "categoria": "Otros"}) == 0
+
+
+@pytest.mark.parametrize(
+    "tipo, categoria, esperado",
+    [("transfer", "Pago pasivo", -70), ("ingreso", "Avance de tarjeta", 110), ("gasto", "Otros", 20)],
+)
+def test_editar_el_monto_ajusta_el_costo_de_pagos_y_adelantos(tipo, categoria, esperado):
+    anterior = {"tipo": tipo, "categoria": categoria, "monto": 100, "costo": 20}
+    assert costo_tras_editar(anterior, {**anterior, "monto": 10}) == esperado

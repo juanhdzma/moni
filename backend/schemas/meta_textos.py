@@ -99,6 +99,8 @@ class TextosPasivo(BaseModel):
     label_cuota_mensual: str
     label_fecha_inicio: str
     label_proxima_cuota: str
+    label_dia_cuota: str
+    placeholder_dia_cuota: str
 
 
 class TextosInversion(BaseModel):
@@ -140,17 +142,6 @@ class TextosTransacciones(BaseModel):
     sin_categorias: str
 
 
-class TextosBackup(BaseModel):
-    titulo: str
-    exportar: str
-    importar: str
-    hint: str
-    titulo_modal: str
-    etiqueta_confirmar: str
-    descripcion_confirmar: str
-    archivo_invalido: str
-
-
 class TextosPeligro(BaseModel):
     titulo: str
     boton: str
@@ -185,6 +176,5 @@ class TextosMeta(BaseModel):
     inversion: TextosInversion
     notificaciones: TextosNotificaciones
     transacciones: TextosTransacciones
-    backup: TextosBackup
     peligro: TextosPeligro
     seguridad: TextosSeguridad

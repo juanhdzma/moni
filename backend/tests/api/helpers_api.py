@@ -1,6 +1,7 @@
 import datetime
 import re
 
+from backend.core import db
 from backend.main import app
 from backend.schemas.pasivo import PasivoIn
 
@@ -12,12 +13,15 @@ MES = HOY_ISO[:7]
 TX_KEYS = {"id", "fecha", "tipo", "categoria", "descripcion", "monto", "notas", "tarjeta_id"}
 TX_DERIVADOS = {"monto_firmado", "monto_signo", "tarjeta_nombre", "metodo_pago", "editable", "tono", "icono_url"}
 PASIVO_DERIVADOS = {
-    "progreso_pct", "capital_pagado", "nivel_progreso",
-    "disponible", "uso_pct", "modos_disponibles", "icono_url", "tono_progreso", "tono_uso",
+    "progreso_pct", "uso_pct", "modos_disponibles", "icono_url", "tono_progreso", "tono_uso",
 }
 INV_DERIVADOS = {"ganancia", "ganancia_pct", "proximo_pago", "rendimiento_esperado", "desactualizado", "texto_tasa", "capitaliza_default"}
 ACTIVO_DERIVADOS = {"cambio", "cambio_pct", "desactualizado"}
 REC_DERIVADOS = {"frecuencia_label", "mensual", "proximo_pago"}
+
+
+def dominio_422(mensaje):
+    return {"detail": [{"loc": ["body"], "msg": mensaje, "type": "domain_error"}]}
 
 
 def rutas_api():
@@ -28,12 +32,23 @@ def rutas_api():
                     yield metodo.upper(), re.sub(r"\{[^}]+\}", "1", path)
 
 
-def fila_guardada(client, coleccion, row_id):
-    return next(f for f in client.get("/api/backup").json()[coleccion] if f["id"] == row_id)
+def guardadas(coleccion):
+    with db.conexion() as conn:
+        return [dict(r) for r in conn.execute(f"SELECT * FROM {coleccion} ORDER BY rowid")]
 
 
-def txs_guardadas(client):
-    return client.get("/api/backup").json()["transacciones"]
+def fila_guardada(coleccion, row_id):
+    return next(f for f in guardadas(coleccion) if f["id"] == row_id)
+
+
+def txs_guardadas():
+    return guardadas("transacciones")
+
+
+def envejecer(coleccion, row_id, fecha="2020-01-01"):
+    with db.conexion() as conn:
+        conn.execute(f"UPDATE {coleccion} SET valor_actualizado_en = ? WHERE id = ?", (fecha, row_id))
+        conn.commit()
 
 
 def editable(pasivo):
@@ -53,7 +68,7 @@ def sembrar(client):
     tx(client, monto=100_000, categoria="Transporte")
     pasivo = client.post("/api/pasivo", json={
         "nombre": "Credito", "monto_inicial": 1_000_000, "saldo_actual": 500_000, "tasa_ea": 24,
-        "cuota_mensual": 100_000, "proxima_cuota": (HOY + datetime.timedelta(days=3)).isoformat(),
+        "cuota_mensual": 100_000, "dia_cuota": (HOY + datetime.timedelta(days=3)).day,
     }).json()
     inv = client.post("/api/inv", json={
         "nombre": "CDT", "tipo": "fija", "monto_invertido": 1_000_000, "valor_actual": 1_100_000,
@@ -61,8 +76,8 @@ def sembrar(client):
     }).json()
     var = client.post("/api/inv", json={
         "nombre": "Acciones", "tipo": "variable", "monto_invertido": 500_000, "valor_actual": 400_000,
-        "valor_actualizado_en": "2020-01-01",
     }).json()
+    envejecer("inversiones", var["id"])
     activo = client.post("/api/activo", json={"nombre": "Casa", "valor_inicial": 3_000_000, "valor_actual": 3_500_000}).json()
     rec = client.post("/api/rec", json={
         "nombre": "Arriendo", "tipo": "gasto", "monto": 800_000, "frecuencia": "mensual", "fecha_inicio": "2026-01-05",

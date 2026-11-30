@@ -1,6 +1,5 @@
 from fastapi import APIRouter, Response
 
-from ..calculos.catalogo.constantes import SIMBOLO
 from ..calculos import operaciones
 from ..calculos.operaciones import movimientos
 from ..calculos.operaciones.textos_filas import con_textos_recurrente
@@ -8,10 +7,12 @@ from ..calculos.base.fechas import hoy_bogota
 from ..core.afectadas import RECURRENTES, afectar
 from ..core.db import conexion
 from ..core.estado import categorias, coleccion, detalle
-from ..core.sql import actualizar_columnas, get_row, guardar_y_leer, insert_row, update_row
-from ..core.sql import REC_COLS
+from ..core.sql import (
+    REC_COLS, actualizar_columnas, get_row, guardar_y_leer, iniciar_escritura, insert_row, update_row,
+)
 from ..schemas.recurrente import RecIn
 from ..schemas.respuestas.recurrentes import Pausa, RecCruda, Recurrente, ResumenRecurrentes
+from ..schemas.validadores import Id
 from .lecturas import register_borrado
 
 router = APIRouter()
@@ -19,7 +20,7 @@ register_borrado(router, "rec", "recurrentes", (RECURRENTES,))
 
 
 @router.get("/api/rec/{row_id:int}", name="get_rec", response_model=Recurrente)
-def leer_rec(row_id: int):
+def leer_rec(row_id: Id):
     with conexion() as conn:
         rec = detalle(conn, "recurrentes", row_id, hoy_bogota())
         return con_textos_recurrente(operaciones.con_categoria_sugerida(rec, categorias(conn)))
@@ -34,18 +35,20 @@ def crear_rec(body: RecIn, response: Response):
 
 
 @router.put("/api/rec/{row_id:int}", name="update_rec", response_model=RecCruda)
-def actualizar_rec(row_id: int, body: RecIn, response: Response):
+def actualizar_rec(row_id: Id, body: RecIn, response: Response):
     with conexion() as conn:
+        iniciar_escritura(conn)
         actual = get_row(conn, "recurrentes", row_id)
-        data = operaciones.completar_recurrente(body.model_dump(), actual, "activo" in body.model_fields_set)
+        data = operaciones.conservar_omitidos(body.model_dump(), actual, body.model_fields_set)
         update_row(conn, "recurrentes", REC_COLS, row_id, data)
         afectar(response, RECURRENTES)
         return guardar_y_leer(conn, "recurrentes", row_id)
 
 
 @router.post("/api/rec/{row_id:int}/pausar", response_model=Pausa)
-def pausar_rec(row_id: int, response: Response):
+def pausar_rec(row_id: Id, response: Response):
     with conexion() as conn:
+        iniciar_escritura(conn)
         actual = get_row(conn, "recurrentes", row_id)
         activo = movimientos.alternar_activo(actual)
         actualizar_columnas(conn, "recurrentes", row_id, {"activo": int(activo)})
@@ -57,4 +60,4 @@ def pausar_rec(row_id: int, response: Response):
 @router.get("/api/rec/resumen", response_model=ResumenRecurrentes)
 def rec_resumen():
     with conexion() as conn:
-        return operaciones.resumen_recurrentes(coleccion(conn, "recurrentes", hoy_bogota()), categorias(conn), SIMBOLO)
+        return operaciones.resumen_recurrentes(coleccion(conn, "recurrentes", hoy_bogota()), categorias(conn))

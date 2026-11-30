@@ -15,7 +15,7 @@ def test_tres_fallos_bloquean_aun_con_clave_correcta(anon_client, reloj):
     assert r.json()["detail"] == "IP bloqueada" and r.json()["reintentar_en_s"] == 24 * 3600
     assert r.headers["retry-after"] == str(24 * 3600)
     assert anon_client.get("/api/auth/estado").status_code == 403
-    assert anon_client.get("/api/backup").status_code == 403
+    assert anon_client.get("/api/bootstrap").status_code == 403
     otra = cliente(("198.51.100.99", 1))
     assert login(otra).status_code == 200
 
@@ -106,15 +106,15 @@ def test_metodo_inusual_con_ip_bloqueada(anon_client):
 def test_ráfaga_concurrente_no_evalua_mas_de_3_claves(entorno, monkeypatch):
     import asyncio
 
-    import httpx
+    import httpx2
 
     llamadas = []
     original = password.verificar_clave
     monkeypatch.setattr(password, "verificar_clave", lambda c: llamadas.append(c) or original(c))
 
     async def rafaga():
-        transport = httpx.ASGITransport(app=main.app, client=("203.0.113.50", 1))
-        async with httpx.AsyncClient(transport=transport, base_url="http://t", headers={CSRF_HEADER: "1"}) as c:
+        transport = httpx2.ASGITransport(app=main.app, client=("203.0.113.50", 1))
+        async with httpx2.AsyncClient(transport=transport, base_url="http://t", headers={CSRF_HEADER: "1"}) as c:
             rs = await asyncio.gather(*[c.post("/api/auth/login", json={"clave": f"mala-{i}"}) for i in range(30)])
             ok = await c.post("/api/auth/login", json={"clave": CLAVE_TEST})
         return [r.status_code for r in rs], ok.status_code

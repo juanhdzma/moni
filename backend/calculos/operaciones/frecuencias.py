@@ -6,7 +6,6 @@ from ..base.fechas import parse_fecha, sumar_meses
 
 FRECUENCIAS = {
     "semanal": {"label": "Semanal", "factor": 52 / 12, "dias": 7},
-    "quincenal": {"label": "Quincenal", "factor": 2, "dias": 14},
     "mensual": {"label": "Mensual", "factor": 1, "meses": 1},
     "bimestral": {"label": "Bimestral", "factor": 1 / 2, "meses": 2},
     "trimestral": {"label": "Trimestral", "factor": 1 / 3, "meses": 3},

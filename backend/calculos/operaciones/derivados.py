@@ -1,7 +1,7 @@
 import datetime
 
-from ..base.fechas import es_desactualizado, texto_dias_corto
-from ..catalogo.constantes import clase_pasivo_de, icono_url, tiene_saldo
+from ..base.fechas import parse_fecha, texto_dias_corto
+from ..catalogo.constantes import DIAS_DESACTUALIZADO, con_clase, icono_url, tiene_saldo
 from ..base.formato import con_variacion, porcentaje_texto
 from ..base.numeros import porcentaje
 from .finanzas import ea_a_mv, proxima_fecha_inversion, rendimiento_esperado
@@ -18,8 +18,23 @@ TONO_USO = {"alto": "negativo", "medio": "alerta", "bajo": "positivo"}
 
 
 def _proximo_pago(fecha: datetime.date, hoy: datetime.date) -> dict:
-    dias = (fecha - hoy).days
-    return {"fecha": fecha.isoformat(), "texto": texto_dias_corto(dias)}
+    return {"texto": texto_dias_corto((fecha - hoy).days)}
+
+
+def es_desactualizado(fecha: str | None, hoy: datetime.date, dias: int = DIAS_DESACTUALIZADO) -> bool:
+    d = parse_fecha(fecha) if fecha else None
+    return d is not None and (hoy - d).days >= dias
+
+
+def inversion_desactualizada(inv: dict, hoy: datetime.date) -> bool:
+    return inv.get("tipo") == "variable" and es_desactualizado(inv.get("valor_actualizado_en"), hoy)
+
+
+def alertas(activos: list, inversiones: list, hoy: datetime.date) -> dict:
+    return {
+        "activos": any(es_desactualizado(a.get("valor_actualizado_en"), hoy) for a in activos),
+        "inversiones": any(inversion_desactualizada(i, hoy) for i in inversiones),
+    }
 
 
 def es_vigente(fila: dict) -> bool:
@@ -30,26 +45,17 @@ def derivar_pasivo(fila: dict) -> dict:
     saldo = fila["saldo_actual"]
     inicial = fila["monto_inicial"]
     cupo = fila.get("cupo") or 0
-    activa = tiene_saldo(fila)
-    uso = min(100, saldo / cupo * 100) if cupo > 0 else 0
+    uso = min(100, max(0, saldo / cupo * 100)) if cupo > 0 else 0
     progreso = min(100, max(0, (1 - saldo / inicial) * 100)) if inicial > 0 else 0
-    nivel_progreso = _nivel(progreso, 75, 40)
-    nivel_uso = _nivel(uso, 90, 60)
     return {
-        **fila,
-        "es_tarjeta": bool(fila.get("es_tarjeta")),
-        "clase_pasivo": clase_pasivo_de(fila.get("es_tarjeta")),
-        "activa": activa,
+        **con_clase(fila),
+        "activa": tiene_saldo(fila),
         "vigente": es_vigente(fila),
         "progreso_pct": progreso,
-        "capital_pagado": inicial - saldo,
-        "nivel_progreso": nivel_progreso,
-        "tono_progreso": TONO_PROGRESO[nivel_progreso],
+        "tono_progreso": TONO_PROGRESO[_nivel(progreso, 75, 40)],
         "tiene_cupo": cupo > 0,
-        "disponible": max(0, cupo - saldo) if cupo > 0 else None,
         "uso_pct": uso,
-        "nivel_uso": nivel_uso,
-        "tono_uso": TONO_USO[nivel_uso],
+        "tono_uso": TONO_USO[_nivel(uso, 90, 60)],
         "pago": sugerencia_pago(saldo, fila["cuota_mensual"]),
         "modos_disponibles": modos_disponibles(bool(fila.get("es_tarjeta"))),
         "icono_url": icono_url(fila.get("franquicia")),
@@ -68,10 +74,10 @@ def derivar_inversion(fila: dict, hoy: datetime.date) -> dict:
         "accion_principal": "rendimiento" if fija else "valor",
         "ganancia": ganancia,
         "ganancia_pct": porcentaje(ganancia, fila["monto_invertido"]),
-        "texto_tasa": None if tasa_mv is None else f"{porcentaje_texto(tasa, 2)}% EA · {porcentaje_texto(tasa_mv, 4)}% MV",
+        "texto_tasa": None if tasa_mv is None else f"{porcentaje_texto(tasa, 2)}% EA · {porcentaje_texto(tasa_mv, 2)}% MV",
         "proximo_pago": _proximo_pago(proxima_fecha_inversion(dia, hoy), hoy) if fila.get("pago") == "mensual" and dia else None,
         "rendimiento_esperado": rendimiento_esperado(fila),
-        "desactualizado": fila["tipo"] == "variable" and es_desactualizado(fila.get("valor_actualizado_en"), hoy),
+        "desactualizado": inversion_desactualizada(fila, hoy),
         "monto_retiro_total": fila["valor_actual"],
     }, "ganancia")
 

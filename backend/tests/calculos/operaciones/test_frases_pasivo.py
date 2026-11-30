@@ -1,4 +1,5 @@
 from backend.calculos.operaciones import derivar_pasivo
+from backend.calculos.operaciones.finanzas import meses_restantes
 from backend.calculos.operaciones.frases_pasivo import (
     con_frases,
     descripcion_adelanto,
@@ -20,15 +21,18 @@ def derivada(**kw):
 
 def test_descripciones_de_asientos_de_pasivo():
     assert descripcion_pago("Banco", 1500, 250.4) == "Cuota · Banco (capital $1.500, intereses $250)"
-    assert descripcion_pago("Banco", 1500, 250, "US$") == "Cuota · Banco (capital US$1.500, intereses US$250)"
+    assert descripcion_pago("Banco", 1500, 250) == "Cuota · Banco (capital $1.500, intereses $250)"
     assert descripcion_adelanto("Visa") == "Adelanto · Visa"
     assert descripcion_credito("Visa") == "Crédito · Visa"
 
 
 def test_frases_prestamo_activo_con_intereses_estimados():
     assert frases_pasivo(derivada()) == {
-        "detalle": "12,5% EA · $100/mes",
-        "meses_restantes_texto": "~5m",
+        "saldo_texto": "$500",
+        "saldo_nota": None,
+        "saldo_tono": "pasivos",
+        "detalle": "12,50% EA · $100/mes",
+        "meses_restantes_texto": "~6m",
         "progreso_texto": "50,0% pagado",
         "intereses_texto": "~$46",
         "intereses_ayuda": ESTIMADO,
@@ -48,25 +52,33 @@ def test_frases_prestamo_activo_con_intereses_estimados():
 
 
 def test_frases_prestamo_con_intereses_exactos_y_simbolo():
-    f = frases_pasivo(derivada(total_intereses=1234), "US$")
-    assert f["detalle"] == "12,5% EA · US$100/mes"
-    assert f["intereses_texto"] == "US$1.234"
+    f = frases_pasivo(derivada(total_intereses=1234))
+    assert f["detalle"] == "12,50% EA · $100/mes"
+    assert f["intereses_texto"] == "$1.234"
     assert f["intereses_ayuda"] == "Suma de los pagos registrados en Moni"
-    assert f["intereses_saldada_texto"] == "US$1.234 en intereses"
+    assert f["intereses_saldada_texto"] == "$1.234 en intereses"
 
 
 def test_frases_prestamo_saldado_sin_cuota_ni_meses():
     f = frases_pasivo(derivada(saldo_actual=0))
-    assert f["detalle"] == "12,5% EA"
+    assert f["detalle"] == "12,50% EA"
     assert f["meses_restantes_texto"] is None
     assert f["progreso_texto"] == "100,0% pagado"
     assert f["intereses_texto"] == "~$58"
 
 
 def test_meses_restantes_redondea_hacia_arriba_y_sin_cuota_es_none():
-    assert frases_pasivo(derivada(saldo_actual=501))["meses_restantes_texto"] == "~6m"
-    assert frases_pasivo(derivada(saldo_actual=500))["meses_restantes_texto"] == "~5m"
+    sin_tasa = {"tasa_ea": 0}
+    assert frases_pasivo(derivada(saldo_actual=501, **sin_tasa))["meses_restantes_texto"] == "~6m"
+    assert frases_pasivo(derivada(saldo_actual=500, **sin_tasa))["meses_restantes_texto"] == "~5m"
     assert frases_pasivo(derivada(cuota_mensual=0))["meses_restantes_texto"] is None
+
+
+def test_meses_restantes_cuenta_los_intereses():
+    assert meses_restantes(10_000_000, 26.824179, 300_000) == 56
+    assert meses_restantes(10_000_000, 26.824179, 150_000) is None
+    assert meses_restantes(10_000_000, 0, 300_000) == 34
+    assert meses_restantes(0.5, 12, 100) is None
 
 
 def test_prestamo_sin_intereses_calculables_no_tiene_texto_de_intereses():
@@ -80,7 +92,7 @@ def test_tarjeta_con_cupo_muestra_disponible():
     f = frases_pasivo(derivada(es_tarjeta=1, cupo=1000, saldo_actual=300))
     assert f["detalle"] == "Cupo $1.000"
     assert f["disponible_texto"] == "$700"
-    assert frases_pasivo(derivada(es_tarjeta=1, cupo=1000, saldo_actual=300), "€")["detalle"] == "Cupo €1.000"
+    assert frases_pasivo(derivada(es_tarjeta=1, cupo=1000, saldo_actual=300))["detalle"] == "Cupo $1.000"
 
 
 def test_tarjeta_sin_cupo_no_muestra_disponible():
@@ -98,7 +110,7 @@ def test_frases_resumen_con_intereses_aproximados_y_exactos():
         "intereses": "~$2.500",
         "intereses_sufijo": "pagados en intereses",
     }
-    assert frases_resumen({**r, "intereses_aproximado": False}, "€")["intereses"] == "€2.500"
+    assert frases_resumen({**r, "intereses_aproximado": False})["intereses"] == "$2.500"
     assert frases_resumen({**r, "total_intereses": 0})["intereses"] is None
 
 
@@ -108,22 +120,22 @@ def test_con_frases_anota_cada_fila_y_oculta_campos_internos():
         "creditos": [c], "tarjetas": [t], "terminadas": [s], "otro": "x",
         "total": 100, "total_cuotas": 100, "total_intereses": 0, "intereses_aproximado": False,
     }
-    out = con_frases(resumen, "€")
+    out = con_frases(resumen)
     assert set(out) == {"creditos", "tarjetas", "terminadas", "otro", "total", "texto_vacio", "texto_cero", "dato"}
     assert out["otro"] == "x"
-    assert out["creditos"] == [{**c, "frases": frases_pasivo(c, "€")}]
-    assert out["tarjetas"] == [{**t, "frases": frases_pasivo(t, "€")}]
-    assert out["terminadas"] == [{**s, "frases": frases_pasivo(s, "€")}]
-    assert out["dato"] == frases_resumen(resumen, "€")
+    assert out["creditos"] == [{**c, "frases": frases_pasivo(c)}]
+    assert out["tarjetas"] == [{**t, "frases": frases_pasivo(t)}]
+    assert out["terminadas"] == [{**s, "frases": frases_pasivo(s)}]
+    assert out["dato"] == frases_resumen(resumen)
     assert out["texto_vacio"] is None
 
 
 def test_bordes_de_cuota_cupo_e_intereses_de_un_peso():
-    assert frases_pasivo(derivada(saldo_actual=7, cuota_mensual=1))["meses_restantes_texto"] == "~7m"
+    assert frases_pasivo(derivada(saldo_actual=7, cuota_mensual=1, tasa_ea=0))["meses_restantes_texto"] == "~7m"
     assert frases_pasivo(derivada(es_tarjeta=1, cupo=1, saldo_actual=0))["detalle"] == "Cupo $1"
-    assert frases_pasivo(derivada(es_tarjeta=1, cupo=1000, saldo_actual=300), "€")["disponible_texto"] == "€700"
+    assert frases_pasivo(derivada(es_tarjeta=1, cupo=1000, saldo_actual=300))["disponible_texto"] == "$700"
     r = {"total_cuotas": 1500, "total_intereses": 1, "intereses_aproximado": False}
-    assert frases_resumen(r, "€")["cuotas"] == "€1.500"
+    assert frases_resumen(r)["cuotas"] == "$1.500"
     assert frases_resumen(r)["intereses"] == "$1"
 
 

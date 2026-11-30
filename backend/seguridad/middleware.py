@@ -1,11 +1,11 @@
 import hmac
-import os
 
 from fastapi import Request
-from fastapi.responses import JSONResponse
+from fastapi.concurrency import run_in_threadpool
+from fastapi.responses import JSONResponse, Response
 
+from ..core import config
 from ..core.ruta import ruta_de
-
 from .bloqueo import fallo_generico, lock_ip, respuesta_si_bloqueada
 from .ip import client_ip, es_https
 from .password import configurado
@@ -29,7 +29,7 @@ def _push_token_valido(request: Request) -> bool | None:
     cabecera = request.headers.get("authorization", "")
     if not cabecera.lower().startswith("bearer "):
         return None
-    esperado = os.environ.get("MONI_PUSH_TOKEN", "")
+    esperado = config.env("MONI_PUSH_TOKEN")
     if len(esperado) < 32:
         return False
     return hmac.compare_digest(cabecera[7:].strip().encode(), esperado.encode())
@@ -43,10 +43,10 @@ async def middleware_auth(request: Request, call_next):
     ruta = ruta_de(request)
     if not ruta.startswith("/api"):
         return await call_next(request)
-    if requiere_sesion(request) is not None:
+    if await run_in_threadpool(requiere_sesion, request) is not None:
         return await call_next(request)
     ip = client_ip(request)
-    bloqueada = respuesta_si_bloqueada(ip)
+    bloqueada = await run_in_threadpool(respuesta_si_bloqueada, ip)
     if bloqueada:
         return bloqueada
     if (request.method, ruta) in PUBLICAS:
@@ -55,7 +55,7 @@ async def middleware_auth(request: Request, call_next):
         return _no_autenticado()
     if request.method == "POST" and ruta == PUSH_ENVIAR:
         async with lock_ip(ip):
-            bloqueada = respuesta_si_bloqueada(ip)
+            bloqueada = await run_in_threadpool(respuesta_si_bloqueada, ip)
             if bloqueada:
                 return bloqueada
             valido = _push_token_valido(request)
@@ -67,8 +67,7 @@ async def middleware_auth(request: Request, call_next):
     return _no_autenticado()
 
 
-async def middleware_headers(request: Request, call_next):
-    response = await call_next(request)
+def poner_cabeceras(request: Request, response: Response) -> Response:
     h = response.headers
     h["Content-Security-Policy"] = CSP
     h["X-Frame-Options"] = "DENY"
@@ -82,3 +81,7 @@ async def middleware_headers(request: Request, call_next):
     if ruta_de(request).startswith("/api"):
         h["Cache-Control"] = "no-store"
     return response
+
+
+async def middleware_headers(request: Request, call_next):
+    return poner_cabeceras(request, await call_next(request))

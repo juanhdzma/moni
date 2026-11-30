@@ -10,10 +10,10 @@ def _titulo(accion: str, fila: dict) -> str:
     return f"{accion} · {fila['nombre']}"
 
 
-def con_textos_activo(activo: dict, simbolo: str) -> dict:
+def con_textos_activo(activo: dict) -> dict:
     fecha = activo.get("fecha_adquisicion")
     return {**activo, "textos": {
-        "compra": f"Compra {cop(activo['valor_inicial'], simbolo)}",
+        "compra": f"Compra {cop(activo['valor_inicial'])}",
         "desde": f"Adquirido {fecha_dma(fecha)}" if fecha else None,
         "titulo_valor": _titulo("Actualizar valor", activo),
         "titulo_venta": _titulo("Vender", activo),
@@ -21,10 +21,10 @@ def con_textos_activo(activo: dict, simbolo: str) -> dict:
     }}
 
 
-def con_textos_inversion(inv: dict, simbolo: str) -> dict:
+def con_textos_inversion(inv: dict) -> dict:
     fecha = inv.get("fecha_inicio")
     return {**inv, "textos": {
-        "invertido": f"Invertido {cop(inv['monto_invertido'], simbolo)}",
+        "invertido": f"Invertido {cop(inv['monto_invertido'])}",
         "desde": f"Desde {fecha_dma(fecha)}" if fecha else None,
         "titulo_rendimiento": _titulo("Registrar rendimiento", inv),
         "titulo_valor": _titulo("Actualizar valor", inv),

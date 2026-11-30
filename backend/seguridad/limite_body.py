@@ -1,10 +1,6 @@
 import json
 
-from ..core.ruta import ruta_normalizada
-
 LIMITE_BYTES = 1_000_000
-LIMITE_IMPORT_BYTES = 10_000_000
-RUTA_IMPORT = "/api/import"
 RESPUESTA = json.dumps({"detail": "El cuerpo de la petición es demasiado grande"}).encode()
 
 
@@ -19,9 +15,8 @@ class LimiteBody:
     async def __call__(self, scope, receive, send):
         if scope["type"] != "http":
             return await self.app(scope, receive, send)
-        limite = LIMITE_IMPORT_BYTES if ruta_normalizada(scope["path"]) == RUTA_IMPORT else LIMITE_BYTES
         declarado = dict(scope["headers"]).get(b"content-length", b"0")
-        if declarado.isdigit() and int(declarado) > limite:
+        if declarado.isdigit() and int(declarado) > LIMITE_BYTES:
             return await self._rechazar(send)
         recibidos = 0
         excedido = False
@@ -31,7 +26,7 @@ class LimiteBody:
             nonlocal recibidos, excedido
             mensaje = await receive()
             recibidos += len(mensaje.get("body", b""))
-            if recibidos > limite:
+            if recibidos > LIMITE_BYTES:
                 excedido = True
                 raise _Excedido
             return mensaje

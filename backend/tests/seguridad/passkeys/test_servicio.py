@@ -55,7 +55,7 @@ def test_login_persiste_sign_count_y_ultimo_uso(client, reloj):
     client.cookies.clear()
     assert client.get("/api/auth/estado").json()["autenticado"] is False
     assert client.post("/api/auth/login", json={"clave": CLAVE_TEST}).status_code == 200
-    assert client.get("/api/auth/passkeys").json()[0]["ultimo_uso_texto"] == "nunca"
+    assert client.get("/api/auth/passkeys").json()[0]["detalle"] == "Último uso: nunca"
     client.cookies.clear()
     reloj.avanzar(hours=2)
     assert intento_login(client, auten, 5).status_code == 200
@@ -63,7 +63,7 @@ def test_login_persiste_sign_count_y_ultimo_uso(client, reloj):
     assert fila["sign_count"] == 5
     assert fila["ultimo_uso"] == "2026-01-01T14:00:00"
     lista = client.get("/api/auth/passkeys").json()
-    assert lista[0]["ultimo_uso_texto"] == "2026-01-01 09:00"
+    assert lista[0]["detalle"] == "Último uso: 2026-01-01 09:00"
 
 
 def test_login_rechazado_por_contador_decreciente_no_cambia_la_fila(client, reloj):
@@ -76,7 +76,7 @@ def test_login_rechazado_por_contador_decreciente_no_cambia_la_fila(client, relo
     r = intento_login(client, auten, 2)
     assert r.status_code == 401 and r.json() == {"detail": "Credenciales inválidas"}
     assert _passkeys()[0] == antes
-    assert client.get("/api/backup").status_code == 401
+    assert client.get("/api/bootstrap").status_code == 401
 
 
 def test_login_crea_sesion_con_metodo_passkey(client):
@@ -153,7 +153,7 @@ def test_borrar_passkey_inexistente_detalle_exacto(client):
 def test_nombre_invalido_responde_detalle_en_lista(client):
     r = client.post(VERIFICAR_REGISTRO, json={"nombre": ""})
     assert r.status_code == 422
-    assert r.json() == {"detail": [{"loc": ["body", "nombre"], "msg": "Nombre inválido", "type": "value_error"}]}
+    assert r.json() == {"detail": [{"loc": ["body", "nombre"], "msg": "Nombre: No puede estar vacío", "type": "string_too_short"}]}
 
 
 def test_nombre_de_40_caracteres_se_acepta_y_de_41_no(client):

@@ -1,3 +1,5 @@
+from typing import Literal
+
 from pydantic import BaseModel
 
 from ..meta import Opcion
@@ -5,18 +7,21 @@ from ..validadores import TipoRec, TipoTx
 from .comun import Frase, Segmento, Signo, TextoVacio, Tono
 
 
-class TxCruda(BaseModel):
+class TxBase(BaseModel):
     id: int
     fecha: str
     tipo: TipoTx
     categoria: str
     descripcion: str
+
+
+class TxCruda(TxBase):
     monto: float
     notas: str
     tarjeta_id: int | None
 
 
-class Tx(TxCruda):
+class TxDerivados(BaseModel):
     monto_firmado: float
     monto_signo: Signo
     tarjeta_nombre: str | None
@@ -26,14 +31,17 @@ class Tx(TxCruda):
     icono_url: str
 
 
-class FilaTx(Tx):
+class Tx(TxDerivados, TxCruda):
+    pass
+
+
+class FilaTx(TxDerivados, TxBase):
     tipo_label: str
     aria_editar: str
     grupo: str | None
 
 
 class FiltrosTx(BaseModel):
-    tipo: str
     mes: str
     cat: str
 
@@ -45,14 +53,11 @@ class OpcionesListadoTx(BaseModel):
 
 
 class PillTx(BaseModel):
-    campo: str
+    campo: Literal["mes", "tipo", "cat"]
     label: str
 
 
 class ResumenTx(BaseModel):
-    ingresos: float
-    gastos: float
-    gastos_firmado: float
     neto: float
     neto_tono: Tono
     neto_signo: Signo
@@ -64,6 +69,8 @@ class ResumenTx(BaseModel):
 
 class ListadoTx(BaseModel):
     items: list[FilaTx]
+    siguiente_limite: int | None
+    texto_ver_mas: str | None
     hay_movimientos: bool
     filtros: FiltrosTx
     opciones: OpcionesListadoTx

@@ -33,14 +33,14 @@ def test_serie_hacia_atras_resta_los_deltas_posteriores():
 
 def test_monthly_patrimonio_e_inversiones():
     txs = [tx("ingreso", "Salario", 100, fecha="2026-08-01"), tx("gasto", "Inversión", 40, fecha="2026-07-01"),
-           tx("ingreso", "Dividendos", 10, fecha="2026-08-02")]
+           tx("ingreso", "Retiro inversión", 10, fecha="2026-08-02")]
     assert S.monthly_patrimonio(txs, 2, HOY) == [0, 100]
     assert S.monthly_inv_delta(txs, 2, HOY) == [40, -10]
 
 
 def test_fechas_de_transacciones_e_inversiones_se_recortan_a_dia():
-    assert S.fechas_transacciones([tx("gasto", "a", 1, fecha="2026-08-01T10:30"), tx("gasto", "a", 1, fecha="3/8/2026")]) == ["2026-08-01", "2026-08-03"]
-    invs = [{"fecha_inicio": "2026-05-01T10:30"}, {"fecha_inicio": None}, {"fecha_inicio": ""}, {"fecha_inicio": "1/2/2026"}]
+    assert S.fechas_transacciones([tx("gasto", "a", 1, fecha="2026-08-01T10:30"), tx("gasto", "a", 1, fecha="2026-08-03")]) == ["2026-08-01", "2026-08-03"]
+    invs = [{"fecha_inicio": "2026-05-01T10:30"}, {"fecha_inicio": None}, {"fecha_inicio": ""}, {"fecha_inicio": "2026-02-01"}]
     assert S.fechas_inversiones(invs) == ["2026-05-01", None, None, "2026-02-01"]
 
 
@@ -54,3 +54,11 @@ def test_meses_periodo_fijos_y_all():
     assert S.meses_periodo("ALL", ["2025-08-01"], HOY) == 13
     assert S.meses_periodo("ALL", ["basura"], HOY) == 6
     assert S.meses_periodo("otro", ["2026-05-01"], HOY) == 4
+
+
+def test_la_proyeccion_solo_usa_meses_cerrados_desde_el_primer_registro():
+    txs = [tx("ingreso", "Salario", 300, fecha="2026-06-20"), tx("ingreso", "Salario", 999, fecha="2026-08-01")]
+    assert S.deltas_meses_completos(txs, 12, HOY) == [300, 0]
+    assert S.deltas_meses_completos(txs, 1, HOY) == [0]
+    assert S.deltas_meses_completos(txs[1:], 12, HOY) == []
+    assert S.deltas_meses_completos([], 12, HOY) == []

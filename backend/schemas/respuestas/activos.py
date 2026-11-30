@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-from .comun import Segmento, Signo, Tono
+from .comun import Signo, Tono
 
 
 class ActivoCrudo(BaseModel):
@@ -30,14 +30,7 @@ class Activo(ActivoCrudo):
 
 class ResumenActivos(BaseModel):
     total_actual: float
-    variacion: float
-    variacion_tono: Tono
-    variacion_signo: Signo
-    mostrar_variacion: bool
-    segmentos: list[Segmento]
     items: list[Activo]
-    texto_variacion: str
-    texto_conteo: str
 
 
 class PreviewVenta(BaseModel):

@@ -12,7 +12,7 @@ def modos_disponibles(es_tarjeta: bool) -> list[str]:
 
 
 def monto_cuota(saldo_actual: float, cuota_mensual: float) -> float:
-    return pesos(min(cuota_mensual, saldo_actual))
+    return pesos(max(0, min(cuota_mensual, saldo_actual)))
 
 
 def sugerencia_pago(saldo_actual: float, cuota_mensual: float) -> dict:
@@ -20,5 +20,5 @@ def sugerencia_pago(saldo_actual: float, cuota_mensual: float) -> dict:
     return {
         "cuota": {"monto": cuota or None, "nuevo_saldo": None, "hint": HINT_CUOTA if cuota else HINT_CUOTA_SIN_MONTO},
         "abono": {"monto": None, "nuevo_saldo": None, "hint": HINT_ABONO},
-        "liquidar": {"monto": pesos(saldo_actual), "nuevo_saldo": 0, "hint": HINT_LIQUIDAR},
+        "liquidar": {"monto": pesos(max(0, saldo_actual)), "nuevo_saldo": 0, "hint": HINT_LIQUIDAR},
     }

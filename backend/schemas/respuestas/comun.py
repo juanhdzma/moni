@@ -2,7 +2,6 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-Nivel = Literal["alto", "medio", "bajo"]
 Tono = Literal[
     "positivo", "negativo", "neutro", "alerta", "ingreso", "gasto", "transfer",
     "cartera", "inversiones", "activos", "pasivos",
@@ -21,7 +20,6 @@ class ParteFrase(BaseModel):
 
 
 class Frase(BaseModel):
-    texto: str
     partes: list[ParteFrase]
 
 
@@ -38,7 +36,6 @@ class TextoVacio(BaseModel):
 
 
 class ProximoPago(BaseModel):
-    fecha: str
     texto: str
 
 

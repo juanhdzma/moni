@@ -3,7 +3,6 @@ from fastapi import APIRouter, Request
 from ..calculos import dinero
 from ..calculos.catalogo.textos_ui import TEXTOS_UI, textos_peligro
 from ..calculos.catalogo.constantes import (
-    CATEGORIA_LARGO_MAX,
     CLASES_PASIVO,
     DEFAULTS_FORMULARIOS,
     DESTINOS_RENDIMIENTO,
@@ -13,6 +12,7 @@ from ..calculos.catalogo.constantes import (
     LIMITES,
     MODOS_PAGO,
     PAGOS_INVERSION,
+    PALABRA_TRUNCATE,
     SERIES_EVOLUCION,
     TIPOS_INVERSION,
     TIPOS_RETIRO,
@@ -23,7 +23,7 @@ from ..calculos.catalogo.constantes import (
 from ..calculos.operaciones.listados import EFECTIVO_DEBITO, columnas_transaccion
 from ..calculos.operaciones.frecuencias import opciones_frecuencia
 from ..core.afectadas import DEL_BOOTSTRAP, TODAS
-from ..core.backup import aviso_truncate
+from ..core.truncate import texto_truncate
 from ..schemas.meta import MetaOut
 from ..seguridad.textos import nombre_dispositivo
 
@@ -32,7 +32,6 @@ router = APIRouter()
 
 @router.get("/api/meta", response_model=MetaOut)
 def meta(request: Request):
-    truncate = aviso_truncate()
     return {
         "frecuencias": opciones_frecuencia(),
         "franquicias": FRANQUICIAS,
@@ -53,10 +52,9 @@ def meta(request: Request):
         },
         "defaults": {**DEFAULTS_FORMULARIOS, "etiqueta_efectivo": EFECTIVO_DEBITO},
         "push": {"frase": frase_aviso_diario(f"{HORA_AVISO}:00")},
-        "categoria_largo_max": CATEGORIA_LARGO_MAX,
         "limites": LIMITES,
-        "truncate": truncate,
-        "textos": {**TEXTOS_UI, "peligro": textos_peligro(truncate["texto"])},
+        "truncate": {"palabra": PALABRA_TRUNCATE},
+        "textos": {**TEXTOS_UI, "peligro": textos_peligro(texto_truncate())},
         "dispositivo": nombre_dispositivo(request.headers.get("user-agent", "")),
         "entidades": TODAS,
         "entidades_del_bootstrap": DEL_BOOTSTRAP,

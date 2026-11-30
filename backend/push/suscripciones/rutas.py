@@ -1,34 +1,19 @@
-from fastapi import APIRouter
-from pydantic import BaseModel, Field, field_validator
+import logging
+
+from fastapi import APIRouter, Header, HTTPException, Request
 
 from ...core import db
 from ...schemas.respuestas.comun import Ok
-from ...schemas.respuestas.seguridad import ClavePush
+from ...schemas.respuestas.seguridad import ClavePush, SuscripcionPush
+from ...schemas.push import PushSub, PushUnsub
+from ...schemas.validadores import Id
+from ...seguridad import tiempo
 from .. import vapid
-from .endpoint import endpoint_permitido
+from .textos import fila_suscripcion
+
+logger = logging.getLogger("moni")
 
 router = APIRouter()
-
-
-class PushKeys(BaseModel):
-    p256dh: str = Field(min_length=1, max_length=200)
-    auth: str = Field(min_length=1, max_length=100)
-
-
-class PushSub(BaseModel):
-    endpoint: str = Field(max_length=1000)
-    keys: PushKeys
-
-    @field_validator("endpoint")
-    @classmethod
-    def _endpoint(cls, v: str) -> str:
-        if not endpoint_permitido(v):
-            raise ValueError("endpoint de push no permitido")
-        return v
-
-
-class PushUnsub(BaseModel):
-    endpoint: str = Field(max_length=1000)
 
 
 def _ejecutar(sql: str, params: tuple) -> dict:
@@ -44,12 +29,36 @@ def push_key():
 
 
 @router.post("/api/push/subscribe", response_model=Ok)
-def push_subscribe(body: PushSub):
+def push_subscribe(body: PushSub, request: Request):
     return _ejecutar(
-        "INSERT INTO push_subs (endpoint, p256dh, auth) VALUES (?, ?, ?) "
-        "ON CONFLICT(endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth",
-        (body.endpoint, body.keys.p256dh, body.keys.auth),
+        "INSERT INTO push_subs (endpoint, p256dh, auth, user_agent, creada) VALUES (?, ?, ?, ?, ?) "
+        "ON CONFLICT(endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, "
+        "user_agent = excluded.user_agent",
+        (
+            body.endpoint,
+            body.keys.p256dh,
+            body.keys.auth,
+            request.headers.get("user-agent", "")[:200],
+            tiempo.iso(tiempo.ahora()),
+        ),
     )
+
+
+@router.get("/api/push/suscripciones", response_model=list[SuscripcionPush])
+def listar_suscripciones(x_moni_push_endpoint: str | None = Header(default=None, max_length=1000)):
+    with db.conexion() as conn:
+        filas = conn.execute("SELECT id, endpoint, user_agent, creada FROM push_subs ORDER BY id DESC").fetchall()
+    return [fila_suscripcion(f, x_moni_push_endpoint) for f in filas]
+
+
+@router.delete("/api/push/suscripciones/{sub_id}", status_code=204)
+def borrar_suscripcion(sub_id: Id):
+    with db.conexion() as conn:
+        n = conn.execute("DELETE FROM push_subs WHERE id = ?", (sub_id,)).rowcount
+        conn.commit()
+    if not n:
+        raise HTTPException(status_code=404, detail="Suscripción no encontrada")
+    logger.info("suscripcion push eliminada id=%d", sub_id)
 
 
 @router.post("/api/push/unsubscribe", response_model=Ok)

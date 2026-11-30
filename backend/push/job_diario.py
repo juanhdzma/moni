@@ -4,8 +4,9 @@ import logging
 from typing import Optional
 
 from ..calculos.base.fechas import ahora_bogota, hoy_bogota, texto_dias
-from ..calculos.base.formato import cop
-from ..calculos.catalogo.constantes import DIAS_AVISO, HORA_AVISO, SIMBOLO
+from ..calculos.base.formato import cop, signo_de
+from ..calculos.base.numeros import pesos
+from ..calculos.catalogo.constantes import DIAS_AVISO, HORA_AVISO
 from ..calculos.operaciones.proximas import en_ventana
 from ..core import db
 from ..core.ops_ocultas import candidatas_visibles
@@ -19,11 +20,11 @@ def operaciones_del_dia(conn, hoy: datetime.date, dias: int = DIAS_AVISO) -> lis
 
 
 def _monto(m: float) -> str:
-    return ("+" if m > 0 else "-") + cop(abs(m), SIMBOLO)
+    return f" {signo_de(m)}{cop(abs(m))}" if pesos(abs(m)) else ""
 
 
 def armar_mensaje(ops: list[tuple[datetime.date, str, float]], hoy: datetime.date) -> dict:
-    lineas = [f"{texto_dias((f - hoy).days).capitalize()}: {nombre} {_monto(m)}" for f, nombre, m in ops]
+    lineas = [f"{texto_dias((f - hoy).days).capitalize()}: {nombre}{_monto(m)}" for f, nombre, m in ops]
     titulo = "Moni" if len(ops) == 1 else f"Moni: {len(ops)} operaciones"
     return {"title": titulo, "body": "\n".join(lineas)}
 

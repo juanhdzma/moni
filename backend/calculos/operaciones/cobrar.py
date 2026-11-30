@@ -1,8 +1,9 @@
 from ..base.errores import ErrorDeDominio
 from ..base.fechas import fecha_dma
-from ..base.formato import cop, cop_corto, con_variacion, porcentaje_texto, top_segmentos
+from ..base.formato import cop, plural, porcentaje_texto, signo_de, texto_ganancia, tono_de_valor, top_segmentos
 from ..base.numeros import pesos, porcentaje
 from ..catalogo.constantes import tiene_saldo
+from .cartera import efectivo_registrado
 from .textos_filas import confirmar_eliminar
 
 
@@ -29,12 +30,12 @@ def aplicar_prestamo(fila: dict, monto: float) -> dict:
     }
 
 
-def textos_cobrar(fila: dict, simbolo: str) -> dict:
+def textos_cobrar(fila: dict) -> dict:
     cobrado = fila["monto_prestado"] - fila["saldo_actual"]
     desde = f" · desde {fecha_dma(fila['fecha'])}" if fila.get("fecha") else ""
     return {
-        "detalle": f"Prestado {cop(fila['monto_prestado'], simbolo)}{desde}",
-        "cobrado": f"Cobrado {cop(cobrado, simbolo)}" if cobrado > 0 else "Sin abonos",
+        "detalle": f"Prestado {cop(fila['monto_prestado'])}{desde}",
+        "cobrado": f"Cobrado {cop(cobrado)}" if cobrado > 0 else "Sin abonos",
         "progreso": f"{porcentaje_texto(porcentaje(cobrado, fila['monto_prestado']))}% cobrado",
         "fecha_cobro": f"Cobrar el {fecha_dma(fila['fecha_cobro'])}" if fila.get("fecha_cobro") else None,
         "titulo_cobro": f"Registrar cobro · {fila['nombre']}",
@@ -43,12 +44,12 @@ def textos_cobrar(fila: dict, simbolo: str) -> dict:
     }
 
 
-def con_textos_cobrar(fila: dict, simbolo: str) -> dict:
-    return {**fila, "textos": textos_cobrar(fila, simbolo)}
+def con_textos_cobrar(fila: dict) -> dict:
+    return {**fila, "textos": textos_cobrar(fila)}
 
 
-def resumen_por_cobrar(filas: list[dict], simbolo: str = "$") -> dict:
-    filas = [con_textos_cobrar(f, simbolo) for f in filas]
+def resumen_por_cobrar(filas: list[dict]) -> dict:
+    filas = [con_textos_cobrar(f) for f in filas]
     activas = [f for f in filas if f["activa"]]
     return {
         "total_actual": sum(f["saldo_actual"] for f in activas),
@@ -57,32 +58,36 @@ def resumen_por_cobrar(filas: list[dict], simbolo: str = "$") -> dict:
     }
 
 
-def resumen_mis_activos(inversiones: list[dict], bienes: list[dict], por_cobrar: list[dict], simbolo: str = "$", efectivo: float | None = None) -> dict:
+def resumen_mis_activos(inversiones: list[dict], bienes: list[dict], por_cobrar: list[dict], efectivo: float | None = None) -> dict:
     deben = [f for f in por_cobrar if f["activa"]]
     secciones = [
         ("inversiones", "Inversiones", sum(i["valor_actual"] for i in inversiones)),
         ("activos", "Bienes", sum(a["valor_actual"] for a in bienes)),
-        ("cartera", "Me deben", sum(f["saldo_actual"] for f in deben)),
+        ("porCobrar", "Me deben", sum(f["saldo_actual"] for f in deben)),
     ]
     if efectivo is not None:
-        secciones.append(("efectivo", "Cartera", efectivo))
+        secciones.append(("cartera", "Cartera", efectivo))
     invertido = sum(i["monto_invertido"] for i in inversiones) + sum(a["valor_inicial"] for a in bienes)
     ganancia = secciones[0][2] + secciones[1][2] - invertido
-    veredicto = "ganado" if ganancia >= 0 else "perdido"
-    pct = porcentaje_texto(abs(porcentaje(ganancia, invertido)))
     segmentos = top_segmentos([
-        {"key": clave, "label": nombre, "valor": valor, "tono": "cartera" if clave == "efectivo" else clave}
+        {"key": clave, "label": nombre, "valor": valor, "tono": "cartera" if clave == "porCobrar" else clave}
         for clave, nombre, valor in secciones
     ])
     cantidad = len(inversiones) + len(bienes) + len(deben)
     total = sum(valor for _, _, valor in secciones)
-    return con_variacion({
+    return {
         "total": total,
         "texto_cero": None if total else "Sin saldo",
-        "ganancia": ganancia,
+        "ganancia_tono": tono_de_valor(ganancia),
+        "ganancia_signo": signo_de(ganancia),
         "mostrar_ganancia": invertido > 0,
-        "texto_ganancia": f"{cop_corto(abs(ganancia), simbolo)} ({pct}%) {veredicto} en inversiones y bienes",
-        "texto_posiciones": f"{cantidad} {'posición' if cantidad == 1 else 'posiciones'}" if cantidad else None,
+        "texto_ganancia": f"{texto_ganancia(ganancia, porcentaje(ganancia, invertido))} en inversiones y bienes",
+        "texto_posiciones": plural(cantidad, "posición", "posiciones") if cantidad else None,
         "texto_vacio": None if inversiones or bienes or por_cobrar or efectivo is not None else TEXTO_VACIO_MIS_ACTIVOS,
         "segmentos": [{**s, "opacidad": 1} for s in segmentos],
-    }, "ganancia")
+    }
+
+
+def armar_mis_activos(estado: dict) -> dict:
+    efectivo = efectivo_registrado(estado["transacciones"], estado["cartera"])
+    return resumen_mis_activos(estado["inversiones"], estado["activos"], estado["por_cobrar"], efectivo)

@@ -1,27 +1,15 @@
-from .fechas import redondear_js
+from ..catalogo.constantes import SIMBOLO
+from .numeros import redondear_js
+
 
 
 def _miles(n: int) -> str:
     return f"{n:,}".replace(",", ".")
 
 
-def cop(n: float, simbolo: str = "$") -> str:
+def cop(n: float) -> str:
     redondeado = redondear_js(abs(n))
-    return simbolo + ("-" if n < 0 and redondeado else "") + _miles(redondeado)
-
-
-def cop_corto(n: float, simbolo: str = "$") -> str:
-    absoluto = abs(n)
-    signo = "−" if n < 0 else ""
-    if absoluto >= 1e12:
-        return f"{signo}{simbolo}{absoluto / 1e12:.1f}".replace(".", ",") + "B"
-    if absoluto >= 1e9:
-        return f"{signo}{simbolo}{absoluto / 1e9:.1f}".replace(".", ",") + "MM"
-    if absoluto >= 1e6:
-        return f"{signo}{simbolo}{absoluto / 1e6:.1f}".replace(".", ",") + "M"
-    if absoluto >= 1e3:
-        return f"{signo}{simbolo}{redondear_js(absoluto / 1e3)}k"
-    return signo + cop(absoluto, simbolo)
+    return ("−" if n < 0 and redondeado else "") + SIMBOLO + _miles(redondeado)
 
 
 def porcentaje_texto(n: float, decimales: int = 1) -> str:
@@ -44,6 +32,17 @@ def con_variacion(datos: dict, *campos: str) -> dict:
     }
 
 
+def texto_ganancia(ganancia: float, pct: float, veredicto: bool = True) -> str:
+    monto, porcentaje = cop(abs(ganancia)), porcentaje_texto(abs(pct))
+    if veredicto:
+        return f"{monto} ({porcentaje}%) {'ganado' if ganancia >= 0 else 'perdido'}"
+    return f"{signo_de(ganancia)}{monto} ({signo_de(pct)}{porcentaje}%)"
+
+
+def texto_neto_cero(neto: float) -> str | None:
+    return None if neto else "Quedas a mano"
+
+
 def pct_barra(valor: float, maximo: float, minimo: float = 2) -> float:
     if maximo <= 0:
         return 0
@@ -56,15 +55,15 @@ def plural(n: int, singular: str, plural_: str) -> str:
 
 def frase(*partes: str | tuple[str, str]) -> dict:
     items = [{"texto": p, "tono": None} if isinstance(p, str) else {"texto": p[0], "tono": p[1]} for p in partes]
-    return {"texto": "".join(i["texto"] for i in items), "partes": items}
+    return {"partes": items}
 
 
-def frase_flujo(verbo_entra, verbo_sale, ingresos, gastos, simbolo="$", sufijo=""):
+def frase_flujo(verbo_entra, verbo_sale, ingresos, gastos, sufijo=""):
     partes = []
     if ingresos:
-        partes += [f"{verbo_entra} ", (cop(ingresos, simbolo), "positivo")]
+        partes += [f"{verbo_entra} ", (cop(ingresos), "positivo")]
     if gastos:
-        partes += [f"{' · ' if partes else ''}{verbo_sale} ", (cop(gastos, simbolo), "fuerte"), sufijo]
+        partes += [f"{' · ' if partes else ''}{verbo_sale} ", (cop(gastos), "fuerte"), sufijo]
     return frase(*[p for p in partes if p])
 
 

@@ -5,9 +5,7 @@ from backend.calculos.operaciones.textos import (
     PREFIJOS_TX,
     categoria_sugerida,
     descripcion_tx,
-    texto_activos,
     texto_estimado_aporte,
-    texto_posiciones,
 )
 
 
@@ -28,30 +26,18 @@ def test_descripcion_tx_une_prefijo_y_nombre(prefijo, texto):
 
 
 def test_texto_estimado_aporte():
-    assert texto_estimado_aporte(None, "$") == "Estimado como valor actual + aporte. Ajusta si el mercado se movió."
-    assert texto_estimado_aporte(1_234_567, "US$") == "Estimado: US$1.234.567. Ajusta si el mercado se movió."
-    assert texto_estimado_aporte(0, "$") == "Estimado: $0. Ajusta si el mercado se movió."
+    assert texto_estimado_aporte(1_234_567) == "Estimado: $1.234.567. Ajusta si el mercado se movió."
+    assert texto_estimado_aporte(0) == "Estimado: $0. Ajusta si el mercado se movió."
 
 
-CATEGORIAS = {"gasto": [{"nombre": "Comida"}, {"nombre": "Otros"}], "ingreso": [{"nombre": "Salario"}, {"nombre": "Extra"}]}
+CATEGORIAS = {
+    "gasto": [{"nombre": "Otros", "sistema": False}, {"nombre": "Comida", "sistema": False}],
+    "ingreso": [{"nombre": "Extra", "sistema": False}, {"nombre": "Salario", "sistema": False}],
+}
 
 
-def test_categoria_sugerida_usa_el_nombre_si_existe_y_si_no_la_ultima():
+def test_categoria_sugerida_usa_el_nombre_si_existe_y_si_no_la_primera():
     assert categoria_sugerida({"tipo": "gasto", "nombre": "Comida"}, CATEGORIAS) == "Comida"
     assert categoria_sugerida({"tipo": "gasto", "nombre": "Netflix"}, CATEGORIAS) == "Otros"
     assert categoria_sugerida({"tipo": "ingreso", "nombre": "Comida"}, CATEGORIAS) == "Extra"
-
-
-def test_texto_activos_con_y_sin_variacion():
-    r = {"variacion": -50, "mostrar_variacion": True}
-    assert texto_activos(r, 1000, 1) == {"texto_variacion": "5,0% sobre lo pagado", "texto_conteo": "1 bien"}
-    assert texto_activos({**r, "variacion": 250}, 1000, 3) == {"texto_variacion": "25,0% sobre lo pagado", "texto_conteo": "3 bienes"}
-    assert texto_activos({**r, "mostrar_variacion": False}, 1000, 0) == {"texto_variacion": "", "texto_conteo": "0 bienes"}
-    assert texto_activos(r, 0, 2)["texto_variacion"] == "0,0% sobre lo pagado"
-
-
-def test_texto_posiciones_suma_fijas_y_variables():
-    assert texto_posiciones({"fijas": [1, 2], "variables": [3, 4, 5]}) == "5 posiciones"
-    assert texto_posiciones({"fijas": [1], "variables": []}) == "1 posición"
-    assert texto_posiciones({"fijas": [], "variables": [1]}) == "1 posición"
-    assert texto_posiciones({"fijas": [], "variables": []}) == "0 posiciones"
+    assert categoria_sugerida({"tipo": "gasto", "nombre": "Q"}, {"gasto": [{"nombre": "Inversión", "sistema": True}]}) == ""

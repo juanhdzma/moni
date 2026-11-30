@@ -24,7 +24,6 @@ class TextosFilaCobrar(BaseModel):
 
 
 class PorCobrar(CobrarCrudo):
-    activa: bool
     textos: TextosFilaCobrar
 
 
@@ -40,7 +39,6 @@ class SegmentoTono(Segmento):
 
 class ResumenMisActivos(BaseModel):
     total: float
-    ganancia: float
     ganancia_tono: Tono
     ganancia_signo: Signo
     mostrar_ganancia: bool

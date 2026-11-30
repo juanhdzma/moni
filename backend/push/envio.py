@@ -30,6 +30,12 @@ def _sesion_sin_redirects() -> requests.Session:
     return sesion
 
 
+def _avisar_fallo(sub_id: int, error: Exception) -> None:
+    # el texto de la excepción trae el endpoint, que es una URL con capacidad: no se loguea
+    status = getattr(getattr(error, "response", None), "status_code", None)
+    logger.warning("push falló sub=%s error=%s status=%s", sub_id, type(error).__name__, status)
+
+
 def enviar_a_todos(title: str, body: str, url: Optional[str] = None, tag: Optional[str] = None) -> dict:
     key = clave_privada()
     payload = json.dumps(armar_payload(title, body, url, tag))
@@ -50,9 +56,9 @@ def enviar_a_todos(title: str, body: str, url: Optional[str] = None, tag: Option
             if e.response is not None and e.response.status_code in (404, 410):
                 caducadas.append(s["id"])
             else:
-                logger.warning("push falló para sub %s: %s", s["id"], e)
+                _avisar_fallo(s["id"], e)
         except Exception as e:
-            logger.warning("push falló para sub %s: %s", s["id"], e)
+            _avisar_fallo(s["id"], e)
     if caducadas:
         with db.conexion() as conn:
             conn.executemany("DELETE FROM push_subs WHERE id = ?", [(i,) for i in caducadas])

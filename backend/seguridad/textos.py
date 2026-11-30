@@ -1,14 +1,18 @@
 DISPOSITIVOS = (("iPhone", "iPhone"), ("iPad", "iPad"), ("Android", "Android"), ("Macintosh", "Mac"), ("Windows", "Windows"))
 
 
-def nombre_dispositivo(user_agent: str) -> str:
-    return next((nombre for marca, nombre in DISPOSITIVOS if marca in user_agent), "Este dispositivo")
+def nombre_dispositivo(user_agent: str, por_defecto: str = "Este dispositivo") -> str:
+    return next((nombre for marca, nombre in DISPOSITIVOS if marca in user_agent), por_defecto)
 
 
 def textos_sesion(fila: dict) -> dict:
     return {
         "titulo": fila["user_agent"] or "Sesión",
         "detalle": f"{fila['ip']} · {fila['metodo']} · {fila['ultimo_uso_texto']}",
+        "confirmar_eliminar": (
+            "Confirma con tu clave para revocar la sesión de "
+            f"«{nombre_dispositivo(fila['user_agent'], 'otro dispositivo')}»."
+        ),
     }
 
 

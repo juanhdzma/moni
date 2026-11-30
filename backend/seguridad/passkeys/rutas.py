@@ -1,19 +1,19 @@
 import logging
 import sqlite3
-from typing import Annotated
 
-from fastapi import APIRouter, Body, HTTPException, Request
+from fastapi import APIRouter, HTTPException, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 
-from .. import sesiones
-from .. import tiempo
+from .. import sesiones, tiempo
 from ..bloqueo import fallo_generico, lock_ip, respuesta_si_bloqueada
 from ...core.db import conexion
 from ..ip import client_ip
 from ..limite import limitar, nuevo_registro
 from ...schemas.respuestas.comun import Ok
 from ...schemas.respuestas.seguridad import OpcionesLoginPasskey, OpcionesRegistroPasskey, PasskeyCreado, PasskeyFila
+from ...schemas.auth import Credencial, CredencialNueva
+from ...schemas.validadores import Id
 from ..step_up import ConClave, exigir_clave
 from ..textos import textos_passkey
 from . import servicio
@@ -22,8 +22,6 @@ from .challenges import ChallengeVencido, consumir_challenge
 logger = logging.getLogger("moni.auth")
 
 router = APIRouter(prefix="/api/auth")
-
-Credencial = Annotated[dict, Body()]
 
 MAX_OPCIONES = 10
 VENTANA_OPCIONES_S = 60
@@ -45,14 +43,15 @@ def login_opciones(request: Request):
 
 
 @router.post("/passkey/login/verificar", response_model=Ok)
-async def login_verificar(request: Request, credencial: Credencial):
+async def login_verificar(request: Request, body: Credencial):
     ip = client_ip(request)
+    credencial = body.model_dump(exclude_unset=True)
     async with lock_ip(ip):
-        bloqueada = respuesta_si_bloqueada(ip)
+        bloqueada = await run_in_threadpool(respuesta_si_bloqueada, ip)
         if bloqueada:
             return bloqueada
         try:
-            challenge = consumir_challenge(credencial, "login", ip)
+            challenge = await run_in_threadpool(consumir_challenge, credencial, "login", ip)
         except ChallengeVencido:
             return JSONResponse({"detail": "El intento venció, intenta de nuevo"}, status_code=401)
         if challenge is None:
@@ -64,7 +63,7 @@ async def login_verificar(request: Request, credencial: Credencial):
         if not ok:
             return await fallo_generico(request, "passkey")
         response = JSONResponse({"ok": True})
-        sesiones.crear_sesion(request, response, "passkey")
+        await run_in_threadpool(sesiones.crear_sesion, request, response, "passkey")
         return response
 
 
@@ -74,20 +73,15 @@ async def registro_opciones(request: Request, body: ConClave | None = None):
     rechazo = await exigir_clave(request, body.clave if body else None)
     if rechazo:
         return rechazo
-    if servicio.contar() >= servicio.MAX_PASSKEYS:
+    if await run_in_threadpool(servicio.contar) >= servicio.MAX_PASSKEYS:
         raise HTTPException(status_code=409, detail="Límite de passkeys alcanzado")
-    return _json(servicio.opciones_registro(client_ip(request)))
+    return _json(await run_in_threadpool(servicio.opciones_registro, client_ip(request)))
 
 
 @router.post("/passkey/registro/verificar", response_model=PasskeyCreado)
-def registro_verificar(request: Request, credencial: Credencial):
+def registro_verificar(request: Request, body: CredencialNueva):
     sesiones.sesion_obligatoria(request)
-    nombre = credencial.pop("nombre", None)
-    if not isinstance(nombre, str) or not 1 <= len(nombre.strip()) <= 40:
-        raise HTTPException(
-            status_code=422,
-            detail=[{"loc": ["body", "nombre"], "msg": "Nombre inválido", "type": "value_error"}],
-        )
+    credencial = body.model_dump(exclude_unset=True, exclude={"nombre"})
     try:
         challenge = consumir_challenge(credencial, "registro", client_ip(request))
     except ChallengeVencido:
@@ -95,7 +89,7 @@ def registro_verificar(request: Request, credencial: Credencial):
     if challenge is None:
         raise HTTPException(status_code=400, detail="Registro inválido")
     try:
-        nuevo = servicio.registrar(credencial, challenge, nombre.strip())
+        nuevo = servicio.registrar(credencial, challenge, body.nombre)
     except sqlite3.IntegrityError:
         raise HTTPException(status_code=409, detail="Passkey ya registrado") from None
     except Exception as e:
@@ -111,20 +105,13 @@ def registro_verificar(request: Request, credencial: Credencial):
 def listar(request: Request):
     sesiones.sesion_obligatoria(request)
     with conexion() as conn:
-        filas = conn.execute("SELECT id, nombre, creada, ultimo_uso FROM passkeys ORDER BY id").fetchall()
-    passkeys = [
-        {
-            **dict(f),
-            "creada_texto": tiempo.texto_bogota(f["creada"]),
-            "ultimo_uso_texto": tiempo.texto_bogota(f["ultimo_uso"]),
-        }
-        for f in filas
-    ]
+        filas = conn.execute("SELECT id, nombre, ultimo_uso FROM passkeys ORDER BY id").fetchall()
+    passkeys = [{**dict(f), "ultimo_uso_texto": tiempo.texto_bogota(f["ultimo_uso"])} for f in filas]
     return [{**p, **textos_passkey(p)} for p in passkeys]
 
 
 @router.delete("/passkeys/{passkey_id}", status_code=204)
-async def borrar(passkey_id: int, request: Request, body: ConClave | None = None):
+async def borrar(passkey_id: Id, request: Request, body: ConClave | None = None):
     sesiones.sesion_obligatoria(request)
     rechazo = await exigir_clave(request, body.clave if body else None)
     if rechazo:

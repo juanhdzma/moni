@@ -1,6 +1,6 @@
 import pytest
 
-from backend.calculos.base.numeros import monto_firmado, porcentaje, pesos
+from backend.calculos.base.numeros import monto_firmado, porcentaje, pesos, redondear_js
 
 
 @pytest.mark.parametrize("entrada,esperado", [
@@ -25,3 +25,7 @@ def test_monto_firmado_solo_el_ingreso_suma():
     assert monto_firmado("ingreso", 10) == 10
     assert monto_firmado("gasto", 10) == -10
     assert monto_firmado("transfer", 10) == -10
+
+
+def test_redondear_js_es_half_up():
+    assert [redondear_js(x) for x in (0.5, 1.5, 2.5, -0.5, -1.5, 2.4999)] == [1, 2, 3, 0, -1, 2]

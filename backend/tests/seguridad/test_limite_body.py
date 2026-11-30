@@ -4,7 +4,7 @@ import json
 import pytest
 
 from backend.seguridad import limite_body
-from backend.seguridad.limite_body import LIMITE_BYTES, LIMITE_IMPORT_BYTES, LimiteBody
+from backend.seguridad.limite_body import LIMITE_BYTES, LimiteBody
 from backend.seguridad.middleware import CSP
 
 DETALLE = {"detail": "El cuerpo de la petición es demasiado grande"}
@@ -72,9 +72,7 @@ def test_cuerpo_en_trozos_de_exactamente_el_limite_pasa_y_un_byte_mas_no():
     assert Canal([b"x" * 400_000, b"x" * 600_001]).correr(app_que_lee_todo_y_responde).estados == [413]
 
 
-def test_import_tiene_limite_propio_y_content_length_no_numerico_se_ignora():
-    assert Canal(declarado=LIMITE_BYTES + 1).correr(app_que_lee_todo_y_responde, "/api/import").estados == [200]
-    assert Canal(declarado=LIMITE_IMPORT_BYTES + 1).correr(app_que_lee_todo_y_responde, "/API//import").estados == [413]
+def test_content_length_no_numerico_se_ignora():
     canal = Canal()
     canal.headers = [(b"content-length", b"abc")]
     assert canal.correr(app_que_lee_todo_y_responde).estados == [200]
@@ -128,7 +126,7 @@ def test_los_scopes_que_no_son_http_pasan_directo():
 
 
 def test_limites_por_defecto():
-    assert (LIMITE_BYTES, LIMITE_IMPORT_BYTES, limite_body.RUTA_IMPORT) == (1_000_000, 10_000_000, "/api/import")
+    assert LIMITE_BYTES == 1_000_000
 
 
 @pytest.mark.parametrize("cuerpo", [b"x" * (LIMITE_BYTES + 1), (b"x" * 600_000 for _ in range(2))], ids=["declarado", "en_trozos"])

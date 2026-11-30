@@ -2,6 +2,7 @@ import pytest
 
 from backend.core import db
 from backend.push import envio, rutas
+from backend.seguridad import limite
 
 TOKEN = "t" * 40
 OK = {"title": "Hola", "body": "Mundo", "url": "/pasivos", "tag": "aviso"}
@@ -95,7 +96,7 @@ def test_limitar_purga_ips_vencidas(monkeypatch):
         headers = {}
 
     rutas._envios["1.1.1.1"].append(0.0)
-    monkeypatch.setattr(rutas.time, "monotonic", lambda: 1000.0)
+    monkeypatch.setattr(limite.time, "monotonic", lambda: 1000.0)
     monkeypatch.setattr(rutas, "client_ip", lambda r: "9.9.9.9")
     rutas._limitar(Req())
     assert list(rutas._envios) == ["9.9.9.9"]

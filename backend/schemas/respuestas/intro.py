@@ -10,7 +10,7 @@ class ItemIntro(BaseModel):
 
 
 class PasoIntro(BaseModel):
-    id: Literal["cartera", "pasivos", "inversiones", "por_cobrar", "activos", "recurrentes"]
+    id: Literal["cartera", "pasivos", "inversiones", "porCobrar", "activos", "recurrentes"]
     etiqueta: str
     contador: str
     titulo: str

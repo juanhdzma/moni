@@ -1,22 +1,20 @@
 from typing import Optional
 
-from pydantic import BaseModel
-
-from .validadores import MontoCero
+from .validadores import Entrada, MontoCero, Saldo
 
 
-class PagoPreview(BaseModel):
+class PagoPreview(Entrada):
     total_pagado: MontoCero
-    nuevo_saldo: Optional[MontoCero] = None
+    nuevo_saldo: Optional[Saldo] = None
 
 
-class NuevoValor(BaseModel):
+class NuevoValor(Entrada):
     nuevo_valor: MontoCero
 
 
-class MontoPreview(BaseModel):
+class MontoPreview(Entrada):
     monto: MontoCero
 
 
-class PrecioPreview(BaseModel):
+class PrecioPreview(Entrada):
     precio: MontoCero

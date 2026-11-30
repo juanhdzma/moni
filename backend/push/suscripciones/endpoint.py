@@ -4,7 +4,22 @@ from urllib3.util import parse_url
 
 # Un endpoint arbitrario haría que el server le hiciera POST a cualquier URL (SSRF):
 # solo se aceptan los servicios de push de los navegadores.
-PUSH_HOSTS = ("fcm.googleapis.com", "push.apple.com", "push.services.mozilla.com", "notify.windows.com")
+SERVICIOS = {
+    "fcm.googleapis.com": "Google",
+    "push.apple.com": "Apple",
+    "push.services.mozilla.com": "Mozilla",
+    "notify.windows.com": "Windows",
+}
+PUSH_HOSTS = tuple(SERVICIOS)
+
+
+def _es_del_host(host: str, permitido: str) -> bool:
+    return host == permitido or host.endswith("." + permitido)
+
+
+def nombre_servicio(endpoint: str) -> str:
+    host = urlsplit(endpoint).hostname or ""
+    return next((nombre for h, nombre in SERVICIOS.items() if _es_del_host(host, h)), "desconocido")
 
 
 def endpoint_permitido(endpoint: str) -> bool:
@@ -20,4 +35,4 @@ def endpoint_permitido(endpoint: str) -> bool:
     host = u.hostname or ""
     if host != host_urllib3.lower():
         return False
-    return u.scheme == "https" and any(host == h or host.endswith("." + h) for h in PUSH_HOSTS)
+    return u.scheme == "https" and any(_es_del_host(host, h) for h in PUSH_HOSTS)

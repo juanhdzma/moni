@@ -2,17 +2,30 @@ services:
   moni-page:
     build: .
     ports:
-      - "8080:80"
+      - "${MONI_BIND:-0.0.0.0}:8080:80"
     restart: unless-stopped
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    # Sin capabilities, el usuario sin privilegios solo enlaza el puerto 80 con este sysctl
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "0"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
     environment:
+      # Vacías usan el default de backend/core/config.py
       MONI_PASSWORD_HASH: ${MONI_PASSWORD_HASH:-}
-      MONI_RP_ID: ${MONI_RP_ID:-moni.nufi.com.co}
-      MONI_ORIGIN: ${MONI_ORIGIN:-https://moni.nufi.com.co}
+      MONI_RP_ID: ${MONI_RP_ID:-}
+      MONI_ORIGIN: ${MONI_ORIGIN:-}
       # Detrás de un proxy que no sea loopback hay que setearlo: si no, la IP de cliente es la del proxy (3 fallos bloquean a todos) y la cookie no sale Secure
-      MONI_TRUSTED_PROXIES: ${MONI_TRUSTED_PROXIES:-127.0.0.0/8,::1/128}
-      MONI_BLOCK_HOURS: ${MONI_BLOCK_HOURS:-24}
+      MONI_TRUSTED_PROXIES: ${MONI_TRUSTED_PROXIES:-}
+      MONI_BLOCK_HOURS: ${MONI_BLOCK_HOURS:-}
       MONI_PUSH_TOKEN: ${MONI_PUSH_TOKEN:-}
-      VAPID_SUBJECT: ${VAPID_SUBJECT:-https://moni.nufi.com.co}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
     volumes:
       - moni-data:/app/backend/data
 

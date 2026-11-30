@@ -72,5 +72,11 @@ def test_categorias_con_custom_ignora_tipos_desconocidos_y_no_muta_el_sistema():
     assert C.categorias_con_custom([])["gasto"][-1] == {"nombre": "Préstamo otorgado", "sistema": True}
     assert C.NOMBRES_SISTEMA == {
         "Crédito recibido", "Avance de tarjeta", "Intereses", "Dividendos", "Venta activos", "Cobro préstamo", "Préstamo otorgado",
-        "Inversión", "Compra activos", "Pago pasivo",
+        "Inversión", "Compra activos", "Pago pasivo", "Retiro inversión",
     }
+
+
+def test_categorias_manuales_quita_las_internas_y_pone_primero_las_propias():
+    cats = C.categorias_con_custom([{"tipo": "ingreso", "nombre": "Salario"}])
+    assert C.categorias_manuales(cats, "ingreso") == ["Salario", "Intereses", "Dividendos"]
+    assert C.categorias_manuales(cats, "gasto") == []

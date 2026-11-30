@@ -1,9 +1,10 @@
 from typing import Annotated, Literal, Optional
 
-from pydantic import AfterValidator, BaseModel, ConfigDict, Field, StringConstraints, field_validator
+from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, field_validator
 
 from ..calculos.catalogo.constantes import (
     DESCRIPCION_LARGO_MAX,
+    ID_MAX,
     MONTO_MAX,
     NOMBRE_LARGO_MAX,
     NOTAS_LARGO_MAX,
@@ -23,6 +24,16 @@ from ..calculos.operaciones.proximas import parse_clave
 TipoTx = Literal[valores(TIPOS_TX)]
 TipoRec = Literal[TIPOS_TX_EDITABLES]
 ColumnaTx = Literal[COLUMNAS_ORDEN]
+
+
+def _entero_si_se_puede(v):
+    try:
+        return int(v)
+    except ValueError:
+        return v
+
+
+DireccionOrden = Annotated[Literal[1, -1], BeforeValidator(_entero_si_se_puede)]
 TasaTipo = Literal[valores(TIPOS_TASA)]
 SerieEvolucion = Literal[valores(SERIES_EVOLUCION)]
 PeriodoGastos = Literal[PERIODOS_GASTOS]
@@ -40,8 +51,10 @@ def _a_pesos(v: float) -> float:
     return redondeado
 
 
+Id = Annotated[int, Field(ge=1, le=ID_MAX)]
 MontoPesos = Annotated[float, Field(gt=0, le=MONTO_MAX, allow_inf_nan=False), AfterValidator(_a_pesos)]
 MontoCero = Annotated[float, Field(ge=0, le=MONTO_MAX, allow_inf_nan=False), AfterValidator(pesos)]
+Saldo = Annotated[float, Field(ge=-MONTO_MAX, le=MONTO_MAX, allow_inf_nan=False), AfterValidator(pesos)]
 Tasa = Annotated[float, Field(ge=0, le=TASA_MAX, allow_inf_nan=False)]
 Nombre = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=NOMBRE_LARGO_MAX)]
 Descripcion = Annotated[str, Field(max_length=DESCRIPCION_LARGO_MAX)]
@@ -58,15 +71,14 @@ def validar_fecha(v: str, *, requerida: bool) -> str:
     v = (v or "").strip()
     if not v:
         if requerida:
-            raise ValueError("fecha requerida")
+            raise ValueError("Este valor es requerido")
         return ""
     if not es_fecha_iso(v):
-        raise ValueError("fecha debe ser YYYY-MM-DD o YYYY-MM-DDTHH:MM")
-    return normalizar_fecha(v)
+        raise ValueError("Usa una fecha válida en formato año-mes-día, por ejemplo 2026-01-31")
+    return normalizar_fecha(v)[:10]
 
 
-def fecha_opcional(*fields: str):
-    return field_validator(*fields)(lambda v: validar_fecha(v, requerida=False))
+FechaOpcional = Annotated[str, AfterValidator(lambda v: validar_fecha(v, requerida=False))]
 
 
 def clave_opcional(*fields: str):
@@ -77,3 +89,9 @@ class ConOpClave(Entrada):
     op_clave: Optional[str] = None
 
     _v_clave = clave_opcional("op_clave")
+
+
+class Movimiento(Entrada):
+    fecha: FechaOpcional = ""
+    notas: Notas = ""
+    registrar_tx: bool = True

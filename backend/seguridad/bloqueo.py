@@ -1,21 +1,22 @@
 import asyncio
 import datetime
 import logging
-import os
 import weakref
 
 from fastapi import Request
+from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
-from . import tiempo
+from ..core import config
 from ..core.db import conexion
+from . import tiempo
 from .ip import client_ip
 
 logger = logging.getLogger("moni.auth")
 
 VENTANA_FALLOS_S = 3600
 MAX_FALLOS = 3
-HORAS_BLOQUEO = 24.0
+HORAS_BLOQUEO = float(config.DEFAULTS["MONI_BLOCK_HOURS"])
 HORAS_BLOQUEO_MAX = 24.0 * 365
 RETRASO_FALLO = 0.5
 
@@ -24,9 +25,9 @@ _locks: "weakref.WeakValueDictionary[str, asyncio.Lock]" = weakref.WeakValueDict
 
 def _horas_bloqueo() -> float:
     try:
-        v = float(os.environ.get("MONI_BLOCK_HOURS") or 0)
+        v = float(config.env("MONI_BLOCK_HOURS"))
     except ValueError:
-        v = 0
+        return HORAS_BLOQUEO
     return v if 0 < v <= HORAS_BLOQUEO_MAX else HORAS_BLOQUEO
 
 
@@ -76,7 +77,7 @@ def registrar_fallo(request: Request, motivo: str) -> bool:
 async def fallo_generico(
     request: Request, motivo: str, status: int = 401, detalle: str = "Credenciales inválidas"
 ) -> JSONResponse:
-    registrar_fallo(request, motivo)
+    await run_in_threadpool(registrar_fallo, request, motivo)
     if RETRASO_FALLO:
         await asyncio.sleep(RETRASO_FALLO)
     return JSONResponse({"detail": detalle}, status_code=status)

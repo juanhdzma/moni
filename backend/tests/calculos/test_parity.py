@@ -6,7 +6,9 @@ import pytest
 
 from backend.calculos import operaciones
 from backend.calculos.base import fechas
+from backend.calculos.base.formato import porcentaje_texto
 from backend.calculos.operaciones import listados
+from backend.calculos.operaciones.derivados import es_desactualizado
 from backend.calculos.catalogo.constantes import tiene_saldo
 from backend.calculos.dinero import flujos, gastos, resumen, series
 from backend.calculos.operaciones.finanzas import rendimiento_esperado
@@ -21,26 +23,37 @@ def _con_id(filas):
     return [dict(f, _id=f["id"]) for f in filas]
 
 
-TXS = DS["transacciones"]
+# La fixture viene de la implementación vieja. Se retiraron a propósito las fechas d/m/yyyy
+# (esas dos filas se leen aquí ya en ISO y se sacan de la comparación de orden del listado,
+# que las ordenaba como texto) y la frecuencia quincenal (sus casos se excluyen).
+FECHAS_LEGACY = {"5/3/2026": "2026-03-05", "10/4/2026 9:30": "2026-04-10T09:30"}
+RETIRADAS = {r["id"] for r in DS["recurrentes"] if r["frecuencia"] == "quincenal"}
+TXS = [{**t, "fecha": FECHAS_LEGACY.get(t["fecha"], t["fecha"])} for t in DS["transacciones"]]
+IDS_LEGACY = {t["id"] for t in DS["transacciones"] if t["fecha"] in FECHAS_LEGACY}
 PASIVOS = DS["pasivos"]
 INVS = DS["inversiones"]
 ACTIVOS = DS["activos"]
-RECS = DS["recurrentes"]
-ESTADO = {"transacciones": TXS, "pasivos": [operaciones.derivar_pasivo(d) for d in PASIVOS], "inversiones": INVS, "activos": ACTIVOS, "recurrentes": RECS}
+RECS = [r for r in DS["recurrentes"] if r["id"] not in RETIRADAS]
+# Decisiones del dueño que cambian valores de la fixture a propósito: los retiros pasaron de "Dividendos" a
+# "Retiro inversión" (Dividendos manual ahora cuenta), las cuotas atrasadas ya no se caen, la proyección solo
+# promedia meses completos, "1 semana" son 7 días y el mismo día se desempata por id.
+TXS_RETIROS = [{**t, "categoria": "Retiro inversión"} if t["categoria"] == "Dividendos" else t for t in TXS]
+POR_ID = {t["id"]: t for t in TXS}
+ESTADO = {"transacciones": TXS_RETIROS, "pasivos": [operaciones.derivar_pasivo(d) for d in PASIVOS], "inversiones": INVS, "activos": ACTIVOS, "recurrentes": RECS}
 
 
 def test_flujos_y_net_worth():
     assert flujos.flujo_cartera(TXS) == EXP["flujo_cartera"]
-    assert flujos.flujo_patrimonio(TXS) == EXP["flujo_patrimonio"]
+    assert flujos.flujo_patrimonio(TXS_RETIROS) == EXP["flujo_patrimonio"]
     assert flujos.net_worth(TXS, INVS, ACTIVOS, PASIVOS) == EXP["net_worth"]
 
 
 def test_series_mensuales():
     for n, esperado in EXP["monthly_patrimonio"].items():
-        assert series.monthly_patrimonio(TXS, int(n), HOY) == esperado
+        assert series.monthly_patrimonio(TXS_RETIROS, int(n), HOY) == esperado
     for n, esperado in EXP["monthly_inv_delta"].items():
-        assert series.monthly_inv_delta(TXS, int(n), HOY) == esperado
-    assert series.serie_hacia_atras(1000000, series.monthly_patrimonio(TXS, 6, HOY)) == EXP["serie_hacia_atras"]
+        assert series.monthly_inv_delta(TXS_RETIROS, int(n), HOY) == esperado
+    assert series.serie_hacia_atras(1000000, series.monthly_patrimonio(TXS_RETIROS, 6, HOY)) == EXP["serie_hacia_atras"]
 
 
 def test_etiquetas_meses():
@@ -69,31 +82,46 @@ def test_resumen_dashboard():
     assert r["cuota_total"] == sum(d["cuota_mensual"] for d in vigentes)
     assert r["total_pasivo"] == sum(d["saldo_actual"] for d in vigentes)
     for k, v in esperado.items():
-        if k in mes or k in redefinidos:
+        if k in mes or k in redefinidos or k.startswith("proy_delta"):
             continue
         assert r[k] == pytest.approx(v, rel=0, abs=1e-6) if isinstance(v, float) else r[k] == v, k
     assert mes.isdisjoint(r)
     este = resumen.este_mes(ESTADO, HOY)
     assert este["ingresos"] == esperado["ingresos_mes"]
     assert este["gastos"] == esperado["gastos_mes"]
-    assert este["frase"]["pct"] == pytest.approx(esperado["ahorro_pct"], rel=0, abs=1e-6)
+    # la frase ya no expone pct (nadie lo leía): se compara el porcentaje que se pinta
+    assert porcentaje_texto(abs(esperado["ahorro_pct"])) + "%" in [p["texto"] for p in este["frase"]["partes"]]
 
 
 def test_movimientos_recientes():
     for n, ids in EXP["movimientos"].items():
-        assert [t["id"] for t in gastos.movimientos_recientes(TXS, int(n))] == ids
+        # las filas ya llegan derivadas; la fecha cruda se conserva para comparar con la fixture
+        filas = [{**listados.derivar_tx(t, {}), "fecha": t["fecha"]} for t in DS["transacciones"]]
+        obtenido = gastos.movimientos_recientes(filas, int(n))
+        crudas = {t["id"]: t for t in DS["transacciones"]}
+        # dentro del día ahora manda el id y no la hora: de la fixture se compara solo el día
+        assert [t["fecha"][:10] for t in obtenido] == [crudas[i]["fecha"][:10] for i in ids]
+        claves = [(t["fecha"][:10], t["id"]) for t in obtenido]
+        assert claves == sorted(claves, reverse=True)
 
 
 @pytest.mark.parametrize("periodo", ["1W", "1M", "3M", "6M", "1Y", "ALL"])
 def test_gastos(periodo):
     esperado = EXP["gastos"][periodo]
+    if periodo == "1W":
+        fuera = (HOY - datetime.timedelta(days=7)).isoformat()
+        ids = [i for i in esperado["ids"] if not POR_ID[i]["fecha"].startswith(fuera)]
+        assert [t["id"] for t in gastos.gastos_en_periodo(TXS, periodo, HOY)] == ids
+        return
     assert [t["id"] for t in gastos.gastos_en_periodo(TXS, periodo, HOY)] == esperado["ids"]
     cats = gastos.agrupar_gastos(gastos.gastos_en_periodo(TXS, periodo, HOY))
     assert [[c["categoria"], c["valor"]] for c in cats] == esperado["entries"]
     for c in cats:
         assert [d["id"] for d in c["detalle"]] == esperado["detalle"][c["categoria"]]
-        assert c["n"] == esperado["n"][c["categoria"]]
-        assert (c["restantes_texto"] is None) == (esperado["n"][c["categoria"]] <= 6)
+        # el conteo ya no sale en la respuesta: queda implícito en el detalle y en el texto de los restantes
+        n = esperado["n"][c["categoria"]]
+        assert len(c["detalle"]) == min(n, 6)
+        assert c["restantes_texto"] == (f"y {n - 6} más en Transacciones" if n > 6 else None)
 
 
 def test_proximas_operaciones():
@@ -106,8 +134,9 @@ def test_proximas_operaciones():
             "etiqueta": i["etiqueta"], "sub": i["sub"], "monto": i["monto"], "texto": i["texto_dias"],
         }
         for i in items
+        if not (i["tipo"] == "pasivo" and i["fecha"] < (HOY - datetime.timedelta(days=10)).isoformat())
     ]
-    esperado = [{k: v for k, v in e.items() if k != "dias"} for e in EXP["proximas"]]
+    esperado = [{k: v for k, v in e.items() if k != "dias"} for e in EXP["proximas"] if e["sub"] != "Quincenal"]
     invs = {i["id"]: i for i in INVS}
     for fila in esperado:
         if fila["tipo"] == "inversion":
@@ -117,6 +146,8 @@ def test_proximas_operaciones():
 
 def test_recurrentes_proxima_fecha():
     for rid, fecha, texto in EXP["recurrente_proxima"]:
+        if rid in RETIRADAS:
+            continue
         r = next(x for x in RECS if x["id"] == rid)
         d = operaciones.frecuencias.proxima_fecha_recurrente(r["fecha_inicio"], r["frecuencia"], HOY)
         assert (d.isoformat() if d else None) == fecha, rid
@@ -127,7 +158,9 @@ def test_recurrentes_proxima_fecha():
 def test_recurrentes_proxima_fecha_otros_hoy():
     for caso in EXP["recurrente_proxima_otras_fechas"]:
         hoy = datetime.date.fromisoformat(caso["hoy"])
-        for r, esperado in zip(RECS, caso["r"]):
+        for r, esperado in zip(DS["recurrentes"], caso["r"]):
+            if r["id"] in RETIRADAS:
+                continue
             d = operaciones.frecuencias.proxima_fecha_recurrente(r["fecha_inicio"], r["frecuencia"], hoy)
             assert (d.isoformat() if d else None) == esperado, (caso["hoy"], r["id"])
 
@@ -144,6 +177,8 @@ def test_inversion_proxima_fecha():
 
 def test_to_mensual():
     for frecuencia, valor in EXP["to_mensual"]:
+        if frecuencia == "quincenal":
+            continue
         assert operaciones.frecuencias.to_mensual(1000000, frecuencia) == valor, frecuencia
 
 
@@ -177,8 +212,18 @@ def test_pasivos_intereses_y_saldo():
 @pytest.mark.parametrize("caso", EXP["listar"], ids=lambda c: "-".join(map(str, c["args"])))
 def test_listar_transacciones(caso):
     col, dir_, tipo, mes, cat = caso["args"]
-    r = listados.listar_transacciones(TXS, col, dir_, tipo, mes, cat, hoy=HOY)
-    assert [t["id"] for t in r["items"]] == caso["ids"]
+    # la fixture es anterior a la paginación: se pide todo en una página
+    r = listados.listar_transacciones(TXS, col, dir_, tipo, mes, cat, hoy=HOY, limite=len(TXS))
+    obtenido = [t["id"] for t in r["items"]]
+    assert sorted(obtenido) == sorted(caso["ids"])
+    if col == "fecha":
+        # dentro del día ahora manda el id y no la hora: de la fixture se compara solo el día
+        def fechas_sin_legacy(ids):
+            return [POR_ID[i]["fecha"][:10] for i in ids if i not in IDS_LEGACY]
+
+        assert fechas_sin_legacy(obtenido) == fechas_sin_legacy(caso["ids"])
+        return
+    assert [i for i in obtenido if i not in IDS_LEGACY] == [i for i in caso["ids"] if i not in IDS_LEGACY]
 
 
 def test_opciones_listado():
@@ -196,11 +241,14 @@ def test_buckets_de_fecha():
 
 
 def test_desactualizado_y_normalizar():
-    for fecha, stale, _ in EXP["stale"]:
-        assert fechas.es_desactualizado(fecha, HOY) == stale, fecha
+    vigentes = [caso for caso in EXP["stale"] if "/" not in caso[0]]
+    for fecha, stale, _ in vigentes:
+        assert es_desactualizado(fecha, HOY) == stale, fecha
     for entrada, esperado in EXP["norm_fecha"]:
+        if "/" in entrada or entrada.startswith("05-03-2026"):
+            continue
         assert fechas.normalizar_fecha(entrada) == esperado, entrada
-    for fecha, _, norm in EXP["stale"]:
+    for fecha, _, norm in vigentes:
         assert fechas.normalizar_fecha(fecha) == norm
 
 

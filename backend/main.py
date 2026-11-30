@@ -6,11 +6,11 @@ from pathlib import Path
 from fastapi import FastAPI
 from fastapi.exceptions import RequestValidationError
 from fastapi.staticfiles import StaticFiles
+from starlette.exceptions import HTTPException
 
 from . import push, seguridad
 from .api import router as api_router
-from .api import meta
-from .api.errores import errores_de_dominio, errores_de_validacion, errores_inesperados
+from .api.errores import errores_de_dominio, errores_de_validacion, errores_http, errores_inesperados
 from .calculos.base.fechas import hoy_bogota
 from .calculos.base.errores import ErrorDeDominio
 from .core import db
@@ -48,9 +48,9 @@ app.middleware("http")(seguridad.middleware_headers)
 app.include_router(seguridad.router)
 app.include_router(push.router)
 app.include_router(api_router)
-app.include_router(meta.router)
 app.add_exception_handler(RequestValidationError, errores_de_validacion)
 app.add_exception_handler(ErrorDeDominio, errores_de_dominio)
+app.add_exception_handler(HTTPException, errores_http)
 app.add_exception_handler(Exception, errores_inesperados)
 
 if FRONTEND_DIR.is_dir():

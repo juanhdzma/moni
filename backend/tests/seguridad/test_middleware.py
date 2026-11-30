@@ -137,7 +137,7 @@ def test_headers_de_seguridad(client, anon_client):
 
 
 def test_401_del_middleware_trae_el_cuerpo_exacto(anon_client):
-    r = anon_client.get("/api/backup")
+    r = anon_client.get("/api/bootstrap")
     assert r.status_code == 401 and r.json() == {"detail": "No autenticado"}
     assert anon_client.post("/api/push/enviar", json={"title": "a", "body": ""}).json() == {"detail": "No autenticado"}
 
@@ -153,7 +153,7 @@ def test_bearer_sin_token_configurado_es_401_y_cuenta_fallo(anon_client):
 def test_rafaga_concurrente_de_bearer_malos_evalua_solo_3_antes_de_bloquear(entorno, monkeypatch):
     import asyncio
 
-    import httpx
+    import httpx2
 
     from backend.core.csrf import CSRF_HEADER
 
@@ -161,8 +161,8 @@ def test_rafaga_concurrente_de_bearer_malos_evalua_solo_3_antes_de_bloquear(ento
     monkeypatch.setattr(bloqueo, "RETRASO_FALLO", 0.01)
 
     async def rafaga():
-        transport = httpx.ASGITransport(app=main.app, client=("203.0.113.50", 1))
-        async with httpx.AsyncClient(transport=transport, base_url="http://t", headers={CSRF_HEADER: "1"}) as c:
+        transport = httpx2.ASGITransport(app=main.app, client=("203.0.113.50", 1))
+        async with httpx2.AsyncClient(transport=transport, base_url="http://t", headers={CSRF_HEADER: "1"}) as c:
             envios = [c.post("/api/push/enviar", json={"title": "a", "body": ""}, headers={"Authorization": "Bearer " + "x" * 40}) for _ in range(30)]
             return [r.status_code for r in await asyncio.gather(*envios)]
 

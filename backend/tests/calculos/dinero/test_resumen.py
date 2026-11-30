@@ -2,6 +2,8 @@ import pytest
 
 from backend.calculos.dinero.resumen import este_mes, frase_mes, partes_patrimonio, resumen_dashboard
 
+from backend.tests.helpers_frases import texto_de
+
 from ..helpers_calculos import HOY, activo, pasivo, estado, estado_completo, inversion, tx
 
 
@@ -24,8 +26,7 @@ def test_resumen_dashboard_kpis_del_mes_y_ahorro_acotado_al_mes():
     assert r["ganancia_inv"] == 100_000
     assert r["ganancia_inv_pct"] == pytest.approx(10)
     mes = este_mes(e, HOY)
-    assert mes["frase"]["tipo"] == "quedo" and mes["frase"]["pct"] == 75
-    assert mes["frase"]["texto"] == "Te quedó el 75,0% de lo que entró."
+    assert texto_de(mes["frase"]) == "Te quedó el 75,0% de lo que entró."
 
 
 def test_resumen_dashboard_sin_ingresos_no_divide_por_cero():
@@ -33,8 +34,7 @@ def test_resumen_dashboard_sin_ingresos_no_divide_por_cero():
     assert r["ganancia_inv_pct"] == 0
     assert r["proy_delta"] == 0
     frase = este_mes(estado(), HOY)["frase"]
-    assert frase["tipo"] == "sin_ingresos"
-    assert frase["texto"] == "Todavía no entró plata este mes."
+    assert texto_de(frase) == "Todavía no entró plata este mes."
 
 
 def test_partes_patrimonio_textos_de_dominio():
@@ -46,9 +46,8 @@ def test_partes_patrimonio_textos_de_dominio():
     partes = partes_patrimonio(resumen_dashboard(e, HOY), {"activos": 1, "inversiones": 1})
     por_id = {p["id"]: p for p in partes}
     assert por_id["activos"]["detalle"] == "1 bien"
-    assert por_id["inversiones"]["detalle"] == "+$100k (+10,0%)"
+    assert por_id["inversiones"]["detalle"] == "+$100.000 (+10,0%)"
     assert por_id["pasivos"]["detalle"] == "$50.000/mes · 1 pasivo"
-    assert por_id["pasivos"]["negativo"] is True
     assert por_id["pasivos"]["valor_firmado"] == -500_000 and por_id["activos"]["valor_firmado"] > 0
     sin_inv = partes_patrimonio(resumen_dashboard(estado(), HOY), {"activos": 0, "inversiones": 2})
     assert sin_inv[1]["detalle"] == "2 posiciones"
@@ -65,7 +64,7 @@ def test_este_mes_agrupa_ingresos_y_gastos_de_cartera():
     )
     r = este_mes(e, HOY)
     assert (r["ingresos"], r["gastos"], r["quedo"]) == (4_000, 1_000, 3_000)
-    assert r["frase"]["pct"] == 75
+    assert texto_de(r["frase"]) == "Te quedó el 75,0% de lo que entró."
     assert len(r["meses"]) == 6
     assert r["meses"][-1] == {"mes": "ago.", "entro": 4_000, "salio": 1_000}
     assert r["meses"][-2]["salio"] == 700
@@ -74,7 +73,7 @@ def test_este_mes_agrupa_ingresos_y_gastos_de_cartera():
 def test_cartera_negativa_se_firma_negativa_y_pasivos_siempre_negativas():
     e = estado(transacciones=[tx("gasto", "Mercado", 300_000, fecha="2026-08-02")], pasivos=[pasivo(500_000, 50_000)])
     por_id = {p["id"]: p for p in partes_patrimonio(resumen_dashboard(e, HOY), {"activos": 0, "inversiones": 0})}
-    assert por_id["balance"]["negativo"] is True and por_id["balance"]["valor_firmado"] == -300_000
+    assert por_id["cartera"]["valor_firmado"] == -300_000
 
 
 def test_quedo_del_mes_descuenta_transfers_igual_que_el_porcentaje():
@@ -87,7 +86,7 @@ def test_quedo_del_mes_descuenta_transfers_igual_que_el_porcentaje():
         ]
     )
     r = este_mes(e, HOY)
-    assert r["quedo"] == 700 and r["frase"]["pct"] == 70
+    assert r["quedo"] == 700 and "70,0%" in texto_de(r["frase"])
     assert r["gastos_firmado"] == -200
     assert (r["tono_ingresos"], r["tono_gastos"], r["tono_quedo"]) == ("positivo", "pasivos", "positivo")
 
@@ -100,29 +99,22 @@ def test_pasivos_vigentes_unico_predicado_en_dashboard():
 
 def test_partes_patrimonio_traen_tono_de_dominio():
     ok = {p["id"]: p["tono"] for p in partes_patrimonio(resumen_dashboard(estado(), HOY), {"activos": 0, "inversiones": 0})}
-    assert ok == {"activos": "activos", "inversiones": "inversiones", "balance": "cartera", "pasivos": "pasivos"}
+    assert ok == {"activos": "activos", "inversiones": "inversiones", "cartera": "cartera", "pasivos": "pasivos"}
     e = estado(transacciones=[tx("gasto", "Mercado", 300, fecha="2026-08-02")])
     neg = {p["id"]: p["tono"] for p in partes_patrimonio(resumen_dashboard(e, HOY), {"activos": 0, "inversiones": 0})}
-    assert neg["balance"] == "pasivos"
+    assert neg["cartera"] == "pasivos"
 
 
 def test_frase_mes_cubre_los_tres_casos_y_sus_bordes():
-    assert frase_mes(0, 0) == {"tipo": "sin_ingresos", "texto": "Todavía no entró plata este mes.",
-                               "partes": [{"texto": "Todavía no entró plata este mes.", "tono": None}]}
-    assert frase_mes(0, -5)["tipo"] == "sin_ingresos"
-    assert frase_mes(50, 1)["tipo"] == "quedo"
+    sin_ingresos = {"partes": [{"texto": "Todavía no entró plata este mes.", "tono": None}]}
+    assert frase_mes(0, 0) == frase_mes(0, -5) == sin_ingresos
+    assert texto_de(frase_mes(50, 1)) == "Te quedó el 50,0% de lo que entró."
     assert frase_mes(75, 1000) == {
-        "tipo": "quedo", "pct": 75, "texto": "Te quedó el 75,0% de lo que entró.",
         "partes": [{"texto": "Te quedó el ", "tono": None}, {"texto": "75,0%", "tono": "positivo"},
                    {"texto": " de lo que entró.", "tono": None}],
     }
-    assert frase_mes(0, 1000) == {
-        "tipo": "quedo", "pct": 0, "texto": "Te quedó el 0,0% de lo que entró.",
-        "partes": [{"texto": "Te quedó el ", "tono": None}, {"texto": "0,0%", "tono": "positivo"},
-                   {"texto": " de lo que entró.", "tono": None}],
-    }
+    assert texto_de(frase_mes(0, 1000)) == "Te quedó el 0,0% de lo que entró."
     assert frase_mes(-25, 1000) == {
-        "tipo": "excedio", "pct": 25, "texto": "Salió 25,0% más de lo que entró.",
         "partes": [{"texto": "Salió ", "tono": None}, {"texto": "25,0%", "tono": "negativo"},
                    {"texto": " más de lo que entró.", "tono": None}],
     }
@@ -132,14 +124,13 @@ def test_este_mes_cuando_se_gasto_mas_de_lo_que_entro():
     e = estado(transacciones=[tx("ingreso", "Salario", 1_000, fecha="2026-08-02"), tx("gasto", "Mercado", 1_250, fecha="2026-08-03")])
     r = este_mes(e, HOY)
     assert r["quedo"] == -250 and r["tono_quedo"] == "negativo"
-    assert r["frase"]["tipo"] == "excedio" and r["frase"]["pct"] == 25
-    assert r["frase"]["texto"] == "Salió 25,0% más de lo que entró."
+    assert texto_de(r["frase"]) == "Salió 25,0% más de lo que entró."
 
 
 def test_resumen_dashboard_objeto_completo():
     assert resumen_dashboard(estado_completo(), HOY) == {
         "patrimonio": 7_250_000, "total_por_cobrar": 0, "deudores": 0, "patrimonio_tono": "positivo", "patrimonio_signo": "+", "efectivo": 4_650_000, "total_pasivo": 500_000, "total_inv": 1_100_000,
-        "total_activos": 2_000_000, "proy_delta": 4_600_000.0, "proy_delta_tono": "positivo", "proy_delta_signo": "+", "texto_proyeccion": "proyectados en 12 meses",
+        "total_activos": 2_000_000, "proy_delta": 60_000_000.0, "proy_delta_tono": "positivo", "proy_delta_signo": "+", "texto_proyeccion": "proyectados en 12 meses",
         "cuota_total": 120_000, "pasivos_activos": 2, "total_invertido": 1_000_000, "ganancia_inv": 100_000,
         "ganancia_inv_pct": 10.0,
     }
@@ -164,13 +155,13 @@ def test_partes_patrimonio_proporcion_en_el_borde_del_total(valor, proporcion):
 def test_partes_patrimonio_lista_completa():
     partes = partes_patrimonio(resumen_dashboard(estado_completo(), HOY), {"activos": 1, "inversiones": 1})
     assert partes == [
-        {"id": "activos", "nombre": "Bienes", "valor": 2_000_000, "valor_firmado": 2_000_000, "valor_signo": "+", "proporcion": pytest.approx(2_000_000 / 8_250_000 * 100), "negativo": False,
+        {"id": "activos", "nombre": "Bienes", "valor_firmado": 2_000_000, "valor_signo": "+", "proporcion": pytest.approx(2_000_000 / 8_250_000 * 100),
          "detalle": "1 bien", "tono": "activos"},
-        {"id": "inversiones", "nombre": "Inversiones", "valor": 1_100_000, "valor_firmado": 1_100_000, "valor_signo": "+", "proporcion": pytest.approx(1_100_000 / 8_250_000 * 100), "negativo": False,
-         "detalle": "+$100k (+10,0%)", "tono": "inversiones"},
-        {"id": "balance", "nombre": "Cartera", "valor": 4_650_000, "valor_firmado": 4_650_000, "valor_signo": "+", "proporcion": pytest.approx(4_650_000 / 8_250_000 * 100), "negativo": False,
+        {"id": "inversiones", "nombre": "Inversiones", "valor_firmado": 1_100_000, "valor_signo": "+", "proporcion": pytest.approx(1_100_000 / 8_250_000 * 100),
+         "detalle": "+$100.000 (+10,0%)", "tono": "inversiones"},
+        {"id": "cartera", "nombre": "Cartera", "valor_firmado": 4_650_000, "valor_signo": "+", "proporcion": pytest.approx(4_650_000 / 8_250_000 * 100),
          "detalle": "Efectivo y cuentas", "tono": "cartera"},
-        {"id": "pasivos", "nombre": "Pasivos", "valor": 500_000, "valor_firmado": -500_000, "valor_signo": "−", "proporcion": pytest.approx(500_000 / 8_250_000 * 100), "negativo": True,
+        {"id": "pasivos", "nombre": "Pasivos", "valor_firmado": -500_000, "valor_signo": "−", "proporcion": pytest.approx(500_000 / 8_250_000 * 100),
          "detalle": "$120.000/mes · 2 pasivos", "tono": "pasivos"},
     ]
 
@@ -187,9 +178,9 @@ CONTEOS = {"activos": 3, "inversiones": 1}
 def test_cartera_en_cero_o_positiva_no_es_negativa_y_en_negativo_si():
     for efectivo in (0, 0.5, 1, 10):
         cartera = partes_patrimonio(_resumen(efectivo=efectivo), CONTEOS)[2]
-        assert (cartera["negativo"], cartera["tono"], cartera["valor_firmado"]) == (False, "cartera", efectivo)
+        assert (cartera["tono"], cartera["valor_firmado"]) == ("cartera", efectivo)
     cartera = partes_patrimonio(_resumen(efectivo=-0.5), CONTEOS)[2]
-    assert (cartera["negativo"], cartera["tono"], cartera["valor"], cartera["valor_firmado"]) == (True, "pasivos", -0.5, -0.5)
+    assert (cartera["tono"], cartera["valor_firmado"], cartera["valor_signo"]) == ("pasivos", -0.5, "−")
     assert partes_patrimonio(_resumen(efectivo=-300), CONTEOS)[2]["valor_firmado"] == -300
 
 
@@ -198,17 +189,17 @@ def test_detalle_de_inversiones_segun_ganancia():
         return partes_patrimonio(_resumen(**kw), CONTEOS)[1]["detalle"]
 
     assert detalle(total_invertido=1000, total_inv=950, ganancia_inv=-50, ganancia_inv_pct=-5) == "−$50 (−5,0%)"
-    assert detalle(total_invertido=1000, total_inv=1000, ganancia_inv=0, ganancia_inv_pct=0) == "+$0 (+0,0%)"
-    assert detalle(total_invertido=10_000_000, ganancia_inv=2_500_000, ganancia_inv_pct=25) == "+$2,5M (+25,0%)"
+    assert detalle(total_invertido=1000, total_inv=1000, ganancia_inv=0, ganancia_inv_pct=0) == "$0 (0,0%)"
+    assert detalle(total_invertido=10_000_000, ganancia_inv=2_500_000, ganancia_inv_pct=25) == "+$2.500.000 (+25,0%)"
     assert detalle(total_invertido=1, ganancia_inv=1, ganancia_inv_pct=100) == "+$1 (+100,0%)"
     assert detalle(total_invertido=0) == "1 posición"
     assert partes_patrimonio(_resumen(), {"activos": 3, "inversiones": 2})[1]["detalle"] == "2 posiciones"
 
 
-def test_detalle_de_pasivos_y_activos_con_simbolo():
-    partes = partes_patrimonio(_resumen(cuota_total=50_000, pasivos_activos=1), CONTEOS, "US$")
-    assert partes[3]["detalle"] == "US$50.000/mes · 1 pasivo" and partes[0]["detalle"] == "3 bienes"
-    assert partes_patrimonio(_resumen(total_invertido=1000, total_inv=1100, ganancia_inv=100, ganancia_inv_pct=10), CONTEOS, "€")[1]["detalle"] == "+€100 (+10,0%)"
+def test_detalle_de_pasivos_y_activos():
+    partes = partes_patrimonio(_resumen(cuota_total=50_000, pasivos_activos=1), CONTEOS)
+    assert partes[3]["detalle"] == "$50.000/mes · 1 pasivo" and partes[0]["detalle"] == "3 bienes"
+    assert partes_patrimonio(_resumen(total_invertido=1000, total_inv=1100, ganancia_inv=100, ganancia_inv_pct=10), CONTEOS)[1]["detalle"] == "+$100 (+10,0%)"
 
 
 def test_este_mes_objeto_completo():

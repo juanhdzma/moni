@@ -51,7 +51,7 @@ def test_meta_defaults_y_push(client):
     assert body["push"] == {
         "frase": "Aviso diario a las 8:00 de las cuotas, rendimientos, cobros y recurrentes que vencen hoy o mañana.",
     }
-    assert body["categoria_largo_max"] == 25
+    assert body["limites"]["categoria"] == 25 and "categoria_largo_max" not in body
 
 
 def test_meta_defaults_existen_en_sus_listas(client):
@@ -104,13 +104,8 @@ def test_meta_modos_de_pago(client):
 def test_meta_series_con_tono_limites_y_truncate(client):
     body = client.get("/api/meta").json()
     assert {s["value"]: s["tono"] for s in body["series_evolucion"]} == {"patrimonio": "cartera", "inversiones": "inversiones"}
-    assert body["limites"] == {"nombre": 40, "descripcion": 120, "notas": 200, "dia_pago_max": 31, "clave": 256, "monto_max": 1e12, "tasa_max": 1000.0}
-    assert body["truncate"]["palabra"] == "BORRAR"
-    assert set(body["truncate"]["entidades"]) == {
-        "pasivos", "inversiones", "bienes", "recurrentes", "préstamos por cobrar", "transacciones", "saldos de cartera", "categorías", "operaciones ocultas",
-    }
-    assert body["truncate"]["texto"].startswith("Esto borra permanentemente todos los pasivos, inversiones")
-    assert body["truncate"]["texto"].endswith("Se conservan las suscripciones push.")
+    assert body["limites"] == {"nombre": 40, "descripcion": 120, "notas": 200, "dia_pago_max": 31, "clave": 256, "categoria": 25}
+    assert body["truncate"] == {"palabra": "BORRAR"}
 
 
 def test_meta_franquicias_y_tipos_manuales_salen_de_constantes(client):
@@ -135,7 +130,7 @@ def test_meta_entidades_salen_de_core_afectadas(client):
 
     body = client.get("/api/meta").json()
     assert body["entidades"] == list(TODAS)
-    assert body["entidades_del_bootstrap"] == ["activos", "inversiones", "categorias"] == list(DEL_BOOTSTRAP)
+    assert body["entidades_del_bootstrap"] == ["activos", "inversiones", "categorias", "intro"] == list(DEL_BOOTSTRAP)
     assert set(DEL_BOOTSTRAP) <= set(TODAS)
 
 
@@ -152,4 +147,5 @@ def test_meta_trae_los_textos_de_formularios(client):
     assert textos["inversion"]["label_destino_rendimiento"] == "¿Dónde queda el rendimiento?"
     assert textos["inversion"]["hint_rendimiento_esperado"].startswith("Pre-llenado")
     assert textos["pasivo"]["label_proxima_cuota"] == "Próxima cuota"
+    assert textos["pasivo"]["label_dia_cuota"] == "Día de pago"
     assert "no soporta notificaciones" in textos["notificaciones"]["no_soportado"]

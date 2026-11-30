@@ -1,8 +1,8 @@
 from ..calculos import operaciones
 from ..calculos.base.errores import ErrorDeDominio
-from ..calculos.base.fechas import mes_corto, parse_fecha
-from ..calculos.operaciones.proximas import FUENTES_OPS, parse_clave, sin_ocultas
+from ..calculos.operaciones.proximas import FUENTES_OPS, parse_clave, sin_ocultas, texto_op_oculta
 from .estado import filas
+from .sql import iniciar_escritura, iniciar_lectura
 
 
 def ocultar_op(conn, clave, ahora):
@@ -25,6 +25,7 @@ def borrar_ocultas(conn):
 
 
 def candidatas(conn, hoy):
+    iniciar_lectura(conn)
     return operaciones.calcular_proximas_operaciones(
         filas(conn, "pasivos"), filas(conn, "inversiones"), filas(conn, "recurrentes"), hoy,
         filas(conn, "por_cobrar"),
@@ -40,6 +41,7 @@ def claves_ocultas(conn) -> set[str]:
 
 
 def podar_ocultas(conn, hoy):
+    iniciar_escritura(conn)
     vigentes = list(operaciones.claves_vigentes(candidatas(conn, hoy)))
     if not vigentes:
         borrar_ocultas(conn)
@@ -47,28 +49,15 @@ def podar_ocultas(conn, hoy):
     conn.execute(f"DELETE FROM ops_ocultas WHERE clave NOT IN ({', '.join('?' * len(vigentes))})", vigentes)
 
 
-TIPO_OP = {"pasivo": "Cuota", "inversion": "Rendimiento", "recurrente": "Recurrente", "cobro": "Cobro"}
-TEXTO_SIN_FUENTE = "ya no existe"
-TEXTO_VACIO_OCULTAS = "Ninguna operación oculta."
-
-
-def _fecha_legible(fecha: str) -> str:
-    d = parse_fecha(fecha)
-    return fecha if d is None else f"{d.day} {mes_corto(d.month)} {d.year}"
-
-
-def texto_op_oculta(tipo: str, nombre: str | None, fecha: str) -> str:
-    return f"{TIPO_OP.get(tipo, tipo)} · {nombre or TEXTO_SIN_FUENTE} · {_fecha_legible(fecha)}"
-
-
 def ocultas_con_etiqueta(conn) -> list[dict]:
+    iniciar_lectura(conn)
     nombres = {
-        tipo: {r["id"]: r["nombre"] for r in conn.execute(f"SELECT id, nombre FROM {tabla}")}
+        tipo: {r["id"]: r["nombre"] for r in filas(conn, tabla)}
         for tipo, tabla in FUENTES_OPS.items()
     }
     ocultas = conn.execute("SELECT clave, tipo, fuente_id, fecha FROM ops_ocultas ORDER BY creada_en, clave")
-    filas = []
+    items = []
     for r in ocultas:
-        etiqueta = nombres[r["tipo"]].get(r["fuente_id"])
-        filas.append({**dict(r), "etiqueta": etiqueta, "texto": texto_op_oculta(r["tipo"], etiqueta, r["fecha"])})
-    return filas
+        nombre = nombres[r["tipo"]].get(r["fuente_id"])
+        items.append({"clave": r["clave"], "texto": texto_op_oculta(r["tipo"], nombre, r["fecha"])})
+    return items

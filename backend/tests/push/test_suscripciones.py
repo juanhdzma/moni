@@ -1,7 +1,10 @@
+import datetime
+
 import pytest
 
 from backend.core import db
 from backend.push.suscripciones.endpoint import endpoint_permitido
+from backend.seguridad import tiempo
 from backend.tests.push.helpers_push import SUB
 
 
@@ -49,3 +52,50 @@ def test_key_es_un_punto_p256_en_base64url(client):
     k = client.get("/api/push/key").json()["key"]
     assert len(k) == 87 and "=" not in k
     assert client.get("/api/push/key").json()["key"] == k
+
+
+IPHONE = "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X)"
+MAC = {**SUB, "endpoint": "https://web.push.apple.com/mac-secreto"}
+
+
+def test_listar_dispositivos_marca_el_actual_y_no_expone_el_endpoint(client, monkeypatch):
+    monkeypatch.setattr(tiempo, "ahora", lambda: datetime.datetime(2026, 6, 15, 15, 0, tzinfo=datetime.timezone.utc))
+    client.post("/api/push/subscribe", json=SUB, headers={"User-Agent": IPHONE})
+    client.post("/api/push/subscribe", json=MAC, headers={"User-Agent": "curl/8"})
+    r = client.get("/api/push/suscripciones", headers={"X-Moni-Push-Endpoint": SUB["endpoint"]})
+    assert r.status_code == 200 and "secreto" not in r.text
+    otro, iphone = r.json()
+    assert iphone == {
+        "id": iphone["id"],
+        "titulo": "iPhone",
+        "detalle": "Servicio de Google · Activado: 2026-06-15 10:00",
+        "actual": True,
+        "confirmar_eliminar": "¿Dejar de enviar avisos a «iPhone»?",
+    }
+    assert (otro["titulo"], otro["actual"]) == ("Dispositivo sin identificar", False)
+    assert otro["detalle"].startswith("Servicio de Apple · ")
+    assert [f["actual"] for f in client.get("/api/push/suscripciones").json()] == [False, False]
+
+
+def test_una_suscripcion_anterior_sin_fecha_se_lista(client):
+    with db.conexion() as conn:
+        conn.execute("INSERT INTO push_subs (endpoint, p256dh, auth) VALUES (?, 'k', 'a')", (SUB["endpoint"],))
+        conn.commit()
+    (fila,) = client.get("/api/push/suscripciones").json()
+    assert fila["detalle"] == "Servicio de Google · Sin fecha de activación"
+
+
+def test_borrar_un_dispositivo_solo_quita_ese(client):
+    client.post("/api/push/subscribe", json=SUB)
+    client.post("/api/push/subscribe", json=MAC)
+    primero = client.get("/api/push/suscripciones", headers={"X-Moni-Push-Endpoint": SUB["endpoint"]}).json()[-1]
+    ruta = f"/api/push/suscripciones/{primero['id']}"
+    assert client.delete(ruta).status_code == 204
+    r = client.delete(ruta)
+    assert (r.status_code, r.json()) == (404, {"detail": "Suscripción no encontrada"})
+    assert [f["actual"] for f in client.get("/api/push/suscripciones", headers={"X-Moni-Push-Endpoint": MAC["endpoint"]}).json()] == [True]
+
+
+def test_los_dispositivos_exigen_sesion(anon_client):
+    assert anon_client.get("/api/push/suscripciones").status_code == 401
+    assert anon_client.delete("/api/push/suscripciones/1").status_code == 401

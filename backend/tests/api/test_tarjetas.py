@@ -1,4 +1,5 @@
 from backend.core.db import conexion
+from .helpers_api import guardadas
 
 
 def _gasto(client, tarjeta_id, monto, **kw):
@@ -10,7 +11,7 @@ def _gasto(client, tarjeta_id, monto, **kw):
 
 
 def _saldo(client, pasivo_id):
-    pasivos = client.get("/api/backup").json()["pasivos"]
+    pasivos = guardadas("pasivos")
     return next(d["saldo_actual"] for d in pasivos if d["id"] == pasivo_id)
 
 
@@ -61,11 +62,15 @@ def test_gasto_contra_un_prestamo_es_rechazado(client, prestamo):
     assert _gasto(client, prestamo["id"], 500).status_code == 400
 
 
-def test_borrar_tarjeta_desvincula_sus_transacciones(client, tarjeta):
+def test_borrar_tarjeta_es_logico_y_no_toca_la_cartera(client, tarjeta):
     tx = _gasto(client, tarjeta["id"], 500).json()
-    client.delete(f"/api/pasivo/{tarjeta['id']}")
-    quedan = client.get("/api/backup").json()["transacciones"]
-    assert [t["tarjeta_id"] for t in quedan if t["id"] == tx["id"]] == [None]
+    cartera = client.get("/api/cartera").json()["saldo"]
+    assert client.delete(f"/api/pasivo/{tarjeta['id']}").status_code == 204
+    assert [t["tarjeta_id"] for t in guardadas("transacciones")] == [tarjeta["id"]]
+    assert client.get("/api/cartera").json()["saldo"] == cartera == 0
+    assert guardadas("pasivos")[0]["eliminado"] == 1
+    fila = client.get(f"/api/tx/{tx['id']}").json()
+    assert (fila["metodo_pago"], fila["tarjeta_id"]) == ("Visa", tarjeta["id"])
 
 
 def test_tx_huerfana_se_puede_editar_y_borrar(client, tarjeta):
@@ -126,7 +131,7 @@ def test_se_cambia_el_tipo_de_un_pasivo_sin_movimientos(client, tarjeta):
 def test_gasto_con_tarjeta_inexistente_es_400(client):
     r = _gasto(client, 999, 500)
     assert r.status_code == 400 and r.json()["detail"] == "La tarjeta indicada no existe"
-    assert client.get("/api/backup").json()["transacciones"] == []
+    assert guardadas("transacciones") == []
 
 
 def test_gasto_con_pasivo_que_no_es_tarjeta_es_400(client, prestamo):

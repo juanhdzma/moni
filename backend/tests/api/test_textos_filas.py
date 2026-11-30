@@ -19,6 +19,7 @@ def test_las_filas_traen_sus_textos_en_resumen_y_detalle(client):
 
 def test_seguridad_trae_sus_frases(client):
     (sesion,) = client.get("/api/auth/sesiones").json()
-    assert sesion["titulo"] and sesion["detalle"] == f"{sesion['ip']} · {sesion['metodo']} · {sesion['ultimo_uso_texto']}"
+    assert sesion["titulo"] and " · clave · " in sesion["detalle"]
+    assert sesion["confirmar_eliminar"] == "Confirma con tu clave para revocar la sesión de «otro dispositivo»."
     textos = client.get("/api/meta").json()["textos"]["seguridad"]
     assert "{nombre}" in textos["confirmar_agregar"]

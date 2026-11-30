@@ -6,7 +6,6 @@ from .comun import Tono
 class Cartera(BaseModel):
     registrada: bool
     saldo: float
-    texto: str
     tono: Tono
     titulo: str
     detalle: str

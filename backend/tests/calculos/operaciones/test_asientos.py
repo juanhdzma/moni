@@ -26,9 +26,9 @@ def test_tx_rendimiento_conserva_las_notas():
 
 
 @pytest.mark.parametrize("prefijo,texto", [("retiro_total", "Retiro total"), ("retiro_parcial", "Retiro parcial")])
-def test_tx_retiro_es_ingreso_de_dividendos_con_notas(prefijo, texto):
+def test_tx_retiro_es_ingreso_de_retiro_con_notas(prefijo, texto):
     assert a.tx_retiro(prefijo, "CDT", 900, "2026-03-04", "n") == {
-        "fecha": "2026-03-04", "tipo": "ingreso", "categoria": "Dividendos",
+        "fecha": "2026-03-04", "tipo": "ingreso", "categoria": "Retiro inversión",
         "descripcion": f"{texto} · CDT", "monto": 900, "notas": "n",
     }
 
@@ -48,8 +48,6 @@ def test_tx_venta_activo_conserva_las_notas():
     }
 
 
-def test_tx_adelanto_tarjeta_usa_descripcion_dada_o_la_por_defecto():
+def test_tx_adelanto_tarjeta_arma_la_descripcion():
     base = {"fecha": "2026-02-02", "tipo": "ingreso", "categoria": "Avance de tarjeta", "monto": 300, "notas": "n"}
-    assert a.tx_adelanto_tarjeta("Visa", 300, "2026-02-02", None, "n") == {**base, "descripcion": "Adelanto · Visa"}
-    assert a.tx_adelanto_tarjeta("Visa", 300, "2026-02-02", "", "n") == {**base, "descripcion": "Adelanto · Visa"}
-    assert a.tx_adelanto_tarjeta("Visa", 300, "2026-02-02", "Avance viaje", "n") == {**base, "descripcion": "Avance viaje"}
+    assert a.tx_adelanto_tarjeta("Visa", 300, "2026-02-02", "n", 12.4) == {**base, "descripcion": "Adelanto · Visa", "costo": 12}

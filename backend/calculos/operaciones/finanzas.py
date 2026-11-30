@@ -1,9 +1,11 @@
 import datetime
+import math
 from typing import Optional
 
-from ..base.fechas import redondear_js, sumar_meses
+from ..base.fechas import sumar_meses
 from ..base.formato import con_variacion
-from ..base.numeros import porcentaje
+from ..base.numeros import porcentaje, redondear_js
+from ..catalogo.constantes import SALDO_MINIMO
 
 
 def ea_a_mv(ea: float) -> float:
@@ -57,6 +59,17 @@ def estimar_intereses_pagados(monto_inicial: float, saldo_actual: float, tasa_ea
         total += interes
         saldo -= capital
     return redondear_js(total)
+
+
+def meses_restantes(saldo: float, tasa_ea: float, cuota: float) -> Optional[int]:
+    if saldo < SALDO_MINIMO or cuota <= 0:
+        return None
+    mensual = ea_a_mv(tasa_ea or 0) / 100
+    if not mensual:
+        return math.ceil(saldo / cuota)
+    if cuota <= saldo * mensual:
+        return None
+    return math.ceil(-math.log(1 - saldo * mensual / cuota) / math.log(1 + mensual) - 1e-9)
 
 
 def intereses_pagados(d: dict) -> Optional[dict]:

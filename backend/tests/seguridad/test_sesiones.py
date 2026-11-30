@@ -16,17 +16,17 @@ from backend.tests.seguridad.helpers_seguridad import H, cliente, login
 def usar_cada_seis_dias(client, reloj, dias):
     for _ in range(dias // 6):
         reloj.avanzar(days=6)
-        assert client.get("/api/backup").status_code == 200
+        assert client.get("/api/bootstrap").status_code == 200
 
 
 def test_sesion_expirada(anon_client, reloj):
     login(anon_client)
-    assert anon_client.get("/api/backup").status_code == 200
+    assert anon_client.get("/api/bootstrap").status_code == 200
     usar_cada_seis_dias(anon_client, reloj, 24)
     reloj.avanzar(days=5, hours=23)
-    assert anon_client.get("/api/backup").status_code == 200
+    assert anon_client.get("/api/bootstrap").status_code == 200
     reloj.avanzar(hours=2)
-    assert anon_client.get("/api/backup").status_code == 401
+    assert anon_client.get("/api/bootstrap").status_code == 401
     conn = db.get_conn()
     try:
         assert conn.execute("SELECT COUNT(*) FROM sesiones").fetchone()[0] == 0
@@ -37,11 +37,11 @@ def test_sesion_expirada(anon_client, reloj):
 def test_sesion_inactiva_por_siete_dias(anon_client, reloj):
     login(anon_client)
     reloj.avanzar(days=6, hours=23)
-    assert anon_client.get("/api/backup").status_code == 200
+    assert anon_client.get("/api/bootstrap").status_code == 200
     reloj.avanzar(days=6, hours=23)
-    assert anon_client.get("/api/backup").status_code == 200
+    assert anon_client.get("/api/bootstrap").status_code == 200
     reloj.avanzar(days=7, hours=1)
-    assert anon_client.get("/api/backup").status_code == 401
+    assert anon_client.get("/api/bootstrap").status_code == 401
     conn = db.get_conn()
     try:
         assert conn.execute("SELECT COUNT(*) FROM sesiones").fetchone()[0] == 0
@@ -53,15 +53,15 @@ def test_expiracion_absoluta_aunque_se_use(anon_client, reloj):
     login(anon_client)
     for _ in range(29):
         reloj.avanzar(days=1)
-        assert anon_client.get("/api/backup").status_code == 200
+        assert anon_client.get("/api/bootstrap").status_code == 200
     reloj.avanzar(days=1, hours=1)
-    assert anon_client.get("/api/backup").status_code == 401
+    assert anon_client.get("/api/bootstrap").status_code == 401
 
 
 def test_ultimo_uso_se_actualiza(anon_client, reloj):
     login(anon_client)
     reloj.avanzar(minutes=10)
-    anon_client.get("/api/backup")
+    anon_client.get("/api/bootstrap")
     conn = db.get_conn()
     try:
         fila = conn.execute("SELECT creada, ultimo_uso FROM sesiones").fetchone()
@@ -74,7 +74,7 @@ def test_cookie_falsa_o_manipulada(anon_client):
     for valor in ("", "x", "a" * 500, "token_inexistente_" + "z" * 30):
         anon_client.cookies.clear()
         anon_client.cookies.set(sesiones.COOKIE, valor)
-        assert anon_client.get("/api/backup").status_code == 401
+        assert anon_client.get("/api/bootstrap").status_code == 401
 
 
 def _fijar(**columnas):
@@ -102,19 +102,19 @@ def _cookie(respuesta):
 def test_expira_exactamente_ahora_ya_no_vale(anon_client, reloj):
     login(anon_client)
     _fijar(expira=tiempo.iso(reloj()), ultimo_uso=tiempo.iso(reloj()))
-    assert anon_client.get("/api/backup").status_code == 401
+    assert anon_client.get("/api/bootstrap").status_code == 401
 
 
 def test_expira_un_segundo_despues_todavia_vale(anon_client, reloj):
     login(anon_client)
     _fijar(expira=tiempo.iso(reloj() + datetime.timedelta(seconds=1)), ultimo_uso=tiempo.iso(reloj()))
-    assert anon_client.get("/api/backup").status_code == 200
+    assert anon_client.get("/api/bootstrap").status_code == 200
 
 
 def test_ultimo_uso_hace_exactamente_siete_dias_ya_no_vale_y_se_borra(anon_client, reloj):
     login(anon_client)
     _fijar(ultimo_uso=tiempo.iso(reloj() - datetime.timedelta(days=sesiones.INACTIVIDAD_DIAS)))
-    assert anon_client.get("/api/backup").status_code == 401
+    assert anon_client.get("/api/bootstrap").status_code == 401
     conn = db.get_conn()
     assert conn.execute("SELECT COUNT(*) FROM sesiones").fetchone()[0] == 0
     conn.close()
@@ -123,14 +123,14 @@ def test_ultimo_uso_hace_exactamente_siete_dias_ya_no_vale_y_se_borra(anon_clien
 def test_ultimo_uso_un_segundo_dentro_de_siete_dias_todavia_vale(anon_client, reloj):
     login(anon_client)
     _fijar(ultimo_uso=tiempo.iso(reloj() - datetime.timedelta(days=sesiones.INACTIVIDAD_DIAS) + datetime.timedelta(seconds=1)))
-    assert anon_client.get("/api/backup").status_code == 200
+    assert anon_client.get("/api/bootstrap").status_code == 200
 
 
 def test_ultimo_uso_se_refresca_a_los_60_segundos_exactos(anon_client, reloj):
     login(anon_client)
     hace_60 = tiempo.iso(reloj() - datetime.timedelta(seconds=60))
     _fijar(ultimo_uso=hace_60)
-    anon_client.get("/api/backup")
+    anon_client.get("/api/bootstrap")
     assert _fila()["ultimo_uso"] == tiempo.iso(reloj())
 
 
@@ -138,7 +138,7 @@ def test_ultimo_uso_no_se_refresca_antes_de_60_segundos(anon_client, reloj):
     login(anon_client)
     hace_59 = tiempo.iso(reloj() - datetime.timedelta(seconds=59))
     _fijar(ultimo_uso=hace_59)
-    anon_client.get("/api/backup")
+    anon_client.get("/api/bootstrap")
     assert _fila()["ultimo_uso"] == hace_59
 
 
@@ -240,7 +240,7 @@ def test_logout_borra_solo_la_sesion_actual(anon_client):
     conn = db.get_conn()
     assert conn.execute("SELECT COUNT(*) FROM sesiones").fetchone()[0] == 1
     conn.close()
-    assert otra.get("/api/backup").status_code == 200
+    assert otra.get("/api/bootstrap").status_code == 200
 
 
 def test_borrar_sesion_devuelve_cuantas_filas_borro(anon_client):

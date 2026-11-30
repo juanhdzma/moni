@@ -1,10 +1,9 @@
 import contextlib
-import logging
 import os
 import sqlite3
 from pathlib import Path
 
-log = logging.getLogger(__name__)
+from ..calculos.catalogo.constantes import CATEGORIAS_INICIALES
 
 DB_PATH = Path(__file__).resolve().parent.parent / "data" / "moni.db"
 
@@ -17,7 +16,8 @@ CREATE TABLE IF NOT EXISTS transacciones (
   descripcion TEXT NOT NULL DEFAULT '',
   monto REAL NOT NULL,
   notas TEXT NOT NULL DEFAULT '',
-  tarjeta_id INTEGER
+  tarjeta_id INTEGER,
+  costo REAL NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS pasivos (
@@ -32,7 +32,9 @@ CREATE TABLE IF NOT EXISTS pasivos (
   es_tarjeta INTEGER NOT NULL DEFAULT 0,
   cupo REAL NOT NULL DEFAULT 0,
   franquicia TEXT NOT NULL DEFAULT '',
-  total_intereses REAL NOT NULL DEFAULT 0
+  total_intereses REAL NOT NULL DEFAULT 0,
+  dia_cuota INTEGER,
+  eliminado INTEGER NOT NULL DEFAULT 0
 );
 
 CREATE TABLE IF NOT EXISTS inversiones (
@@ -82,7 +84,9 @@ CREATE TABLE IF NOT EXISTS push_subs (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   endpoint TEXT NOT NULL UNIQUE,
   p256dh TEXT NOT NULL,
-  auth TEXT NOT NULL
+  auth TEXT NOT NULL,
+  user_agent TEXT NOT NULL DEFAULT '',
+  creada TEXT NOT NULL DEFAULT ''
 );
 
 CREATE TABLE IF NOT EXISTS categorias (
@@ -158,7 +162,6 @@ CREATE TABLE IF NOT EXISTS challenges (
 
 # aparte de SCHEMA: en una base vieja tarjeta_id aún no existe cuando corre SCHEMA, se crea en MIGRATIONS
 INDICES = """
-CREATE INDEX IF NOT EXISTS idx_tx_fecha ON transacciones (fecha);
 CREATE INDEX IF NOT EXISTS idx_tx_tarjeta ON transacciones (tarjeta_id);
 """
 
@@ -182,6 +185,19 @@ def conexion():
         conn.close()
 
 
+SEMBRAR_CATEGORIAS = [
+    f"INSERT INTO categorias (tipo, nombre) SELECT '{tipo}', column1 FROM (VALUES {', '.join(f'({n!r})' for n in nombres)})"
+    f" WHERE NOT EXISTS (SELECT 1 FROM categorias WHERE tipo = '{tipo}')"
+    for tipo, nombres in CATEGORIAS_INICIALES.items()
+]
+
+TABLAS_CON_DATOS = ("transacciones", "pasivos", "inversiones", "activos", "recurrentes", "por_cobrar", "cartera")
+
+# sin fila (base nueva o anterior a Inicio) se abre solo si no hay datos; luego solo la cierra el usuario
+SEMBRAR_INTRO = "INSERT OR IGNORE INTO intro (id, abierta) SELECT 1, " + " AND ".join(
+    f"NOT EXISTS (SELECT 1 FROM {tabla})" for tabla in TABLAS_CON_DATOS
+)
+
 MIGRATIONS = [
     "ALTER TABLE transacciones ADD COLUMN tarjeta_id INTEGER",
     "ALTER TABLE pasivos ADD COLUMN es_tarjeta INTEGER NOT NULL DEFAULT 0",
@@ -190,6 +206,17 @@ MIGRATIONS = [
     "ALTER TABLE pasivos ADD COLUMN total_intereses REAL NOT NULL DEFAULT 0",
     "ALTER TABLE inversiones ADD COLUMN valor_actualizado_en TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE activos ADD COLUMN valor_actualizado_en TEXT NOT NULL DEFAULT ''",
+    "DROP INDEX IF EXISTS idx_tx_fecha",
+    "ALTER TABLE transacciones ADD COLUMN costo REAL NOT NULL DEFAULT 0",
+    "ALTER TABLE pasivos ADD COLUMN dia_cuota INTEGER",
+    "UPDATE pasivos SET dia_cuota = CAST(substr(proxima_cuota, 9, 2) AS INTEGER)"
+    " WHERE dia_cuota IS NULL AND proxima_cuota LIKE '____-__-__%'",
+    "ALTER TABLE pasivos ADD COLUMN eliminado INTEGER NOT NULL DEFAULT 0",
+    "UPDATE transacciones SET categoria = 'Retiro inversión' WHERE tipo = 'ingreso' AND categoria = 'Dividendos'"
+    " AND (descripcion LIKE 'Retiro total · %' OR descripcion LIKE 'Retiro parcial · %')",
+    *SEMBRAR_CATEGORIAS,
+    "ALTER TABLE push_subs ADD COLUMN user_agent TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE push_subs ADD COLUMN creada TEXT NOT NULL DEFAULT ''",
 ]
 
 
@@ -206,33 +233,16 @@ def _migrar(conn):
     conn.execute(f"PRAGMA user_version = {len(MIGRATIONS)}")
 
 
-def _renombrar_deudas(conn):
-    # corre antes de SCHEMA: si no, se crea "pasivos" vacía y los datos quedan en la tabla vieja
-    tablas = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
-    if "deudas" not in tablas:
-        return
-    conn.execute("BEGIN IMMEDIATE")
-    conn.execute("ALTER TABLE deudas RENAME TO pasivos")
-    conn.execute("UPDATE transacciones SET categoria = 'Pago pasivo' WHERE tipo = 'transfer' AND categoria = 'Pago deuda'")
-    if "ops_ocultas" in tablas:
-        conn.execute(
-            "UPDATE ops_ocultas SET tipo = 'pasivo', clave = 'pasivo' || substr(clave, length('deuda') + 1)"
-            " WHERE tipo = 'deuda'"
-        )
-    conn.commit()
-    log.info("tabla deudas renombrada a pasivos")
-
-
 def init_db():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     os.chmod(DB_PATH.parent, 0o700)
     conn = get_conn()
     try:
         conn.execute("PRAGMA journal_mode = WAL")
-        _renombrar_deudas(conn)
         conn.executescript(SCHEMA)
         _migrar(conn)
         conn.executescript(INDICES)
+        conn.execute(SEMBRAR_INTRO)
         conn.commit()
     finally:
         conn.close()
