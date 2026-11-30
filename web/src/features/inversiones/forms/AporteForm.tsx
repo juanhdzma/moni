@@ -12,6 +12,7 @@ import { InversionPanel } from './InversionPanel'
 import { useGuardar } from '@/shell/hooks/acciones/useGuardar'
 import { usePreview } from '@/shell/hooks/datos/usePreview'
 import { FormModal } from '@/controls/forms/FormModal'
+import { TEXTOS } from '@/lib/textos'
 
 export function AporteForm({ inv }: { inv: Inversion }) {
   const { accion } = useMutations()
@@ -46,7 +47,7 @@ export function AporteForm({ inv }: { inv: Inversion }) {
         hint={estimado?.texto_estimado}
         hintId="add-more-hint"
       />
-      <MovimientoCampos campos={campos} fechaType="date" fechaLabel="Fecha (hoy si se omite)" notasPlaceholder="Ej. Aporte mensual" />
+      <MovimientoCampos campos={campos} fechaLabel={TEXTOS.fecha_opcional} notasPlaceholder="Ej. Aporte mensual" />
       <FormFooter saveLabel="Agregar aporte" onSave={() => void save()} />
     </FormModal>
   )

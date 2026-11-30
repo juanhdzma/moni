@@ -1,4 +1,4 @@
-import { screen } from '@testing-library/react'
+import { act, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
@@ -8,11 +8,11 @@ import { sumarDias, sumarMeses } from '@/controls/inputs/calendario'
 import { DatePicker } from '@/controls/inputs/DatePicker'
 
 describe('DatePicker', () => {
-  function H({ type = 'date' as 'date' | 'datetime-local', initial = '2026-08-05' }) {
+  function H({ initial = '2026-08-05' }) {
     const [v, setV] = useState(initial)
     return (
       <>
-        <DatePicker value={v} onChange={setV} type={type} />
+        <DatePicker value={v} onChange={setV} />
         <output data-testid="v">{v}</output>
       </>
     )
@@ -46,18 +46,9 @@ describe('DatePicker', () => {
     expect(document.querySelector('.cdp-month')).toHaveTextContent('Agosto de 2026')
   })
 
-  it('datetime: Hoy toma fecha y hora reales de estado.ahora', async () => {
-    const user = userEvent.setup()
-    renderWithProviders(<H type="datetime-local" initial="2026-03-05T07:09" />, { estado: estado({ ahora: '2026-08-20T14:45' }) })
-    await user.click(screen.getByRole('button', { name: /05\/03\/2026 07:09/ }))
-    await user.click(screen.getByText('Hoy'))
-    await user.click(screen.getByText('Aceptar'))
-    expect(screen.getByTestId('v')).toHaveTextContent('2026-08-20T14:45')
-  })
-
   it('con estado.hoy vacío no abre un calendario con fecha inválida', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<H initial="" />, { estado: estado({ hoy: '', ahora: '' }) })
+    renderWithProviders(<H initial="" />, { estado: estado({ hoy: '' }) })
     await user.click(screen.getByRole('button', { name: 'Seleccionar fecha' }))
     expect(document.querySelector('.cdp-panel')).not.toHaveClass('open')
     expect(screen.getByTestId('v')).toHaveTextContent('')
@@ -74,25 +65,13 @@ describe('DatePicker', () => {
     expect(screen.getByTestId('v')).toHaveTextContent('2026-08-05')
   })
 
-  it('datetime: hora se ajusta con límites y Aceptar confirma', async () => {
+  it('un valor viejo con hora se muestra y se confirma como día', async () => {
     const user = userEvent.setup()
-    renderWithProviders(<H type="datetime-local" initial="2026-08-05T07:09" />)
-    await user.click(screen.getByRole('button', { name: /05\/08\/2026 07:09/ }))
+    renderWithProviders(<H initial="2026-08-05T07:09" />)
+    await user.click(screen.getByRole('button', { name: /05\/08\/2026/ }))
+    expect(screen.queryByLabelText('Hora')).toBeNull()
     await user.click(screen.getByRole('button', { name: /, 12 de agosto de 2026$/ }))
-    const hh = screen.getByLabelText('Hora')
-    await user.clear(hh)
-    await user.type(hh, '99')
-    await user.click(screen.getByText('Aceptar'))
-    expect(screen.getByTestId('v')).toHaveTextContent('2026-08-12T23:09')
-  })
-
-  it('click afuera conserva lo elegido en datetime', async () => {
-    const user = userEvent.setup()
-    renderWithProviders(<H type="datetime-local" initial="2026-08-05T07:09" />)
-    await user.click(screen.getByRole('button', { name: /05\/08\/2026 07:09/ }))
-    await user.click(screen.getByRole('button', { name: /, 12 de agosto de 2026$/ }))
-    await user.click(document.body)
-    expect(screen.getByTestId('v')).toHaveTextContent('2026-08-12T07:09')
+    expect(screen.getByTestId('v')).toHaveTextContent(/^2026-08-12$/)
   })
 
   it('ARIA: el panel es un dialog, el día elegido va pressed y hoy lleva aria-current', async () => {
@@ -140,6 +119,46 @@ describe('DatePicker', () => {
   })
 })
 
+describe('DatePicker: fecha opcional', () => {
+  function H({ borrable }: { borrable?: boolean }) {
+    const [v, setV] = useState('')
+    return (
+      <>
+        <DatePicker value={v} onChange={setV} borrable={borrable} />
+        <output data-testid="v">{v}</output>
+        <button type="button">fuera</button>
+      </>
+    )
+  }
+
+  it('cerrar una fecha vacía con Escape, clic afuera o perdiendo el foco no la llena', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<H />, { estado: estado({ hoy: '2026-08-20' }) })
+    const trigger = screen.getByRole('button', { name: 'Seleccionar fecha' })
+    await user.click(trigger)
+    expect(document.querySelectorAll('.cdp-day.sel')).toHaveLength(0)
+    await user.keyboard('{Escape}')
+    await user.click(trigger)
+    await user.click(screen.getByText('fuera'))
+    expect(document.querySelector('.cdp-panel')).not.toHaveClass('open')
+    await user.click(trigger)
+    act(() => screen.getByText('fuera').focus())
+    expect(screen.getByTestId('v')).toHaveTextContent(/^$/)
+  })
+
+  it('Borrar vacía la fecha elegida y solo aparece si es borrable y hay valor', async () => {
+    const user = userEvent.setup()
+    renderWithProviders(<H borrable />, { estado: estado({ hoy: '2026-08-20' }) })
+    await user.click(screen.getByRole('button', { name: 'Seleccionar fecha' }))
+    expect(screen.queryByRole('button', { name: 'Borrar' })).toBeNull()
+    await user.click(screen.getByText('Hoy'))
+    await user.click(screen.getByRole('button', { name: /20\/08\/2026/ }))
+    await user.click(screen.getByRole('button', { name: 'Borrar' }))
+    expect(screen.getByTestId('v')).toHaveTextContent(/^$/)
+    expect(document.querySelector('.cdp-panel')).not.toHaveClass('open')
+  })
+})
+
 describe('calendario', () => {
   it('sumarMeses recorta el día al largo del mes y sumarDias cruza de año', () => {
     expect(sumarMeses({ y: 2026, m: 0, d: 31 }, 1)).toEqual({ y: 2026, m: 1, d: 28 })
@@ -149,9 +168,9 @@ describe('calendario', () => {
 })
 
 describe('DatePicker: celdas y navegación', () => {
-  function H({ initial, type = 'date' }: { initial: string; type?: 'date' | 'datetime-local' }) {
+  function H({ initial }: { initial: string }) {
     const [v, setV] = useState(initial)
-    return <DatePicker value={v} onChange={setV} type={type} />
+    return <DatePicker value={v} onChange={setV} />
   }
   const dias = () => [...document.querySelectorAll<HTMLElement>('.cdp-day')]
 
@@ -187,31 +206,5 @@ describe('DatePicker: celdas y navegación', () => {
     await user.click(screen.getByRole('button', { name: /10\/12\/2026/ }))
     await user.click(screen.getByLabelText('Mes siguiente'))
     expect(document.querySelector('.cdp-month')).toHaveTextContent('Enero de 2027')
-  })
-
-  it('hora 24 se limita a 23 y minuto 60 a 59, con Enter en el campo', async () => {
-    const user = userEvent.setup()
-    renderWithProviders(<H type="datetime-local" initial="2026-08-05T07:09" />)
-    await user.click(screen.getByRole('button', { name: /05\/08\/2026 07:09/ }))
-    const hh = screen.getByLabelText('Hora')
-    const mm = screen.getByLabelText('Minutos')
-    await user.clear(hh)
-    await user.type(hh, '24{Enter}')
-    expect(hh).toHaveValue('23')
-    await user.clear(mm)
-    await user.type(mm, '60{Enter}')
-    expect(mm).toHaveValue('59')
-    await user.click(screen.getByText('Aceptar'))
-    expect(screen.getByRole('button', { name: /05\/08\/2026 23:59/ })).toBeInTheDocument()
-  })
-
-  it('hora vacía o no numérica queda en 00', async () => {
-    const user = userEvent.setup()
-    renderWithProviders(<H type="datetime-local" initial="2026-08-05T07:09" />)
-    await user.click(screen.getByRole('button', { name: /05\/08\/2026 07:09/ }))
-    const hh = screen.getByLabelText('Hora')
-    await user.clear(hh)
-    await user.type(hh, 'ab{Enter}')
-    expect(hh).toHaveValue('00')
   })
 })

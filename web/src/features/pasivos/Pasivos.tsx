@@ -1,5 +1,5 @@
 import { BotonNuevo } from '@/components/BotonNuevo'
-import { Panel, Resumen } from '@/components/Panel'
+import { FraseTexto, Panel, Resumen } from '@/components/Panel'
 import { cargarResumenPasivos } from '@/lib/api'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { useData } from '@/shell/providers/DataProvider'
@@ -9,6 +9,7 @@ import { useVista } from '@/shell/hooks/datos/useVista'
 import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
 import { PrestamoCard, TarjetaCard, Terminada } from './PasivoCards'
 import { openPasivoForm } from './forms/openers'
+import { TEXTOS } from '@/lib/textos'
 
 export function Pasivos({ active }: TabProps) {
   const { cop } = useMoneda()
@@ -35,26 +36,9 @@ export function Pasivos({ active }: TabProps) {
           segmentos={data?.segmentos ?? []}
           vacio={data?.texto_vacio}
           textoCero={data?.texto_cero}
-          dato={
-            data?.dato && (
-              <span className="text-muted-foreground">
-                {data.dato.cuotas && (
-                  <>
-                    <strong className="font-semibold text-foreground">{data.dato.cuotas}</strong>
-                    {data.dato.cuotas_sufijo}
-                  </>
-                )}
-                {data.dato.intereses && (
-                  <>
-                    {data.dato.cuotas && ' · '}
-                    <strong className="font-semibold text-pasivos">{data.dato.intereses}</strong> {data.dato.intereses_sufijo}
-                  </>
-                )}
-              </span>
-            )
-          }
+          dato={data?.dato && <span className="text-muted-foreground"><FraseTexto frase={data.dato} /></span>}
           extra={
-            <BotonNuevo label="Nuevo pasivo" onClick={() => openPasivoForm(ctx)} />
+            <BotonNuevo label={TEXTOS.pasivo.titulo_nuevo} onClick={() => openPasivoForm(ctx)} />
           }
         />
         <div className="grid grid-cols-1 gap-4 empty:hidden lg:grid-cols-2 lg:items-start lg:*:only:col-span-2">

@@ -3,6 +3,8 @@ import { useState, type ReactNode } from 'react'
 import type { TipoRec } from '@/types'
 import { CategoriaInput } from './CategoriaInput'
 import { useCategorias } from '@/shell/hooks/datos/useCategorias'
+import { useData } from '@/shell/providers/DataProvider'
+import { useModal } from '@/shell/providers/ModalProvider'
 
 interface Props {
   tipo: TipoRec
@@ -14,11 +16,20 @@ export function NuevaCategoria({ tipo, onCreada, children }: Props) {
   const { addCategoria } = useCategorias()
   const [abierta, setAbierta] = useState(false)
 
-  const guardar = (nombre: string) => {
-    void addCategoria(tipo, nombre).then((ok) => {
-      if (ok) onCreada(nombre)
+  const { setModalStatus, aperturaActual } = useModal()
+  const { showBanner } = useData()
+
+  const guardar = async (nombre: string) => {
+    const apertura = aperturaActual()
+    const ok = await addCategoria(tipo, nombre, (mensaje) => {
+      if (aperturaActual() === apertura) setModalStatus('err', mensaje)
+      else showBanner(mensaje)
     })
-    setAbierta(false)
+    if (ok) {
+      onCreada(nombre)
+      setAbierta(false)
+    }
+    return ok
   }
 
   return (

@@ -5,13 +5,17 @@ interface MoneyInputLike {
   setSelectionRange(start: number, end: number): void
 }
 
-export function fmtMoneyInput(el: MoneyInputLike): void {
-  const digitosAntes = el.value.slice(0, el.selectionStart ?? el.value.length).replace(/\D/g, '').length
+export function fmtMoneyInput(el: MoneyInputLike, conSigno = false): void {
+  const caret = el.selectionStart ?? el.value.length
+  const digitos = el.value.slice(0, caret).replace(/\D/g, '')
+  const signo = conSigno && /^\s*[-−]/.test(el.value) ? '-' : ''
 
-  const raw = el.value.replace(/[^\d,]/g, '')
-  el.value = (raw.split(',')[0] || '').replace(/\B(?=(\d{3})+(?!\d))/g, '.')
+  const entera = el.value.replace(/[^\d,]/g, '').split(',')[0] || ''
+  const sinCeros = entera.replace(/^0+(?=\d)/, '')
+  const digitosAntes = Math.max(0, digitos.length - (entera.length - sinCeros.length))
+  el.value = signo + sinCeros.replace(/\B(?=(\d{3})+(?!\d))/g, '.')
 
-  let pos = 0
+  let pos = caret > 0 ? signo.length : 0
   for (let vistos = 0; pos < el.value.length && vistos < digitosAntes; pos++) {
     const c = el.value.charAt(pos)
     if (c >= '0' && c <= '9') vistos++
@@ -22,4 +26,6 @@ export function fmtMoneyInput(el: MoneyInputLike): void {
 export function parseMoney(value: string): number {
   return parseFloat(value.replace(/\./g, '').replace(',', '.')) || 0
 }
+
+export const montoOpcional = (value: string): number | undefined => (/\d/.test(value) ? parseMoney(value) : undefined)
 

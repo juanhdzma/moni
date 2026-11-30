@@ -22,6 +22,7 @@ class SuscripcionPush(BaseModel):
     titulo: str
     detalle: str
     actual: bool
+    aria_quitar: str
     confirmar_eliminar: str
 
 

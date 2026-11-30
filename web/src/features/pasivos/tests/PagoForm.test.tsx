@@ -5,7 +5,7 @@ import { estado } from '@/test/factories'
 import { failure, previewSi } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { Pasivos } from '@/features/pasivos/index'
-import { acc, conResumen, credito, dialog, full, hdr, resumenCompleto, installFakeDate } from './fixtures'
+import { acc, conResumen, credito, dialog, full, hdr, resumenCompleto, tarjeta, installFakeDate } from './fixtures'
 
 installFakeDate()
 
@@ -150,6 +150,20 @@ describe('pago', () => {
     await user.click(within(dialog()).getByRole('button', { name: 'Pagar cuota' }))
     await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Debe ser mayor que 0'))
     expect(f.mutations().filter((c) => c.url === '/api/pasivo/1/pago')).toHaveLength(1)
+  })
+
+  it('en una tarjeta con saldo a favor muestra la nota del backend y manda el saldo nuevo con signo', async () => {
+    const user = userEvent.setup()
+    const favor = { ...tarjeta, saldo_actual: -5000, frases: { ...tarjeta.frases, saldo_texto: '$5.000', saldo_nota: 'Saldo a favor', saldo_tono: 'positivo' as const } }
+    const f = conResumen({ ...resumenCompleto, tarjetas: [favor] }, { 'POST /api/pasivo/2/pago': {} })
+    renderWithProviders(<Pasivos active />, { estado: estado({ pasivos: [favor] }) })
+    await user.click(await within(document.getElementById('pasivos-grid-tarjeta') as HTMLElement).findByText('Abonar'))
+    expect(dialog()).toHaveTextContent('Saldo a favor')
+    await user.type(document.getElementById('m-monto') as HTMLElement, '1000')
+    await user.type(document.getElementById('m-saldo-nuevo') as HTMLElement, '-6000')
+    await user.click(within(dialog()).getByRole('button', { name: 'Abonar' }))
+    await waitFor(() => expect(acc(f)).toHaveLength(1))
+    expect(acc(f)[0]?.body).toMatchObject({ nuevo_saldo: -6000, total_pagado: 1000 })
   })
 
   it('muestra el 400 del backend y no calcula nada en el cliente', async () => {

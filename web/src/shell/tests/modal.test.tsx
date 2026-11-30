@@ -12,7 +12,7 @@ import { useMutations } from '@/shell/hooks/acciones/useMutations'
 const TX = { fecha: '2026-08-01', tipo: 'gasto', categoria: 'c', descripcion: '', monto: 1, notas: '', tarjeta_id: null } as const
 
 function Harness() {
-  const { openModal, setPendingProxOp, setModalStatus } = useModal()
+  const { openModal, setModalStatus } = useModal()
   const { crudOp } = useMutations()
   return (
     <>
@@ -31,12 +31,11 @@ function Harness() {
       >
         abrir
       </button>
-      <button onClick={() => setPendingProxOp('pasivo:1:2026-08-01')}>pend</button>
+      <button onClick={() => openModal('Pago', <div />, 'pasivo:1:2026-08-01')}>pend</button>
       <button onClick={() => void crudOp('tx', 'add', TX)}>enviar</button>
       <button
         onClick={() => {
-          openModal('Pago', <div />)
-          setPendingProxOp('pasivo:1:2026-08-01')
+          openModal('Pago', <div />, 'pasivo:1:2026-08-01')
           crudOp('tx', 'add', TX).catch(() => undefined)
         }}
       >
@@ -50,12 +49,11 @@ beforeEach(() => localStorage.clear())
 afterEach(() => vi.unstubAllGlobals())
 
 function Reopen() {
-  const { openModal, closeModal, setPendingProxOp } = useModal()
+  const { openModal, closeModal } = useModal()
   return (
     <>
       <button
         onClick={() => {
-          setPendingProxOp('pasivo:1:2026-08-01')
           openModal(
             'Primero',
             <button
@@ -134,7 +132,6 @@ describe('modal', () => {
     const user = userEvent.setup()
     const f = mockFetch({ 'POST /api/tx': {} })
     renderWithProviders(<Harness />)
-    await user.click(screen.getByText('abrir'))
     await user.click(screen.getByText('pend'))
     await user.click(screen.getByLabelText('Cerrar'))
     await user.click(screen.getByText('abrir'))

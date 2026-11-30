@@ -1,6 +1,5 @@
 import { Monto } from '@/components/Monto'
 import { CLASE_TARJETA } from '@/components/Panel'
-import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { Skeleton } from '@/components/Skeleton'
 import { claseDeTono } from '@/components/tono'
 import { cn } from '@/lib/utils'
@@ -9,7 +8,6 @@ import type { ResumenDashboard } from '@/types'
 const ESQUELETO = [0, 1, 2, 3]
 
 export function Patrimonio({ r, loading, error }: { r: ResumenDashboard | null; loading: boolean; error: string | null }) {
-  const { cop, copShort } = useMoneda()
   const partes = r?.partes ?? []
 
   return (
@@ -25,13 +23,13 @@ export function Patrimonio({ r, loading, error }: { r: ResumenDashboard | null; 
         ) : loading || !r ? (
           <Skeleton className="h-9 w-40" role="status" aria-label="Cargando" />
         ) : (
-          <span id="stat-networth" title={cop(r.patrimonio)} className="text-3xl font-semibold tracking-tight sm:text-4xl">
-            <Monto valor={r.patrimonio} tono={r.patrimonio_tono} signo={r.patrimonio_signo} formato={copShort} mostrarSigno="negativo" color="negativo" />
+          <span id="stat-networth" className="text-3xl font-semibold tracking-tight sm:text-4xl">
+            <Monto valor={r.patrimonio} tono={r.patrimonio_tono} signo={r.patrimonio_signo} mostrarSigno="negativo" color="negativo" />
           </span>
         )}
         {!loading && r && (
           <span className="text-sm text-muted-foreground">
-            <Monto valor={r.proy_delta} tono={r.proy_delta_tono} signo={r.proy_delta_signo} formato={copShort} className="font-semibold" />{' '}
+            <Monto valor={r.proy_delta} tono={r.proy_delta_tono} signo={r.proy_delta_signo} className="font-semibold" />{' '}
             {r.texto_proyeccion}
           </span>
         )}
@@ -56,7 +54,7 @@ export function Patrimonio({ r, loading, error }: { r: ResumenDashboard | null; 
               {p.nombre}
             </div>
             <div className="mt-0.5 text-lg font-semibold">
-              {loading ? '—' : <Monto valor={p.valor_firmado} tono={p.tono} signo={p.valor_signo} formato={copShort} mostrarSigno="negativo" />}
+              {loading ? '—' : <Monto valor={p.valor_firmado} tono={p.tono} signo={p.valor_signo} mostrarSigno="negativo" />}
             </div>
             <div className="truncate text-xs text-muted-foreground">{p.detalle}</div>
           </li>

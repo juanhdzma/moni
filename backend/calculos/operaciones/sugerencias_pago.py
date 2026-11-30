@@ -7,8 +7,11 @@ HINT_ABONO = "Abono extraordinario: no mueve la fecha de la próxima cuota."
 HINT_LIQUIDAR = "Ajusta si el banco cobra intereses adicionales al cancelar."
 
 
-def modos_disponibles(es_tarjeta: bool) -> list[str]:
-    return [m for m in valores(MODOS_PAGO) if not (es_tarjeta and m in MODOS_SOLO_PRESTAMO)]
+def modos_disponibles(es_tarjeta: bool, con_saldo: bool) -> list[str]:
+    ocultos = set(MODOS_SOLO_PRESTAMO if es_tarjeta else ())
+    if not con_saldo:
+        ocultos.add("liquidar")
+    return [m for m in valores(MODOS_PAGO) if m not in ocultos]
 
 
 def monto_cuota(saldo_actual: float, cuota_mensual: float) -> float:

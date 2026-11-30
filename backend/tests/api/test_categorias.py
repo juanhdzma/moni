@@ -8,7 +8,7 @@ def test_categorias_crud(client):
     assert [c["nombre"] for c in base["ingreso"] if not c["sistema"]] == ["Salario", "Otros"]
     r = client.post("/api/categorias", json={"tipo": "gasto", "nombre": "  Mascotas "})
     assert r.status_code == 201
-    assert r.json()["gasto"][-1] == {"nombre": "Mascotas", "sistema": False}
+    assert r.json()["gasto"][-1] == {"nombre": "Mascotas", "sistema": False, "aria_eliminar": "Eliminar Mascotas", "confirmar_eliminar": "¿Eliminar la categoría «Mascotas»?"}
     assert client.get("/api/bootstrap").json()["categorias"] == r.json()
     r = client.delete("/api/categorias", params={"tipo": "gasto", "nombre": "Mascotas"})
     assert r.status_code == 204 and r.content == b""

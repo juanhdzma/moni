@@ -16,6 +16,7 @@ import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
 import type { ColTx, ColumnaOrdenable, FiltrosTx } from '@/types'
 import { openTxForm, openTxFormById } from './forms/openers'
 import { FilasTx, claseOculta } from './TxTabla'
+import { TEXTOS } from '@/lib/textos'
 
 interface Orden {
   col: ColTx
@@ -30,7 +31,7 @@ export function Transacciones({ active }: TabProps) {
   const { loaded } = useData()
   const meta = useMeta()
   const columnas = meta?.columnas_transaccion ?? []
-  const textos = meta?.textos.transacciones
+  const textos = TEXTOS.transacciones
   const [sortElegido, setSort] = useState<Orden | null>(null)
   const ordenInicial = meta ? { col: meta.defaults.orden_tx.col, dir: meta.defaults.orden_tx.dir } : null
   const sort = sortElegido ?? ordenInicial
@@ -38,11 +39,17 @@ export function Transacciones({ active }: TabProps) {
   const [mesSel, setMesSel] = useState('')
   const [tipoSel, setTipoSel] = useState<FiltrosTx['tipo']>('')
   const [catSel, setCatSel] = useState('')
+  const [pagina, setPagina] = useState<{ limite?: number; intento: number } | null>(null)
 
-  const params: FiltrosTx | null = sort ? { col: sort.col, dir: sort.dir, tipo: tipoSel, mes: mesSel, cat: catSel } : null
-  const { data, loading, error } = useVista(loaded && params ? JSON.stringify(params) : null, () => cargarListadoTx(params as FiltrosTx), DEPENDENCIAS_DE_VISTA.listadoTransacciones)
+  const params: FiltrosTx | null = sort ? { col: sort.col, dir: sort.dir, tipo: tipoSel, mes: mesSel, cat: catSel, limite: pagina?.limite } : null
+  const { data, loading, error } = useVista(loaded && params ? JSON.stringify([params, pagina?.intento]) : null, () => cargarListadoTx(params as FiltrosTx), DEPENDENCIAS_DE_VISTA.listadoTransacciones, true)
 
-  const filtros = data && !loading ? data.filtros : null
+  const desdeElPrincipio = <T,>(cambiar: (v: T) => void) => (v: T) => {
+    setPagina((p) => (error ? { intento: (p?.intento ?? 0) + 1 } : null))
+    cambiar(v)
+  }
+
+  const filtros = data && !loading && !error ? data.filtros : null
   const mes = filtros?.mes ?? mesSel
   const cat = filtros?.cat ?? catSel
 
@@ -51,7 +58,14 @@ export function Transacciones({ active }: TabProps) {
   const cats = data?.opciones.categorias ?? []
   const tipos = data?.opciones.tipos ?? []
   const pills = data?.pills ?? []
-  const quitar = { mes: () => setMesSel(''), tipo: () => setTipoSel(''), cat: () => setCatSel('') }
+  const elegirMes = desdeElPrincipio(setMesSel)
+  const elegirTipo = desdeElPrincipio(setTipoSel)
+  const elegirCat = desdeElPrincipio(setCatSel)
+  const quitar = { mes: () => elegirMes(''), tipo: () => elegirTipo(''), cat: () => elegirCat('') }
+  const siguiente = data?.siguiente_limite
+  const verMas = () => {
+    if (siguiente) setPagina((p) => ({ limite: siguiente, intento: (p?.intento ?? 0) + 1 }))
+  }
   const onEdit = (id: number) => openTxFormById(ctx, id)
 
   const r = data?.resumen ?? { titulo: '', neto: 0, neto_tono: 'neutro', neto_signo: '', dato: null, segmentos: [] }
@@ -71,16 +85,16 @@ export function Transacciones({ active }: TabProps) {
         textoCero={data?.resumen.texto_cero}
         dato={r.dato && <span className="text-muted-foreground"><FraseTexto frase={r.dato} /></span>}
         extra={
-          <BotonNuevo label={textos?.boton_nuevo} onClick={() => openTxForm(ctx)} />
+          <BotonNuevo label={textos.boton_nuevo} onClick={() => openTxForm(ctx)} />
         }
       />
       {(!data || data.hay_movimientos) && (
-        <Panel id="tx-movimientos" titulo={textos?.titulo_panel ?? ''}>
+        <Panel id="tx-movimientos" titulo={textos.titulo_panel}>
           <div className="filters-bar mb-3 flex flex-wrap items-center gap-2">
             <button
               type="button"
               id="filter-toggle-btn"
-              aria-label={textos?.aria_filtros}
+              aria-label={textos.aria_filtros}
               aria-expanded={panelOpen}
               className={cn(
                 'relative inline-flex size-11 items-center justify-center rounded-sm border bg-background hover:bg-muted md:hidden',
@@ -106,39 +120,39 @@ export function Transacciones({ active }: TabProps) {
               <Select
                 compact
                 id="f-mes-filter"
-                ariaLabel={textos?.aria_mes}
+                ariaLabel={textos.aria_mes}
                 value={mes}
-                onChange={setMesSel}
-                options={[{ value: '', label: textos?.todos_meses ?? '' }, ...meses]}
+                onChange={elegirMes}
+                options={[{ value: '', label: textos.todos_meses }, ...meses]}
               />
               <Select
                 compact
                 id="f-tipo-filter"
-                ariaLabel={textos?.aria_tipo}
+                ariaLabel={textos.aria_tipo}
                 value={tipoSel ?? ''}
-                onChange={(v) => setTipoSel(tipos.some((t) => t.value === v) ? (v as FiltrosTx['tipo']) : '')}
-                options={[{ value: '', label: textos?.todos_tipos ?? '' }, ...tipos]}
+                onChange={(v) => elegirTipo(tipos.some((t) => t.value === v) ? (v as FiltrosTx['tipo']) : '')}
+                options={[{ value: '', label: textos.todos_tipos }, ...tipos]}
               />
               <Select
                 compact
                 id="f-cat-filter"
-                ariaLabel={textos?.aria_categoria}
+                ariaLabel={textos.aria_categoria}
                 value={cat}
-                onChange={setCatSel}
-                options={[{ value: '', label: textos?.todas_categorias ?? '' }, ...cats.map((c) => ({ value: c, label: c }))]}
+                onChange={elegirCat}
+                options={[{ value: '', label: textos.todas_categorias }, ...cats.map((c) => ({ value: c, label: c }))]}
               />
             </div>
           </div>
           <div className="-mx-1 overflow-x-auto">
             <table className="w-full border-collapse text-sm">
-              <caption className="sr-only">{textos?.titulo_panel}</caption>
+              <caption className="sr-only">{textos.titulo_panel}</caption>
               <thead>
                 <tr className="border-b">
                   {columnas.map((columna) => {
                     const { col, label, ordenable } = columna
                     const activo = ordenable && sort?.col === col
                     const go = () => {
-                      if (columna.ordenable && sort) setSort(siguienteOrden(sort, columna))
+                      if (columna.ordenable && sort) desdeElPrincipio(setSort)(siguienteOrden(sort, columna))
                     }
                     return (
                       <th
@@ -169,6 +183,11 @@ export function Transacciones({ active }: TabProps) {
               <tbody id="tx-tbody"><FilasTx items={data ? list : null} columnas={columnas} textoVacio={data?.texto_vacio} agrupar={sort?.col === 'fecha'} onEdit={onEdit} /></tbody>
             </table>
           </div>
+          {siguiente && (
+            <button type="button" className="btn btn-dim mt-3 w-full" disabled={loading} onClick={verMas}>
+              {data.texto_ver_mas}
+            </button>
+          )}
         </Panel>
       )}
       </div>

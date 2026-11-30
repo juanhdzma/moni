@@ -60,7 +60,7 @@ describe('registrarPasskey', () => {
   it('si el usuario cancela el prompt no verifica ni marca el dispositivo', async () => {
     const f = mockFetch({ 'POST /api/auth/passkey/registro/opciones': {} })
     vi.mocked(startRegistration).mockRejectedValue(Object.assign(new Error('cancel'), { name: 'NotAllowedError' }))
-    await expect(registrarPasskey('x', 'c')).rejects.toThrow('cancel')
+    await expect(registrarPasskey('x', 'c')).rejects.toThrow('Cancelaste la operación con la passkey')
     expect(f.callsTo('POST', '/api/auth/passkey/registro/verificar')).toHaveLength(0)
     expect(dispositivoTienePasskey()).toBe(false)
   })
@@ -77,7 +77,7 @@ describe('loginConPasskey', () => {
   it('una cancelación no llama a verificar', async () => {
     const f = mockFetch({ 'POST /api/auth/passkey/login/opciones': {} })
     vi.mocked(startAuthentication).mockRejectedValue(Object.assign(new Error('x'), { name: 'AbortError' }))
-    await expect(loginConPasskey()).rejects.toThrow('x')
+    await expect(loginConPasskey()).rejects.toThrow('Cancelaste la operación con la passkey')
     expect(f.callsTo('POST', '/api/auth/passkey/login/verificar')).toHaveLength(0)
   })
 })

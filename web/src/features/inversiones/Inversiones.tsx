@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { AccionesTarjeta } from '@/components/AccionesTarjeta'
 import { CabeceraTarjeta } from '@/components/CabeceraTarjeta'
 import { Monto } from '@/components/Monto'
@@ -20,12 +21,13 @@ import {
 function InvCard({ inv }: { inv: Inversion }) {
   const { cop } = useMoneda()
   const ctx = useOpenerCtx()
+  const nombreId = useId()
   const nextPago = inv.proximo_pago?.texto ?? null
   const rendimiento = inv.accion_principal === 'rendimiento'
 
   return (
     <li className={`inv-card ${CLASE_MINI_TARJETA}`}>
-      <CabeceraTarjeta nombre={inv.nombre} desactualizado={inv.desactualizado} como="h3">
+      <CabeceraTarjeta nombre={inv.nombre} nombreId={nombreId} desactualizado={inv.desactualizado} como="h3">
         <Monto valor={inv.ganancia_pct} tono={inv.ganancia_tono} signo={inv.ganancia_signo} formato={pct} sufijo="%" className="text-sm font-semibold" />
       </CabeceraTarjeta>
       {inv.texto_tasa && (
@@ -46,6 +48,7 @@ function InvCard({ inv }: { inv: Inversion }) {
       </div>
       {inv.textos.desde && <div className="mt-0.5 text-xs text-muted-foreground">{inv.textos.desde}</div>}
       <AccionesTarjeta
+        descritoPor={nombreId}
         principal={
           <button type="button" className="btn btn-accent btn-sm flex-1" onClick={() => (rendimiento ? openInvYieldFormById : openInvUpdateValueFormById)(ctx, inv.id)}>
             {rendimiento ? 'Rendimiento' : 'Actualizar'}

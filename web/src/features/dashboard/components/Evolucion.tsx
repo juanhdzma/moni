@@ -11,7 +11,7 @@ import { Skeleton } from '@/components/Skeleton'
 import { FraseTexto, Panel, Periodos } from '@/components/Panel'
 
 export function Evolucion() {
-  const { cop, copShort } = useMoneda()
+  const { cop } = useMoneda()
   const meta = useMeta()
   const [serieElegida, setSerie] = useState<SerieEvolucion | null>(null)
   const [periodoElegido, setPeriod] = useState<PeriodoEvolucion | null>(null)
@@ -46,7 +46,7 @@ export function Evolucion() {
       {loading ? (
         <Skeleton className="h-grafico rounded-lg" />
       ) : (
-        <ChartContainer config={config} className="aspect-auto h-grafico w-full" aria-label={ev?.descripcion_grafico}>
+        <ChartContainer config={config} role="group" className="aspect-auto h-grafico w-full" aria-label={ev?.descripcion_grafico}>
           <AreaChart data={datos} margin={{ left: 4, right: 8, top: 8, bottom: 0 }}>
             <defs>
               <linearGradient id="evol-fill" x1="0" y1="0" x2="0" y2="1">
@@ -56,7 +56,7 @@ export function Evolucion() {
             </defs>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="mes" tickLine={false} axisLine={false} tickMargin={8} minTickGap={16} />
-            <YAxis tickLine={false} axisLine={false} width={56} tickFormatter={(v: number) => copShort(v)} domain={['auto', 'auto']} />
+            <YAxis hide domain={['auto', 'auto']} />
             <ChartTooltip cursor={false} content={<ChartTooltipContent hideIndicator formatter={(v) => <span className="font-semibold">{cop(Number(v))}</span>} />} />
             <Area dataKey="valor" type="monotone" stroke="var(--color-valor)" strokeWidth={2} fill="url(#evol-fill)" dot={false} activeDot={{ r: 4 }} animationDuration={500} />
           </AreaChart>

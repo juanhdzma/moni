@@ -7,14 +7,14 @@ import { MoneyField } from '@/controls/inputs/MoneyField'
 import { NombreField } from '@/controls/inputs/NombreField'
 import { entero, parseMoney, soloFecha } from '@/lib/format'
 import { useGuardarEntidad } from '@/shell/hooks/acciones/useGuardarEntidad'
-import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useEtiquetaMoneda } from '@/shell/hooks/datos/useMonedaCodigo'
 import { useData } from '@/shell/providers/DataProvider'
 import type { CobrarIn, PorCobrar } from '@/types'
+import { TEXTOS } from '@/lib/textos'
 
 export function PorCobrarForm({ fila, yaExistia = false }: { fila: PorCobrar | null; yaExistia?: boolean }) {
   const { hoy } = useData().estado
-  const t = useMeta()?.textos.por_cobrar
+  const t = TEXTOS.por_cobrar
   const conMoneda = useEtiquetaMoneda()
   const [esNuevo, setEsNuevo] = useState(!yaExistia)
   const { guardar, eliminar, esEdicion, etiquetaGuardar } = useGuardarEntidad('cobrar', {
@@ -43,22 +43,22 @@ export function PorCobrarForm({ fila, yaExistia = false }: { fila: PorCobrar | n
 
   return (
     <FormModal>
-      <NombreField value={nombre} onChange={setNombre} placeholder={t?.placeholder_nombre} />
-      <MoneyField id="m-prestado" label={conMoneda(t?.label_monto_prestado)} value={prestado} onChange={setPrestado} />
-      {esEdicion && <MoneyField id="m-saldo" label={conMoneda(t?.label_saldo)} value={saldo} onChange={setSaldo} hint={t?.hint_saldo} />}
-      <FechaField id="m-fecha-prestamo" label={t?.label_fecha ?? ''} value={fecha} onChange={setFecha} type="date" />
+      <NombreField value={nombre} onChange={setNombre} placeholder={t.placeholder_nombre} />
+      <MoneyField id="m-prestado" label={conMoneda(t.label_monto_prestado)} value={prestado} onChange={setPrestado} />
+      {esEdicion && <MoneyField id="m-saldo" label={conMoneda(t.label_saldo)} value={saldo} onChange={setSaldo} hint={t.hint_saldo} />}
+      <FechaField id="m-fecha-prestamo" label={t.label_fecha} value={fecha} onChange={setFecha} />
       <FechaNotas
         fechaId="m-fecha-cobro"
-        fechaType="date"
-        fechaLabel={t?.label_fecha_cobro ?? ''}
+        fechaLabel={t.label_fecha_cobro}
         fecha={fechaCobro}
         onFecha={setFechaCobro}
         notas={notas}
         onNotas={setNotas}
         notasPlaceholder=""
+        borrable
       />
       {!esEdicion && <CrearTxToggle checked={esNuevo} onChange={setEsNuevo} />}
-      <FormFooter saveLabel={etiquetaGuardar(t?.guardar)} onSave={() => void save()} onDelete={eliminar} />
+      <FormFooter saveLabel={etiquetaGuardar(t.guardar)} onSave={() => void save()} onDelete={eliminar} />
     </FormModal>
   )
 }

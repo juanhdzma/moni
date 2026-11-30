@@ -1,5 +1,4 @@
 import { TabContent, type TabProps } from '@/shell/layout/TabContent'
-import { BackupPanel } from './Backup'
 import { Categorias } from './Categorias'
 import { Indice } from './Indice'
 import { Notificaciones } from './Notificaciones'
@@ -7,21 +6,12 @@ import { OpsOcultas } from './OpsOcultas'
 import { Peligro } from './Peligro'
 import { Seguridad } from './Seguridad'
 
-function Datos() {
-  return (
-    <div className="space-y-5">
-      <BackupPanel />
-      <Peligro />
-    </div>
-  )
-}
-
 const SECCIONES = [
   { id: 'settings-categorias-card', titulo: 'Categorías', Contenido: Categorias },
   { id: 'settings-notificaciones-card', titulo: 'Notificaciones', Contenido: Notificaciones },
   { id: 'settings-skipped-card', titulo: 'Operaciones ocultas', Contenido: OpsOcultas },
   { id: 'settings-seguridad-card', titulo: 'Seguridad', Contenido: Seguridad },
-  { id: 'settings-datos-card', titulo: 'Datos', Contenido: Datos },
+  { id: 'settings-datos-card', titulo: 'Datos', Contenido: Peligro },
 ]
 
 export function Settings({ active }: TabProps) {

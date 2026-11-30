@@ -15,6 +15,7 @@ import { useEditarInversion } from './openers'
 import { useCamposMovimiento } from '@/shell/hooks/formulario/useCamposMovimiento'
 import { useGuardar } from '@/shell/hooks/acciones/useGuardar'
 import { FormModal } from '@/controls/forms/FormModal'
+import { TEXTOS } from '@/lib/textos'
 
 export function RendimientoForm({ inv }: { inv: Inversion }) {
   const { cop } = useMoneda()
@@ -23,7 +24,7 @@ export function RendimientoForm({ inv }: { inv: Inversion }) {
   const conMoneda = useEtiquetaMoneda()
   const editar = useEditarInversion(inv)
   const meta = useMeta()
-  const t = meta?.textos.inversion
+  const t = TEXTOS.inversion
   const destinos = meta?.destinos_rendimiento ?? []
   const expected = inv.rendimiento_esperado ?? 0
   const [monto, setMonto] = useState(expected ? entero(expected) : '')
@@ -44,11 +45,11 @@ export function RendimientoForm({ inv }: { inv: Inversion }) {
   return (
     <FormModal>
       <ModalPanel
-        izquierda={{ label: 'Valor actual', valor: cop(inv.valor_actual), clase: 'text-inversiones-text' }}
+        izquierda={{ label: TEXTOS.valor_actual, valor: cop(inv.valor_actual), clase: 'text-inversiones-text' }}
         derecha={
           inv.texto_tasa
             ? {
-                label: t?.label_mensual_esperado ?? '',
+                label: t.label_mensual_esperado,
                 valor: cop(expected),
                 clase: 'text-inversiones-text',
                 detalle: inv.texto_tasa,
@@ -61,10 +62,10 @@ export function RendimientoForm({ inv }: { inv: Inversion }) {
         label={conMoneda('Monto recibido')}
         value={monto}
         onChange={setMonto}
-        hint={expected ? t?.hint_rendimiento_esperado : undefined}
+        hint={expected ? t.hint_rendimiento_esperado : undefined}
       />
       <TipoToggle
-        label={t?.label_destino_rendimiento ?? ''}
+        label={t.label_destino_rendimiento}
         value={destino?.value ?? ''}
         opciones={destinos}
         ids={{ cuenta: 'rend-cuenta', capitaliza: 'rend-capitaliza' }}
@@ -72,7 +73,7 @@ export function RendimientoForm({ inv }: { inv: Inversion }) {
         hint={destino?.hint}
         onChange={setEleccion}
       />
-      <MovimientoCampos campos={campos} fechaType="date" fechaLabel="Fecha (hoy si se omite)" notasPlaceholder="Ej. Intereses mes de junio" conRegistrar={!capitaliza} />
+      <MovimientoCampos campos={campos} fechaLabel={TEXTOS.fecha_opcional} notasPlaceholder="Ej. Intereses mes de junio" conRegistrar={!capitaliza} />
       <FormFooter saveLabel="Registrar" onSave={() => void save()} onEdit={editar} editLabel="Editar inversión" />
     </FormModal>
   )

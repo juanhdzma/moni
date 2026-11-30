@@ -1,4 +1,5 @@
 DISPOSITIVOS = (("iPhone", "iPhone"), ("iPad", "iPad"), ("Android", "Android"), ("Macintosh", "Mac"), ("Windows", "Windows"))
+CONFIRMAR_AGREGAR_PASSKEY = "Confirma con tu clave para activar la passkey en «{nombre}»."
 
 
 def nombre_dispositivo(user_agent: str, por_defecto: str = "Este dispositivo") -> str:
@@ -7,7 +8,7 @@ def nombre_dispositivo(user_agent: str, por_defecto: str = "Este dispositivo") -
 
 def textos_sesion(fila: dict) -> dict:
     return {
-        "titulo": fila["user_agent"] or "Sesión",
+        "titulo": "Esta sesión" if fila["actual"] else fila["user_agent"] or "Sesión",
         "detalle": f"{fila['ip']} · {fila['metodo']} · {fila['ultimo_uso_texto']}",
         "confirmar_eliminar": (
             "Confirma con tu clave para revocar la sesión de "

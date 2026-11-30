@@ -11,16 +11,18 @@ export const credito = pasivo({
   tasa_ea: 20,
   cuota_mensual: 500000,
   proxima_cuota: '2026-09-05',
+  dia_cuota: 5,
   pago: {
     cuota: { monto: 500000, nuevo_saldo: null, hint: 'Pre-llenado con la cuota mensual — ajusta si aplica.' },
     abono: { monto: null, nuevo_saldo: null, hint: 'Ingresa cuánto abonaste.' },
     liquidar: { monto: 6000000, nuevo_saldo: 0, hint: 'Ajusta si el banco cobra intereses adicionales al cancelar.' },
   },
   progreso_pct: 40,
-  capital_pagado: 4000000,
-  nivel_progreso: 'medio',
   tono_progreso: 'alerta',
   frases: {
+    saldo_texto: '$6.000.000',
+    saldo_nota: null,
+    saldo_tono: 'pasivos',
     detalle: '20,0% EA · $500.000/mes',
     meses_restantes_texto: '~12m',
     progreso_texto: '40,0% pagado',
@@ -47,11 +49,13 @@ export const tarjeta = pasivo({
   franquicia: 'Visa',
   icono_url: '/assets/franquicias/visa.svg',
   modos_disponibles: ['abono', 'liquidar'],
-  disponible: 4000000,
   tiene_cupo: true,
   uso_pct: 20,
   tono_uso: 'positivo',
   frases: {
+    saldo_texto: '$1.000.000',
+    saldo_nota: null,
+    saldo_tono: 'pasivos',
     detalle: 'Cupo $5.000.000',
     meses_restantes_texto: null,
     progreso_texto: '0,0% pagado',
@@ -73,10 +77,11 @@ export const saldado = pasivo({
   tasa_ea: 18,
   cuota_mensual: 200000,
   progreso_pct: 100,
-  capital_pagado: 3000000,
-  nivel_progreso: 'alto',
   tono_progreso: 'positivo',
   frases: {
+    saldo_texto: '$0',
+    saldo_nota: null,
+    saldo_tono: 'pasivos',
     detalle: '18,0% EA',
     meses_restantes_texto: null,
     progreso_texto: '100,0% pagado',
@@ -95,7 +100,15 @@ export const full = () => estado({ pasivos: [credito, tarjeta, saldado] })
 
 export const resumenCompleto = {
   total: 7000000,
-  dato: { cuotas: '$500.000', cuotas_sufijo: '/mes en cuotas', intereses: '$962.000', intereses_sufijo: 'pagados en intereses' },
+  dato: {
+    partes: [
+      { texto: '$500.000', tono: 'fuerte' },
+      { texto: '/mes en cuotas', tono: null },
+      { texto: ' · ', tono: null },
+      { texto: '$962.000', tono: 'negativo' },
+      { texto: ' pagados en intereses', tono: null },
+    ],
+  },
   segmentos: [
     { key: '1', label: 'Crédito carro', valor: 6000000 },
     { key: '2', label: 'Visa Oro', valor: 1000000 },

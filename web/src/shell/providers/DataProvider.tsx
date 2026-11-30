@@ -7,7 +7,6 @@ import type { Estado } from '@/types'
 
 export const ESTADO_VACIO: Estado = {
   hoy: '',
-  ahora: '',
   categorias: { ingreso: [], gasto: [], transfer: [] },
   alertas: { activos: false, inversiones: false },
   mostrar_intro: false,
@@ -23,12 +22,13 @@ interface DataApi {
   banner: string | null
   showBanner: (msg: string) => void
   cerrarBanner: () => void
+  reintentar: (() => void) | null
   reportRenderFailure: (name: string) => void
 }
 
 const DataContext = createContext<DataApi | null>(null)
 
-const debeRecargar = (err: unknown): boolean => !(err instanceof ApiError) || err.status >= 500
+const debeRecargar = (err: unknown): boolean => !(err instanceof ApiError) || err.status < 400 || err.status >= 500
 
 export function useData(): DataApi {
   const ctx = useContext(DataContext)
@@ -47,6 +47,7 @@ export function DataProvider({ children, initialEstado, initialLoaded }: Props) 
   const [estado, setEstado] = useState<Estado>(initialEstado ?? ESTADO_VACIO)
   const [versiones, setVersiones] = useState<Versiones>(VERSIONES_INICIALES)
   const [banner, setBanner] = useState<string | null>(null)
+  const [sinBootstrap, setSinBootstrap] = useState(false)
   const failed = useRef(new Set<string>())
   const lastRequest = useRef(0)
 
@@ -62,10 +63,12 @@ export function DataProvider({ children, initialEstado, initialLoaded }: Props) 
         setEstado(data)
         setLoaded(true)
         setBanner(null)
+        setSinBootstrap(false)
       },
       (err: unknown) => {
         if (id !== lastRequest.current) return
         setLoaded(true)
+        setSinBootstrap(true)
         showBanner(errMsg(err))
       },
     )
@@ -105,6 +108,11 @@ export function DataProvider({ children, initialEstado, initialLoaded }: Props) 
     [reload, showBanner],
   )
 
+  const reintentar = useMemo(
+    () => (sinBootstrap ? () => void reload().catch((err: unknown) => showBanner(errMsg(err))) : null),
+    [sinBootstrap, reload, showBanner],
+  )
+
   const reportRenderFailure = useCallback(
     (name: string) => {
       failed.current.add(name)
@@ -118,9 +126,17 @@ export function DataProvider({ children, initialEstado, initialLoaded }: Props) 
     void cargarEstado()
   }, [initialEstado, cargarEstado])
 
+  useEffect(() => {
+    const alVolver = () => {
+      if (document.visibilityState === 'visible') reload().catch((err: unknown) => showBanner(errMsg(err)))
+    }
+    document.addEventListener('visibilitychange', alVolver)
+    return () => document.removeEventListener('visibilitychange', alVolver)
+  }, [reload, showBanner])
+
   const value = useMemo(
-    () => ({ estado, loaded, versiones, reload, mutar, conBanner, banner, showBanner, cerrarBanner, reportRenderFailure }),
-    [estado, loaded, versiones, reload, mutar, conBanner, banner, showBanner, cerrarBanner, reportRenderFailure],
+    () => ({ estado, loaded, versiones, reload, mutar, conBanner, banner, showBanner, cerrarBanner, reintentar, reportRenderFailure }),
+    [estado, loaded, versiones, reload, mutar, conBanner, banner, showBanner, cerrarBanner, reintentar, reportRenderFailure],
   )
   return <DataContext.Provider value={value}>{children}</DataContext.Provider>
 }

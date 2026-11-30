@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fmtMoneyInput, parseMoney } from '@/lib/format'
+import { fmtMoneyInput, montoOpcional, parseMoney } from '@/lib/format'
 
 function input(value: string, caret: number | null = value.length) {
   return {
@@ -25,6 +25,10 @@ describe('fmtMoneyInput con separadores', () => {
     ['1234567890', '1.234.567.890'],
     ['100', '100'],
     ['1000', '1.000'],
+    ['05000', '5.000'],
+    ['-05', '5'],
+    ['00', '0'],
+    ['0', '0'],
   ])('%j queda como %j', (entrada, esperado) => {
     const el = input(entrada)
     fmtMoneyInput(el)
@@ -42,6 +46,12 @@ describe('fmtMoneyInput con separadores', () => {
     const el = input('1,2,3')
     fmtMoneyInput(el)
     expect(el.selectionStart).toBe(1)
+  })
+
+  it('al quitar el cero inicial el caret sigue detrás del dígito escrito', () => {
+    const el = input('05.000', 2)
+    fmtMoneyInput(el)
+    expect([el.value, el.selectionStart]).toEqual(['5.000', 1])
   })
 
   it('borrar hasta vacío deja caret en 0', () => {
@@ -63,5 +73,25 @@ describe('parseMoney', () => {
     ['   ', 0],
   ])('%j da %d', (entrada, esperado) => {
     expect(parseMoney(entrada)).toBe(esperado)
+  })
+})
+
+describe('montos con signo', () => {
+  const caja = (value: string) => ({ value, selectionStart: value.length, setSelectionRange: () => undefined })
+
+  it('conserva el menos solo donde se permite saldo a favor', () => {
+    const conSigno = caja('-5000')
+    fmtMoneyInput(conSigno, true)
+    expect(conSigno.value).toBe('-5.000')
+    const sinSigno = caja('-5000')
+    fmtMoneyInput(sinSigno)
+    expect(sinSigno.value).toBe('5.000')
+  })
+
+  it('montoOpcional omite lo vacío y respeta el cero y el negativo', () => {
+    expect(montoOpcional('')).toBeUndefined()
+    expect(montoOpcional('-')).toBeUndefined()
+    expect(montoOpcional('0')).toBe(0)
+    expect(montoOpcional('-5.000')).toBe(-5000)
   })
 })

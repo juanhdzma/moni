@@ -1,6 +1,8 @@
 import { render, screen } from '@testing-library/react'
+import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { failure, mockFetch } from '@/test/mockFetch'
+import { META } from '@/test/meta'
 
 async function cargarComponente() {
   vi.resetModules()
@@ -20,12 +22,15 @@ describe('EsperaMeta', () => {
     expect(await screen.findByText('contenido')).toBeInTheDocument()
   })
 
-  it('si meta falla sigue en skeleton sin pintar el contenido', async () => {
-    mockFetch({ 'GET /api/meta': failure(500, 'caído') })
+  it('si meta falla muestra el error con Reintentar y al reintentar pinta el contenido', async () => {
+    const f = mockFetch({ 'GET /api/meta': failure(500, 'caído') })
     const EsperaMeta = await cargarComponente()
     render(<EsperaMeta>contenido</EsperaMeta>)
-    await new Promise((r) => setTimeout(r, 20))
+    expect(await screen.findByRole('alert')).toHaveTextContent('caído')
     expect(screen.queryByText('contenido')).toBeNull()
-    expect(screen.getByRole('status', { name: 'Cargando' })).toBeInTheDocument()
+    f.set('GET /api/meta', META)
+    await userEvent.click(screen.getByRole('button', { name: 'Reintentar' }))
+    expect(await screen.findByText('contenido')).toBeInTheDocument()
+    expect(f.callsTo('GET', '/api/meta')).toHaveLength(2)
   })
 })

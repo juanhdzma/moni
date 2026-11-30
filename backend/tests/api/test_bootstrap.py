@@ -1,6 +1,6 @@
 import datetime
 
-from backend.calculos.catalogo.constantes import DIAS_DESACTUALIZADO, TEXTO_DESACTUALIZADO
+from backend.calculos.catalogo.constantes import DIAS_DESACTUALIZADO
 
 from .helpers_api import HOY, envejecer, sembrar
 
@@ -8,12 +8,10 @@ from .helpers_api import HOY, envejecer, sembrar
 def test_bootstrap_lleva_solo_el_contexto_de_la_sesion(client):
     sembrar(client)
     body = client.get("/api/bootstrap").json()
-    assert set(body) == {"hoy", "ahora", "categorias", "alertas", "mostrar_intro"}
+    assert set(body) == {"hoy", "categorias", "alertas", "mostrar_intro"}
     assert body["hoy"] == HOY.isoformat()
-    assert body["ahora"].startswith(body["hoy"]) and len(body["ahora"]) == 16
     assert body["alertas"] == {"activos": False, "inversiones": True}
-    assert client.get("/api/meta").json()["textos"]["desactualizado"] == TEXTO_DESACTUALIZADO
-    assert body["categorias"]["ingreso"][0] == {"nombre": "Crédito recibido", "sistema": True}
+    assert body["categorias"]["ingreso"][0] == {"nombre": "Crédito recibido", "sistema": True, "aria_eliminar": None, "confirmar_eliminar": None}
 
 
 def test_bootstrap_alerta_de_activo_desactualizado(client):

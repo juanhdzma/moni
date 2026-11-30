@@ -6,9 +6,8 @@ import { META } from '@/test/meta'
 import { mockFetch } from '@/test/mockFetch'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { usePreview } from '@/shell/hooks/datos/usePreview'
-import { Breakdown, BreakdownRow } from '@/controls/desglose/Breakdown'
 import { TipoToggle } from '@/controls/inputs/TipoToggle'
-import { Variacion } from '@/components/Monto'
+
 
 afterEach(() => vi.unstubAllGlobals())
 
@@ -20,22 +19,6 @@ describe('TipoToggle', () => {
     expect(document.getElementById('t-ingreso')).toHaveClass('tipo-btn', 'ingreso', 'sel')
     await userEvent.click(screen.getByRole('button', { name: 'Gasto' }))
     expect(onChange).toHaveBeenCalledWith('gasto')
-  })
-})
-
-describe('Breakdown y Variacion', () => {
-  it('visible depende de la prop y la variación lleva signo y porcentaje', () => {
-    renderWithProviders(
-      <>
-        <Breakdown id="b" visible={false}>
-          <BreakdownRow id="r" label="Cambio">
-            <Variacion valor={-5000} tono="negativo" signo="−" porcentaje={-2} />
-          </BreakdownRow>
-        </Breakdown>
-      </>,
-    )
-    expect(document.getElementById('b')).not.toHaveClass('visible')
-    expect(document.getElementById('r')).toHaveTextContent('−$5.000 (−2,0%)')
   })
 })
 

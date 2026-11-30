@@ -1,7 +1,7 @@
 import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import { beforeEach, afterEach, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/render'
-import { failure, mockFetch } from '@/test/mockFetch'
+import { mockFetch, invalido } from '@/test/mockFetch'
 import type { OperacionProxima } from '@/types'
 import { Dashboard } from '@/features/dashboard/index'
 import { PROXIMAS, frase, list, rutas, stat } from './fixtures'
@@ -48,7 +48,7 @@ describe('Próximas operaciones', () => {
   })
 
   it('si ocultar falla muestra el error y no oculta nada', async () => {
-    const m = mockFetch(rutas({ 'POST /api/ops-ocultas': failure(422, 'clave inválida') }))
+    const m = mockFetch(rutas({ 'POST /api/ops-ocultas': invalido('clave inválida') }))
     renderWithProviders(<Dashboard active />)
     const row = (await screen.findByText('Banco')).closest('.prox-op-row') as HTMLElement
     fireEvent.click(within(row).getByTitle('No tomar esta vez'))

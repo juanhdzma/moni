@@ -37,7 +37,6 @@ export function ValorForm({ inv }: { inv: Inversion }) {
       fechaLabel="Fecha de valoración (hoy si se omite)"
       fecha={fecha}
       onFecha={setFecha}
-      fechaType="date"
       footer={{ saveLabel: 'Actualizar', onSave: () => void save(), onEdit: editar, editLabel: 'Editar inversión' }}
     />
   )

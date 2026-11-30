@@ -16,7 +16,7 @@ describe('En qué se va tu plata', () => {
     await waitFor(() => expect(gastoRows()).toHaveLength(2))
     expect(pill('gastos-period-pills', '1M')).toHaveAttribute('data-state', 'on')
     expect(within(stat('gastos-period-pills')).getAllByRole('radio').map((b) => b.textContent)).toEqual(['1S', '1M', '3M', '6M', '1A', 'Todo'])
-    expect(gastoRows().map((r) => r.textContent)).toEqual(['Comida$200k', 'Mercado$50k'])
+    expect(gastoRows().map((r) => r.textContent)).toEqual(['Comida$200.000', 'Mercado$50.000'])
     expect(stat('gastos-frase')).toHaveTextContent('Comida se lleva el 80% de lo que gastaste en el último mes.')
     expect(stat('dash-gastos')).toHaveTextContent('Total gastado, con tarjetas$250.000')
   })

@@ -19,10 +19,10 @@ vi.mock('@simplewebauthn/browser', () => ({
   startRegistration: vi.fn(),
 }))
 
-const PASSKEYS = [{ id: 3, nombre: 'iPhone de Juan', ultimo_uso_texto: '2026-11-20 03:30', detalle: 'Último uso: 2026-11-20 03:30', confirmar_eliminar: 'Confirma con tu clave para eliminar la passkey «iPhone de Juan».' }]
+const PASSKEYS = [{ id: 3, nombre: 'iPhone de Juan', detalle: 'Último uso: 2026-11-20 03:30', confirmar_eliminar: 'Confirma con tu clave para eliminar la passkey «iPhone de Juan».' }]
 const SESIONES = [
-  { id: 1, ultimo_uso_texto: '2026-11-22 04:00', ip: '1.2.3.4', user_agent: 'Safari', titulo: 'Safari', detalle: '1.2.3.4 · clave · 2026-11-22 04:00', metodo: 'clave', actual: true },
-  { id: 2, ultimo_uso_texto: '2026-11-11 04:00', ip: '5.6.7.8', user_agent: 'Chrome', titulo: 'Chrome', detalle: '5.6.7.8 · passkey · 2026-11-11 04:00', metodo: 'passkey', actual: false },
+  { id: 1, titulo: 'Esta sesión', detalle: '1.2.3.4 · clave · 2026-11-22 04:00', actual: true, confirmar_eliminar: 'Confirma con tu clave para revocar la sesión de «Safari».' },
+  { id: 2, titulo: 'Chrome', detalle: '5.6.7.8 · passkey · 2026-11-11 04:00', actual: false, confirmar_eliminar: 'Confirma con tu clave para revocar la sesión de «Chrome».' },
 ]
 
 beforeEach(() => {
@@ -47,8 +47,12 @@ describe('Seguridad', () => {
     const user = userEvent.setup()
     renderWithProviders(<Seguridad />)
     await user.click(await screen.findByRole('button', { name: 'Revocar' }))
+    expect(screen.getByRole('dialog')).toHaveTextContent(SESIONES[1]!.confirmar_eliminar)
+    expect(m.callsTo('DELETE', '/api/auth/sesiones/2')).toHaveLength(0)
+    await user.type(await screen.findByLabelText('Clave'), 'secreta{Enter}')
     await waitFor(() => expect(m.callsTo('DELETE', '/api/auth/sesiones/2')).toHaveLength(1))
     expect(m.callsTo('DELETE', '/api/auth/sesiones/2')[0]?.headers['X-Moni-Request']).toBe('1')
+    expect(m.callsTo('DELETE', '/api/auth/sesiones/2')[0]?.body).toEqual({ clave: 'secreta' })
     await waitFor(() => expect(m.callsTo('GET', '/api/auth/sesiones')).toHaveLength(2))
   })
 
@@ -106,7 +110,7 @@ describe('Seguridad', () => {
     renderWithProviders(<Seguridad />)
     await user.click(await screen.findByRole('button', { name: 'Agregar passkey' }))
     await user.type(await screen.findByLabelText('Clave'), 'secreta{Enter}')
-    expect(await screen.findByRole('alert')).toHaveTextContent('El dispositivo canceló')
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo usar la passkey en este dispositivo')
   })
 
   it('el nombre del dispositivo respeta meta.limites.nombre', async () => {
@@ -155,8 +159,7 @@ describe('Seguridad: textos del backend', () => {
     })
     renderWithProviders(<Seguridad />)
     expect(await screen.findByText('Equipo 2')).toBeInTheDocument()
-    expect(screen.getByText('Esta sesión')).toBeInTheDocument()
-    expect(screen.queryByText('Equipo 1')).toBeNull()
+    expect(screen.getByText('Equipo 1')).toBeInTheDocument()
     expect(screen.getByText('Detalle 2')).toBeInTheDocument()
     expect(screen.getByText('Usada ayer')).toBeInTheDocument()
   })
@@ -175,6 +178,7 @@ describe('Seguridad: textos del backend', () => {
     const user = userEvent.setup()
     renderWithProviders(<Seguridad />)
     await user.click(await screen.findByRole('button', { name: 'Revocar' }))
-    expect(await screen.findByText(META.textos.seguridad.sesion_revocada)).toBeInTheDocument()
+    await user.type(await screen.findByLabelText('Clave'), 'secreta{Enter}')
+    expect(await screen.findByText('Sesión revocada')).toBeInTheDocument()
   })
 })

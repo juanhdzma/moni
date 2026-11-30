@@ -16,6 +16,7 @@ class RecCruda(BaseModel):
 
 
 class TextosFilaRecurrente(BaseModel):
+    detalle: str
     accion_alternar: str
     aria_alternar: str
     titulo_registrar: str

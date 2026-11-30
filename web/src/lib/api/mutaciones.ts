@@ -2,6 +2,7 @@ import type {
   ActivoValor,
   ActivoVenta,
   CrudEntity,
+  CrudNuevos,
   CrudPayloads,
   Cobro,
   Prestamo,
@@ -25,7 +26,7 @@ const conOpClave = <B extends object>(body: B, opClave?: string | null): B | (B 
 const post = <T>(path: string, body: unknown, { onAfectadas }: OpcionesMutacion) =>
   apiFetch<T>(path, { method: 'POST', body, onAfectadas })
 
-export const crearEntidad = <E extends CrudEntity>(entidad: E, body: CrudPayloads[E], o: OpcionesMutacion = {}) =>
+export const crearEntidad = <E extends CrudEntity>(entidad: E, body: CrudNuevos[E], o: OpcionesMutacion = {}) =>
   post(`/api/${entidad}`, entidad === 'tx' ? conOpClave(body, o.opClave) : body, o)
 
 export const actualizarEntidad = <E extends CrudEntity>(entidad: E, id: number, body: CrudPayloads[E], { onAfectadas }: OpcionesMutacion = {}) =>
@@ -38,8 +39,8 @@ export const pagarPasivo = (id: number, body: PasivoPago, o: OpcionesMutacion = 
   post(`/api/pasivo/${id}/pago`, conOpClave(body, o.opClave), o)
 export const adelantarPasivo = (id: number, body: PasivoAdelanto, o: OpcionesMutacion = {}) => post(`/api/pasivo/${id}/adelanto`, body, o)
 
-export const guardarCartera = (saldo: number, { onAfectadas }: OpcionesMutacion = {}) =>
-  apiFetch('/api/cartera', { method: 'PUT', body: { saldo }, onAfectadas })
+export const guardarCartera = (saldo: number | undefined, { onAfectadas }: OpcionesMutacion = {}) =>
+  apiFetch<null>('/api/cartera', { method: 'PUT', body: { saldo }, onAfectadas })
 
 export const guardarIntro = (abierta: boolean, { onAfectadas }: OpcionesMutacion = {}) =>
   apiFetch('/api/intro', { method: 'PUT', body: { abierta }, onAfectadas })

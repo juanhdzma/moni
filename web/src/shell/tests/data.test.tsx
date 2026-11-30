@@ -12,7 +12,7 @@ function Harness() {
   const { estado, reload, banner } = useData()
   return (
     <>
-      <output data-testid="n">{estado.ahora}</output>
+      <output data-testid="n">{estado.hoy}</output>
       <output data-testid="banner">{banner}</output>
       <button onClick={() => void reload()}>recargar</button>
     </>
@@ -28,7 +28,7 @@ function pendientes() {
   return resolvers
 }
 
-const conAhora = (n: number) => json({ ...ESTADO_INICIAL, ahora: String(n) })
+const conAhora = (n: number) => json({ ...ESTADO_INICIAL, hoy: String(n) })
 
 beforeAll(async () => {
   mockFetch()

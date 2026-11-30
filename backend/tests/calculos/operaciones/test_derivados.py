@@ -170,3 +170,11 @@ def test_cuota_no_aplica_a_las_tarjetas():
 def test_tarjeta_deriva_el_icono_de_su_franquicia(franquicia, archivo):
     d = op.derivar_pasivo(pasivo(es_tarjeta=1, franquicia=franquicia))
     assert d["icono_url"] == f"/assets/franquicias/{archivo}.svg"
+
+
+@pytest.mark.parametrize("es_tarjeta,saldo,modos", [
+    (1, 0, ["abono"]), (1, -500, ["abono"]), (0, 0, ["cuota", "abono"]),
+])
+def test_sin_saldo_no_se_ofrece_liquidar(es_tarjeta, saldo, modos):
+    assert op.derivar_pasivo(pasivo(es_tarjeta=es_tarjeta, saldo_actual=saldo))["modos_disponibles"] == modos
+

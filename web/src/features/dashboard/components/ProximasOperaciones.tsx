@@ -2,9 +2,8 @@ import { useState } from 'react'
 import { Check, X } from 'lucide-react'
 import { cargarProximasOperaciones, ocultarOperacion } from '@/lib/api'
 import { cn } from '@/lib/utils'
-import { useModal } from '@/shell/providers/ModalProvider'
 import { useMutations } from '@/shell/hooks/acciones/useMutations'
-import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
+import { useOpenerCtx, type OpenerCtx } from '@/shell/hooks/acciones/openers'
 import { useVista } from '@/shell/hooks/datos/useVista'
 import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
 import { openCobroFormById } from '@/features/cobrar'
@@ -17,7 +16,6 @@ import { FraseTexto, Panel } from '@/components/Panel'
 
 export function ProximasOperaciones() {
   const { accionOrBanner } = useMutations()
-  const { setPendingProxOp } = useModal()
   const ctx = useOpenerCtx()
   const [todas, setTodas] = useState(false)
   const { data, error } = useVista('proximas', cargarProximasOperaciones, DEPENDENCIAS_DE_VISTA.proximasOperaciones)
@@ -27,14 +25,14 @@ export function ProximasOperaciones() {
   const materialize = (clave: string) => {
     const op = events.find((e) => e.clave === clave)
     if (!op) return
-    setPendingProxOp(clave)
-    if (op.tipo === 'pasivo') openPasivoPayFormById(ctx, op.fuente_id)
-    else if (op.tipo === 'inversion') openInvYieldFormById(ctx, op.fuente_id)
-    else if (op.tipo === 'cobro') openCobroFormById(ctx, op.fuente_id)
-    else openRecurrenteMaterializeFormById(ctx, op.fuente_id, op.fecha)
+    const conClave: OpenerCtx = { ...ctx, openModal: (titulo, contenido) => ctx.openModal(titulo, contenido, clave) }
+    if (op.tipo === 'pasivo') openPasivoPayFormById(conClave, op.fuente_id)
+    else if (op.tipo === 'inversion') openInvYieldFormById(conClave, op.fuente_id)
+    else if (op.tipo === 'cobro') openCobroFormById(conClave, op.fuente_id)
+    else openRecurrenteMaterializeFormById(conClave, op.fuente_id, op.fecha)
   }
 
-  const skip = (clave: string) => accionOrBanner((o) => ocultarOperacion(clave, o))
+  const skip = (clave: string) => accionOrBanner((o) => ocultarOperacion(clave, o), clave)
 
   return (
     <Panel id="dash-proximas" error={error} titulo="Lo que viene" frase={data?.frase ? <FraseTexto frase={data.frase} /> : undefined}>

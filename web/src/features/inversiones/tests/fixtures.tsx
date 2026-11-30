@@ -24,7 +24,7 @@ export const CDT = inversion({
   ganancia_pct: 1,
   monto_retiro_total: 1_010_000,
   accion_principal: 'rendimiento',
-  texto_tasa: '12,00% EA · 0,9489% MV',
+  texto_tasa: '12,00% EA · 0,95% MV',
   rendimiento_esperado: 9584,
   capitaliza_default: true,
 })
@@ -54,27 +54,10 @@ export function installFakeClock() {
   })
 }
 
-const RESUMEN: ResumenInversiones = {
-  total_actual: 1_460_000,
-  ganancia: -40_000,
-  ganancia_tono: 'negativo',
-  ganancia_signo: '−',
-  ganancia_pct: -2.67,
-  mostrar_ganancia: true,
-  texto_ganancia: '$40k (2,7%) perdido',
-  texto_posiciones: '2 posiciones',
-  segmentos: [
-    { key: '5', label: 'CDT Uno', valor: 1_010_000, opacidad: 1 },
-    { key: '6', label: 'Fondo X', valor: 450_000, opacidad: 1 },
-  ],
-  fijas: [CDT],
-  variables: [FONDO],
-}
+const RESUMEN: ResumenInversiones = { total_actual: 1_460_000, fijas: [CDT], variables: [FONDO] }
 
 const resumenDe = (invs: Inversion[]): ResumenInversiones =>
-  invs === DEFAULT
-    ? RESUMEN
-    : { ...RESUMEN, texto_posiciones: `${invs.length} ${invs.length === 1 ? 'posición' : 'posiciones'}`, total_actual: 0, ganancia: 0, ganancia_pct: 0, segmentos: [], fijas: invs.filter((i) => i.tipo === 'fija'), variables: invs.filter((i) => i.tipo === 'variable') }
+  invs === DEFAULT ? RESUMEN : { total_actual: 0, fijas: invs.filter((i) => i.tipo === 'fija'), variables: invs.filter((i) => i.tipo === 'variable') }
 
 export const DEFAULT = [CDT, FONDO]
 let actual: Inversion[] = DEFAULT

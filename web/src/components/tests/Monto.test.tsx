@@ -1,8 +1,11 @@
 import { screen } from '@testing-library/react'
-import { renderWithProviders } from '@/test/render'
-import { describe, expect, it } from 'vitest'
+import { precargarMeta, renderWithProviders } from '@/test/render'
+import { beforeAll, describe, expect, it } from 'vitest'
 import { pct } from '@/lib/format'
 import { Monto, Tendencia, Variacion } from '@/components/Monto'
+import { Breakdown, BreakdownRow } from '@/controls/desglose/Breakdown'
+
+beforeAll(precargarMeta)
 
 const POS = { tono: 'positivo', signo: '+' } as const
 const NEG = { tono: 'negativo', signo: '−' } as const
@@ -148,5 +151,19 @@ describe('Variacion', () => {
     renderWithProviders(<Variacion valor={-200} porcentaje={5} {...NEG} />)
     expect(screen.getByText('−$200')).toHaveClass('text-pasivos')
     expect(screen.getByText('−5,0%')).toHaveClass('text-pasivos')
+  })
+})
+
+describe('Variacion dentro de Breakdown', () => {
+  it('visible depende de la prop y la variación lleva signo y porcentaje', () => {
+    renderWithProviders(
+      <Breakdown id="b" visible={false}>
+        <BreakdownRow id="r" label="Cambio">
+          <Variacion valor={-5000} tono="negativo" signo="−" porcentaje={-2} />
+        </BreakdownRow>
+      </Breakdown>,
+    )
+    expect(document.getElementById('b')).not.toHaveClass('visible')
+    expect(document.getElementById('r')).toHaveTextContent('−$5.000 (−2,0%)')
   })
 })

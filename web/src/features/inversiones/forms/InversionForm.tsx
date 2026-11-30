@@ -7,12 +7,13 @@ import { MoneyField } from '@/controls/inputs/MoneyField'
 import { NombreField } from '@/controls/inputs/NombreField'
 import { TasaField } from '@/controls/inputs/TasaField'
 import { TipoToggle } from '@/controls/inputs/TipoToggle'
-import { entero, parseMoney, soloFecha } from '@/lib/format'
+import { entero, montoOpcional, parseMoney, soloFecha } from '@/lib/format'
 import { useGuardarEntidad } from '@/shell/hooks/acciones/useGuardarEntidad'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useData } from '@/shell/providers/DataProvider'
 import type { InvIn, Inversion, Meta } from '@/types'
 import { FormModal } from '@/controls/forms/FormModal'
+import { TEXTOS } from '@/lib/textos'
 
 export function InversionForm({ inv, yaExistia = false }: { inv: Inversion | null; yaExistia?: boolean }) {
   const meta = useMeta()
@@ -20,7 +21,7 @@ export function InversionForm({ inv, yaExistia = false }: { inv: Inversion | nul
 }
 
 function InversionCampos({ inv, meta, yaExistia }: { inv: Inversion | null; meta: Meta; yaExistia: boolean }) {
-  const t = meta.textos.inversion
+  const t = TEXTOS.inversion
   const { estado } = useData()
   const { guardar, eliminar, esEdicion: isEdit, etiquetaGuardar } = useGuardarEntidad('inv', {
     item: inv,
@@ -46,14 +47,14 @@ function InversionCampos({ inv, meta, yaExistia }: { inv: Inversion | null; meta
   const pideDia = conPago && Boolean(meta.pagos_inversion.find((p) => p.value === pago)?.requiere_dia)
 
   const save = async () => {
-    const valorIngresado = parseMoney(actual)
+    const valor_actual = montoOpcional(actual)
     const tasa_ea = parseFloat(tasa) || null
 
     const data: InvIn = {
       nombre: nombre.trim(),
       tipo,
       monto_invertido: parseMoney(invertido),
-      ...(valorIngresado ? { valor_actual: valorIngresado } : {}),
+      ...(valor_actual !== undefined && { valor_actual }),
       tasa_ea,
       fecha_inicio: fecha,
       pago,
@@ -79,7 +80,7 @@ function InversionCampos({ inv, meta, yaExistia }: { inv: Inversion | null; meta
       )}
       <div className="form-row-2">
         <MoneyField id="m-invertido" label={t.label_monto_invertido} value={invertido} onChange={setInvertido} />
-        <MoneyField id="m-actual" label={t.label_valor_actual} value={actual} onChange={setActual} />
+        <MoneyField id="m-actual" label={TEXTOS.valor_actual} value={actual} onChange={setActual} />
       </div>
       {conTasa && <TasaField label={t.label_tasa} value={tasa} onChange={setTasa} tipo={tipoTasa} onTipo={setTipoTasa} placeholder="0" />}
       {conPago && (

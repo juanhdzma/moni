@@ -51,10 +51,12 @@ def con_textos_cobrar(fila: dict) -> dict:
 def resumen_por_cobrar(filas: list[dict]) -> dict:
     filas = [con_textos_cobrar(f) for f in filas]
     activas = [f for f in filas if f["activa"]]
+    terminados = [f for f in filas if not f["activa"]]
     return {
         "total_actual": sum(f["saldo_actual"] for f in activas),
         "items": activas,
-        "terminados": [f for f in filas if not f["activa"]],
+        "terminados": terminados,
+        "titulo_terminados": f"Saldados ({len(terminados)})" if terminados else None,
     }
 
 
@@ -82,7 +84,7 @@ def resumen_mis_activos(inversiones: list[dict], bienes: list[dict], por_cobrar:
         "ganancia_signo": signo_de(ganancia),
         "mostrar_ganancia": invertido > 0,
         "texto_ganancia": f"{texto_ganancia(ganancia, porcentaje(ganancia, invertido))} en inversiones y bienes",
-        "texto_posiciones": plural(cantidad, "posición", "posiciones") if cantidad else None,
+        "texto_posiciones": (" · " if invertido > 0 else "") + plural(cantidad, "posición", "posiciones") if cantidad else None,
         "texto_vacio": None if inversiones or bienes or por_cobrar or efectivo is not None else TEXTO_VACIO_MIS_ACTIVOS,
         "segmentos": [{**s, "opacidad": 1} for s in segmentos],
     }

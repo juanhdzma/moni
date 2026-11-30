@@ -3,7 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import type { ResumenRecurrentes } from '@/types'
 import { estado, recurrente } from '@/test/factories'
-import { mockFetch } from '@/test/mockFetch'
+import { invalido, mockFetch } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
 import { useData } from '@/shell/providers/DataProvider'
@@ -11,8 +11,8 @@ import { Recurrentes, openRecurrenteMaterializeFormById } from '@/features/recur
 
 const H = { 'X-Moni-Request': '1' }
 
-const salario = recurrente({ id: 1, nombre: 'Salario', tipo: 'ingreso', monto: 1000000, frecuencia: 'mensual', fecha_inicio: '2026-08-15', mensual: 1000000, proximo_pago: { fecha: '2026-08-15', texto: 'hoy' } })
-const netflix = recurrente({ id: 2, nombre: 'Netflix', tipo: 'gasto', monto: 30000, frecuencia: 'mensual', fecha_inicio: '2026-08-20', notas: 'plan', categoria_sugerida: 'Streaming', mensual: 30000, proximo_pago: { fecha: '2026-08-20', texto: 'en 5d' } })
+const salario = recurrente({ id: 1, nombre: 'Salario', tipo: 'ingreso', monto: 1000000, frecuencia: 'mensual', fecha_inicio: '2026-08-15', mensual: 1000000, proximo_pago: { texto: 'hoy' } })
+const netflix = recurrente({ id: 2, nombre: 'Netflix', tipo: 'gasto', monto: 30000, frecuencia: 'mensual', fecha_inicio: '2026-08-20', notas: 'plan', categoria_sugerida: 'Streaming', mensual: 30000, proximo_pago: { texto: 'en 5d' } })
 const gym = recurrente({ id: 3, nombre: 'Gym', tipo: 'gasto', monto: 120000, frecuencia: 'trimestral', frecuencia_label: 'Trimestral', activo: false, fecha_inicio: '2026-01-01', mensual: 40000, proximo_pago: null })
 const items = [salario, netflix, gym]
 
@@ -20,7 +20,6 @@ const resumen = (extra: Partial<ResumenRecurrentes> = {}): ResumenRecurrentes =>
   neto_mensual_tono: 'positivo',
   neto_mensual_signo: '+',
   dato: {
-    texto: 'entran $1.000.000 · salen $30.000 en fijos',
     partes: [
       { texto: 'entran ', tono: null },
       { texto: '$1.000.000', tono: 'positivo' },
@@ -200,7 +199,7 @@ describe('create / edit / delete', () => {
   })
 
   it('empty required fields reach the backend and its 422 shows inline', async () => {
-    const f = view(items, resumen(), { 'POST /api/rec': new Response(JSON.stringify({ detail: 'Nombre requerido' }), { status: 422 }) })
+    const f = view(items, resumen(), { 'POST /api/rec': invalido('Nombre requerido') })
     await userEvent.click(screen.getByText('Nuevo'))
     await userEvent.click(screen.getByText('Agregar'))
     await waitFor(() => expect(document.getElementById('m-status')?.textContent).toBe('Nombre requerido'))
@@ -215,7 +214,7 @@ describe('create / edit / delete', () => {
   })
 
   it('save error shows inline', async () => {
-    view(items, resumen(), { 'POST /api/rec': new Response(JSON.stringify({ detail: 'malo' }), { status: 422 }) })
+    view(items, resumen(), { 'POST /api/rec': invalido('malo') })
     await userEvent.click(screen.getByText('Nuevo'))
     await userEvent.type(screen.getByPlaceholderText('Ej. Netflix'), 'X')
     await userEvent.type(document.getElementById('m-monto') as HTMLElement, '10')
@@ -277,7 +276,7 @@ describe('materialize', () => {
   })
 
   it('shows server validation errors inline', async () => {
-    mockFetch({ 'POST /api/tx': new Response(JSON.stringify({ detail: 'x' }), { status: 422 }) })
+    mockFetch({ 'POST /api/tx': invalido('x') })
     renderWithProviders(<Harness id={1} />, { estado: estado({ recurrentes: items }) })
     act(() => screen.getByText('open').click())
     await screen.findByText('Registrar · Salario')

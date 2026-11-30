@@ -32,7 +32,15 @@ def test_mis_activos_incluye_la_cartera(client):
     assert [s["label"] for s in r["segmentos"]] == ["Cartera"]
 
 
-def test_saldo_negativo_es_422_y_se_guarda_la_base(client):
-    assert client.put("/api/cartera", json={"saldo": -1}).status_code == 422
+def test_un_saldo_negativo_se_reenvia_y_se_fija(client):
+    client.put("/api/cartera", json={"saldo": 1000})
+    tx(client, categoria="Comida", monto=5000)
+    assert client.put("/api/cartera", json={"saldo": cartera(client)["saldo"]}).status_code == 204
+    assert cartera(client)["saldo"] == -4000
+    assert client.put("/api/cartera", json={"saldo": -200}).status_code == 204
+    assert cartera(client)["saldo"] == -200
+
+
+def test_se_guarda_la_base(client):
     client.put("/api/cartera", json={"saldo": 80})
     assert guardadas("cartera") == [{"id": 1, "base": 80}]

@@ -1,5 +1,6 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useState, type ReactNode } from 'react'
 import { ApiError, setAuthEvents } from '@/lib/api'
+import { errMsg } from '@/lib/format'
 import { cargarEstadoAuth, cerrarSesion, entrarConClave, type EstadoAuth } from '@/lib/seguridad/auth'
 import { loginConPasskey } from '@/lib/seguridad/passkeys'
 
@@ -9,6 +10,7 @@ interface AuthApi {
   fase: Fase
   tienePasskeys: boolean
   textoBloqueo: string | null
+  errorDeArranque: string
   entrar: (clave: string) => Promise<void>
   entrarConPasskey: () => Promise<void>
   salir: () => Promise<void>
@@ -36,6 +38,7 @@ export function AuthProvider({ children, initialEstado }: Props) {
   const [fase, setFase] = useState<Fase>(initialEstado ? faseDe(initialEstado) : 'cargando')
   const [tienePasskeys, setTienePasskeys] = useState(initialEstado?.tiene_passkeys ?? false)
   const [textoBloqueo, setTextoBloqueo] = useState<string | null>(null)
+  const [errorDeArranque, setErrorDeArranque] = useState('')
 
   const bloquear = useCallback((texto: string) => {
     setTextoBloqueo(texto)
@@ -52,6 +55,7 @@ export function AuthProvider({ children, initialEstado }: Props) {
         bloquear(err.textoBloqueo ?? err.message)
         setFase('login')
       } else {
+        setErrorDeArranque(errMsg(err))
         setFase('error')
       }
     }
@@ -101,8 +105,8 @@ export function AuthProvider({ children, initialEstado }: Props) {
   }, [])
 
   const value = useMemo(
-    () => ({ fase, tienePasskeys, textoBloqueo, entrar, entrarConPasskey, salir, recargar }),
-    [fase, tienePasskeys, textoBloqueo, entrar, entrarConPasskey, salir, recargar],
+    () => ({ fase, tienePasskeys, textoBloqueo, errorDeArranque, entrar, entrarConPasskey, salir, recargar }),
+    [fase, tienePasskeys, textoBloqueo, errorDeArranque, entrar, entrarConPasskey, salir, recargar],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

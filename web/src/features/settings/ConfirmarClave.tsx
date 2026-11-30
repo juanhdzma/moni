@@ -6,6 +6,7 @@ import { FormFooter } from '@/controls/forms/FormFooter'
 import { FormModal } from '@/controls/forms/FormModal'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useModal } from '@/shell/providers/ModalProvider'
+import { useGuardar } from '@/shell/hooks/acciones/useGuardar'
 
 interface Props {
   descripcion: ReactNode
@@ -20,22 +21,23 @@ const mensajeDe = (err: unknown): string => (err instanceof ApiError && err.text
 
 export function ConfirmarClave({ descripcion, etiqueta, peligro = false, extra, validar, onConfirmar }: Props) {
   const { closeModal, setModalStatus } = useModal()
+  const guardar = useGuardar()
   const [clave, setClave] = useState('')
   const limiteClave = useMeta()?.limites.clave
 
-  const confirmar = async () => {
+  const confirmar = () => {
     const invalido = validar?.()
     if (invalido) {
       setModalStatus('err', invalido)
       return
     }
-    setModalStatus('', 'Procesando...')
-    try {
-      await onConfirmar(clave)
-      closeModal()
-    } catch (err) {
-      setModalStatus('err', mensajeDe(err))
-    }
+    void guardar(
+      async (sigueAbierto) => {
+        await onConfirmar(clave)
+        if (sigueAbierto()) closeModal()
+      },
+      { estado: 'Procesando...', mensaje: mensajeDe },
+    )
   }
 
   return (
@@ -53,7 +55,7 @@ export function ConfirmarClave({ descripcion, etiqueta, peligro = false, extra, 
           onChange={(e) => setClave(e.target.value)}
         />
       </Campo>
-      <FormFooter saveLabel={etiqueta} onSave={() => void confirmar()} peligro={peligro} />
+      <FormFooter saveLabel={etiqueta} onSave={confirmar} peligro={peligro} />
     </FormModal>
   )
 }

@@ -43,14 +43,14 @@ export function useVista<T>(clave: string | null, cargar: () => Promise<T>, depe
         if (!vigente) return
         ultimaCargada.current = null
         const mensaje = errMsg(err)
-        setRes((r) => ({ clave, data: r?.clave === clave ? r.data : null, error: mensaje }))
+        setRes((r) => ({ clave, data: r && (conservarPrevio || r.clave === clave) ? r.data : null, error: mensaje }))
         showBanner(mensaje)
       },
     )
     return () => {
       vigente = false
     }
-  }, [clave, firma, tabActiva, showBanner])
+  }, [clave, firma, tabActiva, showBanner, conservarPrevio])
 
   const vigente = res !== null && res.clave === clave
   const data = vigente ? res.data : conservarPrevio ? (res?.data ?? null) : null

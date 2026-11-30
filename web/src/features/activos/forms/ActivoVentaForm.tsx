@@ -15,6 +15,7 @@ import { useMutations } from '@/shell/hooks/acciones/useMutations'
 import { usePreview } from '@/shell/hooks/datos/usePreview'
 import type { Activo, ActivoVenta } from '@/types'
 import { FormModal } from '@/controls/forms/FormModal'
+import { TEXTOS } from '@/lib/textos'
 
 export function ActivoVentaForm({ activo: a }: { activo: Activo }) {
   const { cop } = useMoneda()
@@ -35,7 +36,7 @@ export function ActivoVentaForm({ activo: a }: { activo: Activo }) {
 
   return (
     <FormModal>
-      <ModalPanel izquierda={{ label: 'Valor actual', valor: cop(a.valor_actual) }} derecha={{ label: 'Precio inicial', valor: cop(a.valor_inicial) }} />
+      <ModalPanel izquierda={{ label: TEXTOS.valor_actual, valor: cop(a.valor_actual) }} derecha={{ label: 'Precio inicial', valor: cop(a.valor_inicial) }} />
       <MoneyField id="m-precio" label={conMoneda('Precio de venta')} value={precioTxt} onChange={setPrecioTxt} />
       <Breakdown id="activo-sell-preview" visible={prev !== null}>
         <BreakdownRow id="sell-gain-ini" label="Ganancia vs precio inicial">

@@ -1,21 +1,18 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
-import { Fragment, useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
-import { fmtDate, fmtDateTime } from '@/lib/format'
+import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { fmtDate } from '@/lib/format'
 import { useData } from '@/shell/providers/DataProvider'
 import { cn } from '@/lib/utils'
 import {
-  SIN_FECHA,
   buildCells,
   etiquetaDia,
   formatValue,
   mismoDia,
   moverDia,
-  pad,
-  parseDateTime,
+  parseDia,
   parseValue,
   sumarMeses,
   type Dia,
-  type Pending,
 } from '@/controls/inputs/calendario'
 import { IconButton } from '@/controls/forms/IconButton'
 import { clearActivePopup, openPopup, repositionPopup } from '@/controls/inputs/popups'
@@ -25,33 +22,21 @@ const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
 interface Props {
   value: string
   onChange: (value: string) => void
-  type?: 'date' | 'datetime-local'
   id?: string
   style?: CSSProperties
+  borrable?: boolean
 }
 
-export function DatePicker({ value, onChange, type = 'date', id, style }: Props) {
-  const isDateTime = type === 'datetime-local'
+export function DatePicker({ value, onChange, id, style, borrable = false }: Props) {
   const [open, setOpen] = useState(false)
-  const { hoy, ahora } = useData().estado
-  const referencia = isDateTime ? ahora : hoy
-  const [pending, setPending] = useState<Pending>(() => parseValue(value, referencia) ?? SIN_FECHA)
-  const [view, setView] = useState({ y: pending.y, m: pending.m })
-  const [foco, setFoco] = useState<Dia>(pending)
-  const [timeText, setTimeText] = useState({ hh: '', mm: '' })
+  const { hoy } = useData().estado
+  const [foco, setFoco] = useState<Dia>(() => parseDia(value || hoy))
+  const [view, setView] = useState({ y: foco.y, m: foco.m })
   const panelId = useId()
   const wrapRef = useRef<HTMLDivElement>(null)
   const triggerRef = useRef<HTMLButtonElement>(null)
   const panelRef = useRef<HTMLDivElement>(null)
-  const pendingRef = useRef(pending)
-  const onChangeRef = useRef(onChange)
   const enfocar = useRef(false)
-  useEffect(() => {
-    pendingRef.current = pending
-    onChangeRef.current = onChange
-  })
-
-  const commit = (p: Pending) => onChangeRef.current(formatValue(p, isDateTime))
 
   const cerrar = () => {
     if (panelRef.current?.contains(document.activeElement)) triggerRef.current?.focus()
@@ -60,10 +45,7 @@ export function DatePicker({ value, onChange, type = 'date', id, style }: Props)
 
   const dismissRef = useRef<() => void>(() => undefined)
   useEffect(() => {
-    dismissRef.current = () => {
-      onChangeRef.current(formatValue(pendingRef.current, isDateTime))
-      cerrar()
-    }
+    dismissRef.current = cerrar
   })
 
   useEffect(() => {
@@ -97,38 +79,23 @@ export function DatePicker({ value, onChange, type = 'date', id, style }: Props)
       cerrar()
       return
     }
-    const p = parseValue(value, referencia)
+    const p = parseValue(value, hoy)
     if (!p) return
-    setPending(p)
     setView({ y: p.y, m: p.m })
     setFoco(p)
-    setTimeText({ hh: pad(p.hh), mm: pad(p.mm) })
     enfocar.current = true
     setOpen(true)
   }
 
-  const finish = (p: Pending) => {
-    commit(p)
+  const finish = (valor: string) => {
+    onChange(valor)
     cerrar()
   }
 
-  const selectDay = (dia: Dia) => {
-    const p = { ...pending, ...dia }
-    setPending(p)
-    setView({ y: dia.y, m: dia.m })
-    setFoco(dia)
-    if (!isDateTime) finish(p)
-  }
+  const selectDay = (dia: Dia) => finish(formatValue(dia))
 
   const today = () => {
-    if (!referencia) return
-    const t = parseDateTime(referencia)
-    const p = isDateTime ? t : { ...pending, y: t.y, m: t.m, d: t.d }
-    setPending(p)
-    setView({ y: p.y, m: p.m })
-    setFoco(p)
-    setTimeText({ hh: pad(p.hh), mm: pad(p.mm) })
-    if (!isDateTime) finish(p)
+    if (hoy) selectDay(parseDia(hoy))
   }
 
   const nav = (delta: number) => {
@@ -146,17 +113,9 @@ export function DatePicker({ value, onChange, type = 'date', id, style }: Props)
     enfocar.current = true
   }
 
-  const commitTime = (field: 'hh' | 'mm') => {
-    const max = field === 'hh' ? 23 : 59
-    const val = Math.min(max, Math.max(0, parseInt(timeText[field], 10) || 0))
-    setPending((p) => ({ ...p, [field]: val }))
-    pendingRef.current = { ...pendingRef.current, [field]: val }
-    setTimeText((t) => ({ ...t, [field]: pad(val) }))
-  }
-
-  const todayCell = hoy ? parseDateTime(hoy) : null
+  const todayCell = hoy ? parseDia(hoy) : null
   const monthLabel = new Date(view.y, view.m, 1).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' })
-  const label = !value ? 'Seleccionar fecha' : isDateTime ? fmtDateTime(value) : fmtDate(value)
+  const label = !value ? 'Seleccionar fecha' : fmtDate(value)
 
   return (
     <div
@@ -169,7 +128,7 @@ export function DatePicker({ value, onChange, type = 'date', id, style }: Props)
     >
       <input
         className="cdp-enhanced cdp-native"
-        type={type}
+        type="date"
         value={value}
         tabIndex={-1}
         aria-hidden="true"
@@ -183,9 +142,10 @@ export function DatePicker({ value, onChange, type = 'date', id, style }: Props)
         aria-haspopup="dialog"
         aria-expanded={open}
         aria-controls={panelId}
+        aria-describedby={`${panelId}-valor`}
         onClick={toggle}
       >
-        <span className="cdp-label">{label}</span>
+        <span id={`${panelId}-valor`} className="cdp-label">{label}</span>
         <CalendarDays aria-hidden="true" className="cdp-icon size-4" />
       </button>
       <div ref={panelRef} id={panelId} role="dialog" aria-label="Elegir fecha" className={cn('cdp-panel', open && 'open')}>
@@ -210,7 +170,7 @@ export function DatePicker({ value, onChange, type = 'date', id, style }: Props)
             <div className="cdp-days" onKeyDown={enDias}>
               {buildCells(view.y, view.m).map((c) => {
                 const isToday = todayCell !== null && mismoDia(c, todayCell)
-                const isSel = mismoDia(c, pending)
+                const isSel = value !== '' && mismoDia(c, parseDia(value))
                 const conFoco = mismoDia(c, foco)
                 return (
                   <button
@@ -229,33 +189,13 @@ export function DatePicker({ value, onChange, type = 'date', id, style }: Props)
                 )
               })}
             </div>
-            {isDateTime && (
-              <div className="cdp-time-row">
-                {(['hh', 'mm'] as const).map((f, i) => (
-                  <Fragment key={f}>
-                    {i === 1 && <span className="cdp-time-sep">:</span>}
-                    <input
-                      className="cdp-time-input"
-                      type="text"
-                      inputMode="numeric"
-                      maxLength={2}
-                      aria-label={f === 'hh' ? 'Hora' : 'Minutos'}
-                      value={timeText[f]}
-                      onChange={(e) => setTimeText((t) => ({ ...t, [f]: e.target.value }))}
-                      onBlur={() => commitTime(f)}
-                      onKeyDown={(e) => e.key === 'Enter' && commitTime(f)}
-                    />
-                  </Fragment>
-                ))}
-              </div>
-            )}
             <div className="cdp-actions">
               <button type="button" className="cdp-today" onClick={today}>
                 Hoy
               </button>
-              {isDateTime && (
-                <button type="button" className="cdp-accept" onClick={() => finish(pendingRef.current)}>
-                  Aceptar
+              {borrable && value !== '' && (
+                <button type="button" className="cdp-today" onClick={() => finish('')}>
+                  Borrar
                 </button>
               )}
             </div>

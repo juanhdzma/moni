@@ -34,3 +34,34 @@ describe('--ring (WCAG 1.4.11, 3:1 contra los fondos donde aparece)', () => {
     }
   })
 })
+
+const sobre = (frente: string, fondo: string, alfa: number): string =>
+  '#' +
+  [1, 3, 5]
+    .map((i) => Math.round(parseInt(frente.slice(i, i + 2), 16) * alfa + parseInt(fondo.slice(i, i + 2), 16) * (1 - alfa)))
+    .map((n) => n.toString(16).padStart(2, '0'))
+    .join('')
+
+describe.each([
+  ['claro', claro],
+  ['oscuro', oscuro],
+])('WCAG AA, modo %s', (_modo, v) => {
+  const color = (nombre: string) => v[nombre] as string
+  const fondos = ['background', 'card', 'muted']
+
+  it.each(['foreground', 'muted-foreground', 'pasivos', 'inversiones-text', 'alerta-text'])('el texto %s alcanza 4.5:1', (texto) => {
+    for (const fondo of fondos) expect(contraste(color(texto), color(fondo))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it.each([
+    ['pasivos', 'pasivos'],
+    ['inversiones-text', 'inversiones'],
+    ['alerta-text', 'alerta'],
+  ])('chip y botón: texto %s sobre %s al 15%% alcanza 4.5:1', (texto, tinte) => {
+    for (const fondo of fondos) expect(contraste(color(texto), sobre(color(tinte), color(fondo), 0.15))).toBeGreaterThanOrEqual(4.5)
+  })
+
+  it('el switch (pista apagada, encendida y perilla) alcanza 3:1', () => {
+    for (const pista of ['muted-foreground', 'inversiones']) expect(contraste(color(pista), color('card'))).toBeGreaterThanOrEqual(3)
+  })
+})

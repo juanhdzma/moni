@@ -4,14 +4,13 @@ import { useModal, type ModalApi } from '@/shell/providers/ModalProvider'
 
 export interface OpenerCtx {
   openModal: ModalApi['openModal']
-  setPendingProxOp: ModalApi['setPendingProxOp']
   showBanner: (msg: string) => void
 }
 
 export function useOpenerCtx(): OpenerCtx {
-  const { openModal, setPendingProxOp } = useModal()
+  const { openModal } = useModal()
   const { showBanner } = useData()
-  return { openModal, setPendingProxOp, showBanner }
+  return { openModal, showBanner }
 }
 
 export function openConFila<T>(ctx: OpenerCtx, cargar: () => Promise<T>, abrir: (fila: T) => void): void {

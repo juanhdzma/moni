@@ -17,12 +17,12 @@ import { closeAnyOpenPopup, usePopupOutsideClick } from '@/controls/inputs/popup
 import { enfocables, useAtrapaFoco } from '@/controls/forms/useAtrapaFoco'
 
 export interface ModalApi {
-  openModal: (title: string, content: ReactNode) => void
+  openModal: (title: string, content: ReactNode, opClave?: string) => void
   pushModal: (title: string, content: ReactNode) => void
   popModal: () => void
   closeModal: () => void
   setModalStatus: (cls: string, msg: string) => void
-  setPendingProxOp: (key: string | null) => void
+  aperturaActual: () => number | null
   pendingOpClave: () => string | null
 }
 
@@ -93,7 +93,8 @@ export function ModalProvider({ children }: { children: ReactNode }) {
   const nuevaCapa = useCallback((title: string, content: ReactNode): Capa => ({ id: siguienteId.current++, title, content, focoPrevio: enfocadoActual() }), [])
 
   const openModal = useCallback(
-    (title: string, content: ReactNode) => {
+    (title: string, content: ReactNode, opClave?: string) => {
+      pending.current = opClave ?? null
       if (pilaRef.current.length === 0) {
         prevFocus.current = justClosed.current ?? enfocadoActual()
         justClosed.current = null
@@ -143,9 +144,7 @@ export function ModalProvider({ children }: { children: ReactNode }) {
   )
 
   const setModalStatus = useCallback((cls: string, msg: string) => setStatus({ cls, msg }), [])
-  const setPendingProxOp = useCallback((key: string | null) => {
-    pending.current = key
-  }, [])
+  const aperturaActual = useCallback(() => pilaRef.current[0]?.id ?? null, [])
   const pendingOpClave = useCallback(() => pending.current, [])
 
   useEffect(() => {
@@ -158,13 +157,29 @@ export function ModalProvider({ children }: { children: ReactNode }) {
 
   useAtrapaFoco(dialogRef, pila.length > 0, popModal)
 
+  const abierto = pila.length > 0
+  useEffect(() => {
+    if (!abierto) return
+    const raiz = document.documentElement
+    raiz.style.overflow = 'hidden'
+    return () => {
+      raiz.style.overflow = ''
+    }
+  }, [abierto])
+
+  // Un arrastre que empieza adentro y suelta en el fondo dispara click en el fondo.
+  const empezoAdentro = useRef(false)
+  const onPointerDown = (e: MouseEvent<HTMLDivElement>) => {
+    empezoAdentro.current = e.target !== e.currentTarget
+  }
   const onBackdrop = (e: MouseEvent<HTMLDivElement>) => {
-    if (e.target === e.currentTarget) popModal()
+    if (e.target === e.currentTarget && !empezoAdentro.current) popModal()
+    empezoAdentro.current = false
   }
 
   const api = useMemo(
-    () => ({ openModal, pushModal, popModal, closeModal, setModalStatus, setPendingProxOp, pendingOpClave }),
-    [openModal, pushModal, popModal, closeModal, setModalStatus, setPendingProxOp, pendingOpClave],
+    () => ({ openModal, pushModal, popModal, closeModal, setModalStatus, aperturaActual, pendingOpClave }),
+    [openModal, pushModal, popModal, closeModal, setModalStatus, aperturaActual, pendingOpClave],
   )
 
   const tope = pila[pila.length - 1]
@@ -172,7 +187,7 @@ export function ModalProvider({ children }: { children: ReactNode }) {
   return (
     <ModalContext.Provider value={api}>
       <StatusContext.Provider value={status}>
-        <div id="modal-overlay" className={'modal-overlay' + (tope ? ' open' : '')} onClick={onBackdrop}>
+        <div id="modal-overlay" className={'modal-overlay' + (tope ? ' open' : '')} onPointerDown={onPointerDown} onClick={onBackdrop}>
           <div ref={dialogRef} className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <div className="modal-header">
               <h2 className="modal-title" id="modal-title">

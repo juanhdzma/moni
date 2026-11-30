@@ -6,7 +6,7 @@
     @apply flex;
   }
   .modal {
-    @apply max-h-[88dvh] w-full overflow-y-auto rounded-t-2xl border bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-card-foreground shadow-2xl sm:max-w-[30rem] sm:rounded-xl sm:p-6;
+    @apply max-h-[88dvh] w-full overflow-y-auto overscroll-contain rounded-t-2xl border bg-card p-5 pb-[calc(1.25rem+env(safe-area-inset-bottom))] text-card-foreground shadow-2xl sm:max-w-[30rem] sm:rounded-xl sm:p-6;
     animation: moni-sheet-in 0.22s cubic-bezier(0.16, 1, 0.3, 1);
   }
   .modal-header {
@@ -248,23 +248,11 @@
   .cdp-day.sel {
     @apply bg-primary font-bold text-primary-foreground hover:bg-primary;
   }
-  .cdp-time-row {
-    @apply mt-2 flex items-center justify-center gap-1.5;
-  }
-  .cdp-time-input {
-    @apply h-11 w-12 rounded-md border bg-muted p-1 text-center text-base sm:text-sm sm:h-auto sm:w-10;
-  }
-  .cdp-time-sep {
-    @apply font-bold text-muted-foreground;
-  }
   .cdp-actions {
     @apply mt-2 flex items-center justify-between;
   }
   .cdp-today {
     @apply min-h-11 cursor-pointer text-xs text-muted-foreground underline underline-offset-2 hover:text-foreground sm:min-h-0;
-  }
-  .cdp-accept {
-    @apply min-h-11 cursor-pointer rounded-md bg-primary px-4 py-1 text-xs font-semibold text-primary-foreground sm:min-h-0 sm:px-3;
   }
 }
 

@@ -134,18 +134,16 @@ def test_meta_entidades_salen_de_core_afectadas(client):
     assert set(DEL_BOOTSTRAP) <= set(TODAS)
 
 
-def test_meta_trae_los_textos_de_formularios(client):
-    textos = client.get("/api/meta").json()["textos"]
-    assert textos["moneda_codigo"] == "COP"
-    assert textos["retiro"]["hint_monto_total"].startswith("Pre-llenado con el valor actual")
+def test_meta_solo_trae_los_textos_que_dependen_de_datos(client):
+    body = client.get("/api/meta").json()
+    textos = body["textos"]
+    assert set(textos) == {"peligro", "seguridad"}
     assert textos["peligro"]["error_palabra"] == "Escribe BORRAR (en mayúsculas) para confirmar"
+    assert textos["peligro"]["label_palabra"] == "Escribe BORRAR para confirmar"
     assert textos["peligro"]["nota"].endswith("No se puede deshacer.")
     assert "Se conservan las suscripciones" in textos["peligro"]["descripcion_confirmar"]
-    assert textos["transacciones"]["todos_meses"] == "Todos los meses"
-    assert textos["transacciones"]["sin_categorias"].startswith("Sin categorías")
-    assert textos["campos"]["label_nombre"] == "Nombre"
-    assert textos["inversion"]["label_destino_rendimiento"] == "¿Dónde queda el rendimiento?"
-    assert textos["inversion"]["hint_rendimiento_esperado"].startswith("Pre-llenado")
-    assert textos["pasivo"]["label_proxima_cuota"] == "Próxima cuota"
-    assert textos["pasivo"]["label_dia_cuota"] == "Día de pago"
-    assert "no soporta notificaciones" in textos["notificaciones"]["no_soportado"]
+    assert "{nombre}" in textos["seguridad"]["confirmar_agregar"]
+
+
+def test_meta_define_la_moneda(client):
+    assert client.get("/api/meta").json()["moneda"] == {"codigo": "COP", "simbolo": "$"}

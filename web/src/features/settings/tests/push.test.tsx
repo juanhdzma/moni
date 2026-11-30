@@ -1,7 +1,7 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
-import { mockFetch } from '@/test/mockFetch'
+import { failure, mockFetch } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { Notificaciones } from '@/features/settings/Notificaciones'
 
@@ -62,6 +62,17 @@ describe('notificaciones', () => {
     await waitFor(() => expect(screen.getByRole('switch')).toBeChecked())
   })
 
+  it('si falla guardar la suscripcion deja el switch apagado y desuscribe', async () => {
+    stubPush()
+    subscription.unsubscribe.mockClear()
+    mockFetch({ 'GET /api/push/key': { key: 'AQID' }, 'POST /api/push/subscribe': failure(500, 'No se pudo guardar') })
+    renderWithProviders(<Notificaciones />)
+    await userEvent.click(await screen.findByRole('switch'))
+    expect(await screen.findByText('No se pudo guardar')).toBeInTheDocument()
+    expect(subscription.unsubscribe).toHaveBeenCalledTimes(1)
+    expect(screen.getByRole('switch')).not.toBeChecked()
+  })
+
   it('desactivar borra la suscripcion en el backend y en el navegador', async () => {
     stubPush(subscription)
     const api = mockFetch({ 'POST /api/push/unsubscribe': { ok: true } })
@@ -71,5 +82,48 @@ describe('notificaciones', () => {
     await waitFor(() => expect(api.callsTo('POST', '/api/push/unsubscribe')[0]?.body).toEqual({ endpoint: subscription.endpoint }))
     expect(subscription.unsubscribe).toHaveBeenCalled()
     await waitFor(() => expect(screen.getByRole('switch')).not.toBeChecked())
+  })
+})
+
+describe('dispositivos suscritos', () => {
+  const otro = { id: 7, titulo: 'Chrome en Mac', detalle: 'Desde 01/11/2026', actual: false, aria_quitar: 'Quitar Chrome en Mac', confirmar_eliminar: '¿Quitar «Chrome en Mac»?' }
+  const este = { id: 8, titulo: 'iPhone', detalle: 'Desde 02/11/2026', actual: true, aria_quitar: 'Quitar iPhone', confirmar_eliminar: '¿Quitar «iPhone»?' }
+
+  it('sin suscripciones lo dice, también en navegadores sin soporte', async () => {
+    mockFetch()
+    renderWithProviders(<Notificaciones />)
+    expect(await screen.findByText('Ningún dispositivo está suscrito.')).toBeInTheDocument()
+  })
+
+  it('si la lista falla muestra el mensaje del backend', async () => {
+    mockFetch({ 'GET /api/push/suscripciones': failure(500, 'No se pudo leer la lista') })
+    renderWithProviders(<Notificaciones />)
+    expect(await screen.findByText('No se pudo leer la lista')).toBeInTheDocument()
+  })
+
+  it('manda el endpoint propio, pide confirmación, borra otro dispositivo y recarga la lista', async () => {
+    stubPush(subscription)
+    const api = mockFetch({ 'GET /api/push/suscripciones': [este, otro], 'DELETE /api/push/suscripciones/7': new Response(null, { status: 204 }) })
+    renderWithProviders(<Notificaciones />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Quitar Chrome en Mac' }))
+    expect(api.callsTo('GET', '/api/push/suscripciones')[0]?.headers).toEqual({ 'X-Moni-Push-Endpoint': subscription.endpoint })
+    expect(screen.getByRole('dialog')).toHaveTextContent(otro.confirmar_eliminar)
+    expect(api.mutations()).toHaveLength(0)
+    await userEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
+    await waitFor(() => expect(api.callsTo('GET', '/api/push/suscripciones')).toHaveLength(2))
+    expect(api.mutations().map((c) => `${c.method} ${c.url}`)).toEqual(['DELETE /api/push/suscripciones/7'])
+    expect(screen.getByRole('switch')).toBeChecked()
+  })
+
+  it('quitar este dispositivo desuscribe el navegador y apaga el switch', async () => {
+    stubPush(subscription)
+    const api = mockFetch({ 'GET /api/push/suscripciones': [este], 'POST /api/push/unsubscribe': { ok: true } })
+    renderWithProviders(<Notificaciones />)
+    await waitFor(() => expect(screen.getByRole('switch')).toBeChecked())
+    await userEvent.click(await screen.findByRole('button', { name: 'Quitar iPhone' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
+    await waitFor(() => expect(screen.getByRole('switch')).not.toBeChecked())
+    expect(api.mutations().map((c) => c.url)).toEqual(['/api/push/unsubscribe'])
+    expect(subscription.unsubscribe).toHaveBeenCalled()
   })
 })

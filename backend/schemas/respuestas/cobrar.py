@@ -31,6 +31,7 @@ class ResumenPorCobrar(BaseModel):
     total_actual: float
     items: list[PorCobrar]
     terminados: list[PorCobrar]
+    titulo_terminados: str | None
 
 
 class SegmentoTono(Segmento):

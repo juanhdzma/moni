@@ -1,9 +1,6 @@
 SALDO_MINIMO = 1
 DIAS_DESACTUALIZADO = 30
 _MESES_DESACTUALIZADO = DIAS_DESACTUALIZADO // 30
-TEXTO_DESACTUALIZADO = (
-    f"Valor sin actualizar hace más de {_MESES_DESACTUALIZADO} {'mes' if _MESES_DESACTUALIZADO == 1 else 'meses'}"
-)
 HORA_AVISO = 8
 DIAS_AVISO = 1
 
@@ -68,6 +65,7 @@ DESTINOS_RENDIMIENTO = [
     },
 ]
 SIMBOLO = "$"
+MONEDA = {"codigo": "COP", "simbolo": SIMBOLO}
 SERIES_EVOLUCION = [
     {"value": "patrimonio", "label": "Patrimonio", "tono": "cartera"},
     {"value": "inversiones", "label": "Inversiones", "tono": "inversiones"},

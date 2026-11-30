@@ -21,23 +21,20 @@ const ABRIR: Record<PasoIntro['id'], (ctx: OpenerCtx) => void> = {
   cartera: openCarteraForm,
   pasivos: (ctx) => openPasivoForm(ctx, null, true),
   inversiones: (ctx) => openInvForm(ctx, null, true),
-  por_cobrar: (ctx) => openPorCobrarForm(ctx, null, true),
+  porCobrar: (ctx) => openPorCobrarForm(ctx, null, true),
   activos: (ctx) => openActivoForm(ctx, null, true),
   recurrentes: (ctx) => openRecurrenteForm(ctx),
 }
 
 export function Intro({ active }: TabProps) {
   const ctx = useOpenerCtx()
-  const { loaded, conBanner } = useData()
-  const { accion, accionOrBanner } = useMutations()
+  const { loaded } = useData()
+  const { accionOrBanner } = useMutations()
   const [indice, setIndice] = useState(0)
   const { data, error } = useVista(loaded ? 'intro' : null, cargarIntro, DEPENDENCIAS_DE_VISTA.intro)
   const paso = data?.pasos[indice]
   const ultimo = !!data && indice === data.pasos.length - 1
 
-  const agregar = async (id: PasoIntro['id']) => {
-    if (await conBanner(() => accion((o) => guardarIntro(true, o)), { recargar: true })) ABRIR[id](ctx)
-  }
   const cerrar = () => void accionOrBanner((o) => guardarIntro(false, o))
 
   return (
@@ -88,7 +85,7 @@ export function Intro({ active }: TabProps) {
                 ))}
               </ul>
             )}
-            <button type="button" className="btn btn-accent btn-sm" onClick={() => void agregar(paso.id)}>
+            <button type="button" className="btn btn-accent btn-sm" onClick={() => ABRIR[paso.id](ctx)}>
               {paso.boton}
             </button>
           </section>

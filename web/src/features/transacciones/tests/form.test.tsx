@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { categoriasBase, estado, tx } from '@/test/factories'
-import { failure } from '@/test/mockFetch'
+import { invalido, failure } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { expectLabels, modalBody } from '@/test/labels'
 import { Transacciones } from '..'
@@ -85,7 +85,7 @@ describe('tx form', () => {
       body: { tipo: 'gasto', categoria: 'Inversión', descripcion: 'Algo', monto: 12500, notas: '', tarjeta_id: 5 },
     })
     const body = f.mutations()[0]?.body as { fecha: string }
-    expect(body.fecha).toBe('2026-06-15T10:30')
+    expect(body.fecha).toBe('2026-06-15')
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Agregar' })).toBeNull())
   })
 
@@ -101,12 +101,12 @@ describe('tx form', () => {
   })
 
   it('sin validar en el cliente: muestra el 422 del backend', async () => {
-    const f = mockFetch({ 'POST /api/tx': failure(422, 'monto: debe ser mayor que 0') })
+    const f = mockFetch({ 'POST /api/tx': invalido('monto: debe ser mayor que 0') })
     const user = await abrirNuevo()
     await user.click(await screen.findByRole('button', { name: 'Agregar' }))
     await waitFor(() => expect(document.getElementById('m-status')?.textContent).toBe('monto: debe ser mayor que 0'))
     expect(document.getElementById('m-status')?.className).toContain('err')
-    expect(f.mutations()[0]?.body).toMatchObject({ monto: 0, fecha: '2026-06-15T10:30' })
+    expect(f.mutations()[0]?.body).toMatchObject({ monto: 0, fecha: '2026-06-15' })
   })
 
   it('adds a custom category: POST /api/categorias then selects it', async () => {
@@ -178,7 +178,7 @@ describe('tx form', () => {
   })
 
   it('shows API error in modal status', async () => {
-    mockFetch({ 'PUT /api/tx/1': failure(422, 'monto inválido') })
+    mockFetch({ 'PUT /api/tx/1': invalido('monto inválido') })
     const user = userEvent.setup()
     ui()
     await user.click(await screen.findByRole('button', { name: 'Editar Mercado' }))
@@ -191,7 +191,7 @@ describe('tx form', () => {
   it('does not open the form for transfers: meta.tipos_manuales decide qué tipo es editable', async () => {
     mockFetch({ 'GET /api/tx/3': tx('transfer', 'Pago pasivo', 100, { id: 3 }), 'GET /api/tx/4': tx('gasto', 'Comida', 100, { id: 4 }) })
     ui()
-    const ctx = { openModal: vi.fn(), setPendingProxOp: vi.fn(), showBanner: vi.fn() }
+    const ctx = { openModal: vi.fn(), showBanner: vi.fn() }
     openTxFormById(ctx, 3)
     openTxFormById(ctx, 4)
     await waitFor(() => expect(ctx.openModal).toHaveBeenCalledTimes(1))

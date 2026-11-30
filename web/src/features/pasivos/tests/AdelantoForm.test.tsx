@@ -2,7 +2,7 @@ import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { estado } from '@/test/factories'
-import { failure } from '@/test/mockFetch'
+import { failure, invalido } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { Pasivos } from '@/features/pasivos/index'
 import { acc, conResumen, dialog, full, hdr, resumenCompleto, tarjeta, installFakeDate } from './fixtures'
@@ -56,13 +56,13 @@ describe('adelanto', () => {
   it('sin saldo ni disponible no valida en el cliente: omite ambos y muestra el 422 del backend', async () => {
     const user = userEvent.setup()
     const f = conResumen(resumenCompleto, {
-      'POST /api/pasivo/2/adelanto': failure(422, 'nuevo_saldo o disponible_nuevo requerido'),
+      'POST /api/pasivo/2/adelanto': invalido('Ingresa el cupo disponible o el saldo después del adelanto'),
     })
     renderWithProviders(<Pasivos active />, { estado: full() })
     await abrir(user)
     await user.type(document.getElementById('m-monto') as HTMLElement, '100')
     await user.click(screen.getByText('Pedir adelanto'))
-    await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('requerido'))
+    await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Ingresa el cupo disponible'))
     const m = f.mutations().filter((c) => c.url === '/api/pasivo/2/adelanto')[0]
     expect(m?.body).not.toHaveProperty('nuevo_saldo')
     expect(m?.body).not.toHaveProperty('disponible_nuevo')

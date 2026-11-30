@@ -1,3 +1,4 @@
+import { EsperaMeta } from '@/components/EsperaMeta'
 import { Login, ActivarDispositivo } from '@/features/login'
 import { AuthProvider, useAuth } from '@/shell/providers/AuthProvider'
 import { DataProvider } from '@/shell/providers/DataProvider'
@@ -10,8 +11,10 @@ function Gate() {
   return (
     <DataProvider>
       <ModalProvider>
-        <Shell />
-        <ActivarDispositivo />
+        <EsperaMeta>
+          <Shell />
+          <ActivarDispositivo />
+        </EsperaMeta>
       </ModalProvider>
     </DataProvider>
   )

@@ -1,10 +1,11 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { failure, mockFetch } from '@/test/mockFetch'
+import { estado } from '@/test/factories'
+import { failure, invalido, mockFetch } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { Pasivos } from '@/features/pasivos/index'
-import { conResumen, dialog, full, hdr, resumenCompleto, installFakeDate } from './fixtures'
+import { conResumen, dialog, full, hdr, resumenCompleto, tarjeta, installFakeDate } from './fixtures'
 
 installFakeDate()
 
@@ -19,25 +20,20 @@ describe('forms', () => {
     await user.type(document.getElementById('m-saldo') as HTMLElement, '1500000')
     await user.type(document.getElementById('m-tasa') as HTMLElement, '24.5')
     await user.type(document.getElementById('m-cuota') as HTMLElement, '100000')
+    await user.type(document.getElementById('m-dia-cuota') as HTMLElement, '15')
     await user.click(screen.getByText('Agregar pasivo'))
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
-    expect(f.mutations()[0]).toMatchObject({
-      method: 'POST',
-      url: '/api/pasivo',
-      headers: hdr,
-      body: {
-        nombre: 'Libre',
-        monto_inicial: 2000000,
-        saldo_actual: 1500000,
-        tasa_ea: 24.5,
-        cuota_mensual: 100000,
-        fecha_inicio: '',
-        proxima_cuota: '',
-        clase_pasivo: 'prestamo',
-        cupo: 0,
-        franquicia: 'Visa',
-        crear_tx: true,
-      },
+    expect(f.mutations()[0]).toMatchObject({ method: 'POST', url: '/api/pasivo', headers: hdr })
+    expect(f.mutations()[0]?.body).toEqual({
+      nombre: 'Libre',
+      monto_inicial: 2000000,
+      saldo_actual: 1500000,
+      tasa_ea: 24.5,
+      cuota_mensual: 100000,
+      fecha_inicio: '',
+      dia_cuota: 15,
+      clase_pasivo: 'prestamo',
+      crear_tx: true,
     })
     await waitFor(() => expect(f.callsTo('GET', '/api/pasivos/resumen').length).toBeGreaterThan(1))
   })
@@ -66,29 +62,13 @@ describe('forms', () => {
     await user.type(document.getElementById('m-cupo') as HTMLElement, '3000000')
     await user.click(screen.getByText('Agregar pasivo'))
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
-    expect(f.mutations()[0]).toMatchObject({
-      method: 'POST',
-      url: '/api/pasivo',
-      headers: hdr,
-      body: {
-        nombre: 'Visa',
-        monto_inicial: 0,
-        saldo_actual: 0,
-        tasa_ea: 0,
-        cuota_mensual: 0,
-        fecha_inicio: '',
-        proxima_cuota: '',
-        clase_pasivo: 'tarjeta',
-        cupo: 3000000,
-        franquicia: 'Visa',
-        crear_tx: true,
-      },
-    })
+    expect(f.mutations()[0]).toMatchObject({ method: 'POST', url: '/api/pasivo', headers: hdr })
+    expect(f.mutations()[0]?.body).toEqual({ nombre: 'Visa', fecha_inicio: '', clase_pasivo: 'tarjeta', cupo: 3000000, franquicia: 'Visa', crear_tx: true })
   })
 
   it('no valida reglas de negocio: manda el payload y muestra el 422 del backend', async () => {
     const user = userEvent.setup()
-    const f = mockFetch({ 'POST /api/pasivo': failure(422, 'Saldo requerido') })
+    const f = mockFetch({ 'POST /api/pasivo': invalido('Saldo requerido') })
     renderWithProviders(<Pasivos active />)
     await user.click(screen.getByText('Nuevo pasivo'))
     await user.type(document.getElementById('m-nombre') as HTMLElement, 'X')
@@ -96,13 +76,14 @@ describe('forms', () => {
     await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Saldo requerido'))
     expect(document.getElementById('m-status')).toHaveClass('err')
     expect(f.mutations()).toHaveLength(1)
-    expect(f.mutations()[0]?.body).toMatchObject({ nombre: 'X', saldo_actual: 0, clase_pasivo: 'prestamo' })
+    expect(f.mutations()[0]?.body).toMatchObject({ nombre: 'X', clase_pasivo: 'prestamo' })
+    expect(f.mutations()[0]?.body).not.toHaveProperty('saldo_actual')
     expect(f.mutations()[0]?.body).not.toHaveProperty('es_tarjeta')
   })
 
   it('error del backend se muestra en el modal', async () => {
     const user = userEvent.setup()
-    mockFetch({ 'POST /api/pasivo': failure(422, 'boom') })
+    mockFetch({ 'POST /api/pasivo': invalido('boom') })
     renderWithProviders(<Pasivos active />)
     await user.click(screen.getByText('Nuevo pasivo'))
     await user.type(document.getElementById('m-nombre') as HTMLElement, 'X')
@@ -124,25 +105,49 @@ describe('forms', () => {
     await user.click(screen.getByText('Guardar cambios'))
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
     const m = f.mutations()[0]
-    expect(m).toMatchObject({
-      method: 'PUT',
-      url: '/api/pasivo/1',
-      headers: hdr,
-      body: {
-        nombre: 'Crédito carro',
-        monto_inicial: 10000000,
-        saldo_actual: 6000000,
-        tasa_ea: 20,
-        cuota_mensual: 500000,
-        fecha_inicio: '',
-        proxima_cuota: '2026-09-05',
-        clase_pasivo: 'prestamo',
-        cupo: 0,
-        franquicia: 'Visa',
-      },
+    expect(m).toMatchObject({ method: 'PUT', url: '/api/pasivo/1', headers: hdr })
+    expect(m?.body).toEqual({
+      nombre: 'Crédito carro',
+      monto_inicial: 10000000,
+      saldo_actual: 6000000,
+      tasa_ea: 20,
+      cuota_mensual: 500000,
+      fecha_inicio: '',
+      dia_cuota: 5,
+      clase_pasivo: 'prestamo',
+      cupo: 0,
     })
     expect(m?.body).not.toHaveProperty('crear_tx')
     expect(m?.body).not.toHaveProperty('id')
+  })
+
+  it('editar con campos borrados los omite para conservar lo guardado y manda dia_cuota null', async () => {
+    const user = userEvent.setup()
+    const f = conResumen(resumenCompleto, { 'PUT /api/pasivo/1': {} })
+    renderWithProviders(<Pasivos active />, { estado: full() })
+    await user.click(await within(document.getElementById('pasivos-grid-credito') as HTMLElement).findByText('Editar'))
+    for (const id of ['m-saldo', 'm-cuota', 'm-monto-ini', 'm-tasa', 'm-dia-cuota']) await user.clear(document.getElementById(id) as HTMLElement)
+    await user.click(screen.getByText('Guardar cambios'))
+    await waitFor(() => expect(f.mutations()).toHaveLength(1))
+    expect(f.mutations()[0]?.body).toEqual({ nombre: 'Crédito carro', fecha_inicio: '', dia_cuota: null, clase_pasivo: 'prestamo', cupo: 0 })
+  })
+
+  it('editar una tarjeta con saldo a favor y sin franquicia conserva ambos', async () => {
+    const user = userEvent.setup()
+    const favor = { ...tarjeta, saldo_actual: -5000, franquicia: '' as const }
+    const f = conResumen({ ...resumenCompleto, tarjetas: [favor] }, { 'PUT /api/pasivo/2': {} })
+    renderWithProviders(<Pasivos active />, { estado: estado({ pasivos: [favor] }) })
+    await user.click(await within(document.getElementById('pasivos-grid-tarjeta') as HTMLElement).findByText('Editar'))
+    const saldo = document.getElementById('m-saldo') as HTMLInputElement
+    expect(saldo).toHaveValue('-5.000')
+    expect(saldo).toHaveAttribute('inputmode', 'text')
+    await user.clear(saldo)
+    await user.type(saldo, '-12000')
+    expect(saldo).toHaveValue('-12.000')
+    await user.click(screen.getByText('Guardar cambios'))
+    await waitFor(() => expect(f.mutations()).toHaveLength(1))
+    expect(f.mutations()[0]?.body).toMatchObject({ saldo_actual: -12000, franquicia: '' })
+    expect(f.mutations()[0]?.body).not.toHaveProperty('dia_cuota')
   })
 
   it('eliminar: confirm y DELETE', async () => {

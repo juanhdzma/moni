@@ -24,7 +24,7 @@ def test_crear_con_crear_tx_registra_el_gasto(client):
     assert (tx["tipo"], tx["monto"], tx["fecha"], tx["descripcion"]) == ("gasto", 1000, "2026-03-01", f"Nueva inversión · {inv['nombre']}")
 
 
-@pytest.mark.parametrize("campos", [{"nombre": "   "}, {"monto_invertido": 0}, {"valor_actual": 0}])
+@pytest.mark.parametrize("campos", [{"nombre": "   "}, {"monto_invertido": 0}, {"valor_actual": -1}])
 def test_crear_rechaza_nombre_vacio_y_montos_cero(client, campos):
     body = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1000, "tasa_ea": 10, **campos}
     assert client.post("/api/inv", json=body).status_code == 422
@@ -108,3 +108,13 @@ def test_fija_exige_tasa_y_dia_si_paga_mensual(client, campos, detalle):
     inv = crear(client)
     r = client.put(f"/api/inv/{inv['id']}", json=body)
     assert (r.status_code, r.json()) == (422, dominio_422(detalle))
+
+
+def test_editar_inversion_en_cero_sin_tocar_el_valor(client):
+    inv = crear(client, tipo="variable")
+    client.post(f"/api/inv/{inv['id']}/aporte", json={"monto": 500, "nuevo_valor": 0}).raise_for_status()
+    body = {"nombre": "Fondo", "tipo": "variable", "monto_invertido": 1500, "valor_actual": 0}
+    res = client.put(f"/api/inv/{inv['id']}", json=body)
+    assert res.status_code == 200, res.text
+    assert res.json()["valor_actual"] == 0
+

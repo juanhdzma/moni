@@ -42,7 +42,6 @@ describe('DataProvider arranque', () => {
   it('ESTADO_VACIO no tiene alertas', () => {
     expect(ESTADO_VACIO).toEqual({
       hoy: '',
-      ahora: '',
       categorias: { ingreso: [], gasto: [], transfer: [] },
       alertas: { activos: false, inversiones: false },
       mostrar_intro: false,

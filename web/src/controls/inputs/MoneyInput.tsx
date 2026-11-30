@@ -9,12 +9,13 @@ interface Props {
   placeholder?: string
   ariaLabel?: string
   describedBy?: string
+  conSigno?: boolean
 }
 
-export function MoneyInput({ value, onChange, id, placeholder = '0', ariaLabel, describedBy }: Props) {
+export function MoneyInput({ value, onChange, id, placeholder = '0', ariaLabel, describedBy, conSigno = false }: Props) {
   const { simbolo } = useMoneda()
   const handle = (e: ChangeEvent<HTMLInputElement>) => {
-    fmtMoneyInput(e.currentTarget)
+    fmtMoneyInput(e.currentTarget, conSigno)
     onChange(e.currentTarget.value)
   }
   return (
@@ -23,7 +24,8 @@ export function MoneyInput({ value, onChange, id, placeholder = '0', ariaLabel, 
       <input
         className="form-input"
         type="text"
-        inputMode="numeric"
+        // el teclado numérico de iOS no tiene la tecla de menos
+        inputMode={conSigno ? 'text' : 'numeric'}
         id={id}
         value={value}
         placeholder={placeholder}

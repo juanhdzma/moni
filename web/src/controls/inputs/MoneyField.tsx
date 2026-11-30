@@ -9,12 +9,13 @@ interface Props {
   hint?: string
   hintId?: string
   placeholder?: string
+  conSigno?: boolean
 }
 
-export function MoneyField({ id, label, value, onChange, hint, hintId, placeholder }: Props) {
+export function MoneyField({ id, label, value, onChange, hint, hintId, placeholder, conSigno }: Props) {
   return (
     <Campo id={id} label={label} hint={hint} hintId={hintId}>
-      <MoneyInput id={id} value={value} onChange={onChange} placeholder={placeholder} describedBy={hint ? idDeHint(id, hintId) : undefined} />
+      <MoneyInput id={id} value={value} onChange={onChange} placeholder={placeholder} conSigno={conSigno} describedBy={hint ? idDeHint(id, hintId) : undefined} />
     </Campo>
   )
 }

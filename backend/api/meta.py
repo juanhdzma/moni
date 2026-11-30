@@ -1,7 +1,6 @@
 from fastapi import APIRouter, Request
 
 from ..calculos import dinero
-from ..calculos.catalogo.textos_ui import TEXTOS_UI, textos_peligro
 from ..calculos.catalogo.constantes import (
     CLASES_PASIVO,
     DEFAULTS_FORMULARIOS,
@@ -11,6 +10,7 @@ from ..calculos.catalogo.constantes import (
     HORA_AVISO,
     LIMITES,
     MODOS_PAGO,
+    MONEDA,
     PAGOS_INVERSION,
     PALABRA_TRUNCATE,
     SERIES_EVOLUCION,
@@ -23,9 +23,9 @@ from ..calculos.catalogo.constantes import (
 from ..calculos.operaciones.listados import EFECTIVO_DEBITO, columnas_transaccion
 from ..calculos.operaciones.frecuencias import opciones_frecuencia
 from ..core.afectadas import DEL_BOOTSTRAP, TODAS
-from ..core.truncate import texto_truncate
+from ..core.truncate import textos_peligro
 from ..schemas.meta import MetaOut
-from ..seguridad.textos import nombre_dispositivo
+from ..seguridad.textos import CONFIRMAR_AGREGAR_PASSKEY, nombre_dispositivo
 
 router = APIRouter()
 
@@ -54,7 +54,11 @@ def meta(request: Request):
         "push": {"frase": frase_aviso_diario(f"{HORA_AVISO}:00")},
         "limites": LIMITES,
         "truncate": {"palabra": PALABRA_TRUNCATE},
-        "textos": {**TEXTOS_UI, "peligro": textos_peligro(texto_truncate())},
+        "moneda": MONEDA,
+        "textos": {
+            "peligro": textos_peligro(),
+            "seguridad": {"confirmar_agregar": CONFIRMAR_AGREGAR_PASSKEY},
+        },
         "dispositivo": nombre_dispositivo(request.headers.get("user-agent", "")),
         "entidades": TODAS,
         "entidades_del_bootstrap": DEL_BOOTSTRAP,

@@ -5,7 +5,7 @@ import { mockFetch } from '@/test/mockFetch'
 import { Dashboard } from '@/features/dashboard/index'
 import { DataProvider } from '@/shell/providers/DataProvider'
 import { ModalProvider } from '@/shell/providers/ModalProvider'
-import { ESTE_MES, EVOLUCION, frase, rutas, pill, stat } from './fixtures'
+import { ESTE_MES, EVOLUCION, RESUMEN, frase, rutas, pill, stat } from './fixtures'
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -35,16 +35,15 @@ describe('Patrimonio', () => {
   it('muestra la cifra y las partes tal como llegan del backend', async () => {
     mockFetch(rutas())
     renderWithProviders(<Dashboard active />)
-    await waitFor(() => expect(stat('stat-networth')).toHaveTextContent('$1,3M'))
-    expect(stat('stat-networth')).toHaveAttribute('title', '$1.320.000')
-    expect(stat('dash-patrimonio')).toHaveTextContent('+$720k proyectados en 12 meses')
-    expect(stat('stat-balance')).toHaveTextContent('$670k')
+    await waitFor(() => expect(stat('stat-networth')).toHaveTextContent('$1.320.000'))
+    expect(stat('dash-patrimonio')).toHaveTextContent('+$720.000 proyectados en 12 meses')
+    expect(stat('stat-cartera')).toHaveTextContent('$670.000')
     expect(stat('stat-inversiones')).toHaveTextContent('+$100k (+25,0%)')
     expect(stat('stat-activos')).toHaveTextContent('1 activo')
-    expect(stat('stat-pasivos')).toHaveTextContent('−$150k')
+    expect(stat('stat-pasivos')).toHaveTextContent('−$150.000')
     expect(stat('stat-pasivos')).toHaveTextContent('$20.000/mes · 1 pasivo')
     expect(stat('stat-pasivos').querySelector('.text-pasivos')).toBeInTheDocument()
-    expect(stat('stat-balance').querySelector('.text-inversiones-text')).toBeInTheDocument()
+    expect(stat('stat-cartera').querySelector('.text-inversiones-text')).toBeInTheDocument()
     expect(stat('stat-activos').querySelector('.text-inversiones-text')).toBeInTheDocument()
   })
 
@@ -130,6 +129,16 @@ describe('Últimos movimientos', () => {
   })
 })
 
+describe('estado vacío en celular', () => {
+  it('trae un botón de agregar que no se oculta en pantallas chicas', async () => {
+    mockFetch(rutas({ 'GET /api/dashboard/resumen': { ...RESUMEN, texto_vacio: { titulo: 'Empieza aquí', texto: 'Registra algo' } } }))
+    renderWithProviders(<Dashboard active />)
+    await screen.findByText('Empieza aquí')
+    const boton = await screen.findByRole('button', { name: 'Nuevo movimiento' })
+    expect(boton).not.toHaveClass('hidden')
+  })
+})
+
 describe('antes de la primera carga y errores', () => {
   const live = () =>
     render(
@@ -154,6 +163,6 @@ describe('antes de la primera carga y errores', () => {
     mockFetch(rutas())
     live()
     expect(await screen.findByText('Banco')).toBeInTheDocument()
-    await waitFor(() => expect(stat('stat-networth')).toHaveTextContent('$1,3M'))
+    await waitFor(() => expect(stat('stat-networth')).toHaveTextContent('$1.320.000'))
   })
 })

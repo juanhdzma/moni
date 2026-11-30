@@ -48,8 +48,7 @@ def test_franquicia_invalida_y_nombre_vacio_son_422(client):
 def test_resumen_trae_frases_resueltas(client, prestamo, tarjeta):
     r = client.get("/api/pasivos/resumen").json()
     assert r["dato"] == {
-        "cuotas": "$100.000", "cuotas_sufijo": "/mes en cuotas",
-        "intereses": None, "intereses_sufijo": "pagados en intereses",
+        "partes": [{"texto": "$100.000", "tono": "fuerte"}, {"texto": "/mes en cuotas", "tono": None}],
     }
     credito = r["creditos"][0]["frases"]
     assert credito["detalle"] == "24,00% EA · $100.000/mes"

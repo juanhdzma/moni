@@ -1,5 +1,5 @@
-from .validadores import Entrada, MontoCero
+from .validadores import Entrada, Saldo
 
 
 class CarteraIn(Entrada):
-    saldo: MontoCero
+    saldo: Saldo

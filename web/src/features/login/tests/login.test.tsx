@@ -53,9 +53,10 @@ describe('gating', () => {
   })
 
   it('un fallo de red al arrancar no abre la app y permite reintentar', async () => {
-    const m = mockFetch({ 'GET /api/auth/estado': failure(500, 'caído') })
+    const m = mockFetch({ 'GET /api/auth/estado': failure(500, 'Error interno del servidor') })
     render(<App />)
     const user = userEvent.setup()
+    expect(await screen.findByRole('alert')).toHaveTextContent('Error interno del servidor')
     await user.click(await screen.findByRole('button', { name: 'Reintentar' }))
     expect(m.callsTo('GET', '/api/auth/estado')).toHaveLength(2)
     expect(apiAllCalls(m)).toEqual([])
@@ -91,6 +92,19 @@ describe('login con clave', () => {
     expect(await screen.findByRole('alert')).toHaveTextContent('Credenciales inválidas')
     expect(screen.getByLabelText('Clave')).toHaveValue('')
     expect(apiAllCalls(m)).toEqual([])
+  })
+
+  it.each([
+    [429, 'Demasiados intentos. Intenta en un minuto'],
+    [403, 'Falta la cabecera de la solicitud'],
+    [413, 'La solicitud es demasiado grande'],
+  ])('un %i muestra el mensaje del backend', async (status, detalle) => {
+    mockFetch({ 'GET /api/auth/estado': ESTADO_LOGIN, 'POST /api/auth/login': failure(status, detalle) })
+    const user = userEvent.setup()
+    render(<App />)
+    await user.type(await screen.findByLabelText('Clave'), 'x')
+    await user.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent(detalle)
   })
 
   it('403 de bloqueo muestra el texto del backend sin reloj propio', async () => {

@@ -27,7 +27,7 @@ function Panel() {
       <button onClick={() => void entrarConPasskey().catch(guardar)}>passkey</button>
       <button onClick={() => void salir()}>salir</button>
       <button onClick={() => void recargar()}>recargar</button>
-      <button onClick={() => void apiFetch('/api/backup').catch(() => undefined)}>dato</button>
+      <button onClick={() => void apiFetch('/api/cartera').catch(() => undefined)}>dato</button>
     </>
   )
 }
@@ -97,7 +97,7 @@ describe('fase inicial', () => {
 describe('sesión que se cae en medio', () => {
   it('un 401 de un fetch de datos con la sesión activa vuelve al login', async () => {
     const user = userEvent.setup()
-    mockFetch({ 'GET /api/backup': failure(401, 'sesión vencida') })
+    mockFetch({ 'GET /api/cartera': failure(401, 'sesión vencida') })
     montar(AUTENTICADO)
     await user.click(screen.getByText('dato'))
     await waitFor(() => expect(screen.getByTestId('fase')).toHaveTextContent('login'))
@@ -109,17 +109,17 @@ describe('sesión que se cae en medio', () => {
     [{ configurado: true, autenticado: false, tiene_passkeys: false }, 'login'],
   ] as [EstadoAuth, string][])('un 401 con la fase %j no cambia nada (%s)', async (estado, fase) => {
     const user = userEvent.setup()
-    const f = mockFetch({ 'GET /api/backup': failure(401, 'x') })
+    const f = mockFetch({ 'GET /api/cartera': failure(401, 'x') })
     montar(estado)
     await user.click(screen.getByText('dato'))
-    await waitFor(() => expect(f.callsTo('GET', '/api/backup')).toHaveLength(1))
+    await waitFor(() => expect(f.callsTo('GET', '/api/cartera')).toHaveLength(1))
     await act(async () => {})
     expect(screen.getByTestId('fase')).toHaveTextContent(fase)
   })
 
   it('un bloqueo en un fetch de datos con la sesión activa vuelve al login con el texto', async () => {
     const user = userEvent.setup()
-    mockFetch({ 'GET /api/backup': json(BLOQUEO, 403) })
+    mockFetch({ 'GET /api/cartera': json(BLOQUEO, 403) })
     montar(AUTENTICADO)
     await user.click(screen.getByText('dato'))
     await waitFor(() => expect(screen.getByTestId('fase')).toHaveTextContent('login'))
@@ -128,7 +128,7 @@ describe('sesión que se cae en medio', () => {
 
   it('un bloqueo sin sesión previa guarda el texto pero no cambia la fase sin_configurar', async () => {
     const user = userEvent.setup()
-    mockFetch({ 'GET /api/backup': json(BLOQUEO, 403) })
+    mockFetch({ 'GET /api/cartera': json(BLOQUEO, 403) })
     montar({ configurado: false, autenticado: false, tiene_passkeys: false })
     await user.click(screen.getByText('dato'))
     await waitFor(() => expect(screen.getByTestId('bloqueo')).toHaveTextContent(BLOQUEO.texto))

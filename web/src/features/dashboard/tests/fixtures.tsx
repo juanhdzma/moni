@@ -3,10 +3,10 @@ import type { EsteMes, Frase, Evolucion, GastosPeriodo, Movimientos, ProximasOpe
 
 export const frase = (...partes: (string | [string, 'positivo' | 'negativo' | 'fuerte'])[]): Frase => {
   const items = partes.map((p) => (typeof p === 'string' ? { texto: p, tono: null } : { texto: p[0], tono: p[1] }))
-  return { texto: items.map((i) => i.texto).join(''), partes: items }
+  return { partes: items }
 }
 
-const FRASE_QUEDO = { tipo: 'quedo' as const, pct: 80, ...frase('Te quedó el ', ['80,0%', 'positivo'], ' de lo que entró.') }
+const FRASE_QUEDO = frase('Te quedó el ', ['80,0%', 'positivo'], ' de lo que entró.')
 
 export const PERIODOS = {
   gastos: [
@@ -34,23 +34,18 @@ export const RESUMEN: ResumenDashboard = {
   proy_delta_signo: '+',
   texto_vacio: null, texto_proyeccion: 'proyectados en 12 meses',
   partes: [
-    { id: 'activos', nombre: 'Activos', valor: 300000, negativo: false, valor_firmado: 300000, valor_signo: '+', proporcion: 18.51851851851852, detalle: '1 activo', tono: 'activos' },
-    { id: 'inversiones', nombre: 'Inversiones', valor: 500000, negativo: false, valor_firmado: 500000, valor_signo: '+', proporcion: 30.864197530864196, detalle: '+$100k (+25,0%)', tono: 'inversiones' },
-    { id: 'balance', nombre: 'Cartera', valor: 670000, negativo: false, valor_firmado: 670000, valor_signo: '+', proporcion: 41.358024691358025, detalle: 'Efectivo y cuentas', tono: 'cartera' },
-    { id: 'pasivos', nombre: 'Pasivos', valor: 150000, negativo: true, valor_firmado: -150000, valor_signo: '−', proporcion: 9.25925925925926, detalle: '$20.000/mes · 1 pasivo', tono: 'pasivos' },
+    { id: 'activos', nombre: 'Bienes', valor_firmado: 300000, valor_signo: '+', proporcion: 18.51851851851852, detalle: '1 activo', tono: 'activos' },
+    { id: 'inversiones', nombre: 'Inversiones', valor_firmado: 500000, valor_signo: '+', proporcion: 30.864197530864196, detalle: '+$100k (+25,0%)', tono: 'inversiones' },
+    { id: 'cartera', nombre: 'Cartera', valor_firmado: 670000, valor_signo: '+', proporcion: 41.358024691358025, detalle: 'Efectivo y cuentas', tono: 'cartera' },
+    { id: 'pasivos', nombre: 'Pasivos', valor_firmado: -150000, valor_signo: '−', proporcion: 9.25925925925926, detalle: '$20.000/mes · 1 pasivo', tono: 'pasivos' },
   ],
 }
 
 export const EVOLUCION: Evolucion = {
-  serie: 'patrimonio',
-  periodo: '6M',
-  meses: 6,
   puntos: [
     { mes: 'mar', valor: 600000 },
     { mes: 'ago', valor: 1320000 },
   ],
-  desde: 600000,
-  cambio: 720000,
   nombre_serie: 'Patrimonio',
   tono: 'cartera',
   descripcion_grafico: 'Evolución mensual de patrimonio',
@@ -76,24 +71,21 @@ export const ESTE_MES: EsteMes = {
 }
 
 export const GASTOS: GastosPeriodo = {
-  periodo: '1M',
   total: 250000,
-  max: 200000,
   texto_vacio: 'Sin gastos para este período',
   texto_total: 'Total gastado, con tarjetas',
-  top: { categoria: 'Comida', valor: 200000, pct: 80 },
   frase: frase(['Comida', 'fuerte'], ' se lleva el ', ['80%', 'fuerte'], ' de lo que gastaste en el último mes.'),
   categorias: [
-    { categoria: 'Comida', valor: 200000, n: 8, detalle: [{ id: 2, fecha: '2026-08-05', descripcion: 'Almuerzo', categoria: 'Comida', monto: 200000 }], restantes_texto: 'y 2 más en Transacciones', pct: 100 },
-    { categoria: 'Mercado', valor: 50000, n: 1, detalle: [{ id: 3, fecha: '2026-08-06', descripcion: '', categoria: 'Mercado', monto: 50000 }], restantes_texto: null, pct: 25 },
+    { categoria: 'Comida', valor: 200000, detalle: [{ id: 2, fecha: '2026-08-05', descripcion: 'Almuerzo', categoria: 'Comida', monto: 200000 }], restantes_texto: 'y 2 más en Transacciones', pct: 100 },
+    { categoria: 'Mercado', valor: 50000, detalle: [{ id: 3, fecha: '2026-08-06', descripcion: '', categoria: 'Mercado', monto: 50000 }], restantes_texto: null, pct: 25 },
   ],
 }
 
 export const MOVIMIENTOS: Movimientos = {
   items: [
-    { id: 4, fecha: '2026-08-07', tipo: 'transfer', categoria: 'Pago pasivo', descripcion: '', monto: 100000, monto_firmado: -100000, monto_signo: '−', tono: 'neutro' },
-    { id: 3, fecha: '2026-08-06', tipo: 'gasto', categoria: 'Mercado', descripcion: '', monto: 50000, monto_firmado: -50000, monto_signo: '−', tono: 'gasto' },
-    { id: 1, fecha: '2026-08-01', tipo: 'ingreso', categoria: 'Salario', descripcion: '', monto: 1000000, monto_firmado: 1000000, monto_signo: '+', tono: 'ingreso' },
+    { id: 4, fecha: '2026-08-07', tipo: 'transfer', categoria: 'Pago pasivo', descripcion: '', monto_firmado: -100000, monto_signo: '−', tono: 'neutro' },
+    { id: 3, fecha: '2026-08-06', tipo: 'gasto', categoria: 'Mercado', descripcion: '', monto_firmado: -50000, monto_signo: '−', tono: 'gasto' },
+    { id: 1, fecha: '2026-08-01', tipo: 'ingreso', categoria: 'Salario', descripcion: '', monto_firmado: 1000000, monto_signo: '+', tono: 'ingreso' },
   ],
   texto_vacio: { titulo: 'Sin transacciones', texto: 'Registra un ingreso o gasto y aparece aquí.' },
 }

@@ -5,7 +5,7 @@ import { cn } from '@/lib/utils'
 interface Props {
   id: string
   etiqueta: string
-  onAgregar: (nombre: string) => void
+  onAgregar: (nombre: string) => Promise<boolean>
   autoFocus?: boolean
   botonClassName?: string
 }
@@ -14,11 +14,9 @@ export function CategoriaInput({ id, etiqueta, onAgregar, autoFocus, botonClassN
   const meta = useMeta()
   const [nombre, setNombre] = useState('')
 
-  const agregar = () => {
+  const agregar = async () => {
     const limpio = nombre.trim()
-    if (!limpio) return
-    onAgregar(limpio)
-    setNombre('')
+    if (limpio && (await onAgregar(limpio))) setNombre('')
   }
 
   return (
@@ -27,7 +25,7 @@ export function CategoriaInput({ id, etiqueta, onAgregar, autoFocus, botonClassN
         className="form-input"
         type="text"
         id={id}
-        maxLength={meta?.categoria_largo_max}
+        maxLength={meta?.limites.categoria}
         placeholder="Nueva categoría"
         autoFocus={autoFocus}
         value={nombre}
@@ -35,10 +33,10 @@ export function CategoriaInput({ id, etiqueta, onAgregar, autoFocus, botonClassN
         onKeyDown={(e) => {
           if (e.key !== 'Enter') return
           e.preventDefault()
-          agregar()
+          void agregar()
         }}
       />
-      <button type="button" className={cn('btn btn-dim', botonClassName)} onClick={agregar}>
+      <button type="button" className={cn('btn btn-dim', botonClassName)} onClick={() => void agregar()}>
         {etiqueta}
       </button>
     </div>

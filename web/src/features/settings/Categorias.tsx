@@ -2,16 +2,27 @@ import { useState } from 'react'
 import { X } from 'lucide-react'
 import { Periodos } from '@/components/Panel'
 import { IconButton } from '@/controls/forms/IconButton'
+import { ConfirmModal } from '@/shell/hooks/acciones/ConfirmModal'
 import { useCategorias } from '@/shell/hooks/datos/useCategorias'
 import { CategoriaInput } from '@/features/transacciones'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
-import type { TipoTx } from '@/types'
+import { useModal } from '@/shell/providers/ModalProvider'
+import type { Categorias as PorTipo, TipoTx } from '@/types'
 import { Grupo } from './Filas'
+import { TEXTOS } from '@/lib/textos'
 
 function CategoriaGroup({ tipo }: { tipo: TipoTx }) {
   const { categorias, addCategoria, removeCategoria } = useCategorias()
   const cats = categorias[tipo]
-  const vacio = useMeta()?.textos.transacciones.sin_categorias
+  const { openModal, closeModal } = useModal()
+
+  const confirmar = (c: PorTipo[TipoTx][number]) => {
+    const quitar = () => {
+      closeModal()
+      void removeCategoria(tipo, c.nombre)
+    }
+    openModal('Eliminar categoría', <ConfirmModal mensaje={c.confirmar_eliminar ?? ''} onConfirmar={quitar} onCancelar={closeModal} />)
+  }
 
   return (
     <Grupo>
@@ -20,16 +31,16 @@ function CategoriaGroup({ tipo }: { tipo: TipoTx }) {
           <span className="inline-flex items-center gap-1 rounded-full border bg-muted px-2.5 py-0.5 text-xs" key={c.nombre}>
             {c.nombre}
             {c.sistema ? null : (
-              <IconButton label={`Eliminar ${c.nombre}`} className="relative size-6 rounded-full after:absolute after:-inset-3 sm:size-5" onClick={() => void removeCategoria(tipo, c.nombre)}>
+              <IconButton label={c.aria_eliminar ?? ''} className="relative size-6 rounded-full after:absolute after:-inset-3 sm:size-5" onClick={() => confirmar(c)}>
                 <X className="size-3" aria-hidden="true" />
               </IconButton>
             )}
           </span>
         ))}
-        {!cats.length && <span className="text-xs text-muted-foreground">{vacio}</span>}
+        {!cats.length && <span className="text-xs text-muted-foreground">{TEXTOS.transacciones.sin_categorias}</span>}
       </div>
       <div className="p-3">
-        <CategoriaInput key={tipo} id={`settings-new-cat-${tipo}`} etiqueta="Agregar" onAgregar={(nombre) => void addCategoria(tipo, nombre)} />
+        <CategoriaInput key={tipo} id={`settings-new-cat-${tipo}`} etiqueta="Agregar" onAgregar={(nombre) => addCategoria(tipo, nombre)} />
       </div>
     </Grupo>
   )

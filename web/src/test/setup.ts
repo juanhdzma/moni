@@ -20,6 +20,9 @@ if (typeof localStorage === 'undefined' || typeof localStorage.clear !== 'functi
   Object.defineProperty(globalThis, 'localStorage', { value: fake, configurable: true })
 }
 
+// jsdom no implementa scrollTo y solo escribe un aviso.
+window.scrollTo = () => undefined
+
 // jsdom no calcula layout: offsetParent siempre es null y el focus trap del modal no vería nada.
 Object.defineProperty(HTMLElement.prototype, 'offsetParent', {
   configurable: true,

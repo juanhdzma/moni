@@ -1,3 +1,4 @@
+import { useId } from 'react'
 import { AccionesTarjeta } from '@/components/AccionesTarjeta'
 import { CLASE_GRILLA, CLASE_MINI_TARJETA, Seccion } from '@/components/Seccion'
 import { cargarResumenPorCobrar } from '@/lib/api'
@@ -7,16 +8,18 @@ import { useVista } from '@/shell/hooks/datos/useVista'
 import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
 import type { PorCobrar as Fila } from '@/types'
 import { openCobroFormById, openPorCobrarFormById, openPrestarFormById } from './forms/openers'
+import { TEXTOS } from '@/lib/textos'
 
 function CobrarCard({ fila }: { fila: Fila }) {
   const { cop } = useMoneda()
   const ctx = useOpenerCtx()
   const { textos } = fila
+  const nombreId = useId()
 
   return (
     <article className={`cobrar-card ${CLASE_MINI_TARJETA}`}>
       <div className="flex items-start justify-between gap-3">
-        <h3 className="min-w-0 truncate text-body font-semibold">{fila.nombre}</h3>
+        <h3 id={nombreId} className="min-w-0 truncate text-body font-semibold">{fila.nombre}</h3>
         <span className="shrink-0 text-sm text-muted-foreground">{textos.progreso}</span>
       </div>
       <div className="text-xs text-muted-foreground">{textos.detalle}</div>
@@ -24,7 +27,8 @@ function CobrarCard({ fila }: { fila: Fila }) {
       <div className="mt-0.5 text-sm text-muted-foreground">{textos.cobrado}</div>
       {textos.fecha_cobro && <div className="mt-0.5 text-xs text-muted-foreground">{textos.fecha_cobro}</div>}
       <AccionesTarjeta
-        principal={<button type="button" className="btn btn-accent btn-sm flex-1" onClick={() => openCobroFormById(ctx, fila.id)}>Registrar cobro</button>}
+        descritoPor={nombreId}
+        principal={<button type="button" className="btn btn-accent btn-sm flex-1" onClick={() => openCobroFormById(ctx, fila.id)}>{TEXTOS.por_cobrar.guardar_cobro}</button>}
         otras={[
           { label: '+ Prestar', onClick: () => openPrestarFormById(ctx, fila.id) },
           { label: 'Editar', onClick: () => openPorCobrarFormById(ctx, fila.id) },
@@ -48,7 +52,7 @@ export function PorCobrar() {
       </div>
       {data && data.terminados.length > 0 && (
         <details className="text-sm">
-          <summary className="cursor-pointer py-1 text-muted-foreground">Saldados ({data.terminados.length})</summary>
+          <summary className="cursor-pointer py-1 text-muted-foreground">{data.titulo_terminados}</summary>
           <ul className="divide-y">
             {data.terminados.map((f) => (
               <li key={f.id} className="flex items-center justify-between gap-3 py-2">

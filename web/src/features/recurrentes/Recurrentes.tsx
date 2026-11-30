@@ -1,4 +1,5 @@
 import { Pause, Play } from 'lucide-react'
+import { useId } from 'react'
 import { BotonNuevo } from '@/components/BotonNuevo'
 import { Monto } from '@/components/Monto'
 import { FraseTexto, Panel, Resumen } from '@/components/Panel'
@@ -22,20 +23,21 @@ function RecCard({ r }: { r: Recurrente }) {
   const ctx = useOpenerCtx()
   const { accionOrBanner } = useMutations()
   const nextStr = r.proximo_pago?.texto ?? null
+  const nombreId = useId()
   const toggle = () => accionOrBanner((o) => pausarRecurrente(r.id, o))
   const Icono = r.activo ? Pause : Play
   return (
-    <li data-rec={r.id} data-inactive={r.activo ? undefined : ''} className={cn('flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5', !r.activo && 'opacity-50')}>
+    <li data-rec={r.id} data-inactive={r.activo ? undefined : ''} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
       <div className="min-w-0 flex-1 basis-40">
-        <div data-rec-name className="truncate text-sm font-medium">
+        <div id={nombreId} data-rec-name className={cn('truncate text-sm font-medium', !r.activo && 'text-muted-foreground')}>
           {r.nombre}
         </div>
         <div className="text-xs text-muted-foreground">
-          {r.frecuencia_label} · {cop(r.monto)}
+          {r.textos.detalle}
           {nextStr && (
             <>
               {' · '}
-              <span data-rec-next className="font-medium text-foreground">
+              <span data-rec-next className={cn('font-medium', r.activo && 'text-foreground')}>
                 {nextStr}
               </span>
             </>
@@ -44,7 +46,7 @@ function RecCard({ r }: { r: Recurrente }) {
         {r.notas && <div className="truncate text-xs text-muted-foreground">{r.notas}</div>}
       </div>
       <div className="text-right leading-tight">
-        <div data-rec-amount className={cn('text-sm font-semibold', claseDeTono(r.mensual_tono).texto)}>
+        <div data-rec-amount className={cn('text-sm font-semibold', r.activo ? claseDeTono(r.mensual_tono).texto : 'text-muted-foreground')}>
           {cop(r.mensual)}
         </div>
         <div className="text-label text-muted-foreground">por mes</div>
@@ -55,6 +57,7 @@ function RecCard({ r }: { r: Recurrente }) {
         </IconButton>
         <button
           type="button"
+          aria-describedby={nombreId}
           onClick={() => openRecurrenteFormById(ctx, r.id)}
           className="h-8 cursor-pointer rounded-md px-2.5 max-sm:h-11 max-sm:px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
         >

@@ -84,16 +84,21 @@ def con_frases_pasivo(pasivo: dict) -> dict:
     return {**pasivo, "frases": frases_pasivo(pasivo)}
 
 
+def _parte(texto: str, tono: Optional[str] = None) -> dict:
+    return {"texto": texto, "tono": tono}
+
+
 def frases_resumen(resumen: dict) -> dict | None:
     intereses = resumen["total_intereses"]
     if resumen["total_cuotas"] <= 0 and intereses <= 0:
         return None
-    return {
-        "cuotas": cop(resumen["total_cuotas"]) if resumen["total_cuotas"] > 0 else None,
-        "cuotas_sufijo": "/mes en cuotas",
-        "intereses": ("~" if resumen["intereses_aproximado"] else "") + cop(intereses) if intereses > 0 else None,
-        "intereses_sufijo": "pagados en intereses",
-    }
+    partes = []
+    if resumen["total_cuotas"] > 0:
+        partes += [_parte(cop(resumen["total_cuotas"]), "fuerte"), _parte("/mes en cuotas")]
+    if intereses > 0:
+        valor = ("~" if resumen["intereses_aproximado"] else "") + cop(intereses)
+        partes += [*([_parte(" · ")] if partes else []), _parte(valor, "negativo"), _parte(" pagados en intereses")]
+    return {"partes": partes}
 
 
 TEXTO_VACIO_PASIVOS = {"titulo": "No registraste pasivos", "texto": "Con el botón Nuevo pasivo agregas un crédito o una tarjeta."}

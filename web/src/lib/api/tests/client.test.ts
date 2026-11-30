@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { failure, json, mockFetch } from '@/test/mockFetch'
+import { failure, json, mockFetch, invalido } from '@/test/mockFetch'
 import { ApiError, apiFetch, get, post, query, setAuthEvents } from '@/lib/api'
 
 function eventos() {
@@ -19,8 +19,8 @@ const respuesta = (cuerpo: Record<string, unknown>, status = 403) => json(cuerpo
 describe('bloqueo por reintentar_en_s', () => {
   it.each([[0], [-1], [-0.5], ['x'], [null]])('reintentar_en_s=%j no es un bloqueo: error común sin aviso', async (valor) => {
     const ev = eventos()
-    mockFetch({ 'GET /api/backup': respuesta({ detail: 'Prohibido', reintentar_en_s: valor, texto: 'no debería verse' }) })
-    const err = await apiFetch('/api/backup').catch((e: unknown) => e)
+    mockFetch({ 'GET /api/cartera': respuesta({ detail: 'Prohibido', reintentar_en_s: valor, texto: 'no debería verse' }) })
+    const err = await apiFetch('/api/cartera').catch((e: unknown) => e)
     expect(err).toBeInstanceOf(ApiError)
     expect(err).toMatchObject({ status: 403, message: 'Prohibido', reintentarEnS: null, textoBloqueo: null })
     expect(ev.bloqueada).not.toHaveBeenCalled()
@@ -29,8 +29,8 @@ describe('bloqueo por reintentar_en_s', () => {
 
   it('sin el campo reintentar_en_s tampoco es bloqueo', async () => {
     const ev = eventos()
-    mockFetch({ 'GET /api/backup': respuesta({ detail: 'Falta el header' }) })
-    const err = await apiFetch('/api/backup').catch((e: unknown) => e)
+    mockFetch({ 'GET /api/cartera': respuesta({ detail: 'Falta el header' }) })
+    const err = await apiFetch('/api/cartera').catch((e: unknown) => e)
     expect(err).toMatchObject({ status: 403, message: 'Falta el header', reintentarEnS: null, textoBloqueo: null })
     expect(ev.bloqueada).not.toHaveBeenCalled()
   })
@@ -67,8 +67,8 @@ describe('bloqueo por reintentar_en_s', () => {
 describe('401 y rutas de login', () => {
   it('un 401 en una ruta de datos avisa noAutenticado una vez y no bloqueo', async () => {
     const ev = eventos()
-    mockFetch({ 'GET /api/backup': failure(401, 'sesión vencida') })
-    await expect(apiFetch('/api/backup')).rejects.toThrow('sesión vencida')
+    mockFetch({ 'GET /api/cartera': failure(401, 'sesión vencida') })
+    await expect(apiFetch('/api/cartera')).rejects.toThrow('sesión vencida')
     expect(ev.noAutenticado).toHaveBeenCalledTimes(1)
     expect(ev.bloqueada).not.toHaveBeenCalled()
   })
@@ -156,7 +156,7 @@ describe('ApiError', () => {
 describe('respuestas exitosas', () => {
   it('avisa X-Moni-Afectadas solo en éxito', async () => {
     const visto = vi.fn()
-    mockFetch({ 'POST /ok': json({}, 200, { 'X-Moni-Afectadas': 'pasivos' }), 'POST /mal': failure(422, 'x') })
+    mockFetch({ 'POST /ok': json({}, 200, { 'X-Moni-Afectadas': 'pasivos' }), 'POST /mal': invalido('x') })
     await apiFetch('/ok', { method: 'POST', onAfectadas: visto })
     await apiFetch('/mal', { method: 'POST', onAfectadas: visto }).catch(() => undefined)
     expect(visto.mock.calls).toEqual([['pasivos']])
@@ -175,5 +175,23 @@ describe('query', () => {
     expect(query({})).toBe('')
     expect(query({ a: undefined })).toBe('')
     expect(query({ a: 0, b: '', c: 'x y', d: undefined })).toBe('?a=0&b=&c=x+y')
+  })
+})
+
+describe('fallos sin respuesta legible', () => {
+  it('sin red responde en español con status 0', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.reject(new TypeError('Failed to fetch'))))
+    await expect(apiFetch('/x')).rejects.toMatchObject({ name: 'ApiError', status: 0, message: 'No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.' })
+  })
+
+  it('un JSON inválido en un 200 responde en español', async () => {
+    vi.stubGlobal('fetch', vi.fn(() => Promise.resolve(new Response('<html>', { status: 200 }))))
+    await expect(apiFetch('/x')).rejects.toMatchObject({ status: 200, message: 'El servidor respondió algo que no se pudo leer' })
+  })
+
+  it('manda los headers extra sin perder el de CSRF', async () => {
+    const f = mockFetch({ 'DELETE /x': null })
+    await apiFetch('/x', { method: 'DELETE', headers: { 'X-Moni-Push-Endpoint': 'e' } })
+    expect(f.calls[0]?.headers).toEqual({ 'X-Moni-Request': '1', 'X-Moni-Push-Endpoint': 'e' })
   })
 })

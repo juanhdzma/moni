@@ -12,7 +12,7 @@ import { Skeleton } from '@/components/Skeleton'
 import { Barra, FraseTexto, Panel, Periodos, Total } from '@/components/Panel'
 
 export function Gastos() {
-  const { cop, copShort } = useMoneda()
+  const { cop } = useMoneda()
   const meta = useMeta()
   const [periodoElegido, setPeriod] = useState<PeriodoGastos | null>(null)
   const period = periodoElegido ?? (meta?.defaults.periodo_gastos)
@@ -74,7 +74,7 @@ export function Gastos() {
                   >
                     <span className="truncate">{cat}</span>
                     <Barra pct={c.pct} className={cn('bg-foreground/75 transition-opacity', sel && !open && 'opacity-30')} />
-                    <span className="w-16 text-right font-semibold">{copShort(c.valor)}</span>
+                    <span className="min-w-24 whitespace-nowrap text-right font-semibold">{cop(c.valor)}</span>
                     <ChevronDown aria-hidden="true" className={cn('size-3.5 text-muted-foreground transition-transform', open && 'rotate-180')} />
                   </button>
                   {open && (

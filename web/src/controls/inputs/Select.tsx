@@ -127,10 +127,11 @@ export function Select({ value, onChange, options, compact = false, id, style, a
         aria-expanded={open}
         aria-controls={`${baseId}-lista`}
         aria-label={ariaLabel}
+        aria-describedby={`${baseId}-valor`}
         onClick={() => (open ? close() : abrir())}
         onKeyDown={enTrigger}
       >
-        <span className="cdd-label">{(selected ?? options[0])?.label ?? ''}</span>
+        <span id={`${baseId}-valor`} className="cdd-label">{(selected ?? options[0])?.label ?? ''}</span>
         <ChevronDown aria-hidden="true" className="cdd-arrow size-3.5" />
       </button>
       <div

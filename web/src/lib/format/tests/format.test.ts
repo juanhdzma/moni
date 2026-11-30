@@ -1,10 +1,7 @@
 import { describe, expect, test } from 'vitest'
 import {
-  formatearCop,
-  formatearCopCorto,
   fmtDate,
   fmtDateShort,
-  fmtDateTime,
   fmtMoneyInput,
   entero,
   soloFecha,
@@ -57,7 +54,6 @@ test('se ignora todo lo que no sea dígito', () => {
 
 test('las fechas sueltas se normalizan al formatearlas', () => {
   expect(fmtDate('2026-08-15')).toBe('15/08/2026')
-  expect(fmtDateTime('2026-08-15T10:30:00')).toBe('15/08/2026 10:30')
 })
 
 test('soloFecha corta la hora y tolera vacíos', () => {
@@ -79,15 +75,6 @@ describe('formato', () => {
     expect(entero(null)).toBe('0')
   })
 
-  test('formatearCop y formatearCopCorto usan el símbolo recibido', () => {
-    expect(formatearCop(1500000, '$')).toBe('$1.500.000')
-    expect(formatearCopCorto(1500000, '$')).toBe('$1,5M')
-    expect(formatearCopCorto(-2500, '$')).toBe('−$3k')
-    expect(formatearCopCorto(2_000_000_000, '$')).toBe('$2,0MM')
-    expect(formatearCopCorto(-500, '$')).toBe('−$500')
-    expect(formatearCop(1000, '€')).toBe('€1.000')
-  })
-
   test('pct respeta los decimales', () => {
     expect(pct(12.345)).toBe('12,3')
     expect(pct(12.345, 2)).toBe('12,35')
@@ -98,7 +85,6 @@ describe('formato', () => {
     expect(fmtDate('2026-08-01')).toBe('01/08/2026')
     expect(fmtDate('')).toBe('—')
     expect(fmtDateShort('2026-08-01')).toMatch(/^0?1 (de )?ago/)
-    expect(fmtDateTime('2026-08-01T09:05')).toBe('01/08/2026 09:05')
   })
 
   test('una fecha inexistente desborda como el parseo viejo (2026-02-31 es 03/03) y fuera de rango se rechaza', () => {

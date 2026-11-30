@@ -1,5 +1,5 @@
-import { useState, type ComponentType } from 'react'
-import { Menu, Plus, TriangleAlert, X } from 'lucide-react'
+import { useEffect, useState, type ComponentType } from 'react'
+import { Menu, Plus } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { Dashboard } from '@/features/dashboard'
 import { Intro } from '@/features/intro'
@@ -10,6 +10,7 @@ import { Recurrentes, openRecurrenteForm } from '@/features/recurrentes'
 import { Settings } from '@/features/settings'
 import { useData } from '@/shell/providers/DataProvider'
 import { useOpenerCtx, type OpenerCtx } from '@/shell/hooks/acciones/openers'
+import { Banner } from './Banner'
 import { NavButton } from './NavButton'
 import { TabBoundary } from './TabBoundary'
 import type { TabProps } from '@/shell/layout/TabContent'
@@ -36,7 +37,7 @@ const FAB_ACTIONS: Partial<Record<TabId, (ctx: OpenerCtx) => void>> = {
 export function Shell() {
   const [elegido, setTab] = useState<TabId | null>(null)
   const [drawer, setDrawer] = useState(false)
-  const { estado, banner, cerrarBanner, reportRenderFailure } = useData()
+  const { estado, reportRenderFailure } = useData()
   const openerCtx = useOpenerCtx()
   const [pedia, setPedia] = useState(estado.mostrar_intro)
   if (pedia !== estado.mostrar_intro) {
@@ -45,6 +46,10 @@ export function Shell() {
   }
   const tabs = TABS.filter((t) => t.id !== 'inicio' || estado.mostrar_intro)
   const tab = tabs.find((t) => t.id === elegido)?.id ?? tabs[0]?.id ?? 'dashboard'
+
+  useEffect(() => {
+    window.scrollTo(0, 0)
+  }, [tab])
 
   const goTo = (id: TabId) => {
     setTab(id)
@@ -128,18 +133,7 @@ export function Shell() {
       </button>
 
       <main className="mx-auto max-w-pagina px-3 pt-4 pb-[calc(6rem+env(safe-area-inset-bottom))] md:px-6 md:pt-6">
-        <div
-          id="err-banner"
-          role="alert"
-          style={{ display: banner ? 'flex' : 'none' }}
-          className="mb-4 items-start gap-3 rounded-lg border border-pasivos/40 bg-pasivos/10 px-4 py-3 text-sm"
-        >
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-pasivos" />
-          <span className="flex-1">{banner}</span>
-          <button type="button" onClick={cerrarBanner} aria-label="Cerrar aviso" className="grid size-11 shrink-0 cursor-pointer place-items-center rounded hover:bg-pasivos/10 sm:size-6">
-            <X className="size-4" />
-          </button>
-        </div>
+        <Banner />
         {tabs.map(({ id, Tab }) => (
           <TabBoundary key={id} name={id} active={tab === id} resetKeys={[estado]} onFail={reportRenderFailure}>
             <Tab active={tab === id} />

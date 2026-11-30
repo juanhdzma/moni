@@ -157,3 +157,27 @@ describe('probarPush', () => {
     expect(f.callsTo('POST', '/api/push/test')[0]).toMatchObject({ headers: { 'X-Moni-Request': '1' }, body: undefined })
   })
 })
+
+describe('errores del navegador', () => {
+  it('si el backend no guarda la suscripción, la cancela en el navegador', async () => {
+    const { sub } = sw()
+    permiso('granted')
+    mockFetch({ 'GET /api/push/key': { key: 'AAAA' }, 'POST /api/push/subscribe': new Response('{"detail":"Endpoint no permitido"}', { status: 422 }) })
+    await expect(activarPush()).rejects.toThrow('Endpoint no permitido')
+    expect(sub.unsubscribe).toHaveBeenCalledTimes(1)
+  })
+
+  it('un fallo al leer la suscripción sale en español', async () => {
+    sw({ getRegistration: vi.fn().mockRejectedValue(new Error('SecurityError')) })
+    await expect(suscripcionActual()).rejects.toThrow('No se pudieron revisar las notificaciones en este navegador')
+  })
+
+  it('un fallo al suscribir sale en español y no registra nada en el backend', async () => {
+    const { pushManager } = sw()
+    pushManager.subscribe.mockRejectedValue(new Error('AbortError: Registration failed'))
+    permiso('granted')
+    const f = mockFetch({ 'GET /api/push/key': { key: 'AAAA' } })
+    await expect(activarPush()).rejects.toThrow('No se pudieron activar las notificaciones en este navegador')
+    expect(f.callsTo('POST', '/api/push/subscribe')).toHaveLength(0)
+  })
+})

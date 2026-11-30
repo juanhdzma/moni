@@ -37,7 +37,6 @@ def test_el_aviso_de_truncate_nombra_todas_las_entidades_en_orden(client):
         "Esto borra permanentemente: pasivos, inversiones, bienes, recurrentes, préstamos por cobrar, transacciones, saldos de cartera, "
         "categorías y operaciones ocultas. Se conservan las suscripciones push. Esta acción no se puede deshacer."
     )
-    assert "backup" not in meta["textos"]
     assert "ackup" not in meta["textos"]["peligro"]["descripcion_confirmar"]
 
 

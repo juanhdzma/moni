@@ -11,9 +11,9 @@ def test_categorias_con_custom():
         {"tipo": "gasto", "nombre": "Viajes"},
     ])
     assert list(cats) == ["ingreso", "gasto", "transfer"]
-    assert cats["ingreso"][-1] == {"nombre": "Freelance", "sistema": False}
+    assert cats["ingreso"][-1] == {"nombre": "Freelance", "sistema": False, "aria_eliminar": "Eliminar Freelance", "confirmar_eliminar": "¿Eliminar la categoría «Freelance»?"}
     assert [c["nombre"] for c in cats["ingreso"]].count("Intereses") == 1
-    assert cats["gasto"] == [{"nombre": "Inversión", "sistema": True}, {"nombre": "Compra activos", "sistema": True}, {"nombre": "Préstamo otorgado", "sistema": True}, {"nombre": "Viajes", "sistema": False}]
+    assert cats["gasto"] == [{"nombre": "Inversión", "sistema": True}, {"nombre": "Compra activos", "sistema": True}, {"nombre": "Préstamo otorgado", "sistema": True}, {"nombre": "Viajes", "sistema": False, "aria_eliminar": "Eliminar Viajes", "confirmar_eliminar": "¿Eliminar la categoría «Viajes»?"}]
     assert C.categorias_con_custom([])["transfer"] == [{"nombre": "Pago pasivo", "sistema": True}]
 
 
@@ -68,7 +68,7 @@ def test_validar_categoria_acepta_cada_tipo():
 
 def test_categorias_con_custom_ignora_tipos_desconocidos_y_no_muta_el_sistema():
     cats = C.categorias_con_custom([{"tipo": "otro", "nombre": "X"}, {"tipo": "gasto", "nombre": "Viajes"}])
-    assert "otro" not in cats and cats["gasto"][-1] == {"nombre": "Viajes", "sistema": False}
+    assert "otro" not in cats and cats["gasto"][-1] == {"nombre": "Viajes", "sistema": False, "aria_eliminar": "Eliminar Viajes", "confirmar_eliminar": "¿Eliminar la categoría «Viajes»?"}
     assert C.categorias_con_custom([])["gasto"][-1] == {"nombre": "Préstamo otorgado", "sistema": True}
     assert C.NOMBRES_SISTEMA == {
         "Crédito recibido", "Avance de tarjeta", "Intereses", "Dividendos", "Venta activos", "Cobro préstamo", "Préstamo otorgado",

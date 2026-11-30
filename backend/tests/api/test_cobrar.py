@@ -39,6 +39,7 @@ def test_sin_registrar_tx_lo_que_deben_suma_al_patrimonio_y_perdonar_lo_baja(cli
     assert _patrimonio(client) == 0
     resumen = client.get("/api/por-cobrar/resumen").json()
     assert resumen["items"] == [] and [f["id"] for f in resumen["terminados"]] == [fila["id"]]
+    assert resumen["titulo_terminados"] == "Saldados (1)"
 
 
 def test_cobro_mayor_al_saldo_y_saldo_mayor_a_lo_prestado_son_422(client):
@@ -62,7 +63,7 @@ def test_resumen_mis_activos_suma_las_tres_secciones(client):
     client.post("/api/activo", json={"nombre": "Moto", "valor_inicial": 100, "valor_actual": 150})
     _crear(client)
     r = client.get("/api/mis-activos/resumen").json()
-    assert (r["total"], r["ganancia_signo"], r["texto_posiciones"]) == (1150, "+", "2 posiciones")
+    assert (r["total"], r["ganancia_signo"], r["texto_posiciones"]) == (1150, "+", " · 2 posiciones")
     assert r["texto_ganancia"].startswith("$50 ") and "ganancia" not in r
     assert [(s["label"], s["tono"]) for s in r["segmentos"]] == [("Me deben", "cartera"), ("Bienes", "activos")]
 

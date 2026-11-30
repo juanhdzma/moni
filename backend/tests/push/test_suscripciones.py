@@ -70,6 +70,7 @@ def test_listar_dispositivos_marca_el_actual_y_no_expone_el_endpoint(client, mon
         "titulo": "iPhone",
         "detalle": "Servicio de Google · Activado: 2026-06-15 10:00",
         "actual": True,
+        "aria_quitar": "Quitar iPhone",
         "confirmar_eliminar": "¿Dejar de enviar avisos a «iPhone»?",
     }
     assert (otro["titulo"], otro["actual"]) == ("Dispositivo sin identificar", False)

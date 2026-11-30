@@ -4,9 +4,10 @@ import type { Pasivo, ModoPago } from '@/types'
 import { AdelantoForm } from './AdelantoForm'
 import { PasivoForm } from './PasivoForm'
 import { PagoForm } from './PagoForm'
+import { TEXTOS } from '@/lib/textos'
 
 export function openPasivoForm(ctx: OpenerCtx, d: Pasivo | null = null, yaExistia = false): void {
-  ctx.openModal(d ? 'Editar pasivo' : 'Nuevo pasivo', <PasivoForm d={d} yaExistia={yaExistia} />)
+  ctx.openModal(d ? TEXTOS.pasivo.titulo_edicion : TEXTOS.pasivo.titulo_nuevo, <PasivoForm d={d} yaExistia={yaExistia} />)
 }
 
 export function openPasivoFormById(ctx: OpenerCtx, id: number): void {

@@ -12,12 +12,12 @@ import { useCamposMovimiento } from '@/shell/hooks/formulario/useCamposMovimient
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import type { InvRetiro, Inversion } from '@/types'
 import { InversionPanel } from './InversionPanel'
+import { TEXTOS } from '@/lib/textos'
 
 export function RetiroForm({ inv }: { inv: Inversion }) {
   const { accion } = useMutations()
   const guardar = useGuardar()
   const meta = useMeta()
-  const textos = meta?.textos
   const [tipoElegido, setTipo] = useState<InvRetiro['tipo'] | null>(null)
   const tipo = tipoElegido ?? meta?.defaults.tipo_retiro ?? ''
   const opcion = meta?.tipos_retiro.find((t) => t.value === tipo)
@@ -37,21 +37,21 @@ export function RetiroForm({ inv }: { inv: Inversion }) {
   return (
     <FormModal>
       <InversionPanel inv={inv} />
-      <TipoToggle label={textos?.retiro.label_tipo} value={tipo} opciones={meta?.tipos_retiro ?? []} onChange={(t) => { setTipo(t); setMonto(null) }} />
+      <TipoToggle label={TEXTOS.retiro.label_tipo} value={tipo} opciones={meta?.tipos_retiro ?? []} onChange={(t) => { setTipo(t); setMonto(null) }} />
       <div id={pideSaldoQueda ? 'retiro-parcial-fields' : 'retiro-total-fields'}>
         <MoneyField
           id={pideSaldoQueda ? 'm-monto-parcial' : 'm-monto-total'}
-          label={(pideSaldoQueda ? textos?.retiro.label_monto_parcial : textos?.retiro.label_monto_total) ?? ''}
+          label={pideSaldoQueda ? TEXTOS.retiro.label_monto_parcial : TEXTOS.retiro.label_monto_total}
           value={montoMostrado}
           onChange={setMonto}
-          hint={pideSaldoQueda ? undefined : textos?.retiro.hint_monto_total}
+          hint={pideSaldoQueda ? undefined : TEXTOS.retiro.hint_monto_total}
         />
         {pideSaldoQueda && (
-          <MoneyField id="m-saldo-queda" label={textos?.retiro.label_saldo_queda ?? ''} value={saldoQueda} onChange={setSaldoQueda} hint={textos?.retiro.hint_saldo_queda} />
+          <MoneyField id="m-saldo-queda" label={TEXTOS.retiro.label_saldo_queda} value={saldoQueda} onChange={setSaldoQueda} hint={TEXTOS.retiro.hint_saldo_queda} />
         )}
       </div>
-      <MovimientoCampos campos={campos} fechaType="date" fechaId="m-fecha-retiro" notasId="m-notas-retiro" fechaLabel={textos?.retiro.label_fecha ?? ''} notasPlaceholder={textos?.retiro.placeholder_notas ?? ''} />
-      <FormFooter saveLabel={textos?.retiro.guardar ?? ''} onSave={() => void guardar(() => accion((o) => retirarInversion(inv.id, body(), o)))} />
+      <MovimientoCampos campos={campos} fechaId="m-fecha-retiro" notasId="m-notas-retiro" fechaLabel={TEXTOS.fecha_opcional} notasPlaceholder={TEXTOS.retiro.placeholder_notas} />
+      <FormFooter saveLabel={TEXTOS.retiro.guardar} onSave={() => void guardar(() => accion((o) => retirarInversion(inv.id, body(), o)))} />
     </FormModal>
   )
 }

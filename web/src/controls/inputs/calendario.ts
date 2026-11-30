@@ -1,11 +1,3 @@
-export interface Pending {
-  y: number
-  m: number
-  d: number
-  hh: number
-  mm: number
-}
-
 export interface Dia {
   y: number
   m: number
@@ -16,26 +8,19 @@ interface Cell extends Dia {
   dim: boolean
 }
 
-export const SIN_FECHA: Pending = { y: 1970, m: 0, d: 1, hh: 0, mm: 0 }
+const pad = (n: number) => String(n).padStart(2, '0')
 
-export const pad = (n: number) => String(n).padStart(2, '0')
-
-export function parseDateTime(value: string): Pending {
-  const [datePart = '', timePart] = value.split('T')
-  const [y = 0, mo = 1, d = 1] = datePart.split('-').map(Number)
-  const [hh, mm] = (timePart || '00:00').split(':').map(Number)
-  return { y, m: mo - 1, d, hh: hh || 0, mm: mm || 0 }
+export function parseDia(value: string): Dia {
+  const [y = 0, mo = 1, d = 1] = (value.split('T')[0] ?? '').split('-').map(Number)
+  return { y, m: mo - 1, d }
 }
 
-export function parseValue(value: string, referencia: string): Pending | null {
+export function parseValue(value: string, referencia: string): Dia | null {
   const origen = value || referencia
-  return origen ? parseDateTime(origen) : null
+  return origen ? parseDia(origen) : null
 }
 
-export function formatValue(s: Pending, isDateTime: boolean): string {
-  const dateStr = `${s.y}-${pad(s.m + 1)}-${pad(s.d)}`
-  return isDateTime ? `${dateStr}T${pad(s.hh)}:${pad(s.mm)}` : dateStr
-}
+export const formatValue = (s: Dia): string => `${s.y}-${pad(s.m + 1)}-${pad(s.d)}`
 
 export function buildCells(viewY: number, viewM: number): Cell[] {
   const firstDow = (new Date(viewY, viewM, 1).getDay() + 6) % 7

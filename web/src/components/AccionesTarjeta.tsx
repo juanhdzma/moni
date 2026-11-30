@@ -7,14 +7,14 @@ export interface Accion {
   peligro?: boolean
 }
 
-export function AccionesTarjeta({ principal, otras }: { principal: ReactNode; otras: Accion[] }) {
+export function AccionesTarjeta({ principal, otras, descritoPor }: { principal: ReactNode; otras: Accion[]; descritoPor: string }) {
   const [abierto, setAbierto] = useState(false)
   const id = useId()
   return (
     <div className="card-actions mt-auto pt-3">
       <div className="flex gap-2">
         {principal}
-        <button type="button" className="btn btn-dim btn-sm" aria-label="Más acciones" aria-expanded={abierto} aria-controls={id} onClick={() => setAbierto((v) => !v)}>
+        <button type="button" className="btn btn-dim btn-sm" aria-label="Más acciones" aria-describedby={descritoPor} aria-expanded={abierto} aria-controls={id} onClick={() => setAbierto((v) => !v)}>
           <Ellipsis className="size-4" aria-hidden="true" />
         </button>
       </div>

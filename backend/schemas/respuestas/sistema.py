@@ -10,7 +10,6 @@ class Alertas(BaseModel):
 
 class Bootstrap(BaseModel):
     hoy: str
-    ahora: str
     categorias: Categorias
     alertas: Alertas
     mostrar_intro: bool

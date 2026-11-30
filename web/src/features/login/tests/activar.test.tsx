@@ -73,6 +73,15 @@ describe('activar en el dispositivo', () => {
     expect(dialogo()).not.toBeNull()
   })
 
+  it('un 409 al registrar muestra el mensaje del backend', async () => {
+    mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO, 'POST /api/auth/passkey/registro/opciones': failure(409, 'Límite de passkeys alcanzado') })
+    const user = userEvent.setup()
+    render(<App />)
+    await user.type(await screen.findByLabelText('Clave para confirmar'), 'secreta')
+    await user.click(screen.getByRole('button', { name: 'Activar passkey' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('Límite de passkeys alcanzado')
+  })
+
   it('Tab no sale del diálogo y Escape lo cierra aunque el foco esté fuera', async () => {
     mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO })
     const user = userEvent.setup()

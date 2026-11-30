@@ -1,4 +1,4 @@
-import { fireEvent, screen, waitFor } from '@testing-library/react'
+import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { conAfectadas, failure, mockFetch } from '@/test/mockFetch'
@@ -41,11 +41,16 @@ describe('categorias', () => {
 
   it('quita una custom con DELETE y query', async () => {
     const base = estadoBase()
-    const estado = { ...base, categorias: { ...base.categorias, gasto: [...base.categorias.gasto, { nombre: 'Mascotas', sistema: false }] } }
+    const estado = { ...base, categorias: { ...base.categorias, gasto: [...base.categorias.gasto, { nombre: 'Mascotas', sistema: false, aria_eliminar: 'Eliminar Mascotas', confirmar_eliminar: '¿Eliminar la categoría «Mascotas»?' }] } }
     const f = mockFetch({ 'DELETE /api/categorias': conAfectadas(base.categorias, 'categorias'), 'GET /api/bootstrap': base })
     renderWithProviders(<Settings active />, { estado })
     await userEvent.click(await screen.findByRole('radio', { name: 'Gastos' }))
     await userEvent.click(screen.getByRole('button', { name: 'Eliminar Mascotas' }))
+    expect(screen.getByRole('dialog')).toHaveTextContent('¿Eliminar la categoría «Mascotas»?')
+    await userEvent.click(screen.getByRole('button', { name: 'Cancelar' }))
+    expect(f.mutations()).toHaveLength(0)
+    await userEvent.click(screen.getByRole('button', { name: 'Eliminar Mascotas' }))
+    await userEvent.click(screen.getByRole('button', { name: 'Eliminar' }))
     await waitFor(() => expect(screen.queryByText('Mascotas')).toBeNull())
     expect(f.mutations()[0]).toMatchObject({ method: 'DELETE', url: '/api/categorias?tipo=gasto&nombre=Mascotas', headers: { 'X-Moni-Request': '1' } })
   })
@@ -97,96 +102,12 @@ describe('operaciones ocultas', () => {
   })
 })
 
-describe('backup', () => {
-  it('exporta el JSON de /api/backup con el nombre esperado', async () => {
-    const data = { transacciones: [{ id: 1 }], pasivos: [], inversiones: [], activos: [], recurrentes: [] }
-    mockFetch({ 'GET /api/backup': data })
-    const create = vi.fn(() => 'blob:x')
-    const revoke = vi.fn()
-    Object.assign(URL, { createObjectURL: create, revokeObjectURL: revoke })
-    let download = ''
-    const click = vi.spyOn(HTMLAnchorElement.prototype, 'click').mockImplementation(function (this: HTMLAnchorElement) {
-      download = this.download
-    })
-    renderWithProviders(<Settings active />)
-    await userEvent.click(screen.getByRole('button', { name: 'Exportar JSON' }))
-    await waitFor(() => expect(click).toHaveBeenCalled())
-    const blob = (create.mock.calls[0] as unknown as [Blob])[0]
-    expect(blob.type).toBe('application/json')
-    expect(await blob.text()).toBe(JSON.stringify(data, null, 2))
-    expect(download).toBe('moni-backup-2026-08-20.json')
-    expect(revoke).toHaveBeenCalledWith('blob:x')
-    click.mockRestore()
-  })
-
-  const elegirArchivo = (contenido: string) => {
-    const file = new File([contenido], 'b.json', { type: 'application/json' })
-    fireEvent.change(document.querySelector('input[type=file]') as HTMLInputElement, { target: { files: [file] } })
-  }
-
-  it('importar pide la clave en un modal y manda POST /api/import con payload y clave', async () => {
-    const f = mockFetch({ 'POST /api/import': conAfectadas({ counts: { transacciones: 2, pasivos: 1 }, texto: 'Importado: 2 transacciones, 1 pasivo' }, 'transacciones,pasivos,categorias') })
-    renderWithProviders(<Settings active />)
-    const payload = { transacciones: [{ id: 1 }, { id: 2 }], pasivos: [{ id: 1 }] }
-    elegirArchivo(JSON.stringify(payload))
-    await userEvent.type(await screen.findByLabelText('Clave'), 'secreta{Enter}')
-    await waitFor(() => expect(document.getElementById('settings-backup-status')?.textContent).toBe('Importado: 2 transacciones, 1 pasivo'))
-    expect(f.mutations()).toHaveLength(1)
-    expect(f.mutations()[0]).toMatchObject({ method: 'POST', url: '/api/import', headers: { 'X-Moni-Request': '1' }, body: { ...payload, clave: 'secreta' } })
-    expect(document.getElementById('settings-backup-status')).toHaveClass('form-status', 'ok')
-    expect(f.callsTo('GET', '/api/bootstrap')).toHaveLength(1)
-  })
-
-  it('sin clave la manda vacia y muestra el rechazo del backend', async () => {
-    const f = mockFetch({ 'POST /api/import': failure(403, 'Ingresa tu clave para confirmar esta acción') })
-    renderWithProviders(<Settings active />)
-    elegirArchivo('{}')
-    await screen.findByLabelText('Clave')
-    await userEvent.click(screen.getByRole('button', { name: 'Importar' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresa tu clave para confirmar esta acción')
-    expect(f.mutations()).toHaveLength(1)
-    expect(f.mutations()[0]).toMatchObject({ method: 'POST', url: '/api/import', headers: { 'X-Moni-Request': '1' }, body: { clave: '' } })
-  })
-
-  it('un 403 por clave incorrecta muestra el mensaje del backend en el modal y no cierra', async () => {
-    mockFetch({ 'POST /api/import': failure(403, 'Ingresa tu clave para confirmar esta acción') })
-    renderWithProviders(<Settings active />)
-    elegirArchivo('{}')
-    await userEvent.type(await screen.findByLabelText('Clave'), 'mala{Enter}')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresa tu clave para confirmar esta acción')
-    expect(screen.getByLabelText('Clave')).toBeInTheDocument()
-  })
-
-  it('muestra el error del import dentro del modal', async () => {
-    mockFetch({ 'POST /api/import': failure(409, 'ids duplicados') })
-    renderWithProviders(<Settings active />)
-    elegirArchivo('{}')
-    await userEvent.type(await screen.findByLabelText('Clave'), 'secreta{Enter}')
-    expect(await screen.findByRole('alert')).toHaveTextContent('ids duplicados')
-  })
-
-  it('un archivo que no es JSON muestra el error en el panel sin abrir el modal', async () => {
-    mockFetch({})
-    renderWithProviders(<Settings active />)
-    elegirArchivo('no es json')
-    await waitFor(() => expect(document.getElementById('settings-backup-status')).toHaveClass('err'))
-    expect(screen.queryByLabelText('Clave')).toBeNull()
-  })
-
-  it('el input de archivo se puede enfocar con teclado', () => {
-    renderWithProviders(<Settings active />)
-    const input = document.querySelector('input[type=file]') as HTMLInputElement
-    expect(input).not.toHaveClass('hidden')
-    expect(input.tabIndex).not.toBe(-1)
-  })
-})
-
 describe('zona de peligro', () => {
   it('muestra el texto y exige la palabra de meta.truncate antes de pedir la clave', async () => {
     const f = mockFetch({ 'POST /api/truncate': { ok: true } })
     renderWithProviders(<Settings active />)
     const card = document.getElementById('settings-danger-card') as HTMLElement
-    await waitFor(() => expect(card).toHaveTextContent(META.truncate.texto))
+    await waitFor(() => expect(card).toHaveTextContent(META.textos.peligro.nota))
     expect(card.textContent).not.toMatch(/Borra Esto borra/)
     await userEvent.click(screen.getByRole('button', { name: 'Borrar todos los datos' }))
     await userEvent.click(screen.getByRole('button', { name: 'Borrar todo' }))
@@ -201,7 +122,7 @@ describe('zona de peligro', () => {
     const f = mockFetch({ 'POST /api/truncate': { ok: true } })
     renderWithProviders(<Settings active />)
     await userEvent.click(await screen.findByRole('button', { name: 'Borrar todos los datos' }))
-    expect(modalBody()).toHaveTextContent(META.truncate.texto)
+    expect(modalBody()).toHaveTextContent(META.textos.peligro.descripcion_confirmar)
     await userEvent.type(screen.getByPlaceholderText('BORRAR'), ' BORRAR ')
     await userEvent.type(screen.getByLabelText('Clave'), 'secreta{Enter}')
     await waitFor(() => expect(screen.queryByPlaceholderText('BORRAR')).toBeNull())

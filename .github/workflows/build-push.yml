@@ -56,8 +56,8 @@ jobs:
 
       - run: pipx run --python "$(which python)" pip-audit==2.10.1 -r backend/constraints.txt
 
-      - name: API types are up to date
-        run: npm run gen:types && git diff --exit-code src/types/api.gen.ts
+      - name: API types and test meta are up to date
+        run: npm run gen:types && git diff --exit-code src/types/api.gen.ts src/test/meta.ts
         working-directory: web
 
       - run: python -m pytest backend/tests -q

@@ -42,7 +42,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe('mutaciones', () => {
   it('add: POST /api/tx con header, JSON y recarga solo de transacciones si no hay tarjeta', async () => {
     const user = userEvent.setup()
-    const f = mockFetch({ 'POST /api/tx': {} })
+    const f = mockFetch({ 'POST /api/tx': () => conAfectadas({}, 'transacciones') })
     renderWithProviders(<Harness />)
     await user.click(screen.getByText('add'))
     await waitFor(() => expect(screen.getByTestId('transacciones')).toHaveTextContent('1'))
@@ -57,7 +57,7 @@ describe('mutaciones', () => {
 
   it('update: PUT /api/pasivo/{id} sin id en el body', async () => {
     const user = userEvent.setup()
-    const f = mockFetch({ 'PUT /api/pasivo/7': {} })
+    const f = mockFetch({ 'PUT /api/pasivo/7': () => conAfectadas({}, 'pasivos') })
     renderWithProviders(<Harness />)
     await user.click(screen.getByText('upd'))
     await waitFor(() => expect(screen.getByTestId('pasivos')).toHaveTextContent('1'))
@@ -71,7 +71,7 @@ describe('mutaciones', () => {
 
   it('delete: DELETE sin body ni Content-Type, y recarga', async () => {
     const user = userEvent.setup()
-    const f = mockFetch({ 'DELETE /api/tx/9': null })
+    const f = mockFetch({ 'DELETE /api/tx/9': () => conAfectadas({}, 'transacciones,pasivos') })
     renderWithProviders(<Harness />)
     await user.click(screen.getByText('del'))
     await waitFor(() => expect(screen.getByTestId('pasivos')).toHaveTextContent('1'))
@@ -84,7 +84,7 @@ describe('mutaciones', () => {
 
   it('accion: POST a la función de lib/api con su payload', async () => {
     const user = userEvent.setup()
-    const f = mockFetch({ 'POST /api/pasivo/3/pago': {} })
+    const f = mockFetch({ 'POST /api/pasivo/3/pago': () => conAfectadas({}, 'pasivos,transacciones') })
     renderWithProviders(<Harness />)
     await user.click(screen.getByText('act'))
     await waitFor(() => expect(screen.getByTestId('pasivos')).toHaveTextContent('1'))
@@ -177,21 +177,24 @@ describe('mutaciones', () => {
     renderWithProviders(<Harness />)
     await user.click(screen.getByText('actb'))
     await waitFor(() => expect(f.callsTo('GET', '/api/bootstrap')).toHaveLength(1))
-    await waitFor(() => expect(screen.getByTestId('banner')).toHaveTextContent('Failed to fetch'))
+    await waitFor(() => expect(screen.getByTestId('banner')).toHaveTextContent('No se pudo conectar con el servidor'))
   })
 })
 
 describe('op_clave pendiente', () => {
   function Pendiente({ clave }: { clave: string | null }) {
     const { crudOp, accion } = useMutations()
-    const { setPendingProxOp } = useModal()
-    setPendingProxOp(clave)
+    const { openModal } = useModal()
+    const abrir = (fn: () => Promise<void>) => () => {
+      openModal('Form', <div />, clave ?? undefined)
+      void fn()
+    }
     return (
       <>
-        <button onClick={() => void crudOp('tx', 'add', { fecha: '2026-08-01', tipo: 'gasto', categoria: 'c', descripcion: '', monto: 1, notas: '', tarjeta_id: null })}>tx</button>
-        <button onClick={() => void accion((o) => registrarRendimiento(1, { monto: 3, capitaliza: false, notas: '', registrar_tx: true }, o))}>rend</button>
-        <button onClick={() => void accion((o) => pausarRecurrente(2, o))}>sinbody</button>
-        <button onClick={() => void crudOp('pasivo', 'add', { nombre: 'D' } as never)}>pasivoadd</button>
+        <button onClick={abrir(() => crudOp('tx', 'add', { fecha: '2026-08-01', tipo: 'gasto', categoria: 'c', descripcion: '', monto: 1, notas: '', tarjeta_id: null }))}>tx</button>
+        <button onClick={abrir(() => accion((o) => registrarRendimiento(1, { monto: 3, capitaliza: false, notas: '', registrar_tx: true }, o)))}>rend</button>
+        <button onClick={abrir(() => accion((o) => pausarRecurrente(2, o)))}>sinbody</button>
+        <button onClick={abrir(() => crudOp('pasivo', 'add', { nombre: 'D' } as never))}>pasivoadd</button>
       </>
     )
   }

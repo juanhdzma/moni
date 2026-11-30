@@ -36,7 +36,10 @@ const CELDAS: Record<string, Celda> = {
     contenido: (t) => (
       <div className="flex items-center gap-2">
         <IconoMetodo src={t.icono_url} />
-        <span className="sr-only sm:not-sr-only" title={t.tarjeta_nombre ?? undefined}>{t.metodo_pago}</span>
+        <span className="sr-only sm:not-sr-only">
+          {t.metodo_pago}
+          {t.tarjeta_nombre && <span className="block">{t.tarjeta_nombre}</span>}
+        </span>
       </div>
     ),
   },

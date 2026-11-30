@@ -8,22 +8,23 @@ import { useModal } from '@/shell/providers/ModalProvider'
 import type { Meta } from '@/types'
 import { ConfirmarClave } from './ConfirmarClave'
 import { FilaAccion, Grupo } from './Filas'
+import { TEXTOS } from '@/lib/textos'
 
 function TruncateConfirm({ meta }: { meta: Meta }) {
   const { mutar } = useData()
   const [val, setVal] = useState('')
   const { palabra } = meta.truncate
-  const t = meta.textos.peligro
+  const datos = meta.textos.peligro
 
   return (
     <ConfirmarClave
       peligro
-      etiqueta={t.etiqueta_confirmar}
-      descripcion={t.descripcion_confirmar}
-      validar={() => (val.trim() === palabra ? null : t.error_palabra)}
+      etiqueta={TEXTOS.peligro.etiqueta_confirmar}
+      descripcion={datos.descripcion_confirmar}
+      validar={() => (val.trim() === palabra ? null : datos.error_palabra)}
       onConfirmar={(clave) => mutar((onAfectadas) => vaciarDatos(clave, onAfectadas))}
       extra={
-        <Campo id="m-confirm-truncate" label={t.label_palabra}>
+        <Campo id="m-confirm-truncate" label={datos.label_palabra}>
           <input
             className="form-input"
             type="text"
@@ -42,17 +43,16 @@ function TruncateConfirm({ meta }: { meta: Meta }) {
 export function Peligro() {
   const { openModal } = useModal()
   const meta = useMeta()
-  const t = meta?.textos.peligro
 
   return (
-    <Grupo id="settings-danger-card" titulo={t?.titulo} nota={t?.nota}>
+    <Grupo id="settings-danger-card" titulo={TEXTOS.peligro.titulo} nota={meta?.textos.peligro.nota}>
       <FilaAccion
         icono={Trash2}
         peligro
         disabled={!meta}
-        onClick={() => meta && openModal(meta.textos.peligro.titulo_modal, <TruncateConfirm meta={meta} />)}
+        onClick={() => meta && openModal(TEXTOS.peligro.titulo_modal, <TruncateConfirm meta={meta} />)}
       >
-        {t?.boton}
+        {TEXTOS.peligro.boton}
       </FilaAccion>
     </Grupo>
   )

@@ -57,7 +57,7 @@ def derivar_pasivo(fila: dict) -> dict:
         "uso_pct": uso,
         "tono_uso": TONO_USO[_nivel(uso, 90, 60)],
         "pago": sugerencia_pago(saldo, fila["cuota_mensual"]),
-        "modos_disponibles": modos_disponibles(bool(fila.get("es_tarjeta"))),
+        "modos_disponibles": modos_disponibles(bool(fila.get("es_tarjeta")), tiene_saldo(fila)),
         "icono_url": icono_url(fila.get("franquicia")),
     }
 

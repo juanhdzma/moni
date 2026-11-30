@@ -5,7 +5,7 @@ import { failure } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { estado } from '@/test/factories'
 import { expectLabels, modalBody } from '@/test/labels'
-import { H, Seccion, clickInGrid, mockInv, modal, setup, typeMoney, installFakeClock } from './fixtures'
+import { FONDO, H, Seccion, clickInGrid, mockInv, modal, setup, typeMoney, installFakeClock } from './fixtures'
 
 installFakeClock()
 
@@ -15,14 +15,14 @@ describe('crear / editar / eliminar', () => {
     const f = mockInv({
       'POST /api/inv': {},
       'GET /api/calc/tasa': (c: { url: string }) =>
-        c.url.includes('tipo=mv') ? { texto: 'Equivale a 289,60% EA' } : { texto: 'Equivale a 0,9489% MV' },
+        c.url.includes('tipo=mv') ? { texto: 'Equivale a 289,60% EA' } : { texto: 'Equivale a 0,95% MV' },
     })
     await setup([])
     await user.click(screen.getByRole('button', { name: 'Nueva inversión' }))
     await user.type(document.getElementById('m-nombre') as HTMLElement, '  CDT Nuevo ')
     await typeMoney(user, 'm-invertido', '2000000')
     await user.type(document.getElementById('m-tasa') as HTMLElement, '12')
-    await waitFor(() => expect(document.getElementById('tasa-equiv')).toHaveTextContent('Equivale a 0,9489% MV'))
+    await waitFor(() => expect(document.getElementById('tasa-equiv')).toHaveTextContent('Equivale a 0,95% MV'))
     expect(f.callsTo('GET', '/api/calc/tasa?valor=12&tipo=ea')).toHaveLength(1)
     await user.click(modal().getByRole('button', { name: 'MV' }))
     await waitFor(() => expect(document.getElementById('tasa-equiv')).toHaveTextContent('Equivale a 289,60% EA'))
@@ -105,6 +105,18 @@ describe('crear / editar / eliminar', () => {
     expect(f.mutations()[0]?.body).toMatchObject({ nombre: '', monto_invertido: 0 })
   })
 
+  it('una fija sin tasa se envía con null y muestra lo que exige el backend', async () => {
+    const user = userEvent.setup()
+    const f = mockInv({ 'POST /api/inv': failure(422, [{ msg: 'Ingresa la tasa de rendimiento' }]) })
+    await setup([])
+    await user.click(screen.getByRole('button', { name: 'Nueva inversión' }))
+    await user.type(document.getElementById('m-nombre') as HTMLElement, 'CDT')
+    await typeMoney(user, 'm-invertido', '100000')
+    await user.click(modal().getByRole('button', { name: 'Agregar inversión' }))
+    await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Ingresa la tasa de rendimiento'))
+    expect(f.mutations()[0]?.body).toMatchObject({ tipo: 'fija', tasa_ea: null, dia_pago: null })
+  })
+
   it('editar: PUT sin crear_tx y valor_actualizado_en conservado', async () => {
     const user = userEvent.setup()
     const f = mockInv({ 'PUT /api/inv/5': {} })
@@ -140,6 +152,28 @@ describe('crear / editar / eliminar', () => {
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
     expect(f.mutations()[0]?.body).toMatchObject({ valor_actual: 1100000 })
     expect(f.mutations()[0]?.body).not.toHaveProperty('valor_actualizado_en')
+  })
+
+  it('escribir 0 en el valor actual manda 0 en vez de omitirlo', async () => {
+    const user = userEvent.setup()
+    const f = mockInv({ 'PUT /api/inv/5': {} })
+    await setup()
+    await clickInGrid(user, 'fija', 'Editar')
+    await typeMoney(user, 'm-actual', '0')
+    await user.click(modal().getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(f.mutations()).toHaveLength(1))
+    expect(f.mutations()[0]?.body).toMatchObject({ valor_actual: 0 })
+  })
+
+  it('editar una inversión en 0 sin tocar el valor lo manda como 0', async () => {
+    const user = userEvent.setup()
+    const f = mockInv({ 'PUT /api/inv/6': {}, 'GET /api/inv/6': { ...FONDO, valor_actual: 0 } })
+    await setup([{ ...FONDO, valor_actual: 0 }])
+    await clickInGrid(user, 'variable', 'Editar')
+    await waitFor(() => expect(document.getElementById('m-actual')).toHaveValue('0'))
+    await user.click(modal().getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(f.mutations()).toHaveLength(1))
+    expect(f.mutations()[0]?.body).toMatchObject({ valor_actual: 0 })
   })
 
   it('editar muestra el tipo con la etiqueta de /api/meta', async () => {

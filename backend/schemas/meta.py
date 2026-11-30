@@ -5,7 +5,6 @@ from pydantic import BaseModel
 from ..core.afectadas import TODAS
 from .pasivo import ClasePasivo, Franquicia, ModoPago
 from .inversion import PagoInversion, TipoInversion, TipoRetiro
-from .meta_textos import TextosMeta
 from .recurrente import Frecuencia
 from .validadores import ColumnaTx, PeriodoEvolucion, PeriodoGastos, SerieEvolucion, TasaTipo, TipoRec
 from .respuestas.comun import Tono
@@ -142,6 +141,27 @@ class PushMeta(BaseModel):
     frase: str
 
 
+class MonedaMeta(BaseModel):
+    codigo: str
+    simbolo: str
+
+
+class TextosPeligro(BaseModel):
+    nota: str
+    descripcion_confirmar: str
+    label_palabra: str
+    error_palabra: str
+
+
+class TextosSeguridad(BaseModel):
+    confirmar_agregar: str
+
+
+class TextosMeta(BaseModel):
+    peligro: TextosPeligro
+    seguridad: TextosSeguridad
+
+
 class MetaOut(BaseModel):
     frecuencias: list[OpcionFrecuencia]
     franquicias: list[OpcionFranquicia]
@@ -161,6 +181,7 @@ class MetaOut(BaseModel):
     push: PushMeta
     limites: LimitesMeta
     truncate: TruncateMeta
+    moneda: MonedaMeta
     textos: TextosMeta
     dispositivo: str
     entidades: list[Entidad]

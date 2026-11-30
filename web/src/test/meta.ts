@@ -1,274 +1,354 @@
+// Generado por `npm run gen:types` con la respuesta de GET /api/meta. No lo edites a mano.
 import type { Meta } from '@/types'
 
-export const TEXTOS: Meta['textos'] = {
-  moneda_codigo: "COP",
-  desactualizado: 'Valor sin actualizar hace más de 1 mes',
-  retiro: {
-    label_tipo: "Tipo de retiro",
-    label_monto_total: "Monto que recibes",
-    hint_monto_total: "Pre-llenado con el valor actual — ajusta si difiere al momento del retiro.",
-    label_monto_parcial: "Monto que retiras",
-    label_saldo_queda: "Saldo que queda en el fondo",
-    hint_saldo_queda: "Valor total de la inversión después del retiro.",
-    label_fecha: "Fecha (hoy si se omite)",
-    placeholder_notas: "Ej. Vencimiento CDT",
-    guardar: "Confirmar retiro",
-  },
-  adelanto: {
-    label_debes: "Debes",
-    label_disponible: "Disponible",
-    label_monto: "Monto del adelanto",
-    hint_monto: "La plata que vas a recibir en tu cuenta.",
-    label_disponible_nuevo: "Cupo disponible después del adelanto",
-    placeholder_disponible_nuevo: "Lo que te muestra el banco como disponible",
-    label_saldo_nuevo: "Saldo en la tarjeta después del adelanto",
-    placeholder_saldo_nuevo: "Lo que muestra tu banco después",
-    label_pasivo_total: "Pasivo total después",
-    label_comision: "Comisión / cargos",
-    label_fecha: "Fecha (ahora si se omite)",
-    placeholder_notas: "Ej. Adelanto cajero",
-    label_registrar: "Registrar como ingreso",
-    guardar: "Pedir adelanto",
-  },
-  pago: {
-    label_saldo_pendiente: "Saldo pendiente",
-    label_cuota_mensual: "Cuota mensual",
-    label_monto: "Monto total pagado",
-    label_saldo_nuevo: "Saldo capital después del pago",
-    placeholder_saldo_nuevo: "Lo que muestra tu banco después",
-    label_capital: "A capital",
-    label_intereses: "A intereses",
-    label_fecha: "Fecha del pago (ahora si se omite)",
-    label_editar: "Editar pasivo",
-  },
-  materializar: {
-    ayuda_monto: "Pre-llenado con el monto recurrente — ajusta si difiere.",
-    guardar: "Registrar",
-  },
-  activo: {
-    placeholder_nombre: "Ej. Apartamento Bogotá",
-    label_valor_inicial_nuevo: "Precio de compra",
-    label_valor_inicial_edicion: "Valor inicial",
-    label_valor_actual: "Valor actual",
-    placeholder_valor_actual: "Igual al inicial si no cambia",
-    label_fecha: "Fecha de adquisición",
-    guardar: "Agregar bien",
-  },
-  registro: {
-    titulo: "Opciones de registro",
-    label_crear_tx: "Registrar como nuevo en transacciones",
-    hint_crear_tx: "Desactiva si ya lo tenías antes de usar Moni.",
-    label_registrar_tx: "Registrar en transacciones",
-    hint_registrar_tx: "Desactiva si ya lo registraste en otra parte.",
-  },
-  por_cobrar: {
-    placeholder_nombre: "Ej. Nombre de quien te debe",
-    label_monto_prestado: "Monto prestado",
-    label_saldo: "Lo que te deben hoy",
-    hint_saldo: "Deja 0 si lo perdonas o lo das por perdido: no entra plata a tu cartera.",
-    label_fecha: "Fecha del préstamo",
-    label_fecha_cobro: "Fecha de cobro (opcional)",
-    label_notas: "Notas",
-    label_monto_cobro: "Monto que te pagan",
-    label_monto_prestar: "Monto que prestas",
-    label_fecha_movimiento: "Fecha (ahora si se omite)",
-    guardar: "Agregar préstamo",
-    guardar_cobro: "Registrar cobro",
-    guardar_prestar: "Prestar",
-  },
-  campos: {
-    label_nombre: "Nombre",
-  },
-  pasivo: {
-    placeholder_nombre_tarjeta: "Ej. Tarjeta Visa",
-    placeholder_nombre_prestamo: "Ej. Crédito de consumo",
-    label_monto_inicial: "Monto inicial",
-    label_monto_credito: "Monto del crédito",
-    label_cupo: "Cupo",
-    label_franquicia: "Franquicia",
-    label_pasivo_tarjeta: "Pasivo actual",
-    label_saldo: "Saldo actual",
-    hint_pasivo_tarjeta: "Deja 0 si la tarjeta todavía no tiene gastos.",
-    label_tasa: "Tasa (%)",
-    label_cuota_mensual: "Cuota mensual",
-    label_fecha_inicio: "Fecha inicio",
-    label_proxima_cuota: "Próxima cuota",
-  },
-  inversion: {
-    placeholder_nombre: "Ej. CDT Bancolombia",
-    label_tipo: "Tipo",
-    label_monto_invertido: "Monto invertido",
-    label_valor_actual: "Valor actual",
-    label_tasa: "Tasa de rendimiento",
-    label_pago: "Pago de rendimientos",
-    label_dia_pago: "Día del mes que paga",
-    placeholder_dia_pago: "Ej. 15",
-    label_fecha_inicio: "Fecha inicio",
-    label_mensual_esperado: "Mensual esperado",
-    hint_rendimiento_esperado: "Pre-llenado con el rendimiento esperado del período.",
-    label_destino_rendimiento: "¿Dónde queda el rendimiento?",
-  },
-  notificaciones: {
-    no_soportado: "Este navegador no soporta notificaciones. En iPhone agrega Moni a la pantalla de inicio (Compartir, Agregar a inicio) y ábrela desde ahí.",
-    como_funciona: "Cómo funciona: al activarlo, este dispositivo se suscribe al servidor de Moni y recibe los avisos aunque la app esté cerrada. Al tocar un aviso se abre Moni en la sección correspondiente. Puedes desactivarlo cuando quieras y cada dispositivo se activa por separado.",
-    activar: "Activar en este dispositivo",
-    enviar_prueba: "Enviar prueba",
-    activadas: "Notificaciones activadas",
-    desactivadas: "Notificaciones desactivadas",
-    prueba_enviada: "Notificación enviada",
-  },
-  transacciones: {
-    titulo_panel: "Movimientos",
-    boton_nuevo: "Nuevo movimiento",
-    aria_filtros: "Filtros",
-    aria_mes: "Mes",
-    aria_tipo: "Tipo",
-    aria_categoria: "Categoría",
-    todos_meses: "Todos los meses",
-    todos_tipos: "Todos los tipos",
-    todas_categorias: "Todas las categorías",
-    label_pagado_con: "Pagado con",
-    sin_categorias: "Sin categorías — agrega una con +",
-  },
-  backup: {
-    titulo: "Backup",
-    exportar: "Exportar JSON",
-    importar: "Importar JSON",
-    hint: "Importar solo agrega filas del archivo; no reemplaza lo que ya tienes. Si los ids chocan con datos existentes, fallará.",
-    titulo_modal: "Importar backup",
-    etiqueta_confirmar: "Importar",
-    descripcion_confirmar: "Importar agrega las filas del archivo a tus datos. Confirma con tu clave para continuar.",
-    archivo_invalido: "El archivo no es un backup válido",
-  },
-  seguridad: {
-    sin_soporte: "Este dispositivo no soporta passkeys.",
-    confirmar_agregar: "Confirma con tu clave para activar la passkey en «{nombre}».",
-    passkey_activada: "Passkey activada en este dispositivo",
-    passkey_eliminada: "Passkey eliminada",
-    sesion_revocada: "Sesión revocada",
-  },
-  peligro: {
-    titulo: "Zona de peligro",
-    boton: "Borrar todos los datos",
-    nota: "Esto borra permanentemente todos los pasivos, inversiones, activos, recurrentes, transacciones, categorías y operaciones ocultas. Se conservan las suscripciones push. No se puede deshacer.",
-    titulo_modal: "Borrar todos los datos",
-    etiqueta_confirmar: "Borrar todo",
-    descripcion_confirmar: "Esto borra permanentemente todos los pasivos, inversiones, activos, recurrentes, transacciones, categorías y operaciones ocultas. Se conservan las suscripciones push. Esta acción no se puede deshacer. Exporta un backup antes si no estás seguro.",
-    label_palabra: "Escribe BORRAR para confirmar",
-    error_palabra: "Escribe BORRAR (en mayúsculas) para confirmar",
-  },
-}
-
 export const META: Meta = {
-  dispositivo: 'Este dispositivo',
-  frecuencias: [
-    { value: 'semanal', label: 'Semanal' },
-    { value: 'quincenal', label: 'Quincenal' },
-    { value: 'mensual', label: 'Mensual' },
-    { value: 'bimestral', label: 'Bimestral' },
-    { value: 'trimestral', label: 'Trimestral' },
-    { value: 'semestral', label: 'Semestral' },
-    { value: 'anual', label: 'Anual' },
+  "frecuencias": [
+    {
+      "value": "semanal",
+      "label": "Semanal"
+    },
+    {
+      "value": "mensual",
+      "label": "Mensual"
+    },
+    {
+      "value": "bimestral",
+      "label": "Bimestral"
+    },
+    {
+      "value": "trimestral",
+      "label": "Trimestral"
+    },
+    {
+      "value": "semestral",
+      "label": "Semestral"
+    },
+    {
+      "value": "anual",
+      "label": "Anual"
+    }
   ],
-  franquicias: [
-    { value: 'Visa', label: 'Visa' },
-    { value: 'Mastercard', label: 'Mastercard' },
-    { value: 'Amex', label: 'Amex' },
-    { value: 'Otra', label: 'Otra' },
-    { value: '', label: 'Ninguna' },
+  "franquicias": [
+    {
+      "value": "Visa",
+      "label": "Visa"
+    },
+    {
+      "value": "Mastercard",
+      "label": "Mastercard"
+    },
+    {
+      "value": "Amex",
+      "label": "Amex"
+    },
+    {
+      "value": "Otra",
+      "label": "Otra"
+    },
+    {
+      "value": "",
+      "label": "Ninguna"
+    }
   ],
-  tipos_manuales: [
-    { value: 'ingreso', label: 'Ingreso', editable: true, permite_tarjeta: false },
-    { value: 'gasto', label: 'Gasto', editable: true, permite_tarjeta: true },
+  "tipos_manuales": [
+    {
+      "value": "ingreso",
+      "label": "Ingreso",
+      "editable": true,
+      "permite_tarjeta": false
+    },
+    {
+      "value": "gasto",
+      "label": "Gasto",
+      "editable": true,
+      "permite_tarjeta": true
+    }
   ],
-  tipos_categoria: [
-    { value: 'ingreso', label: 'Ingresos', tono: 'ingreso' },
-    { value: 'gasto', label: 'Gastos', tono: 'gasto' },
-    { value: 'transfer', label: 'Transferencias', tono: 'transfer' },
+  "tipos_categoria": [
+    {
+      "value": "ingreso",
+      "label": "Ingresos",
+      "tono": "ingreso"
+    },
+    {
+      "value": "gasto",
+      "label": "Gastos",
+      "tono": "gasto"
+    },
+    {
+      "value": "transfer",
+      "label": "Transferencias",
+      "tono": "transfer"
+    }
   ],
-  tipos_inversion: [
-    { value: 'fija', label: 'Fija', tono: 'ingreso', campos: ['tasa', 'pago'] },
-    { value: 'variable', label: 'Variable', tono: 'gasto', campos: [] },
+  "tipos_inversion": [
+    {
+      "value": "fija",
+      "label": "Fija",
+      "tono": "ingreso",
+      "campos": [
+        "tasa",
+        "pago"
+      ]
+    },
+    {
+      "value": "variable",
+      "label": "Variable",
+      "tono": "gasto",
+      "campos": []
+    }
   ],
-  tipos_tasa: [
-    { value: 'ea', label: 'EA' },
-    { value: 'mv', label: 'MV' },
+  "tipos_tasa": [
+    {
+      "value": "ea",
+      "label": "EA"
+    },
+    {
+      "value": "mv",
+      "label": "MV"
+    }
   ],
-  pagos_inversion: [
-    { value: 'mensual', label: 'Mensual', tono: 'ingreso', requiere_dia: true },
-    { value: 'vencimiento', label: 'Al vencimiento', requiere_dia: false },
+  "pagos_inversion": [
+    {
+      "value": "mensual",
+      "label": "Mensual",
+      "tono": "ingreso",
+      "requiere_dia": true
+    },
+    {
+      "value": "vencimiento",
+      "label": "Al vencimiento",
+      "tono": null,
+      "requiere_dia": false
+    }
   ],
-  clases_pasivo: [
-    { value: 'prestamo', label: 'Préstamo', es_tarjeta: false },
-    { value: 'tarjeta', label: 'Tarjeta', es_tarjeta: true },
+  "clases_pasivo": [
+    {
+      "value": "prestamo",
+      "label": "Préstamo",
+      "es_tarjeta": false
+    },
+    {
+      "value": "tarjeta",
+      "label": "Tarjeta",
+      "es_tarjeta": true
+    }
   ],
-  modos_pago: [
-    { value: 'cuota', label: 'Pagar cuota', placeholder_notas: 'Ej. Cuota #14' },
-    { value: 'abono', label: 'Abonar', placeholder_notas: 'Ej. Abono extraordinario' },
-    { value: 'liquidar', label: 'Liquidar', placeholder_notas: 'Liquidar el pasivo' },
+  "modos_pago": [
+    {
+      "value": "cuota",
+      "label": "Pagar cuota",
+      "placeholder_notas": "Ej. Cuota #14"
+    },
+    {
+      "value": "abono",
+      "label": "Abonar",
+      "placeholder_notas": "Ej. Abono extraordinario"
+    },
+    {
+      "value": "liquidar",
+      "label": "Liquidar",
+      "placeholder_notas": "Liquidar el pasivo"
+    }
   ],
-  tipos_retiro: [
-    { value: 'total', label: 'Total', tono: 'ingreso', pide_saldo_queda: false, prellena_monto: true },
-    { value: 'parcial', label: 'Parcial', pide_saldo_queda: true, prellena_monto: false },
+  "tipos_retiro": [
+    {
+      "value": "total",
+      "label": "Total",
+      "tono": "ingreso",
+      "pide_saldo_queda": false,
+      "prellena_monto": true
+    },
+    {
+      "value": "parcial",
+      "label": "Parcial",
+      "tono": null,
+      "pide_saldo_queda": true,
+      "prellena_monto": false
+    }
   ],
-  destinos_rendimiento: [
-    { value: 'cuenta', label: 'Me lo pagan', tono: 'ingreso', hint: 'Entra como ingreso a tu cartera. El valor de la inversión no cambia.', capitaliza: false },
-    { value: 'capitaliza', label: 'Capitaliza', hint: 'Sube el valor de la inversión. No entra plata a tu cartera.', capitaliza: true },
+  "destinos_rendimiento": [
+    {
+      "value": "cuenta",
+      "label": "Me lo pagan",
+      "tono": "ingreso",
+      "hint": "Entra como ingreso a tu cartera. El valor de la inversión no cambia.",
+      "capitaliza": false
+    },
+    {
+      "value": "capitaliza",
+      "label": "Capitaliza",
+      "tono": null,
+      "hint": "Sube el valor de la inversión. No entra plata a tu cartera.",
+      "capitaliza": true
+    }
   ],
-  series_evolucion: [
-    { value: 'patrimonio', label: 'Patrimonio', tono: 'cartera' },
-    { value: 'inversiones', label: 'Inversiones', tono: 'inversiones' },
+  "series_evolucion": [
+    {
+      "value": "patrimonio",
+      "label": "Patrimonio",
+      "tono": "cartera"
+    },
+    {
+      "value": "inversiones",
+      "label": "Inversiones",
+      "tono": "inversiones"
+    }
   ],
-  columnas_transaccion: [
-    { col: 'fecha', label: 'Fecha', dir_defecto: -1, ordenable: true, oculta_en_movil: false },
-    { col: 'tipo', label: 'Tipo', dir_defecto: 1, ordenable: true, oculta_en_movil: true },
-    { col: 'categoria', label: 'Categoría', dir_defecto: 1, ordenable: true, oculta_en_movil: true },
-    { col: 'descripcion', label: 'Descripción', dir_defecto: 1, ordenable: true, oculta_en_movil: false },
-    { col: 'monto', label: 'Monto', dir_defecto: -1, ordenable: true, oculta_en_movil: false },
-    { col: 'metodo_pago', label: 'Método de pago', dir_defecto: 1, ordenable: false, oculta_en_movil: false },
+  "columnas_transaccion": [
+    {
+      "label": "Fecha",
+      "dir_defecto": -1,
+      "oculta_en_movil": false,
+      "col": "fecha",
+      "ordenable": true
+    },
+    {
+      "label": "Tipo",
+      "dir_defecto": 1,
+      "oculta_en_movil": true,
+      "col": "tipo",
+      "ordenable": true
+    },
+    {
+      "label": "Categoría",
+      "dir_defecto": 1,
+      "oculta_en_movil": true,
+      "col": "categoria",
+      "ordenable": true
+    },
+    {
+      "label": "Descripción",
+      "dir_defecto": 1,
+      "oculta_en_movil": false,
+      "col": "descripcion",
+      "ordenable": true
+    },
+    {
+      "label": "Monto",
+      "dir_defecto": -1,
+      "oculta_en_movil": false,
+      "col": "monto",
+      "ordenable": true
+    },
+    {
+      "label": "Método de pago",
+      "dir_defecto": 1,
+      "oculta_en_movil": false,
+      "col": "metodo_pago",
+      "ordenable": false
+    }
   ],
-
-  defaults: {
-    frecuencia_recurrente: 'mensual',
-    tipo_inversion: 'fija',
-    pago_inversion: 'vencimiento',
-    tipo_tasa: 'ea',
-    clase_pasivo: 'prestamo',
-    franquicia: 'Visa',
-    tipo_retiro: 'total',
-    tipo_tx: 'gasto',
-    periodo_gastos: '1M',
-    periodo_evolucion: '6M',
-    serie_evolucion: 'patrimonio',
-    orden_tx: { col: 'fecha', dir: -1 },
-    etiqueta_efectivo: 'Efectivo / Débito',
-  },
-  categoria_largo_max: 25,
-  limites: { nombre: 40, descripcion: 120, notas: 200, dia_pago_max: 31, clave: 256, monto_max: 1000000000000, tasa_max: 1000 },
-  truncate: {
-    palabra: 'BORRAR',
-    texto:
-      'Esto borra permanentemente todos los pasivos, inversiones, activos, recurrentes, transacciones, categorías y operaciones ocultas. Se conservan las suscripciones push.',
-    entidades: ['pasivos', 'inversiones', 'activos', 'recurrentes', 'transacciones', 'categorías', 'operaciones ocultas'],
-  },
-  textos: TEXTOS,
-  entidades: ['transacciones', 'pasivos', 'inversiones', 'activos', 'recurrentes', 'porCobrar', 'categorias', 'opsOcultas', 'cartera'],
-  entidades_del_bootstrap: ['activos', 'inversiones', 'categorias'],
-  push: { frase: 'Aviso diario a las 8:00 de las cuotas, rendimientos, cobros y recurrentes que vencen hoy o mañana.' },
-  periodos: {
-    gastos: [
-      { value: '1W', label: '1S' },
-      { value: '1M', label: '1M' },
-      { value: '3M', label: '3M' },
-      { value: '6M', label: '6M' },
-      { value: '1Y', label: '1A' },
-      { value: 'ALL', label: 'Todo' },
+  "periodos": {
+    "gastos": [
+      {
+        "value": "1W",
+        "label": "1S"
+      },
+      {
+        "value": "1M",
+        "label": "1M"
+      },
+      {
+        "value": "3M",
+        "label": "3M"
+      },
+      {
+        "value": "6M",
+        "label": "6M"
+      },
+      {
+        "value": "1Y",
+        "label": "1A"
+      },
+      {
+        "value": "ALL",
+        "label": "Todo"
+      }
     ],
-    evolucion: [
-      { value: '3M', label: '3M' },
-      { value: '6M', label: '6M' },
-      { value: '1Y', label: '1A' },
-      { value: 'ALL', label: 'Todo' },
-    ],
+    "evolucion": [
+      {
+        "value": "3M",
+        "label": "3M"
+      },
+      {
+        "value": "6M",
+        "label": "6M"
+      },
+      {
+        "value": "1Y",
+        "label": "1A"
+      },
+      {
+        "value": "ALL",
+        "label": "Todo"
+      }
+    ]
   },
+  "defaults": {
+    "frecuencia_recurrente": "mensual",
+    "tipo_inversion": "fija",
+    "pago_inversion": "vencimiento",
+    "tipo_tasa": "ea",
+    "clase_pasivo": "prestamo",
+    "franquicia": "Visa",
+    "tipo_retiro": "total",
+    "tipo_tx": "gasto",
+    "periodo_gastos": "1M",
+    "periodo_evolucion": "6M",
+    "serie_evolucion": "patrimonio",
+    "orden_tx": {
+      "col": "fecha",
+      "dir": -1
+    },
+    "etiqueta_efectivo": "Efectivo / Débito"
+  },
+  "push": {
+    "frase": "Aviso diario a las 8:00 de las cuotas, rendimientos, cobros y recurrentes que vencen hoy o mañana."
+  },
+  "limites": {
+    "nombre": 40,
+    "descripcion": 120,
+    "notas": 200,
+    "dia_pago_max": 31,
+    "clave": 256,
+    "categoria": 25
+  },
+  "truncate": {
+    "palabra": "BORRAR"
+  },
+  "moneda": {
+    "codigo": "COP",
+    "simbolo": "$"
+  },
+  "textos": {
+    "peligro": {
+      "nota": "Esto borra permanentemente: pasivos, inversiones, bienes, recurrentes, préstamos por cobrar, transacciones, saldos de cartera, categorías y operaciones ocultas. Se conservan las suscripciones push. No se puede deshacer.",
+      "descripcion_confirmar": "Esto borra permanentemente: pasivos, inversiones, bienes, recurrentes, préstamos por cobrar, transacciones, saldos de cartera, categorías y operaciones ocultas. Se conservan las suscripciones push. Esta acción no se puede deshacer.",
+      "label_palabra": "Escribe BORRAR para confirmar",
+      "error_palabra": "Escribe BORRAR (en mayúsculas) para confirmar"
+    },
+    "seguridad": {
+      "confirmar_agregar": "Confirma con tu clave para activar la passkey en «{nombre}»."
+    }
+  },
+  "dispositivo": "Este dispositivo",
+  "entidades": [
+    "transacciones",
+    "pasivos",
+    "inversiones",
+    "activos",
+    "recurrentes",
+    "porCobrar",
+    "categorias",
+    "opsOcultas",
+    "cartera",
+    "intro"
+  ],
+  "entidades_del_bootstrap": [
+    "activos",
+    "inversiones",
+    "categorias",
+    "intro"
+  ]
 }

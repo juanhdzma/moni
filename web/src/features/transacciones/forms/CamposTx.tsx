@@ -10,6 +10,7 @@ import { useVista } from '@/shell/hooks/datos/useVista'
 import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
 import type { TipoRec } from '@/types'
 import { NuevaCategoria } from './NuevaCategoria'
+import { TEXTOS } from '@/lib/textos'
 
 export interface ValoresTx {
   categoria: string
@@ -37,12 +38,11 @@ interface Props {
   categorias: string[]
   valores: ValoresTx
   onCambio: (parcial: Partial<ValoresTx>) => void
-  fechaType?: 'date' | 'datetime-local'
   ayudaMonto?: string
   children?: ReactNode
 }
 
-export function CamposTx({ tipo, categorias, valores, onCambio, fechaType, ayudaMonto, children }: Props) {
+export function CamposTx({ tipo, categorias, valores, onCambio, ayudaMonto, children }: Props) {
   const meta = useMeta()
   const limites = meta?.limites
   const conMoneda = useEtiquetaMoneda()
@@ -57,7 +57,7 @@ export function CamposTx({ tipo, categorias, valores, onCambio, fechaType, ayuda
             value={valores.categoria}
             onChange={(categoria) => onCambio({ categoria })}
             ariaLabel="Categoría"
-            options={categorias.length ? categorias.map((c) => ({ value: c, label: c })) : [{ value: '', label: meta?.textos.transacciones.sin_categorias ?? '' }]}
+            options={categorias.length ? categorias.map((c) => ({ value: c, label: c })) : [{ value: '', label: TEXTOS.transacciones.sin_categorias }]}
           />
         </NuevaCategoria>
       </div>
@@ -76,7 +76,6 @@ export function CamposTx({ tipo, categorias, valores, onCambio, fechaType, ayuda
       <MoneyField id="m-monto" label={conMoneda('Monto')} value={valores.monto} onChange={(monto) => onCambio({ monto })} hint={ayudaMonto} />
       {children}
       <FechaNotas
-        fechaType={fechaType}
         fechaLabel="Fecha"
         fecha={valores.fecha}
         onFecha={(fecha) => onCambio({ fecha })}

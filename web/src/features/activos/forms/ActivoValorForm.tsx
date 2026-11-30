@@ -11,6 +11,7 @@ import { useMutations } from '@/shell/hooks/acciones/useMutations'
 import { usePreview } from '@/shell/hooks/datos/usePreview'
 import type { Activo, ActivoValor } from '@/types'
 import { openActivoFormById } from './openers'
+import { TEXTOS } from '@/lib/textos'
 
 export function ActivoValorForm({ activo: a }: { activo: Activo }) {
   const { cop } = useMoneda()
@@ -32,7 +33,7 @@ export function ActivoValorForm({ activo: a }: { activo: Activo }) {
 
   return (
     <FormValor
-      panel={{ izquierda: { label: 'Valor actual', valor: cop(a.valor_actual) }, derecha: { label: 'Vs. precio inicial', valor: <Variacion valor={a.cambio} tono={a.cambio_tono} signo={a.cambio_signo} porcentaje={a.cambio_pct} /> } }}
+      panel={{ izquierda: { label: TEXTOS.valor_actual, valor: cop(a.valor_actual) }, derecha: { label: 'Vs. precio inicial', valor: <Variacion valor={a.cambio} tono={a.cambio_tono} signo={a.cambio_signo} porcentaje={a.cambio_pct} /> } }}
       label={conMoneda('Nuevo valor')}
       valor={nuevoTxt}
       onValor={setNuevoTxt}
@@ -40,7 +41,6 @@ export function ActivoValorForm({ activo: a }: { activo: Activo }) {
       fechaLabel="Fecha de valoración (hoy si se omite)"
       fecha={fecha}
       onFecha={setFecha}
-      fechaType="datetime-local"
       footer={{ saveLabel: 'Actualizar', onSave: () => void save(), onEdit: editar, editLabel: 'Editar bien' }}
     />
   )

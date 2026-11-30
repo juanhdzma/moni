@@ -1,13 +1,7 @@
-import { formatearCop, formatearCopCorto } from '@/lib/format'
-
-const SIMBOLO = '$'
-
-const MONEDA = {
-  simbolo: SIMBOLO,
-  cop: (n: number | null | undefined) => formatearCop(n, SIMBOLO),
-  copShort: (n: number) => formatearCopCorto(n, SIMBOLO),
-}
+import { formatearCop } from '@/lib/format'
+import { useMeta } from './useMeta'
 
 export function useMoneda() {
-  return MONEDA
+  const simbolo = useMeta()?.moneda.simbolo ?? ''
+  return { simbolo, cop: (n: number | null | undefined) => formatearCop(n, simbolo) }
 }

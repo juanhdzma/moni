@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
 from ..pasivo import ClasePasivo, Franquicia, ModoPago
-from .comun import Segmento, TextoVacio, Tono
+from .comun import Frase, Segmento, TextoVacio, Tono
 
 
 class PasivoCruda(BaseModel):
@@ -69,13 +69,6 @@ class Pasivo(PasivoCruda):
     frases: FrasesPasivo
 
 
-class DatoResumenPasivos(BaseModel):
-    cuotas: str | None
-    cuotas_sufijo: str
-    intereses: str | None
-    intereses_sufijo: str
-
-
 class ResumenPasivos(BaseModel):
     total: float
     segmentos: list[Segmento]
@@ -84,7 +77,7 @@ class ResumenPasivos(BaseModel):
     terminadas: list[Pasivo]
     texto_vacio: TextoVacio | None
     texto_cero: str | None
-    dato: DatoResumenPasivos | None
+    dato: Frase | None
 
 
 class PreviewPago(BaseModel):

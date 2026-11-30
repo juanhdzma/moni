@@ -3,6 +3,7 @@ import { Bell, ScanFace } from 'lucide-react'
 import { Campo } from '@/controls/inputs/Campo'
 import { useAtrapaFoco } from '@/controls/forms/useAtrapaFoco'
 import { ApiError } from '@/lib/api'
+import { TEXTOS } from '@/lib/textos'
 import {
   dispositivoTienePasskey,
   esCancelacion,
@@ -23,7 +24,7 @@ async function pendientes(): Promise<Pendiente[]> {
   return lista
 }
 
-const TEXTOS: Record<Pendiente, { titulo: string; detalle: string; boton: string; Icono: typeof Bell }> = {
+const OFERTAS: Record<Pendiente, { titulo: string; detalle: string; boton: string; Icono: typeof Bell }> = {
   passkey: { titulo: 'Entrar con passkey', detalle: 'Entra con Face ID o huella, sin escribir la clave.', boton: 'Activar passkey', Icono: ScanFace },
   push: { titulo: 'Notificaciones', detalle: 'Avisos de tus cuotas y movimientos, aunque la app esté cerrada.', boton: 'Activar notificaciones', Icono: Bell },
 }
@@ -43,11 +44,13 @@ export function ActivarDispositivo() {
   useEffect(() => {
     if (ofertaYaMostrada()) return
     let vigente = true
-    void pendientes().then((lista) => {
-      if (!vigente || lista.length === 0) return
-      marcarOfertaMostrada()
-      setFaltan(lista)
-    })
+    void pendientes()
+      .then((lista) => {
+        if (!vigente || lista.length === 0) return
+        marcarOfertaMostrada()
+        setFaltan(lista)
+      })
+      .catch((err: unknown) => console.error('no se pudo revisar qué falta activar:', err))
     return () => {
       vigente = false
     }
@@ -67,7 +70,7 @@ export function ActivarDispositivo() {
       else await activarPush()
       setFaltan((f) => f.filter((x) => x !== cual))
     } catch (err) {
-      if (!esCancelacion(err)) setError(err instanceof ApiError && err.status === 403 ? err.message : 'No se pudo activar. Puedes hacerlo desde Ajustes.')
+      if (!esCancelacion(err)) setError(err instanceof ApiError ? err.message : 'No se pudo activar. Puedes hacerlo desde Ajustes.')
     } finally {
       setEnviando(false)
     }
@@ -79,13 +82,13 @@ export function ActivarDispositivo() {
         ref={dialogoRef}
         role="dialog"
         aria-modal="true"
-        aria-label="Activar en este dispositivo"
+        aria-label={TEXTOS.notificaciones.activar}
         className="w-full max-w-md space-y-5 rounded-3xl border bg-card p-6 text-card-foreground shadow-xl"
       >
         <h2 className="text-2xl font-semibold">Activa Moni en este dispositivo</h2>
         <div className="space-y-4">
           {faltan.map((cual) => {
-            const { titulo, detalle, boton, Icono } = TEXTOS[cual]
+            const { titulo, detalle, boton, Icono } = OFERTAS[cual]
             return (
               <div key={cual} className="flex flex-col gap-3 rounded-2xl border p-4">
                 <div className="flex items-center gap-3">

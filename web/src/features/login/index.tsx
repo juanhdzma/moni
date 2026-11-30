@@ -6,16 +6,10 @@ import { ApiError } from '@/lib/api'
 import { esCancelacion, passkeysDisponibles } from '@/lib/seguridad/passkeys'
 import { useAuth } from '@/shell/providers/AuthProvider'
 
-function mensajeDeLogin(err: unknown): string {
-  if (err instanceof ApiError) {
-    if (err.status === 403) return ''
-    if (err.status === 401 || err.status === 503) return err.message
-  }
-  return 'No se pudo iniciar sesión. Intenta de nuevo.'
-}
+const mensajeDe = (err: unknown, generico: string): string => (err instanceof ApiError ? err.message : generico)
 
 export function Login() {
-  const { fase, recargar } = useAuth()
+  const { fase, errorDeArranque, recargar } = useAuth()
 
   if (fase === 'cargando') {
     return (
@@ -29,7 +23,7 @@ export function Login() {
     return (
       <main className="grid min-h-dvh place-items-center bg-background p-4">
         <div className="w-full max-w-sm space-y-3 text-center">
-          <p className="text-sm text-muted-foreground" role="alert">No se pudo conectar con el servidor.</p>
+          <p className="text-sm text-muted-foreground" role="alert">{errorDeArranque}</p>
           <button type="button" className="btn btn-dim" onClick={() => void recargar()}>
             Reintentar
           </button>
@@ -77,7 +71,7 @@ function Formulario() {
     try {
       await entrar(clave)
     } catch (err) {
-      setError(mensajeDeLogin(err))
+      setError(mensajeDe(err, 'No se pudo iniciar sesión. Intenta de nuevo.'))
       setClave('')
     } finally {
       setEnviando(false)
@@ -91,7 +85,7 @@ function Formulario() {
     try {
       await entrarConPasskey()
     } catch (err) {
-      if (!esCancelacion(err)) setError(err instanceof ApiError ? mensajeDeLogin(err) : 'No se pudo verificar la passkey')
+      if (!esCancelacion(err)) setError(mensajeDe(err, 'No se pudo verificar la passkey'))
     } finally {
       setEnviando(false)
     }

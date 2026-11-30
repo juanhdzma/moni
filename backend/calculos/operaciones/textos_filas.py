@@ -37,6 +37,7 @@ def con_textos_inversion(inv: dict) -> dict:
 def con_textos_recurrente(rec: dict) -> dict:
     accion = "Pausar" if rec["activo"] else "Activar"
     return {**rec, "textos": {
+        "detalle": f"{rec['frecuencia_label']} · {cop(rec['monto'])}",
         "accion_alternar": accion,
         "aria_alternar": f"{accion}: {rec['nombre']}",
         "titulo_registrar": _titulo("Registrar", rec),

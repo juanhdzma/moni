@@ -21,9 +21,9 @@ describe('labels', () => {
       'Monto del crédito (COP)': 'm-monto-ini',
       'Saldo actual (COP)': 'm-saldo',
       'Tasa (%)': 'm-tasa',
-      'Cuota mensual': 'm-cuota',
+      'Cuota mensual (COP)': 'm-cuota',
       'Fecha inicio': 'm-fecha-ini',
-      'Próxima cuota': 'm-proxima',
+      'Día de pago': 'm-dia-cuota',
     })
     expect(within(modalBody()).getByRole('group', { name: 'Tipo' })).toBeInTheDocument()
     await user.click(within(modalBody()).getByRole('button', { name: 'Tarjeta' }))
@@ -37,8 +37,8 @@ describe('labels', () => {
     await user.click(await pagar('Pagar cuota'))
     expectLabels(modalBody(), {
       'Monto total pagado (COP)': 'm-monto',
-      'Saldo capital después del pago': 'm-saldo-nuevo',
-      'Fecha del pago (ahora si se omite)': 'm-fecha',
+      'Saldo capital después del pago (COP)': 'm-saldo-nuevo',
+      'Fecha del pago (hoy si se omite)': 'm-fecha',
       'Notas (opcional)': 'm-notas',
     })
   })

@@ -2,11 +2,10 @@ import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/re
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { activo, estado } from '@/test/factories'
-import { failure, mockFetch, previewConMonto } from '@/test/mockFetch'
+import { mockFetch, previewConMonto, invalido } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { expectLabels, modalBody } from '@/test/labels'
 import { Activos } from '@/features/activos'
-import { META } from '@/test/meta'
 
 const H = { 'X-Moni-Request': '1' }
 
@@ -21,22 +20,11 @@ afterEach(() => {
 
 const a1 = activo({ id: 4, nombre: 'Casa', valor_inicial: 100000, valor_actual: 150000, fecha_adquisicion: '2026-01-02', cambio: 50000, cambio_tono: 'positivo', cambio_signo: '+', cambio_pct: 50 })
 
-const resumenDe = (activos: typeof a1[]) => ({
-  total_inicial: activos.reduce((s, a) => s + a.valor_inicial, 0),
-  total_actual: activos.reduce((s, a) => s + a.valor_actual, 0),
-  variacion: activos.length ? 50000 : 0,
-  variacion_tono: activos.length ? 'positivo' : 'neutro',
-  variacion_signo: activos.length ? '+' : '',
-  mostrar_variacion: activos.length > 0,
-  segmentos: activos.map((a) => ({ key: String(a.id), label: a.nombre, valor: a.valor_actual })),
-  items: activos,
-  texto_variacion: '50,0% sobre lo pagado',
-  texto_conteo: `${activos.length} activo${activos.length === 1 ? '' : 's'}`,
-})
+const resumenDe = (activos: typeof a1[]) => ({ total_actual: activos.reduce((s, a) => s + a.valor_actual, 0), items: activos })
 
 const heroDe = (total: number) => ({
-  total, ganancia: 50000, ganancia_tono: 'positivo', ganancia_signo: '+', mostrar_ganancia: true,
-  texto_ganancia: '$50k (50,0%) ganado en inversiones y bienes', texto_posiciones: '1 posición', texto_vacio: null, texto_cero: null,
+  total, ganancia_tono: 'positivo', ganancia_signo: '+', mostrar_ganancia: true,
+  texto_ganancia: '$50.000 (50,0%) ganado en inversiones y bienes', texto_posiciones: ' · 1 posición', texto_vacio: null, texto_cero: null,
   segmentos: [{ key: 'activos', label: 'Bienes', valor: total, opacidad: 1, tono: 'activos' }],
 })
 
@@ -67,7 +55,7 @@ describe('Activos render', () => {
     const viejo = { ...a1, desactualizado: true }
     mockFetch({ 'GET /api/mis-activos/resumen': heroDe(150000), 'GET /api/activos/resumen': resumenDe([viejo]) })
     renderWithProviders(<Activos active />, { estado: estado() })
-    await waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent(META.textos.desactualizado))
+    await waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent('Valor sin actualizar hace más de 1 mes'))
   })
 
   it('shows empty state and totals', async () => {
@@ -143,10 +131,10 @@ describe('Activos forms', () => {
 
   it('shows the backend 422 instead of validating locally', async () => {
     const { f, guardados, user } = await setup()
-    f.set('POST /api/activo', failure(422, 'Input should be greater than 0'))
+    f.set('POST /api/activo', invalido('Monto: Debe ser mayor que 0'))
     await nuevoBien(user)
     await user.click(await screen.findByRole('button', { name: 'Agregar bien' }))
-    await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Input should be greater than 0'))
+    await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Monto: Debe ser mayor que 0'))
     expect(guardados()[0]).toMatchObject({ method: 'POST', url: '/api/activo', body: { nombre: '', valor_inicial: 0 } })
   })
 
@@ -190,7 +178,7 @@ describe('Activos forms', () => {
 
   it('shows server error in modal', async () => {
     const { f, user } = await setup()
-    f.set('PUT /api/activo/4', failure(422, 'malo'))
+    f.set('PUT /api/activo/4', invalido('malo'))
     await user.click(screen.getByRole('button', { name: 'Editar' }))
     await user.click(await screen.findByRole('button', { name: 'Guardar cambios' }))
     await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('malo'))
@@ -233,10 +221,10 @@ describe('Activos forms', () => {
 
   it('update value shows the backend 422 for an empty value', async () => {
     const { f, guardados, user } = await setup()
-    f.set('POST /api/activo/4/valor', failure(422, 'Input should be greater than 0'))
+    f.set('POST /api/activo/4/valor', invalido('Monto: Debe ser mayor que 0'))
     await user.click(screen.getByRole('button', { name: 'Actualizar valor' }))
     await user.click(await screen.findByRole('button', { name: 'Actualizar' }))
-    await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Input should be greater than 0'))
+    await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Monto: Debe ser mayor que 0'))
     expect(guardados()[0]).toMatchObject({ url: '/api/activo/4/valor', body: { nuevo_valor: 0 } })
   })
 

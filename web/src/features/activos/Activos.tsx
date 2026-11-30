@@ -36,12 +36,7 @@ export function Activos({ active }: TabProps) {
             data && (
               <>
                 {data.mostrar_ganancia && <Tendencia tono={data.ganancia_tono} signo={data.ganancia_signo}>{data.texto_ganancia}</Tendencia>}
-                {data.texto_posiciones && (
-                  <span className="text-muted-foreground">
-                    {data.mostrar_ganancia && ' · '}
-                    {data.texto_posiciones}
-                  </span>
-                )}
+                {data.texto_posiciones && <span className="text-muted-foreground">{data.texto_posiciones}</span>}
               </>
             )
           }

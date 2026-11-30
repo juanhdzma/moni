@@ -25,7 +25,12 @@ def categorias_con_custom(custom_rows):
     for row in custom_rows:
         tipo, nombre = row["tipo"], row["nombre"]
         if tipo in cats and not any(c["nombre"] == nombre for c in cats[tipo]):
-            cats[tipo].append({"nombre": nombre, "sistema": False})
+            cats[tipo].append({
+                "nombre": nombre,
+                "sistema": False,
+                "aria_eliminar": f"Eliminar {nombre}",
+                "confirmar_eliminar": f"¿Eliminar la categoría «{nombre}»?",
+            })
     return cats
 
 

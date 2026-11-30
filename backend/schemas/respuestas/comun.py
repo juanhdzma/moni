@@ -42,6 +42,8 @@ class ProximoPago(BaseModel):
 class CategoriaItem(BaseModel):
     nombre: str
     sistema: bool
+    aria_eliminar: str | None = None
+    confirmar_eliminar: str | None = None
 
 
 class Categorias(BaseModel):

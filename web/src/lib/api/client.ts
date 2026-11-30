@@ -2,9 +2,13 @@ export type AlAfectar = (header: string | null) => void
 
 interface ApiFetchOptions {
   method?: string
+  headers?: Record<string, string>
   body?: unknown
   onAfectadas?: AlAfectar
 }
+
+const SIN_CONEXION = 'No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.'
+const RESPUESTA_INVALIDA = 'El servidor respondió algo que no se pudo leer'
 
 const sinDetalle = (status: number): string => `No se pudo completar la solicitud (error ${status})`
 
@@ -63,7 +67,7 @@ function datosDeBloqueo(j: unknown, mensaje: string): Bloqueo | null {
 
 export async function apiFetch<T = unknown>(path: string, opts: ApiFetchOptions = {}): Promise<T> {
   const method = opts.method ?? 'GET'
-  const headers: Record<string, string> = {}
+  const headers: Record<string, string> = { ...opts.headers }
   if (method !== 'GET') headers['X-Moni-Request'] = '1'
   if (opts.body !== undefined) headers['Content-Type'] = 'application/json'
 
@@ -71,6 +75,8 @@ export async function apiFetch<T = unknown>(path: string, opts: ApiFetchOptions 
     method,
     headers,
     body: JSON.stringify(opts.body),
+  }).catch(() => {
+    throw new ApiError(SIN_CONEXION, 0)
   })
   if (!res.ok) {
     let msg: string
@@ -88,7 +94,9 @@ export async function apiFetch<T = unknown>(path: string, opts: ApiFetchOptions 
   }
   opts.onAfectadas?.(res.headers.get('X-Moni-Afectadas'))
   if (res.status === 204) return null as T
-  return (await res.json()) as T
+  return (await res.json().catch(() => {
+    throw new ApiError(RESPUESTA_INVALIDA, res.status)
+  })) as T
 }
 
 export function query(params: Record<string, string | number | undefined>): string {

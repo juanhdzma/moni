@@ -18,18 +18,17 @@ interface Props {
   fechaLabel: string
   fecha: string
   onFecha: (v: string) => void
-  fechaType?: 'date' | 'datetime-local'
   footer: Footer
   children?: ReactNode
 }
 
-export function FormValor({ panel, label, valor, onValor, variacion, fechaLabel, fecha, onFecha, fechaType = 'date', footer, children }: Props) {
+export function FormValor({ panel, label, valor, onValor, variacion, fechaLabel, fecha, onFecha, footer, children }: Props) {
   return (
     <FormModal>
       <ModalPanel {...panel} />
       <MoneyField id="m-nuevo-valor" label={label} value={valor} onChange={onValor} />
       <BreakdownVariacion {...variacion} />
-      <FechaField id="m-fecha" type={fechaType} label={fechaLabel} value={fecha} onChange={onFecha} />
+      <FechaField id="m-fecha" label={fechaLabel} value={fecha} onChange={onFecha} borrable />
       {children}
       <FormFooter {...footer} />
     </FormModal>

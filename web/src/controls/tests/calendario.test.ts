@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCells, etiquetaDia, formatValue, mismoDia, moverDia, pad, parseDateTime, parseValue, SIN_FECHA, sumarDias, sumarMeses } from '@/controls/inputs/calendario'
+import { buildCells, etiquetaDia, formatValue, mismoDia, moverDia, parseDia, parseValue, sumarDias, sumarMeses } from '@/controls/inputs/calendario'
 
 const propios = (y: number, m: number) => buildCells(y, m).filter((c) => !c.dim)
 
@@ -64,18 +64,14 @@ describe('moverDia y sumarMeses', () => {
 })
 
 describe('parseo y formato', () => {
-  it('pad, parseDateTime y formatValue con y sin hora', () => {
-    expect(pad(5)).toBe('05')
-    expect(parseDateTime('2026-08-05T07:09')).toEqual({ y: 2026, m: 7, d: 5, hh: 7, mm: 9 })
-    expect(parseDateTime('2026-08-05')).toEqual({ y: 2026, m: 7, d: 5, hh: 0, mm: 0 })
-    expect(formatValue({ y: 2026, m: 0, d: 5, hh: 7, mm: 9 }, true)).toBe('2026-01-05T07:09')
-    expect(formatValue({ y: 2026, m: 0, d: 5, hh: 7, mm: 9 }, false)).toBe('2026-01-05')
-    expect(SIN_FECHA).toEqual({ y: 1970, m: 0, d: 1, hh: 0, mm: 0 })
+  it('parseDia ignora la hora de datos viejos y formatValue rellena con ceros', () => {
+    expect(parseDia('2026-08-05T07:09')).toEqual({ y: 2026, m: 7, d: 5 })
+    expect(formatValue({ y: 2026, m: 0, d: 5 })).toBe('2026-01-05')
   })
 
   it('parseValue usa el valor, luego la referencia y si no hay ninguno devuelve null', () => {
-    expect(parseValue('2026-08-05', '2026-01-01')).toEqual({ y: 2026, m: 7, d: 5, hh: 0, mm: 0 })
-    expect(parseValue('', '2026-01-01')).toEqual({ y: 2026, m: 0, d: 1, hh: 0, mm: 0 })
+    expect(parseValue('2026-08-05', '2026-01-01')).toEqual({ y: 2026, m: 7, d: 5 })
+    expect(parseValue('', '2026-01-01')).toEqual({ y: 2026, m: 0, d: 1 })
     expect(parseValue('', '')).toBeNull()
   })
 

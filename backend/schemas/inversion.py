@@ -15,7 +15,7 @@ class InvIn(Entrada):
     nombre: Nombre
     tipo: TipoInversion
     monto_invertido: MontoPesos
-    valor_actual: Optional[MontoPesos] = None
+    valor_actual: Optional[MontoCero] = None
     tasa_ea: Optional[Tasa] = None
     tasa_tipo: TasaTipo = "ea"
     fecha_inicio: FechaOpcional = ""

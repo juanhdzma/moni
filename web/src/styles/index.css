@@ -25,11 +25,11 @@
 
   --cartera: #2faa62;
   --inversiones: #1a7a41;
-  --inversiones-text: #15803d;
+  --inversiones-text: #166534;
   --activos: #14532d;
-  --pasivos: #dc2626;
+  --pasivos: #b91c1c;
   --alerta: #d97706;
-  --alerta-text: #a85a03;
+  --alerta-text: #92400e;
   --destructive: var(--pasivos);
 }
 
@@ -57,7 +57,7 @@
     --inversiones: #46b25e;
     --inversiones-text: #5cc272;
     --activos: #2c7a41;
-    --pasivos: #ef5c53;
+    --pasivos: #fa8078;
     --alerta: #f0a020;
     --alerta-text: #f0a020;
   }

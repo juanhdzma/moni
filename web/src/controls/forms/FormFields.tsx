@@ -6,12 +6,12 @@ import { DatePicker } from '@/controls/inputs/DatePicker'
 
 export { RegistrarToggle }
 
-type FechaProps = { id: string; label: string; value: string; onChange: (v: string) => void; type?: 'date' | 'datetime-local' }
+type FechaProps = { id: string; label: string; value: string; onChange: (v: string) => void; borrable?: boolean }
 
-export function FechaField({ id, label, value, onChange, type = 'datetime-local' }: FechaProps) {
+export function FechaField({ id, label, value, onChange, borrable }: FechaProps) {
   return (
     <Campo id={id} label={label}>
-      <DatePicker id={id} type={type} value={value} onChange={onChange} />
+      <DatePicker id={id} value={value} onChange={onChange} borrable={borrable} />
     </Campo>
   )
 }
@@ -47,15 +47,15 @@ type FechaNotasProps = {
   notas: string
   onNotas: (v: string) => void
   notasPlaceholder: string
-  fechaType?: 'date' | 'datetime-local'
   fechaId?: string
   notasId?: string
+  borrable?: boolean
 }
 
-export function FechaNotas({ fechaLabel, fecha, onFecha, notas, onNotas, notasPlaceholder, fechaType, fechaId = 'm-fecha', notasId = 'm-notas' }: FechaNotasProps) {
+export function FechaNotas({ fechaLabel, fecha, onFecha, notas, onNotas, notasPlaceholder, fechaId = 'm-fecha', notasId = 'm-notas', borrable }: FechaNotasProps) {
   return (
     <>
-      <FechaField id={fechaId} label={fechaLabel} value={fecha} onChange={onFecha} type={fechaType} />
+      <FechaField id={fechaId} label={fechaLabel} value={fecha} onChange={onFecha} borrable={borrable} />
       <NotasField id={notasId} placeholder={notasPlaceholder} value={notas} onChange={onNotas} />
     </>
   )
@@ -65,14 +65,13 @@ type MovimientoProps = {
   campos: CamposMovimiento
   fechaLabel: string
   notasPlaceholder: string
-  fechaType?: 'date' | 'datetime-local'
   fechaId?: string
   notasId?: string
   conRegistrar?: boolean
   registrarLabel?: string
 }
 
-export function MovimientoCampos({ campos, fechaLabel, notasPlaceholder, fechaType, fechaId, notasId, conRegistrar = true, registrarLabel }: MovimientoProps) {
+export function MovimientoCampos({ campos, fechaLabel, notasPlaceholder, fechaId, notasId, conRegistrar = true, registrarLabel }: MovimientoProps) {
   return (
     <>
       <FechaNotas
@@ -82,9 +81,9 @@ export function MovimientoCampos({ campos, fechaLabel, notasPlaceholder, fechaTy
         notas={campos.notas}
         onNotas={campos.setNotas}
         notasPlaceholder={notasPlaceholder}
-        fechaType={fechaType}
         fechaId={fechaId}
         notasId={notasId}
+        borrable
       />
       {conRegistrar && <RegistrarToggle checked={campos.registrar} onChange={campos.setRegistrar} label={registrarLabel} />}
     </>

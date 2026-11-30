@@ -1,5 +1,4 @@
-import { useId, useState, type ReactNode } from 'react'
-import { TriangleAlert } from 'lucide-react'
+import type { ReactNode } from 'react'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { cn } from '@/lib/utils'
@@ -13,7 +12,7 @@ export const CLASE_TARJETA = 'rounded-2xl border bg-card p-5 text-card-foregroun
 export function FraseTexto({ frase }: { frase: Frase }) {
   return (
     <>
-      {frase.partes.map((p, i) => (p.tono ? <span key={i} className={cn('font-semibold', p.tono !== 'fuerte' && claseDeTono(p.tono).texto)}>{p.texto}</span> : p.texto))}
+      {frase.partes.map((p, i) => (p.tono ? <span key={i} className={cn('font-semibold', p.tono === 'fuerte' ? 'text-foreground' : claseDeTono(p.tono).texto)}>{p.texto}</span> : p.texto))}
     </>
   )
 }
@@ -136,7 +135,7 @@ export function Resumen({
   vacio?: TextoVacio | null
   textoCero?: string | null
 }) {
-  const { copShort } = useMoneda()
+  const { cop } = useMoneda()
   return (
     <section id={id} aria-labelledby={`${id}-titulo`} className={CLASE_TARJETA}>
       <div className="flex items-start justify-between gap-4">
@@ -172,38 +171,12 @@ export function Resumen({
               <li key={s.key} className="flex min-w-0 items-center gap-2">
                 <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', claseDeSegmento(s, color))} style={{ opacity: s.opacidad }} />
                 <span className="max-w-etiqueta truncate">{s.label}</span>
-                <span className="text-muted-foreground">{copShort(s.valor)}</span>
+                <span className="text-muted-foreground">{cop(s.valor)}</span>
               </li>
             ))}
           </ul>
         </>
       )}
     </section>
-  )
-}
-
-export function Desactualizado({ texto }: { texto: string }) {
-  const [open, setOpen] = useState(false)
-  const id = useId()
-  return (
-    <span className="stale-warning relative inline-flex" onMouseEnter={() => setOpen(true)} onMouseLeave={() => setOpen(false)}>
-      <button
-        type="button"
-        aria-describedby={id}
-        onClick={() => setOpen(true)}
-        onBlur={() => setOpen(false)}
-        className="relative grid size-6 cursor-pointer place-items-center rounded-md text-alerta-text transition-colors after:absolute after:-inset-2.5 hover:bg-alerta/10"
-      >
-        <TriangleAlert className="size-4" aria-hidden="true" />
-        <span className="sr-only">Aviso</span>
-      </button>
-      <span
-        id={id}
-        role="tooltip"
-        className={cn(open ? 'absolute top-full right-0 z-20 mt-1 w-max max-w-64 rounded-md bg-foreground px-2.5 py-1.5 text-xs font-medium text-background shadow-lg' : 'sr-only')}
-      >
-        {texto}
-      </span>
-    </span>
   )
 }

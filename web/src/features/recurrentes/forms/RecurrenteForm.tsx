@@ -55,7 +55,7 @@ function RecurrenteCampos({ item, meta }: { item: Recurrente | null; meta: Meta 
           <Select id="m-frecuencia" value={frecuencia} onChange={setFrecuencia} options={meta.frecuencias} />
         </Campo>
       </div>
-      <FechaNotas fechaType="date" fechaLabel="Fecha inicio (opcional)" fecha={fecha} onFecha={setFecha} notas={notas} onNotas={setNotas} notasPlaceholder="" />
+      <FechaNotas fechaLabel="Fecha inicio (opcional)" fecha={fecha} onFecha={setFecha} notas={notas} onNotas={setNotas} notasPlaceholder="" borrable />
       <FormFooter saveLabel={etiquetaGuardar()} onSave={() => void save()} onDelete={eliminar} />
     </FormModal>
   )

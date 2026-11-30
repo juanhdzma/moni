@@ -24,7 +24,7 @@ describe('Pasivos render', () => {
     expect(within(cred).getByText('~12m')).toBeInTheDocument()
     expect(within(cred).getByText('40,0% pagado')).toBeInTheDocument()
     expect(within(cred).getByText('$4.000.000')).toBeInTheDocument()
-    expect(within(cred).getByTitle('Suma de los pagos registrados en Moni')).toBeInTheDocument()
+    expect(within(cred).getByRole('tooltip', { hidden: true })).toHaveTextContent('Suma de los pagos registrados en Moni')
     expect(await within(cred).findByText('Próxima cuota:')).toBeInTheDocument()
     const tar = document.getElementById('pasivos-grid-tarjeta') as HTMLElement
     expect(within(tar).getByText('Visa Oro')).toBeInTheDocument()
@@ -36,6 +36,15 @@ describe('Pasivos render', () => {
     expect(within(term).getByText('Saldada')).toBeInTheDocument()
     expect(within(term).getByText('capital pagado en total')).toBeInTheDocument()
     expect(within(term).getByText(/en intereses/)).toBeInTheDocument()
+  })
+
+  it('una tarjeta con saldo a favor pinta el texto, la nota y el tono del backend', async () => {
+    const favor = { ...tarjeta, saldo_actual: -5000, frases: { ...tarjeta.frases, saldo_texto: '$5.000', saldo_nota: 'Saldo a favor', saldo_tono: 'positivo' as const } }
+    conResumen({ ...resumenCompleto, tarjetas: [favor] })
+    renderWithProviders(<Pasivos active />, { estado: full() })
+    const tar = within(document.getElementById('pasivos-grid-tarjeta') as HTMLElement)
+    expect(await tar.findByText('Saldo a favor')).toHaveClass('text-inversiones-text')
+    expect(tar.getByText('$5.000')).toHaveClass('text-inversiones-text')
   })
 
   it('un pasivo en nivel medio pinta la barra con el tono alerta del backend', async () => {
@@ -75,7 +84,7 @@ describe('Pasivos render', () => {
     conResumen({
       ...resumenCompleto,
       total_intereses: 420000,
-      dato: { ...resumenCompleto.dato, intereses: '~$420.000' },
+      dato: { partes: [{ texto: '~$420.000', tono: 'negativo' }, { texto: ' pagados en intereses', tono: null }] },
       creditos: [
         {
           ...credito,
@@ -91,8 +100,8 @@ describe('Pasivos render', () => {
     })
     renderWithProviders(<Pasivos active />, { estado: full() })
     const cred = document.getElementById('pasivos-grid-credito') as HTMLElement
-    const intereses = await within(cred).findByTitle(/Estimado por amortización/)
-    expect(intereses).toHaveTextContent('~$420.000')
+    expect(await within(cred).findByText('~$420.000')).toBeInTheDocument()
+    expect(within(cred).getByRole('tooltip', { hidden: true })).toHaveTextContent(/Estimado por amortización/)
     expect(document.getElementById('pasivos-total')).toHaveTextContent('~$420.000 pagados en intereses')
   })
 
@@ -112,6 +121,22 @@ describe('Pasivos render', () => {
     expect(await screen.findByText('Estás al día')).toBeInTheDocument()
     expect(document.getElementById('pasivos-creditos')).toBeNull()
     expect(document.getElementById('pasivos-tarjetas')).toBeInTheDocument()
+  })
+
+  it('la ayuda de intereses de la tarjeta y de la columna se abre al tocar y se cierra con Escape', async () => {
+    const user = userEvent.setup()
+    conResumen()
+    renderWithProviders(<Pasivos active />, { estado: full() })
+    const grid = document.getElementById('pasivos-grid-tarjeta') as HTMLElement
+    await within(grid).findByText(/Intereses pagados:/)
+    const tip = within(grid).getByRole('tooltip', { hidden: true })
+    expect(tip).toHaveTextContent(tarjeta.frases.intereses_ayuda)
+    expect(tip).toHaveClass('sr-only')
+    await user.click(within(grid).getByRole('button', { name: 'Ayuda' }))
+    expect(tip).not.toHaveClass('sr-only')
+    await user.keyboard('{Escape}')
+    expect(tip).toHaveClass('sr-only')
+    expect(within(grid).getByRole('button', { name: 'Editar' })).toHaveAccessibleDescription('Visa Oro')
   })
 
   it('tarjeta sin cupo', async () => {
@@ -158,7 +183,11 @@ describe('Pasivos render', () => {
     renderWithProviders(<Pasivos active />, { estado: full() })
     const credito = await within(document.getElementById('pasivos-grid-credito') as HTMLElement).findByText('Crédito carro')
     expect(credito).toBeInTheDocument()
-    const nombres = (id: string) => within(document.getElementById(id) as HTMLElement).getAllByRole('button').map((b) => b.textContent)
+    const nombres = (id: string) =>
+      within(document.getElementById(id) as HTMLElement)
+        .getAllByRole('button')
+        .map((b) => b.textContent)
+        .filter((n) => n !== 'Ayuda')
     expect(nombres('pasivos-grid-credito')).toEqual(['Pagar cuota', 'Abonar', 'Liquidar', 'Editar'])
     expect(nombres('pasivos-grid-tarjeta')).toEqual(['Abonar', 'Liquidar', 'Adelanto', 'Editar'])
   })

@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { estado } from '@/test/factories'
 import { renderWithProviders } from '@/test/render'
 import { Transacciones } from '..'
+import { failure } from '@/test/mockFetch'
 import { URL_BASE, listado, mercado, salario, mockFetch, ui } from './fixtures'
 
 beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 5, 15, 10, 30) }))
@@ -13,6 +14,20 @@ afterEach(() => {
 })
 
 describe('Transacciones tab', () => {
+  it('al filtrar conserva las filas y el filtro elegido mientras llega la respuesta', async () => {
+    mockFetch()
+    const user = userEvent.setup()
+    ui()
+    await screen.findByText('Abril - 2026')
+    vi.stubGlobal('fetch', vi.fn(() => new Promise<Response>(() => undefined)))
+    await user.click(document.getElementById('f-mes-filter') as HTMLElement)
+    await user.click(screen.getByRole('option', { name: 'marzo de 2026' }))
+    expect(screen.getByText('Abril - 2026')).toBeInTheDocument()
+    expect(screen.queryByText('Cargando...')).toBeNull()
+    expect(document.getElementById('f-mes-filter')).toHaveTextContent('marzo de 2026')
+    expect(document.getElementById('f-mes-filter')).toHaveAccessibleDescription('marzo de 2026')
+  })
+
   it('pide GET /api/tx con orden y filtros por defecto y pinta lo devuelto', async () => {
     const f = mockFetch()
     ui()
@@ -21,7 +36,7 @@ describe('Transacciones tab', () => {
     expect(screen.getByText('+$900.000')).toBeInTheDocument()
     expect(screen.getByText('Marzo - 2026')).toBeInTheDocument()
     expect(screen.getAllByText('Visa Oro').length).toBeGreaterThan(0)
-    expect(screen.getAllByTitle('Visa Oro').length).toBeGreaterThan(0)
+    expect(screen.getAllByText('Visa Oro').length).toBeGreaterThan(0)
     expect(screen.getAllByText('Efectivo / Débito').length).toBeGreaterThan(0)
     expect(document.querySelector('img[src="/assets/franquicias/visa.svg"]')).toBeInTheDocument()
     expect(screen.getByText('Te quedó')).toBeInTheDocument()
@@ -82,9 +97,9 @@ describe('Transacciones tab', () => {
         c.url.includes('tipo=gasto')
           ? listado({
               items: [mercado],
-              filtros: { tipo: 'gasto', mes: '', cat: '' },
+              filtros: { mes: '', cat: '' },
               pills: [{ campo: 'tipo', label: 'Gastos' }],
-              resumen: { titulo: 'Te quedó con estos filtros', ingresos: 0, gastos: 5000, gastos_firmado: -5000, neto: -5000, neto_tono: 'negativo', neto_signo: '−', texto_cero: null, dato: { texto: 'entró $0 · salió $5.000', partes: [] }, segmentos: [{ key: 'Comida', label: 'Comida', valor: 5000, opacidad: 1 }] },
+              resumen: { titulo: 'Te quedó con estos filtros', neto: -5000, neto_tono: 'negativo', neto_signo: '−', texto_cero: null, dato: { partes: [] }, segmentos: [{ key: 'Comida', label: 'Comida', valor: 5000, opacidad: 1 }] },
             })
           : listado(),
     })
@@ -111,7 +126,7 @@ describe('Transacciones tab', () => {
     const f = mockFetch({
       'GET /api/tx': (c: { url: string }) => {
         const m = /mes=([^&]*)&cat=(.*)$/.exec(c.url)
-        return listado({ filtros: { tipo: '', mes: m?.[1] ?? '', cat: decodeURIComponent(m?.[2] ?? '') } })
+        return listado({ filtros: { mes: m?.[1] ?? '', cat: decodeURIComponent(m?.[2] ?? '') } })
       },
     })
     const user = userEvent.setup()
@@ -141,7 +156,7 @@ describe('Transacciones tab', () => {
 describe('filtros obsoletos', () => {
   it('si el backend normaliza el filtro, la UI se resetea al valor devuelto', async () => {
     const f = mockFetch({
-      'GET /api/tx': (c: { url: string }) => (c.url.includes('mes=2026-03') ? listado({ filtros: { tipo: '', mes: '', cat: '' } }) : listado()),
+      'GET /api/tx': (c: { url: string }) => (c.url.includes('mes=2026-03') ? listado({ filtros: { mes: '', cat: '' } }) : listado()),
     })
     const user = userEvent.setup()
     ui()
@@ -193,5 +208,53 @@ describe('fila y columnas desde el backend', () => {
     expect(screen.getByRole('columnheader', { name: 'Tipo' })).toHaveClass('hidden', 'sm:table-cell')
     expect(metodo).not.toHaveClass('hidden')
     expect(document.querySelector('table caption')).toHaveTextContent('Movimientos')
+  })
+})
+
+describe('filtro que falla', () => {
+  it('muestra el filtro elegido y elegirlo otra vez reintenta', async () => {
+    const f = mockFetch({ 'GET /api/tx': (c: { url: string }) => (c.url.includes('tipo=gasto') ? failure(500, 'boom') : listado()) })
+    const user = userEvent.setup()
+    ui()
+    await screen.findByText('Salario', { selector: 'td' })
+    const trigger = document.getElementById('f-tipo-filter') as HTMLElement
+    const elegirGastos = async () => {
+      await user.click(trigger)
+      await user.click(within(trigger.parentElement as HTMLElement).getByRole('option', { name: 'Gastos' }))
+    }
+    const pedidos = () => f.callsTo('GET', '/api/tx?col=fecha&dir=-1&tipo=gasto&mes=&cat=')
+    await elegirGastos()
+    await waitFor(() => expect(pedidos()).toHaveLength(1))
+    await waitFor(() => expect(trigger).toHaveTextContent('Gastos'))
+    await elegirGastos()
+    await waitFor(() => expect(pedidos()).toHaveLength(2))
+  })
+})
+
+describe('ver más', () => {
+  const paginado = (c: { url: string }) =>
+    c.url.includes('limite=100') ? listado({ items: [salario, mercado] }) : listado({ items: [salario], siguiente_limite: 100, texto_ver_mas: 'Ver más' })
+
+  it('pide el siguiente limite del backend y vuelve a 50 al cambiar el orden', async () => {
+    const f = mockFetch({ 'GET /api/tx': paginado })
+    const user = userEvent.setup()
+    ui()
+    await user.click(await screen.findByRole('button', { name: 'Ver más' }))
+    expect(await screen.findByText('Comida', { selector: 'td' })).toBeInTheDocument()
+    expect(f.callsTo('GET', `${URL_BASE}&limite=100`)).toHaveLength(1)
+    expect(screen.queryByRole('button', { name: 'Ver más' })).toBeNull()
+    await user.click(screen.getByRole('columnheader', { name: 'Monto' }))
+    await waitFor(() => expect(f.callsTo('GET', '/api/tx?col=monto&dir=-1&tipo=&mes=&cat=')).toHaveLength(1))
+  })
+
+  it('si falla conserva lo que ya estaba y permite reintentar', async () => {
+    const f = mockFetch({ 'GET /api/tx': (c: { url: string }) => (c.url.includes('limite') ? failure(500, 'boom') : paginado(c)) })
+    const user = userEvent.setup()
+    ui()
+    await user.click(await screen.findByRole('button', { name: 'Ver más' }))
+    await waitFor(() => expect(f.callsTo('GET', `${URL_BASE}&limite=100`)).toHaveLength(1))
+    expect(screen.getByText('Salario', { selector: 'td' })).toBeInTheDocument()
+    await user.click(screen.getByRole('button', { name: 'Ver más' }))
+    await waitFor(() => expect(f.callsTo('GET', `${URL_BASE}&limite=100`)).toHaveLength(2))
   })
 })

@@ -1,3 +1,4 @@
+import { formatearCop } from '@/lib/format'
 import type { Activo, Categorias, Pasivo, Estado, Inversion, Recurrente, Transaccion } from '@/types'
 import { registrarFilas, type Filas } from './filas'
 
@@ -51,16 +52,17 @@ export const pasivo = (extra: Partial<Pasivo> = {}): Pasivo => ({
   cupo: 0,
   franquicia: '',
   progreso_pct: 0,
-  capital_pagado: 0,
-  nivel_progreso: 'bajo',
   tono_progreso: 'negativo',
-  disponible: null,
   tiene_cupo: false,
   uso_pct: 0,
   tono_uso: 'positivo',
   icono_url: '/assets/franquicias/otra.svg',
   modos_disponibles: ['cuota', 'abono', 'liquidar'],
+  dia_cuota: null,
   frases: {
+    saldo_texto: '$0',
+    saldo_nota: null,
+    saldo_tono: 'pasivos',
     detalle: '',
     meses_restantes_texto: null,
     progreso_texto: '',
@@ -145,6 +147,7 @@ export const recurrente = (extra: Partial<Recurrente> = {}): Recurrente => ({
   mensual_tono: 'gasto',
   proximo_pago: null,
   textos: {
+    detalle: `${extra.frecuencia_label ?? 'Mensual'} · ${formatearCop(extra.monto ?? 0, '$')}`,
     accion_alternar: (extra.activo ?? true) ? 'Pausar' : 'Activar',
     aria_alternar: `${(extra.activo ?? true) ? 'Pausar' : 'Activar'}: ${extra.nombre ?? 'Rec'}`,
     titulo_registrar: `Registrar · ${extra.nombre ?? 'Rec'}`,
@@ -156,7 +159,7 @@ export const recurrente = (extra: Partial<Recurrente> = {}): Recurrente => ({
 const sistema = (nombre: string) => ({ nombre, sistema: true })
 
 export const categoriasBase = (): Categorias => ({
-  ingreso: ['Crédito recibido', 'Avance de tarjeta', 'Intereses', 'Dividendos', 'Venta activos'].map(sistema),
+  ingreso: ['Crédito recibido', 'Avance de tarjeta', 'Intereses', 'Dividendos', 'Venta activos', 'Retiro inversión'].map(sistema),
   gasto: ['Inversión', 'Compra activos'].map(sistema),
   transfer: ['Pago pasivo'].map(sistema),
 })
@@ -166,7 +169,6 @@ export const estado = (extra: Partial<Estado> & Filas = {}): Estado => {
   registrarFilas({ transacciones, pasivos, inversiones, activos, recurrentes })
   return {
     hoy: '2026-08-20',
-    ahora: '2026-08-20T10:30',
     categorias: categoriasBase(),
     alertas: { activos: false, inversiones: false },
     mostrar_intro: false,

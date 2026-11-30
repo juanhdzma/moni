@@ -62,7 +62,3 @@ def test_los_errores_de_push_no_usan_nombres_internos(client):
     assert r.json()["detail"][0]["msg"] == "Dirección de notificaciones: El servicio de notificaciones de este navegador no está permitido"
     r = client.post("/api/push/enviar", json={"title": "a", "url": "http://x"})
     assert r.json()["detail"][0]["msg"] == "Ruta: Debe ser una ruta relativa que empiece con /"
-
-
-def test_el_aviso_de_notificaciones_no_promete_abrir_una_seccion(client):
-    assert "sección" not in client.get("/api/meta").json()["textos"]["notificaciones"].get("como_funciona", "")

@@ -34,7 +34,7 @@ def test_pasivos_resumen(client, tarjeta):
     assert [d["id"] for d in r["tarjetas"]] == [tarjeta["id"]]
     assert [d["nombre"] for d in r["terminadas"]] == ["Saldada"]
     assert r["segmentos"] == [{"key": str(s["pasivo"]["id"]), "label": "Credito", "valor": 500_000, "opacidad": 1}]
-    assert "total_intereses" not in r and r["dato"]["intereses"].startswith("~")
+    assert "total_intereses" not in r and any(p["tono"] == "negativo" and p["texto"].startswith("~") for p in r["dato"]["partes"])
     assert all("intereses_pagados" not in d for d in r["creditos"])
     assert set(r["creditos"][0]) >= PASIVO_DERIVADOS | {"tiene_cupo"}
     assert "meses_restantes" not in r["creditos"][0]

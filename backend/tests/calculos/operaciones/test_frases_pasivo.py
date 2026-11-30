@@ -102,16 +102,18 @@ def test_tarjeta_sin_cupo_no_muestra_disponible():
     assert frases_pasivo(derivada(es_tarjeta=1, saldo_actual=300))["detalle"] == "Sin cupo definido"
 
 
+def partes(resumen):
+    return [(p["texto"], p["tono"]) for p in frases_resumen(resumen)["partes"]]
+
+
 def test_frases_resumen_con_intereses_aproximados_y_exactos():
     r = {"total_cuotas": 1500, "total_intereses": 2500, "intereses_aproximado": True}
-    assert frases_resumen(r) == {
-        "cuotas": "$1.500",
-        "cuotas_sufijo": "/mes en cuotas",
-        "intereses": "~$2.500",
-        "intereses_sufijo": "pagados en intereses",
-    }
-    assert frases_resumen({**r, "intereses_aproximado": False})["intereses"] == "$2.500"
-    assert frases_resumen({**r, "total_intereses": 0})["intereses"] is None
+    cuotas = [("$1.500", "fuerte"), ("/mes en cuotas", None)]
+    sufijo = (" pagados en intereses", None)
+    assert partes(r) == [*cuotas, (" · ", None), ("~$2.500", "negativo"), sufijo]
+    assert partes({**r, "intereses_aproximado": False})[3] == ("$2.500", "negativo")
+    assert partes({**r, "total_intereses": 0}) == cuotas
+    assert partes({**r, "total_cuotas": 0}) == [("~$2.500", "negativo"), sufijo]
 
 
 def test_con_frases_anota_cada_fila_y_oculta_campos_internos():
@@ -135,8 +137,7 @@ def test_bordes_de_cuota_cupo_e_intereses_de_un_peso():
     assert frases_pasivo(derivada(es_tarjeta=1, cupo=1, saldo_actual=0))["detalle"] == "Cupo $1"
     assert frases_pasivo(derivada(es_tarjeta=1, cupo=1000, saldo_actual=300))["disponible_texto"] == "$700"
     r = {"total_cuotas": 1500, "total_intereses": 1, "intereses_aproximado": False}
-    assert frases_resumen(r)["cuotas"] == "$1.500"
-    assert frases_resumen(r)["intereses"] == "$1"
+    assert [t for t, tono in partes(r) if tono] == ["$1.500", "$1"]
 
 
 def test_una_tarjeta_trae_titulo_para_todo_modo_de_pago_que_la_api_acepta():

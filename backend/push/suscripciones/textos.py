@@ -11,5 +11,6 @@ def fila_suscripcion(fila, endpoint_actual: str | None) -> dict:
         "titulo": titulo,
         "detalle": f"Servicio de {nombre_servicio(fila['endpoint'])} · {activado}",
         "actual": fila["endpoint"] == endpoint_actual,
+        "aria_quitar": f"Quitar {titulo}",
         "confirmar_eliminar": f"¿Dejar de enviar avisos a «{titulo}»?",
     }

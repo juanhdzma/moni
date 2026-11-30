@@ -3,6 +3,7 @@ import { actualizarEntidad, borrarEntidad, crearEntidad, type OpcionesMutacion }
 import type { CrudEntity, CrudPayloads } from '@/types'
 import { useData } from '@/shell/providers/DataProvider'
 import { useModal } from '@/shell/providers/ModalProvider'
+import { useSinRepetir } from '@/shell/hooks/acciones/useSinRepetir'
 
 interface Identificada {
   id: number
@@ -20,19 +21,26 @@ interface Mutations {
   crudOp: CrudOp
   crudOpOrBanner: CrudOp
   accion: (llamar: Llamada) => Promise<void>
-  accionOrBanner: (llamar: Llamada) => Promise<void>
+  accionOrBanner: (llamar: Llamada, clave?: string) => Promise<void>
 }
 
 export function useMutations(): Mutations {
   const { mutar, conBanner } = useData()
-  const { closeModal, pendingOpClave } = useModal()
+  const { closeModal, pendingOpClave, aperturaActual } = useModal()
+  const sinRepetir = useSinRepetir()
 
   const accion = useCallback(
     async (llamar: Llamada) => {
       const opClave = pendingOpClave()
-      await mutar((onAfectadas) => llamar({ onAfectadas, opClave }), closeModal)
+      const apertura = aperturaActual()
+      await mutar(
+        (onAfectadas) => llamar({ onAfectadas, opClave }),
+        () => {
+          if (aperturaActual() === apertura) closeModal()
+        },
+      )
     },
-    [mutar, closeModal, pendingOpClave],
+    [mutar, closeModal, pendingOpClave, aperturaActual],
   )
 
   const crudOp = useCallback(
@@ -48,16 +56,17 @@ export function useMutations(): Mutations {
 
   const crudOpOrBanner = useCallback(
     async (entity: CrudEntity, action: 'add' | 'update' | 'delete', payload: object) => {
-      await conBanner(() => crudOp(entity, action, payload), { recargar: true })
+      const clave = `${entity}:${action}:${(payload as Partial<Identificada>).id ?? ''}`
+      await sinRepetir(() => conBanner(() => crudOp(entity, action, payload), { recargar: true }), clave)
     },
-    [crudOp, conBanner],
+    [crudOp, conBanner, sinRepetir],
   )
 
   const accionOrBanner = useCallback(
-    async (llamar: Llamada) => {
-      await conBanner(() => accion(llamar), { recargar: true })
+    async (llamar: Llamada, clave?: string) => {
+      await sinRepetir(() => conBanner(() => accion(llamar), { recargar: true }), clave)
     },
-    [accion, conBanner],
+    [accion, conBanner, sinRepetir],
   )
 
   return useMemo(() => ({ crudOp, crudOpOrBanner, accion, accionOrBanner }), [crudOp, crudOpOrBanner, accion, accionOrBanner])

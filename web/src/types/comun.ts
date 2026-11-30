@@ -1,11 +1,11 @@
 import type { Refinar, Schemas } from './gen'
-import type { ActivoIn, CobrarIn, ColTx, PasivoIn, InvIn, RecIn, TxIn } from './entidades'
+import type { ActivoCrear, ActivoIn, CobrarCrear, CobrarIn, InvCrear, InvIn, PasivoCrear, PasivoIn, RecIn, TxCrear, TxIn } from './entidades'
 
 export type TipoTx = Schemas['Tx']['tipo']
 export type TipoRec = Schemas['Recurrente']['tipo']
 export type TasaTipo = Schemas['DefaultsMeta']['tipo_tasa']
 
-export type Opcion<T extends string = string> = Refinar<Schemas['Opcion'], { value: T }>
+export type Opcion = Schemas['Opcion']
 export type OpcionConTono<T extends string = string> = Refinar<Schemas['OpcionConTono'], { value: T }>
 
 export type TextoVacio = Schemas['TextoVacio']
@@ -33,6 +33,15 @@ export interface CrudPayloads {
   cobrar: CobrarIn
 }
 
+export interface CrudNuevos {
+  tx: TxCrear
+  pasivo: PasivoCrear
+  inv: InvCrear
+  activo: ActivoCrear
+  rec: RecIn
+  cobrar: CobrarCrear
+}
+
 export type Frase = Schemas['Frase']
 
 export type ResumenDashboard = Schemas['ResumenDashboard']
@@ -41,16 +50,15 @@ export type GastosPeriodo = Schemas['GastosPeriodo']
 export type Movimientos = Schemas['Movimientos']
 export type Evolucion = Schemas['Evolucion']
 
-export type SerieEvolucion = Evolucion['serie']
-export type PeriodoEvolucion = Evolucion['periodo']
-export type PeriodoGastos = GastosPeriodo['periodo']
+export type SerieEvolucion = Schemas['DefaultsMeta']['serie_evolucion']
+export type PeriodoEvolucion = Schemas['DefaultsMeta']['periodo_evolucion']
+export type PeriodoGastos = Schemas['DefaultsMeta']['periodo_gastos']
 
 export type OperacionProxima = Schemas['OperacionProxima']
 export type ProximasOperaciones = Schemas['ProximasOperaciones']
 export type OpsOcultas = Schemas['OpsOcultas']
 
-type ColumnaBase = Refinar<Schemas['ColumnaTx'], { dir_defecto: 1 | -1 }>
-export type ColumnaOrdenable = Refinar<ColumnaBase, { col: ColTx; ordenable: true }>
-export type ColumnaTransaccion = ColumnaOrdenable | Refinar<ColumnaBase, { ordenable: false }>
+export type ColumnaOrdenable = Schemas['ColumnaOrdenable']
+export type ColumnaTransaccion = ColumnaOrdenable | Schemas['ColumnaFija']
 
-export type Meta = Refinar<Schemas['MetaOut'], { columnas_transaccion: ColumnaTransaccion[] }>
+export type Meta = Schemas['MetaOut']

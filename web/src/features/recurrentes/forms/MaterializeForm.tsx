@@ -2,16 +2,15 @@ import { useState } from 'react'
 import { Cargando } from '@/components/Skeleton'
 import { FormFooter } from '@/controls/forms/FormFooter'
 import { entero } from '@/lib/format'
-import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useGuardar } from '@/shell/hooks/acciones/useGuardar'
 import { useMutations } from '@/shell/hooks/acciones/useMutations'
 import { CamposTx, cuerpoTx, useOpcionesTx } from '@/features/transacciones'
 import type { Recurrente } from '@/types'
 import { FormModal } from '@/controls/forms/FormModal'
+import { TEXTOS } from '@/lib/textos'
 
 export function MaterializeForm({ r, dateISO }: { r: Recurrente; dateISO: string }) {
   const opciones = useOpcionesTx()
-  const textos = useMeta()?.textos.materializar
   const guardar = useGuardar()
   const { crudOp } = useMutations()
   const tipo = r.tipo
@@ -34,10 +33,9 @@ export function MaterializeForm({ r, dateISO }: { r: Recurrente; dateISO: string
         categorias={opciones.categorias[tipo]}
         valores={valores}
         onCambio={(p) => setValores((v) => ({ ...v, ...p }))}
-        fechaType="date"
-        ayudaMonto={textos?.ayuda_monto}
+        ayudaMonto={TEXTOS.materializar.ayuda_monto}
       />
-      <FormFooter saveLabel={textos?.guardar ?? ''} onSave={() => void save()} />
+      <FormFooter saveLabel={TEXTOS.materializar.guardar} onSave={() => void save()} />
     </FormModal>
   )
 }

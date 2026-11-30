@@ -9,6 +9,7 @@ import { useMeta } from '@/shell/hooks/datos/useMeta'
 import type { OpcionesTx, TipoRec, Transaccion } from '@/types'
 import { CamposTx, cuerpoTx, useOpcionesTx, type ValoresTx } from './CamposTx'
 import { FormModal } from '@/controls/forms/FormModal'
+import { TEXTOS } from '@/lib/textos'
 
 export function TxForm({ tx }: { tx: Transaccion | null }) {
   const opciones = useOpcionesTx(tx?.id)
@@ -20,7 +21,7 @@ function TxFormCampos({ tx, opciones }: { tx: Transaccion | null; opciones: Opci
   const meta = useMeta()
   const { guardar, eliminar, etiquetaGuardar } = useGuardarEntidad('tx', { item: tx, mensajeEliminar: '¿Eliminar este movimiento?' })
   const { tarjetas, inicial } = opciones
-  const etiquetaPago = meta?.textos.transacciones.label_pagado_con ?? ''
+  const etiquetaPago = TEXTOS.transacciones.label_pagado_con
 
   const [tipo, setTipo] = useState<TipoRec>(inicial.tipo)
   const permiteTarjeta = meta?.tipos_manuales.find((t) => t.value === tipo)?.permite_tarjeta ?? false

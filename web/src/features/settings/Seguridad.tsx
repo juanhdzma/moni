@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import { KeyRound, LogOut, MonitorSmartphone } from 'lucide-react'
+import { Cargando } from '@/components/Skeleton'
 import { StatusMessage } from '@/controls/forms/FormStatus'
 import { borrarPasskey, cargarPasskeys, cargarSesiones, revocarSesion, type Passkey, type Sesion } from '@/lib/seguridad/auth'
 import { passkeysDisponibles, registrarPasskey } from '@/lib/seguridad/passkeys'
@@ -10,6 +11,7 @@ import { useAuth } from '@/shell/providers/AuthProvider'
 import { useModal } from '@/shell/providers/ModalProvider'
 import { ConfirmarClave } from './ConfirmarClave'
 import { Fila, FilaAccion, Grupo } from './Filas'
+import { TEXTOS } from '@/lib/textos'
 
 interface Cuenta {
   passkeys: Passkey[]
@@ -25,13 +27,13 @@ export function Seguridad() {
   const { salir } = useAuth()
   const { openModal } = useModal()
   const meta = useMeta()
-  const textos = meta?.textos.seguridad
+  const confirmarAgregar = meta?.textos.seguridad.confirmar_agregar
   const [refresco, setRefresco] = useState(0)
   const [disponible, setDisponible] = useState(false)
   const [nombreEscrito, setNombre] = useState<string | null>(null)
   const nombre = nombreEscrito ?? meta?.dispositivo ?? ''
   const { cls, msg, ok: estadoOk, err: estadoErr } = useStatus()
-  const { data: cuenta } = useVista(`seguridad:${refresco}`, cargarCuenta, [], true)
+  const { data: cuenta, loading } = useVista(`seguridad:${refresco}`, cargarCuenta, [], true)
 
   useEffect(() => {
     let vigente = true
@@ -43,16 +45,6 @@ export function Seguridad() {
     }
   }, [])
 
-  const correr = async (fn: () => Promise<unknown>, ok: string) => {
-    try {
-      await fn()
-      estadoOk(ok)
-      setRefresco((n) => n + 1)
-    } catch (err) {
-      estadoErr(err)
-    }
-  }
-
   const eliminar = (p: Passkey) =>
     openModal(
       'Eliminar passkey',
@@ -62,7 +54,22 @@ export function Seguridad() {
         descripcion={p.confirmar_eliminar}
         onConfirmar={async (clave) => {
           await borrarPasskey(p.id, clave)
-          estadoOk(textos?.passkey_eliminada ?? '')
+          estadoOk(TEXTOS.seguridad.passkey_eliminada)
+          setRefresco((n) => n + 1)
+        }}
+      />,
+    )
+
+  const revocar = (s: Sesion) =>
+    openModal(
+      'Revocar sesión',
+      <ConfirmarClave
+        etiqueta="Revocar sesión"
+        peligro
+        descripcion={s.confirmar_eliminar}
+        onConfirmar={async (clave) => {
+          await revocarSesion(s.id, clave)
+          estadoOk(TEXTOS.seguridad.sesion_revocada)
           setRefresco((n) => n + 1)
         }}
       />,
@@ -70,15 +77,15 @@ export function Seguridad() {
 
   const agregar = () => {
     const limpio = nombre.trim()
-    if (!limpio || !textos) return
+    if (!limpio || !confirmarAgregar) return
     openModal(
       'Agregar passkey',
       <ConfirmarClave
         etiqueta="Agregar passkey"
-        descripcion={textos.confirmar_agregar.replace('{nombre}', () => limpio)}
+        descripcion={confirmarAgregar.replace('{nombre}', () => limpio)}
         onConfirmar={async (clave) => {
           await registrarPasskey(limpio, clave)
-          estadoOk(textos.passkey_activada)
+          estadoOk(TEXTOS.seguridad.passkey_activada)
           setRefresco((n) => n + 1)
         }}
       />,
@@ -89,6 +96,7 @@ export function Seguridad() {
     <div>
       <div className="space-y-5">
         <Grupo id="seguridad-passkey" titulo="Passkeys">
+          {loading && !cuenta && <Cargando />}
           {cuenta?.passkeys.map((p) => (
             <Fila key={p.id} icono={KeyRound} titulo={p.nombre} detalle={p.detalle}>
               <button type="button" className="btn btn-dim btn-sm" onClick={() => eliminar(p)}>
@@ -112,15 +120,16 @@ export function Seguridad() {
               </button>
             </div>
           ) : (
-            <p className="p-4 text-xs text-muted-foreground">{textos?.sin_soporte}</p>
+            <p className="p-4 text-xs text-muted-foreground">{TEXTOS.seguridad.sin_soporte}</p>
           )}
         </Grupo>
 
         <Grupo id="seguridad-sesiones" titulo="Sesiones">
+          {loading && !cuenta && <Cargando />}
           {cuenta?.sesiones.map((s) => (
-            <Fila key={s.id} icono={MonitorSmartphone} titulo={<span className="block truncate">{s.actual ? 'Esta sesión' : s.titulo}</span>} detalle={s.detalle}>
+            <Fila key={s.id} icono={MonitorSmartphone} titulo={<span className="block truncate">{s.titulo}</span>} detalle={s.detalle}>
               {!s.actual && (
-                <button type="button" className="btn btn-dim btn-sm" onClick={() => void correr(() => revocarSesion(s.id), textos?.sesion_revocada ?? '')}>
+                <button type="button" className="btn btn-dim btn-sm" onClick={() => revocar(s)}>
                   Revocar
                 </button>
               )}

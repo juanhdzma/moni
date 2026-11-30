@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { entero, formatearCop, formatearCopCorto, pct } from '@/lib/format'
+import { entero, formatearCop, pct } from '@/lib/format'
 
 describe('entero', () => {
   it.each([
@@ -23,36 +23,13 @@ describe('formatearCop', () => {
     expect(formatearCop(null, 'US$')).toBe('US$0')
     expect(formatearCop(undefined, '')).toBe('0')
   })
-})
 
-describe('formatearCopCorto', () => {
   it.each([
-    [0, '$0'],
-    [999, '$999'],
-    [1000, '$1k'],
-    [1499, '$1k'],
-    [1500, '$2k'],
-    [999_499, '$999k'],
-    [999_999, '$1000k'],
-    [1_000_000, '$1,0M'],
-    [1_250_000, '$1,3M'],
-    [999_999_999, '$1000,0M'],
-    [1_000_000_000, '$1,0MM'],
-    [2_500_000_000_000, '$2,5B'],
-    [12_340_000_000, '$12,3MM'],
-    [-999, '−$999'],
-    [-1000, '−$1k'],
-    [-1_000_000, '−$1,0M'],
-    [-1_000_000_000, '−$1,0MM'],
-  ])('%d se acorta a %s', (n, esperado) => {
-    expect(formatearCopCorto(n, '$')).toBe(esperado)
-  })
-
-  it('usa el símbolo recibido en cada escala', () => {
-    expect(formatearCopCorto(5, '€')).toBe('€5')
-    expect(formatearCopCorto(5_000, '€')).toBe('€5k')
-    expect(formatearCopCorto(5_000_000, '€')).toBe('€5,0M')
-    expect(formatearCopCorto(5_000_000_000, '€')).toBe('€5,0MM')
+    [-1000, '−$1.000'],
+    [-1_234_567_890, '−$1.234.567.890'],
+    [-0.4, '$0'],
+  ])('el negativo %d se escribe %s', (n, esperado) => {
+    expect(formatearCop(n, '$')).toBe(esperado)
   })
 })
 
