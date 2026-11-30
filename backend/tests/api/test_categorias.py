@@ -33,7 +33,7 @@ def test_categorias_errores_en_espanol_con_su_status(client):
 
 
 def test_nombre_de_categoria_de_sistema_se_rechaza_en_cualquier_tipo(client):
-    for tipo, nombre in [("gasto", "Intereses"), ("ingreso", "Inversión"), ("gasto", "Pago deuda"), ("transfer", "Dividendos")]:
+    for tipo, nombre in [("gasto", "Intereses"), ("ingreso", "Inversión"), ("gasto", "Pago pasivo"), ("transfer", "Dividendos")]:
         r = client.post("/api/categorias", json={"tipo": tipo, "nombre": nombre})
         assert (r.status_code, r.json()) == (409, {"detail": "Categoría repetida"}), (tipo, nombre)
 

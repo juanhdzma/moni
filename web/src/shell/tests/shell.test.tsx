@@ -34,7 +34,7 @@ describe('Shell', () => {
   it('nav de escritorio y drawer con sus etiquetas', () => {
     renderWithProviders(<Shell />)
     expect(within(nav()).getAllByRole('button').map((b) => b.textContent)).toEqual([
-      'Dashboard', 'Transacciones', 'Deudas', 'Inversiones', 'Activos', 'Recurrentes', 'Ajustes',
+      'Dashboard', 'Transacciones', 'Pasivos', 'Inversiones', 'Activos', 'Recurrentes', 'Ajustes',
     ])
     expect(document.getElementById('nav-drawer')).toBeNull()
   })
@@ -50,13 +50,13 @@ describe('Shell', () => {
     const user = userEvent.setup()
     renderWithProviders(<Shell />)
     expect(document.getElementById('tab-dashboard')).toHaveClass('active')
-    await user.click(within(nav()).getByText('Deudas'))
-    expect(document.getElementById('tab-deudas')).toHaveClass('active')
+    await user.click(within(nav()).getByText('Pasivos'))
+    expect(document.getElementById('tab-pasivos')).toHaveClass('active')
     expect(document.getElementById('tab-dashboard')).not.toHaveClass('active')
-    expect(within(nav()).getByText('Deudas')).toHaveClass('active')
-    expect(within(nav()).getByText('Deudas')).toHaveAttribute('aria-current', 'page')
+    expect(within(nav()).getByText('Pasivos')).toHaveClass('active')
+    expect(within(nav()).getByText('Pasivos')).toHaveAttribute('aria-current', 'page')
     await user.click(screen.getByLabelText('Menú'))
-    expect(document.querySelector('.nav-drawer-item.active')).toHaveTextContent('Deudas')
+    expect(document.querySelector('.nav-drawer-item.active')).toHaveTextContent('Pasivos')
   })
 
   it('FAB visible solo en tabs con acción', async () => {
@@ -64,7 +64,7 @@ describe('Shell', () => {
     renderWithProviders(<Shell />)
     const fab = screen.getByLabelText('Agregar')
     expect(fab).toHaveStyle({ display: 'none' })
-    for (const t of ['Transacciones', 'Deudas', 'Inversiones', 'Activos', 'Recurrentes']) {
+    for (const t of ['Transacciones', 'Pasivos', 'Inversiones', 'Activos', 'Recurrentes']) {
       await user.click(within(nav()).getByText(t))
       expect(fab).not.toHaveStyle({ display: 'none' })
     }

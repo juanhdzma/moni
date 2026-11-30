@@ -4,7 +4,7 @@ from backend.core import db
 from backend.push import envio, rutas
 
 TOKEN = "t" * 40
-OK = {"title": "Hola", "body": "Mundo", "url": "/deudas", "tag": "aviso"}
+OK = {"title": "Hola", "body": "Mundo", "url": "/pasivos", "tag": "aviso"}
 
 
 @pytest.fixture(autouse=True)
@@ -39,7 +39,7 @@ def test_con_sesion_ok_e_incluye_url_y_tag(client, enviados):
     r = client.post("/api/push/enviar", json=OK)
     assert r.status_code == 200
     assert r.json() == {"enviadas": 1, "eliminadas": 0}
-    assert '"url": "/deudas"' in enviados[0] and '"tag": "aviso"' in enviados[0]
+    assert '"url": "/pasivos"' in enviados[0] and '"tag": "aviso"' in enviados[0]
 
 
 def test_con_bearer_ok(anon_client, con_token, enviados):
@@ -66,7 +66,7 @@ def test_payload_demasiado_grande(client, enviados):
     assert enviados == []
 
 
-@pytest.mark.parametrize("url", ["https://evil.com", "//evil.com", "/\\evil.com", "javascript:alert(1)", "deudas", "/" + "a" * 200])
+@pytest.mark.parametrize("url", ["https://evil.com", "//evil.com", "/\\evil.com", "javascript:alert(1)", "pasivos", "/" + "a" * 200])
 def test_url_externa_o_invalida_rechazada(client, enviados, url):
     assert client.post("/api/push/enviar", json={**OK, "url": url}).status_code == 422
     assert enviados == []

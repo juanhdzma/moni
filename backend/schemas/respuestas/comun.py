@@ -5,7 +5,7 @@ from pydantic import BaseModel
 Nivel = Literal["alto", "medio", "bajo"]
 Tono = Literal[
     "positivo", "negativo", "neutro", "alerta", "ingreso", "gasto", "transfer",
-    "cartera", "inversiones", "activos", "deudas",
+    "cartera", "inversiones", "activos", "pasivos",
 ]
 TonoFrase = Literal["positivo", "negativo", "fuerte"]
 Signo = Literal["", "+", "−"]

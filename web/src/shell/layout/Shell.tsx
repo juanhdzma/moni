@@ -3,7 +3,7 @@ import { Menu, Plus, TriangleAlert, X } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { Dashboard } from '@/features/dashboard'
 import { Transacciones, openTxForm } from '@/features/transacciones'
-import { Deudas, openDeudaForm } from '@/features/deudas'
+import { Pasivos, openPasivoForm } from '@/features/pasivos'
 import { Inversiones, openInvForm } from '@/features/inversiones'
 import { Activos, openActivoForm } from '@/features/activos'
 import { Recurrentes, openRecurrenteForm } from '@/features/recurrentes'
@@ -14,12 +14,12 @@ import { NavButton } from './NavButton'
 import { TabBoundary } from './TabBoundary'
 import type { TabProps } from '@/shell/layout/TabContent'
 
-type TabId = 'dashboard' | 'transacciones' | 'deudas' | 'inversiones' | 'activos' | 'recurrentes' | 'settings'
+type TabId = 'dashboard' | 'transacciones' | 'pasivos' | 'inversiones' | 'activos' | 'recurrentes' | 'settings'
 
 const TABS: { id: TabId; nav: string; Tab: ComponentType<TabProps> }[] = [
   { id: 'dashboard', nav: 'Dashboard', Tab: Dashboard },
   { id: 'transacciones', nav: 'Transacciones', Tab: Transacciones },
-  { id: 'deudas', nav: 'Deudas', Tab: Deudas },
+  { id: 'pasivos', nav: 'Pasivos', Tab: Pasivos },
   { id: 'inversiones', nav: 'Inversiones', Tab: Inversiones },
   { id: 'activos', nav: 'Activos', Tab: Activos },
   { id: 'recurrentes', nav: 'Recurrentes', Tab: Recurrentes },
@@ -28,7 +28,7 @@ const TABS: { id: TabId; nav: string; Tab: ComponentType<TabProps> }[] = [
 
 const FAB_ACTIONS: Partial<Record<TabId, (ctx: OpenerCtx) => void>> = {
   transacciones: (ctx) => openTxForm(ctx),
-  deudas: (ctx) => openDeudaForm(ctx),
+  pasivos: (ctx) => openPasivoForm(ctx),
   inversiones: (ctx) => openInvForm(ctx),
   activos: (ctx) => openActivoForm(ctx),
   recurrentes: (ctx) => openRecurrenteForm(ctx),
@@ -127,11 +127,11 @@ export function Shell() {
           id="err-banner"
           role="alert"
           style={{ display: banner ? 'flex' : 'none' }}
-          className="mb-4 items-start gap-3 rounded-lg border border-deudas/40 bg-deudas/10 px-4 py-3 text-sm"
+          className="mb-4 items-start gap-3 rounded-lg border border-pasivos/40 bg-pasivos/10 px-4 py-3 text-sm"
         >
-          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-deudas" />
+          <TriangleAlert className="mt-0.5 size-4 shrink-0 text-pasivos" />
           <span className="flex-1">{banner}</span>
-          <button type="button" onClick={cerrarBanner} aria-label="Cerrar aviso" className="grid size-11 shrink-0 cursor-pointer place-items-center rounded hover:bg-deudas/10 sm:size-6">
+          <button type="button" onClick={cerrarBanner} aria-label="Cerrar aviso" className="grid size-11 shrink-0 cursor-pointer place-items-center rounded hover:bg-pasivos/10 sm:size-6">
             <X className="size-4" />
           </button>
         </div>

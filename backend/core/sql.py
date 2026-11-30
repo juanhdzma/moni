@@ -2,14 +2,14 @@ from ..calculos.base.errores import ErrorDeDominio
 from ..calculos.base.numeros import pesos
 
 TX_COLS = ["fecha", "tipo", "categoria", "descripcion", "monto", "notas", "tarjeta_id"]
-DEUDA_COLS = ["nombre", "monto_inicial", "saldo_actual", "tasa_ea", "cuota_mensual", "fecha_inicio", "proxima_cuota", "es_tarjeta", "cupo", "franquicia"]
+PASIVO_COLS = ["nombre", "monto_inicial", "saldo_actual", "tasa_ea", "cuota_mensual", "fecha_inicio", "proxima_cuota", "es_tarjeta", "cupo", "franquicia"]
 INV_COLS = ["nombre", "tipo", "monto_invertido", "valor_actual", "tasa_ea", "fecha_inicio", "pago", "dia_pago", "valor_actualizado_en"]
 ACTIVO_COLS = ["nombre", "valor_inicial", "valor_actual", "fecha_adquisicion", "valor_actualizado_en"]
 REC_COLS = ["nombre", "tipo", "monto", "frecuencia", "activo", "fecha_inicio", "notas"]
 
 ENTIDADES = {
     "transacciones": "Movimiento",
-    "deudas": "Deuda",
+    "pasivos": "Pasivo",
     "inversiones": "Inversión",
     "activos": "Activo",
     "recurrentes": "Recurrente",
@@ -74,8 +74,8 @@ def actualizar_columnas(conn, table, row_id, cambios):
     conn.execute(f"UPDATE {table} SET {set_clause} WHERE id = ?", [*cambios.values(), row_id])
 
 
-def fijar_saldo(conn, deuda_id, saldo):
-    conn.execute("UPDATE deudas SET saldo_actual = ? WHERE id = ?", (pesos(saldo), deuda_id))
+def fijar_saldo(conn, pasivo_id, saldo):
+    conn.execute("UPDATE pasivos SET saldo_actual = ? WHERE id = ?", (pesos(saldo), pasivo_id))
 
 
 def iniciar_escritura(conn):
@@ -90,15 +90,15 @@ def iniciar_lectura(conn):
         conn.execute("BEGIN")
 
 
-def sumar_al_saldo(conn, deuda_id, delta):
-    conn.execute("UPDATE deudas SET saldo_actual = ROUND(saldo_actual + ?) WHERE id = ?", (delta, deuda_id))
+def sumar_al_saldo(conn, pasivo_id, delta):
+    conn.execute("UPDATE pasivos SET saldo_actual = ROUND(saldo_actual + ?) WHERE id = ?", (delta, pasivo_id))
 
 
-def aplicar_pago_deuda(conn, deuda_id, saldo, intereses, proxima_cuota):
+def aplicar_pago_pasivo(conn, pasivo_id, saldo, intereses, proxima_cuota):
     conn.execute(
-        "UPDATE deudas SET saldo_actual = ?, total_intereses = total_intereses + ?,"
+        "UPDATE pasivos SET saldo_actual = ?, total_intereses = total_intereses + ?,"
         " proxima_cuota = COALESCE(?, proxima_cuota) WHERE id = ?",
-        (saldo, intereses, proxima_cuota, deuda_id),
+        (saldo, intereses, proxima_cuota, pasivo_id),
     )
 
 

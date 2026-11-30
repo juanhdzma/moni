@@ -4,7 +4,7 @@ from ..calculos import dinero
 from ..calculos.catalogo.textos_ui import TEXTOS_UI, textos_peligro
 from ..calculos.catalogo.constantes import (
     CATEGORIA_LARGO_MAX,
-    CLASES_DEUDA,
+    CLASES_PASIVO,
     DEFAULTS_FORMULARIOS,
     DESTINOS_RENDIMIENTO,
     ETIQUETAS_TIPO_CATEGORIA,
@@ -42,7 +42,7 @@ def meta(request: Request):
         "tipos_inversion": TIPOS_INVERSION,
         "tipos_tasa": TIPOS_TASA,
         "pagos_inversion": PAGOS_INVERSION,
-        "clases_deuda": CLASES_DEUDA,
+        "clases_pasivo": CLASES_PASIVO,
         "modos_pago": MODOS_PAGO,
         "tipos_retiro": TIPOS_RETIRO,
         "destinos_rendimiento": DESTINOS_RENDIMIENTO,

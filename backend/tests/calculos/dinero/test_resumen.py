@@ -2,7 +2,7 @@ import pytest
 
 from backend.calculos.dinero.resumen import este_mes, frase_mes, partes_patrimonio, resumen_dashboard
 
-from ..helpers_calculos import HOY, activo, deuda, estado, estado_completo, inversion, tx
+from ..helpers_calculos import HOY, activo, pasivo, estado, estado_completo, inversion, tx
 
 
 def test_resumen_dashboard_kpis_del_mes_y_ahorro_acotado_al_mes():
@@ -13,13 +13,13 @@ def test_resumen_dashboard_kpis_del_mes_y_ahorro_acotado_al_mes():
             tx("gasto", "Mercado", 250_000, fecha="2026-08-03"),
             tx("gasto", "Ropa", 100_000, fecha="2026-08-04", tarjeta_id=1),
         ],
-        deudas=[deuda(500_000, 50_000), deuda(0.2, 9)],
+        pasivos=[pasivo(500_000, 50_000), pasivo(0.2, 9)],
         inversiones=[inversion(1_100_000, 1_000_000)],
     )
     r = resumen_dashboard(e, HOY)
     assert not {"ingresos_mes", "gastos_mes", "quedo_mes", "ahorro_pct", "frase_mes"} & set(r)
     assert r["efectivo"] == 5_000_000 + 1_000_000 - 250_000
-    assert r["deudas_activas"] == 1
+    assert r["pasivos_activos"] == 1
     assert r["cuota_total"] == 50_000
     assert r["ganancia_inv"] == 100_000
     assert r["ganancia_inv_pct"] == pytest.approx(10)
@@ -39,7 +39,7 @@ def test_resumen_dashboard_sin_ingresos_no_divide_por_cero():
 
 def test_partes_patrimonio_textos_de_dominio():
     e = estado(
-        deudas=[deuda(500_000, 50_000)],
+        pasivos=[pasivo(500_000, 50_000)],
         inversiones=[inversion(1_100_000, 1_000_000)],
         activos=[activo(10)],
     )
@@ -47,9 +47,9 @@ def test_partes_patrimonio_textos_de_dominio():
     por_id = {p["id"]: p for p in partes}
     assert por_id["activos"]["detalle"] == "1 activo"
     assert por_id["inversiones"]["detalle"] == "+$100k (+10,0%)"
-    assert por_id["deudas"]["detalle"] == "$50.000/mes · 1 deuda"
-    assert por_id["deudas"]["negativo"] is True
-    assert por_id["deudas"]["valor_firmado"] == -500_000 and por_id["activos"]["valor_firmado"] > 0
+    assert por_id["pasivos"]["detalle"] == "$50.000/mes · 1 pasivo"
+    assert por_id["pasivos"]["negativo"] is True
+    assert por_id["pasivos"]["valor_firmado"] == -500_000 and por_id["activos"]["valor_firmado"] > 0
     sin_inv = partes_patrimonio(resumen_dashboard(estado(), HOY), {"activos": 0, "inversiones": 2})
     assert sin_inv[1]["detalle"] == "2 posiciones"
 
@@ -71,8 +71,8 @@ def test_este_mes_agrupa_ingresos_y_gastos_de_cartera():
     assert r["meses"][-2]["salio"] == 700
 
 
-def test_cartera_negativa_se_firma_negativa_y_deudas_siempre_negativas():
-    e = estado(transacciones=[tx("gasto", "Mercado", 300_000, fecha="2026-08-02")], deudas=[deuda(500_000, 50_000)])
+def test_cartera_negativa_se_firma_negativa_y_pasivos_siempre_negativas():
+    e = estado(transacciones=[tx("gasto", "Mercado", 300_000, fecha="2026-08-02")], pasivos=[pasivo(500_000, 50_000)])
     por_id = {p["id"]: p for p in partes_patrimonio(resumen_dashboard(e, HOY), {"activos": 0, "inversiones": 0})}
     assert por_id["balance"]["negativo"] is True and por_id["balance"]["valor_firmado"] == -300_000
 
@@ -83,27 +83,27 @@ def test_quedo_del_mes_descuenta_transfers_igual_que_el_porcentaje():
             tx("ingreso", "Salario", 1_000, fecha="2026-08-02"),
             tx("gasto", "Mercado", 200, fecha="2026-08-03"),
             tx("gasto", "Ropa", 300, fecha="2026-08-04", tarjeta_id=1),
-            tx("transfer", "Pago deuda", 100, fecha="2026-08-05"),
+            tx("transfer", "Pago pasivo", 100, fecha="2026-08-05"),
         ]
     )
     r = este_mes(e, HOY)
     assert r["quedo"] == 700 and r["frase"]["pct"] == 70
     assert r["gastos_firmado"] == -200
-    assert (r["tono_ingresos"], r["tono_gastos"], r["tono_quedo"]) == ("positivo", "deudas", "positivo")
+    assert (r["tono_ingresos"], r["tono_gastos"], r["tono_quedo"]) == ("positivo", "pasivos", "positivo")
 
 
-def test_deudas_vigentes_unico_predicado_en_dashboard():
-    e = estado(deudas=[deuda(0, 0, es_tarjeta=True), deuda(0.2, 9), deuda(500, 50)])
+def test_pasivos_vigentes_unico_predicado_en_dashboard():
+    e = estado(pasivos=[pasivo(0, 0, es_tarjeta=True), pasivo(0.2, 9), pasivo(500, 50)])
     r = resumen_dashboard(e, HOY)
-    assert r["deudas_activas"] == 2 and r["cuota_total"] == 50 and r["total_deuda"] == 500
+    assert r["pasivos_activos"] == 2 and r["cuota_total"] == 50 and r["total_pasivo"] == 500
 
 
 def test_partes_patrimonio_traen_tono_de_dominio():
     ok = {p["id"]: p["tono"] for p in partes_patrimonio(resumen_dashboard(estado(), HOY), {"activos": 0, "inversiones": 0})}
-    assert ok == {"activos": "activos", "inversiones": "inversiones", "balance": "cartera", "deudas": "deudas"}
+    assert ok == {"activos": "activos", "inversiones": "inversiones", "balance": "cartera", "pasivos": "pasivos"}
     e = estado(transacciones=[tx("gasto", "Mercado", 300, fecha="2026-08-02")])
     neg = {p["id"]: p["tono"] for p in partes_patrimonio(resumen_dashboard(e, HOY), {"activos": 0, "inversiones": 0})}
-    assert neg["balance"] == "deudas"
+    assert neg["balance"] == "pasivos"
 
 
 def test_frase_mes_cubre_los_tres_casos_y_sus_bordes():
@@ -138,9 +138,9 @@ def test_este_mes_cuando_se_gasto_mas_de_lo_que_entro():
 
 def test_resumen_dashboard_objeto_completo():
     assert resumen_dashboard(estado_completo(), HOY) == {
-        "patrimonio": 7_250_000, "patrimonio_tono": "positivo", "patrimonio_signo": "+", "efectivo": 4_650_000, "total_deuda": 500_000, "total_inv": 1_100_000,
+        "patrimonio": 7_250_000, "patrimonio_tono": "positivo", "patrimonio_signo": "+", "efectivo": 4_650_000, "total_pasivo": 500_000, "total_inv": 1_100_000,
         "total_activos": 2_000_000, "proy_delta": 4_600_000.0, "proy_delta_tono": "positivo", "proy_delta_signo": "+", "texto_proyeccion": "proyectados en 12 meses",
-        "cuota_total": 120_000, "deudas_activas": 2, "total_invertido": 1_000_000, "ganancia_inv": 100_000,
+        "cuota_total": 120_000, "pasivos_activos": 2, "total_invertido": 1_000_000, "ganancia_inv": 100_000,
         "ganancia_inv_pct": 10.0,
     }
 
@@ -148,7 +148,7 @@ def test_resumen_dashboard_objeto_completo():
 def test_resumen_con_efectivo_y_ganancia_negativos():
     e = estado(
         transacciones=[tx("gasto", "Mercado", 300, fecha="2026-08-02")],
-        deudas=[deuda(500, 10)], inversiones=[inversion(40, 100)], activos=[activo(7)],
+        pasivos=[pasivo(500, 10)], inversiones=[inversion(40, 100)], activos=[activo(7)],
     )
     r = resumen_dashboard(e, HOY)
     assert r["efectivo"] == -300 and r["ganancia_inv"] == -60 and r["ganancia_inv_pct"] == -60
@@ -170,13 +170,13 @@ def test_partes_patrimonio_lista_completa():
          "detalle": "+$100k (+10,0%)", "tono": "inversiones"},
         {"id": "balance", "nombre": "Cartera", "valor": 4_650_000, "valor_firmado": 4_650_000, "valor_signo": "+", "proporcion": pytest.approx(4_650_000 / 8_250_000 * 100), "negativo": False,
          "detalle": "Efectivo y cuentas", "tono": "cartera"},
-        {"id": "deudas", "nombre": "Deudas", "valor": 500_000, "valor_firmado": -500_000, "valor_signo": "−", "proporcion": pytest.approx(500_000 / 8_250_000 * 100), "negativo": True,
-         "detalle": "$120.000/mes · 2 deudas", "tono": "deudas"},
+        {"id": "pasivos", "nombre": "Pasivos", "valor": 500_000, "valor_firmado": -500_000, "valor_signo": "−", "proporcion": pytest.approx(500_000 / 8_250_000 * 100), "negativo": True,
+         "detalle": "$120.000/mes · 2 pasivos", "tono": "pasivos"},
     ]
 
 
 def _resumen(**kw):
-    base = {"total_activos": 0, "total_inv": 0, "efectivo": 0, "total_deuda": 0, "cuota_total": 0, "deudas_activas": 0,
+    base = {"total_activos": 0, "total_inv": 0, "efectivo": 0, "total_pasivo": 0, "cuota_total": 0, "pasivos_activos": 0,
             "total_invertido": 0, "ganancia_inv": 0, "ganancia_inv_pct": 0}
     return {**base, **kw}
 
@@ -189,7 +189,7 @@ def test_cartera_en_cero_o_positiva_no_es_negativa_y_en_negativo_si():
         cartera = partes_patrimonio(_resumen(efectivo=efectivo), CONTEOS)[2]
         assert (cartera["negativo"], cartera["tono"], cartera["valor_firmado"]) == (False, "cartera", efectivo)
     cartera = partes_patrimonio(_resumen(efectivo=-0.5), CONTEOS)[2]
-    assert (cartera["negativo"], cartera["tono"], cartera["valor"], cartera["valor_firmado"]) == (True, "deudas", -0.5, -0.5)
+    assert (cartera["negativo"], cartera["tono"], cartera["valor"], cartera["valor_firmado"]) == (True, "pasivos", -0.5, -0.5)
     assert partes_patrimonio(_resumen(efectivo=-300), CONTEOS)[2]["valor_firmado"] == -300
 
 
@@ -205,9 +205,9 @@ def test_detalle_de_inversiones_segun_ganancia():
     assert partes_patrimonio(_resumen(), {"activos": 3, "inversiones": 2})[1]["detalle"] == "2 posiciones"
 
 
-def test_detalle_de_deudas_y_activos_con_simbolo():
-    partes = partes_patrimonio(_resumen(cuota_total=50_000, deudas_activas=1), CONTEOS, "US$")
-    assert partes[3]["detalle"] == "US$50.000/mes · 1 deuda" and partes[0]["detalle"] == "3 activos"
+def test_detalle_de_pasivos_y_activos_con_simbolo():
+    partes = partes_patrimonio(_resumen(cuota_total=50_000, pasivos_activos=1), CONTEOS, "US$")
+    assert partes[3]["detalle"] == "US$50.000/mes · 1 pasivo" and partes[0]["detalle"] == "3 activos"
     assert partes_patrimonio(_resumen(total_invertido=1000, total_inv=1100, ganancia_inv=100, ganancia_inv_pct=10), CONTEOS, "€")[1]["detalle"] == "+€100 (+10,0%)"
 
 
@@ -218,7 +218,7 @@ def test_este_mes_objeto_completo():
     ])
     assert este_mes(e, HOY) == {
         "ingresos": 4_000, "gastos": 1_000, "gastos_firmado": -1_000, "quedo": 3_000,
-        "tono_ingresos": "positivo", "tono_gastos": "deudas", "tono_quedo": "positivo",
+        "tono_ingresos": "positivo", "tono_gastos": "pasivos", "tono_quedo": "positivo",
         "signo_ingresos": "+", "signo_gastos": "−", "signo_quedo": "+",
         "titulo": "Este mes en tu cartera", "etiqueta_ingresos": "Entró", "etiqueta_gastos": "Salió",
         "titulo_quedo": "Te quedó", "texto_tarjeta": "Lo pagado con tarjeta no sale de la cartera.",

@@ -23,7 +23,7 @@ export const TEXTOS: Meta['textos'] = {
     placeholder_disponible_nuevo: "Lo que te muestra el banco como disponible",
     label_saldo_nuevo: "Saldo en la tarjeta después del adelanto",
     placeholder_saldo_nuevo: "Lo que muestra tu banco después",
-    label_deuda_total: "Deuda total después",
+    label_pasivo_total: "Pasivo total después",
     label_comision: "Comisión / cargos",
     label_fecha: "Fecha (ahora si se omite)",
     placeholder_notas: "Ej. Adelanto cajero",
@@ -39,7 +39,7 @@ export const TEXTOS: Meta['textos'] = {
     label_capital: "A capital",
     label_intereses: "A intereses",
     label_fecha: "Fecha del pago (ahora si se omite)",
-    label_editar: "Editar deuda",
+    label_editar: "Editar pasivo",
   },
   materializar: {
     ayuda_monto: "Pre-llenado con el monto recurrente — ajustá si difiere.",
@@ -64,16 +64,16 @@ export const TEXTOS: Meta['textos'] = {
   campos: {
     label_nombre: "Nombre",
   },
-  deuda: {
+  pasivo: {
     placeholder_nombre_tarjeta: "Ej. Tarjeta Visa",
     placeholder_nombre_prestamo: "Ej. Crédito de consumo",
     label_monto_inicial: "Monto inicial",
     label_monto_credito: "Monto del crédito",
     label_cupo: "Cupo",
     label_franquicia: "Franquicia",
-    label_deuda_tarjeta: "Deuda actual",
+    label_pasivo_tarjeta: "Pasivo actual",
     label_saldo: "Saldo actual",
-    hint_deuda_tarjeta: "Dejá 0 si la tarjeta todavía no tiene gastos.",
+    hint_pasivo_tarjeta: "Dejá 0 si la tarjeta todavía no tiene gastos.",
     label_tasa: "Tasa (%)",
     label_cuota_mensual: "Cuota mensual",
     label_fecha_inicio: "Fecha inicio",
@@ -141,10 +141,10 @@ export const TEXTOS: Meta['textos'] = {
   peligro: {
     titulo: "Zona de peligro",
     boton: "Borrar todos los datos",
-    nota: "Esto borra permanentemente todas las deudas, inversiones, activos, recurrentes, transacciones, categorías y operaciones ocultas. Se conservan los ajustes y las suscripciones push. No se puede deshacer.",
+    nota: "Esto borra permanentemente todos los pasivos, inversiones, activos, recurrentes, transacciones, categorías y operaciones ocultas. Se conservan los ajustes y las suscripciones push. No se puede deshacer.",
     titulo_modal: "Borrar todos los datos",
     etiqueta_confirmar: "Borrar todo",
-    descripcion_confirmar: "Esto borra permanentemente todas las deudas, inversiones, activos, recurrentes, transacciones, categorías y operaciones ocultas. Se conservan los ajustes y las suscripciones push. Esta acción no se puede deshacer. Exportá un backup antes si no estás seguro.",
+    descripcion_confirmar: "Esto borra permanentemente todos los pasivos, inversiones, activos, recurrentes, transacciones, categorías y operaciones ocultas. Se conservan los ajustes y las suscripciones push. Esta acción no se puede deshacer. Exportá un backup antes si no estás seguro.",
     label_palabra: "Escribí BORRAR para confirmar",
     error_palabra: "Escribí BORRAR (en mayúsculas) para confirmar",
   },
@@ -189,14 +189,14 @@ export const META: Meta = {
     { value: 'mensual', label: 'Mensual', tono: 'ingreso', requiere_dia: true },
     { value: 'vencimiento', label: 'Al vencimiento', requiere_dia: false },
   ],
-  clases_deuda: [
+  clases_pasivo: [
     { value: 'prestamo', label: 'Préstamo', es_tarjeta: false },
     { value: 'tarjeta', label: 'Tarjeta', es_tarjeta: true },
   ],
   modos_pago: [
     { value: 'cuota', label: 'Pagar cuota', placeholder_notas: 'Ej. Cuota #14' },
     { value: 'abono', label: 'Abonar', placeholder_notas: 'Ej. Abono extraordinario' },
-    { value: 'liquidar', label: 'Liquidar', placeholder_notas: 'Liquidar la deuda' },
+    { value: 'liquidar', label: 'Liquidar', placeholder_notas: 'Liquidar el pasivo' },
   ],
   tipos_retiro: [
     { value: 'total', label: 'Total', tono: 'ingreso', pide_saldo_queda: false, prellena_monto: true },
@@ -231,7 +231,7 @@ export const META: Meta = {
     tipo_inversion: 'fija',
     pago_inversion: 'vencimiento',
     tipo_tasa: 'ea',
-    clase_deuda: 'prestamo',
+    clase_pasivo: 'prestamo',
     franquicia: 'Visa',
     tipo_retiro: 'total',
     tipo_tx: 'gasto',
@@ -246,11 +246,11 @@ export const META: Meta = {
   truncate: {
     palabra: 'BORRAR',
     texto:
-      'Esto borra permanentemente todas las deudas, inversiones, activos, recurrentes, transacciones, categorías y operaciones ocultas. Se conservan los ajustes y las suscripciones push.',
-    entidades: ['deudas', 'inversiones', 'activos', 'recurrentes', 'transacciones', 'categorías', 'operaciones ocultas'],
+      'Esto borra permanentemente todos los pasivos, inversiones, activos, recurrentes, transacciones, categorías y operaciones ocultas. Se conservan los ajustes y las suscripciones push.',
+    entidades: ['pasivos', 'inversiones', 'activos', 'recurrentes', 'transacciones', 'categorías', 'operaciones ocultas'],
   },
   textos: TEXTOS,
-  entidades: ['transacciones', 'deudas', 'inversiones', 'activos', 'recurrentes', 'categorias', 'ajustes', 'opsOcultas'],
+  entidades: ['transacciones', 'pasivos', 'inversiones', 'activos', 'recurrentes', 'categorias', 'ajustes', 'opsOcultas'],
   entidades_del_bootstrap: ['activos', 'inversiones', 'ajustes', 'categorias'],
   push: { frase: 'Aviso diario a las 8:00 de las cuotas, rendimientos y recurrentes que vencen hoy o mañana.' },
   periodos: {

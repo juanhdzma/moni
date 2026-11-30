@@ -1,7 +1,7 @@
 import datetime
 
 from ..base.fechas import es_desactualizado, texto_dias_corto
-from ..catalogo.constantes import clase_deuda_de, icono_url, tiene_saldo
+from ..catalogo.constantes import clase_pasivo_de, icono_url, tiene_saldo
 from ..base.formato import con_variacion, porcentaje_texto
 from ..base.numeros import porcentaje
 from .finanzas import ea_a_mv, proxima_fecha_inversion, rendimiento_esperado
@@ -26,7 +26,7 @@ def es_vigente(fila: dict) -> bool:
     return bool(fila.get("es_tarjeta")) or tiene_saldo(fila)
 
 
-def derivar_deuda(fila: dict) -> dict:
+def derivar_pasivo(fila: dict) -> dict:
     saldo = fila["saldo_actual"]
     inicial = fila["monto_inicial"]
     cupo = fila.get("cupo") or 0
@@ -38,7 +38,7 @@ def derivar_deuda(fila: dict) -> dict:
     return {
         **fila,
         "es_tarjeta": bool(fila.get("es_tarjeta")),
-        "clase_deuda": clase_deuda_de(fila.get("es_tarjeta")),
+        "clase_pasivo": clase_pasivo_de(fila.get("es_tarjeta")),
         "activa": activa,
         "vigente": es_vigente(fila),
         "progreso_pct": progreso,

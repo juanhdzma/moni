@@ -5,7 +5,7 @@ from fastapi import APIRouter, Response
 from ..calculos.operaciones import listados
 from ..calculos.base.fechas import ahora_bogota_iso, fecha_o_ahora, hoy_bogota
 from ..calculos.operaciones import tarjetas
-from ..core.afectadas import DEUDAS, OPS_OCULTAS, TRANSACCIONES, afectar
+from ..core.afectadas import PASIVOS, OPS_OCULTAS, TRANSACCIONES, afectar
 from ..core.db import conexion
 from ..core import estado as store
 from ..core.estado import coleccion
@@ -26,7 +26,7 @@ def ajustar_saldo_tarjeta(conn, tarjeta_id, delta):
     if tarjeta_id is None or delta == 0:
         return
     iniciar_escritura(conn)
-    tarjeta = buscar_row(conn, "deudas", tarjeta_id)
+    tarjeta = buscar_row(conn, "pasivos", tarjeta_id)
     if tarjeta is None:
         logger.warning("tx apunta a tarjeta %s inexistente; se ignora el ajuste de saldo", tarjeta_id)
         return
@@ -40,7 +40,7 @@ def ajustar_saldo_tarjeta(conn, tarjeta_id, delta):
 
 def _exigir_tarjeta(conn, tarjeta_id):
     if tarjeta_id is not None:
-        tarjetas.validar_tarjeta(buscar_row(conn, "deudas", tarjeta_id))
+        tarjetas.validar_tarjeta(buscar_row(conn, "pasivos", tarjeta_id))
 
 
 def _deshacer_efecto_en_tarjeta(conn, tx):
@@ -54,7 +54,7 @@ def _aplicar_efecto_en_tarjeta(conn, tx):
 def afectar_tx(response: Response, tarjetas: tuple, op_clave: Optional[str] = None) -> None:
     entidades = [TRANSACCIONES]
     if any(t is not None for t in tarjetas):
-        entidades.append(DEUDAS)
+        entidades.append(PASIVOS)
     if op_clave:
         entidades.append(OPS_OCULTAS)
     afectar(response, *entidades)
@@ -103,7 +103,7 @@ def opciones_tx(tx_id: Optional[int] = None):
     with conexion() as conn:
         tx = get_row(conn, "transacciones", tx_id) if tx_id is not None else None
         return listados.opciones_tx(
-            store.categorias(conn), coleccion(conn, "deudas", hoy_bogota()), tx, ahora_bogota_iso()
+            store.categorias(conn), coleccion(conn, "pasivos", hoy_bogota()), tx, ahora_bogota_iso()
         )
 
 

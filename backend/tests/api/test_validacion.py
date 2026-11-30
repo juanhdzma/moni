@@ -54,7 +54,7 @@ def test_dia_pago_fuera_de_rango(client):
 def test_adelanto_no_puede_bajar_el_saldo(client, tarjeta):
     client.post("/api/tx", json={**TX_OK, "monto": 500, "tarjeta_id": tarjeta["id"]})
     r = client.post(
-        f"/api/deuda/{tarjeta['id']}/adelanto",
+        f"/api/pasivo/{tarjeta['id']}/adelanto",
         json={"monto": 100, "nuevo_saldo": 0, "fecha": "2026-07-01", "descripcion": "x"},
     )
     assert r.status_code == 400
@@ -62,7 +62,7 @@ def test_adelanto_no_puede_bajar_el_saldo(client, tarjeta):
 
 def test_no_encontrado_usa_nombre_legible_de_la_entidad(client):
     assert client.get("/api/tx/999").json() == {"detail": "Movimiento 999 no encontrado"}
-    assert client.get("/api/deuda/999").json() == {"detail": "Deuda 999 no encontrado"}
+    assert client.get("/api/pasivo/999").json() == {"detail": "Pasivo 999 no encontrado"}
 
 
 def test_listar_tx_rechaza_tipo_invalido(client):
@@ -75,8 +75,8 @@ def test_fecha_con_formato_pero_inexistente_es_422(client, fecha):
     assert client.post("/api/tx", json={**TX_OK, "fecha": fecha}).status_code == 422
 
 
-def test_fecha_inexistente_en_cuota_de_deuda_es_422_y_no_500(client, prestamo):
-    r = client.post(f"/api/deuda/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 0, "total_pagado": 10, "fecha": "2026-13-45"})
+def test_fecha_inexistente_en_cuota_de_pasivo_es_422_y_no_500(client, prestamo):
+    r = client.post(f"/api/pasivo/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 0, "total_pagado": 10, "fecha": "2026-13-45"})
     assert r.status_code == 422
 
 
@@ -100,7 +100,7 @@ def test_monto_infinito_en_activo_es_422(client):
         ("/api/activo", {"valor_inicial": 100}),
         ("/api/rec", {"tipo": "gasto", "monto": 100, "frecuencia": "mensual"}),
         ("/api/inv", {"tipo": "variable", "monto_invertido": 100}),
-        ("/api/deuda", {"saldo_actual": 100}),
+        ("/api/pasivo", {"saldo_actual": 100}),
     ],
 )
 def test_nombre_solo_espacios_es_422(client, ruta, cuerpo):
@@ -121,14 +121,14 @@ _CUERPO_ACTIVO = {"nombre": "X", "valor_inicial": 1}
 @pytest.mark.parametrize(
     "metodo, ruta, cuerpo",
     [
-        ("delete", "/api/deuda/9999", None),
+        ("delete", "/api/pasivo/9999", None),
         ("delete", "/api/inv/999", None),
         ("delete", "/api/activo/999", None),
         ("put", "/api/inv/999", _CUERPO_INV),
         ("put", "/api/activo/999", _CUERPO_ACTIVO),
         ("post", "/api/inv/9999/rendimiento", {"monto": 100, "fecha": "2026-07-01"}),
         ("get", "/api/tx/9999", None),
-        ("get", "/api/deuda/9999", None),
+        ("get", "/api/pasivo/9999", None),
         ("get", "/api/inv/9999", None),
         ("get", "/api/rec/9999", None),
     ],
@@ -168,7 +168,7 @@ def test_acciones_compuestas_redondean_el_monto_con_pesos(client, prestamo):
     activo = client.post("/api/activo", json={"nombre": "Moto", "valor_inicial": 5000, "valor_actual": 4000}).json()
     esperado = pesos(100.6)
     assert esperado == 101
-    assert client.post(f"/api/deuda/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100.6, "fecha": "2026-07-01"}).status_code == 200
+    assert client.post(f"/api/pasivo/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100.6, "fecha": "2026-07-01"}).status_code == 200
     client.post(f"/api/inv/{inv['id']}/aporte", json={"monto": 100.6, "fecha": "2026-07-01"})
     assert client.post(f"/api/inv/{inv['id']}/rendimiento", json={"monto": 100.6, "fecha": "2026-07-01"}).status_code == 200
     client.post(f"/api/inv/{inv['id']}/retiro", json={"tipo": "parcial", "monto": 100.6, "saldo_queda": 900, "fecha": "2026-07-01"})
@@ -235,8 +235,8 @@ def test_transaccion_rechaza_textos_mas_largos_que_el_tope(client):
     "ruta,cuerpo",
     [
         ("/api/ajustes", {"moneda_simbolo": "$", "extra": 1}),
-        ("/api/ops-ocultas", {"clave": "deuda:1:2026-01-01", "extra": 1}),
-        ("/api/deuda", {"nombre": "X", "saldo_actual": 10, "extra": 1}),
+        ("/api/ops-ocultas", {"clave": "pasivo:1:2026-01-01", "extra": 1}),
+        ("/api/pasivo", {"nombre": "X", "saldo_actual": 10, "extra": 1}),
     ],
 )
 def test_entradas_rechazan_campos_desconocidos_en_espanol(client, ruta, cuerpo):

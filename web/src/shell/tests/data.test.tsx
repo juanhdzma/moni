@@ -80,7 +80,7 @@ function Estado() {
       <output data-testid="hoy">{estado.hoy}</output>
       <output data-testid="alerta">{String(estado.alertas.activos)}</output>
       <output data-testid="loaded">{String(loaded)}</output>
-      <output data-testid="gen">{versiones.deudas ?? 0}</output>
+      <output data-testid="gen">{versiones.pasivos ?? 0}</output>
       <output data-testid="monto">{cop(1500)}</output>
     </>
   )
@@ -158,7 +158,7 @@ describe('DataProvider estado del backend', () => {
       const { reload } = useData()
       return (
         <>
-          <button onClick={() => void reload(['deudas'])}>deudas</button>
+          <button onClick={() => void reload(['pasivos'])}>pasivos</button>
           <button onClick={() => void reload(['activos'])}>activos</button>
           <button onClick={() => void reload()}>todas</button>
         </>
@@ -173,7 +173,7 @@ describe('DataProvider estado del backend', () => {
     )
     await waitFor(() => expect(screen.getByTestId('loaded')).toHaveTextContent('true'))
     expect(screen.getByTestId('gen')).toHaveTextContent('0')
-    await user.click(screen.getByText('deudas'))
+    await user.click(screen.getByText('pasivos'))
     await waitFor(() => expect(screen.getByTestId('gen')).toHaveTextContent('1'))
     expect(f.callsTo('GET', '/api/bootstrap')).toHaveLength(1)
     await user.click(screen.getByText('activos'))

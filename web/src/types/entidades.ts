@@ -13,11 +13,11 @@ export type ListadoTx = Refinar<Schemas['ListadoTx'], { pills: { campo: 'mes' | 
 export type OpcionesTx = Schemas['OpcionesTx']
 
 export type ModoPago = keyof Schemas['PagoSugerido']
-export type Deuda = Schemas['Deuda']
-export type DeudaIn = Schemas['DeudaIn'] & { crear_tx?: boolean }
-export type DeudaPago = Schemas['DeudaPago']
-export type DeudaAdelanto = Schemas['DeudaAdelanto']
-export type ResumenDeudas = Schemas['ResumenDeudas']
+export type Pasivo = Schemas['Pasivo']
+export type PasivoIn = Schemas['PasivoIn'] & { crear_tx?: boolean }
+export type PasivoPago = Schemas['PasivoPago']
+export type PasivoAdelanto = Schemas['PasivoAdelanto']
+export type ResumenPasivos = Schemas['ResumenPasivos']
 export type PreviewPago = Schemas['PreviewPago']
 export type PreviewAdelanto = Schemas['PreviewAdelanto']
 

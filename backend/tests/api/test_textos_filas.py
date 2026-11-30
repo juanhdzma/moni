@@ -15,8 +15,8 @@ def test_las_filas_traen_sus_textos_en_resumen_y_detalle(client):
     for rec in recurrentes["ingresos"] + recurrentes["gastos"]:
         assert rec["mensual_tono"] == ("cartera" if rec["tipo"] == "ingreso" else "gasto")
         assert client.get(f"/api/rec/{rec['id']}").json()["textos"] == rec["textos"]
-    deuda = client.get(f"/api/deuda/{s['deuda']['id']}").json()
-    assert deuda["frases"]["confirmar_eliminar"] == f'¿Eliminar "{deuda["nombre"]}"?'
+    pasivo = client.get(f"/api/pasivo/{s['pasivo']['id']}").json()
+    assert pasivo["frases"]["confirmar_eliminar"] == f'¿Eliminar "{pasivo["nombre"]}"?'
 
 
 def test_seguridad_trae_sus_frases(client):

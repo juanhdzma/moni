@@ -31,12 +31,12 @@ function Harness() {
       >
         abrir
       </button>
-      <button onClick={() => setPendingProxOp('deuda:1:2026-08-01')}>pend</button>
+      <button onClick={() => setPendingProxOp('pasivo:1:2026-08-01')}>pend</button>
       <button onClick={() => void crudOp('tx', 'add', TX)}>enviar</button>
       <button
         onClick={() => {
           openModal('Pago', <div />)
-          setPendingProxOp('deuda:1:2026-08-01')
+          setPendingProxOp('pasivo:1:2026-08-01')
           crudOp('tx', 'add', TX).catch(() => undefined)
         }}
       >
@@ -55,7 +55,7 @@ function Reopen() {
     <>
       <button
         onClick={() => {
-          setPendingProxOp('deuda:1:2026-08-01')
+          setPendingProxOp('pasivo:1:2026-08-01')
           openModal(
             'Primero',
             <button
@@ -152,7 +152,7 @@ describe('modal', () => {
     await vi.waitFor(() => expect(f.callsTo('POST', '/api/tx')).toHaveLength(1))
     expect(f.callsTo('POST', '/api/tx')[0]).toMatchObject({
       headers: { 'X-Moni-Request': '1' },
-      body: { ...TX, op_clave: 'deuda:1:2026-08-01' },
+      body: { ...TX, op_clave: 'pasivo:1:2026-08-01' },
     })
     expect(document.getElementById('modal-overlay')).not.toHaveClass('open')
   })
@@ -202,7 +202,7 @@ describe('modal', () => {
     const user = userEvent.setup()
     mockFetch()
     renderWithProviders(<Shell />)
-    await user.click(screen.getAllByText('Deudas')[0] as HTMLElement)
+    await user.click(screen.getAllByText('Pasivos')[0] as HTMLElement)
     await user.click(screen.getByLabelText('Agregar'))
     expect(document.getElementById('modal-overlay')).toHaveClass('open')
     await user.keyboard('{Escape}')

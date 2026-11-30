@@ -121,7 +121,7 @@ export function ActivarDispositivo() {
           })}
         </div>
         {error && (
-          <p className="text-sm text-deudas" role="alert">
+          <p className="text-sm text-pasivos" role="alert">
             {error}
           </p>
         )}

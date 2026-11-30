@@ -449,26 +449,26 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/deuda/{row_id}": {
+    "/api/pasivo/{row_id}": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Get Deuda */
-        get: operations["get_deuda_api_deuda__row_id__get"];
-        /** Update Deuda */
-        put: operations["update_deuda_api_deuda__row_id__put"];
+        /** Get Pasivo */
+        get: operations["get_pasivo_api_pasivo__row_id__get"];
+        /** Update Pasivo */
+        put: operations["update_pasivo_api_pasivo__row_id__put"];
         post?: never;
-        /** Delete Deuda */
-        delete: operations["delete_deuda_api_deuda__row_id__delete"];
+        /** Delete Pasivo */
+        delete: operations["delete_pasivo_api_pasivo__row_id__delete"];
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/deuda": {
+    "/api/pasivo": {
         parameters: {
             query?: never;
             header?: never;
@@ -477,15 +477,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Create Deuda */
-        post: operations["create_deuda_api_deuda_post"];
+        /** Create Pasivo */
+        post: operations["create_pasivo_api_pasivo_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/deuda/{row_id}/pago": {
+    "/api/pasivo/{row_id}/pago": {
         parameters: {
             query?: never;
             header?: never;
@@ -494,15 +494,15 @@ export interface paths {
         };
         get?: never;
         put?: never;
-        /** Pagar Deuda */
-        post: operations["pagar_deuda_api_deuda__row_id__pago_post"];
+        /** Pagar Pasivo */
+        post: operations["pagar_pasivo_api_pasivo__row_id__pago_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/deuda/{row_id}/adelanto": {
+    "/api/pasivo/{row_id}/adelanto": {
         parameters: {
             query?: never;
             header?: never;
@@ -512,14 +512,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Pedir Adelanto */
-        post: operations["pedir_adelanto_api_deuda__row_id__adelanto_post"];
+        post: operations["pedir_adelanto_api_pasivo__row_id__adelanto_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/deuda/{row_id}/pago/preview": {
+    "/api/pasivo/{row_id}/pago/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -529,14 +529,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Pago Preview */
-        post: operations["pago_preview_api_deuda__row_id__pago_preview_post"];
+        post: operations["pago_preview_api_pasivo__row_id__pago_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/deuda/{row_id}/adelanto/preview": {
+    "/api/pasivo/{row_id}/adelanto/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -546,22 +546,22 @@ export interface paths {
         get?: never;
         put?: never;
         /** Adelanto Preview */
-        post: operations["adelanto_preview_api_deuda__row_id__adelanto_preview_post"];
+        post: operations["adelanto_preview_api_pasivo__row_id__adelanto_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/deudas/resumen": {
+    "/api/pasivos/resumen": {
         parameters: {
             query?: never;
             header?: never;
             path?: never;
             cookie?: never;
         };
-        /** Deudas Resumen */
-        get: operations["deudas_resumen_api_deudas_resumen_get"];
+        /** Pasivos Resumen */
+        get: operations["pasivos_resumen_api_pasivos_resumen_get"];
         put?: never;
         post?: never;
         delete?: never;
@@ -1081,7 +1081,7 @@ export interface components {
              * Cambio Tono
              * @enum {string}
              */
-            cambio_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            cambio_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Cambio Signo
              * @enum {string}
@@ -1209,8 +1209,8 @@ export interface components {
         };
         /** Backup */
         Backup: {
-            /** Deudas */
-            deudas: components["schemas"]["DeudaBackup"][];
+            /** Pasivos */
+            pasivos: components["schemas"]["PasivoBackup"][];
             /** Inversiones */
             inversiones: components["schemas"]["InversionBackup"][];
             /** Activos */
@@ -1303,8 +1303,8 @@ export interface components {
             /** Key */
             key: string;
         };
-        /** ColumnaDeuda */
-        ColumnaDeuda: {
+        /** ColumnaPasivo */
+        ColumnaPasivo: {
             /** Etiqueta */
             etiqueta: string;
             /** Texto */
@@ -1312,7 +1312,7 @@ export interface components {
             /** Ayuda */
             ayuda: string | null;
             /** Tono */
-            tono: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas") | null;
+            tono: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos") | null;
         };
         /** ColumnaTx */
         ColumnaTx: {
@@ -1334,8 +1334,8 @@ export interface components {
         };
         /** ConteosImport */
         ConteosImport: {
-            /** Deudas */
-            deudas: number;
+            /** Pasivos */
+            pasivos: number;
             /** Inversiones */
             inversiones: number;
             /** Activos */
@@ -1351,8 +1351,8 @@ export interface components {
             /** Ajustes */
             ajustes: number;
         };
-        /** DatoResumenDeudas */
-        DatoResumenDeudas: {
+        /** DatoResumenPasivos */
+        DatoResumenPasivos: {
             /** Cuotas */
             cuotas: string;
             /** Cuotas Sufijo */
@@ -1385,10 +1385,10 @@ export interface components {
              */
             tipo_tasa: "ea" | "mv";
             /**
-             * Clase Deuda
+             * Clase Pasivo
              * @enum {string}
              */
-            clase_deuda: "prestamo" | "tarjeta";
+            clase_pasivo: "prestamo" | "tarjeta";
             /**
              * Franquicia
              * @enum {string}
@@ -1445,312 +1445,6 @@ export interface components {
             /** Monto */
             monto: number;
         };
-        /** Deuda */
-        Deuda: {
-            /** Id */
-            id: number;
-            /** Nombre */
-            nombre: string;
-            /** Monto Inicial */
-            monto_inicial: number;
-            /** Saldo Actual */
-            saldo_actual: number;
-            /** Tasa Ea */
-            tasa_ea: number;
-            /** Cuota Mensual */
-            cuota_mensual: number;
-            /** Fecha Inicio */
-            fecha_inicio: string;
-            /** Proxima Cuota */
-            proxima_cuota: string;
-            /** Cupo */
-            cupo: number;
-            /**
-             * Franquicia
-             * @enum {string}
-             */
-            franquicia: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
-            /**
-             * Clase Deuda
-             * @enum {string}
-             */
-            clase_deuda: "prestamo" | "tarjeta";
-            /** Progreso Pct */
-            progreso_pct: number;
-            /** Capital Pagado */
-            capital_pagado: number;
-            /**
-             * Nivel Progreso
-             * @enum {string}
-             */
-            nivel_progreso: "alto" | "medio" | "bajo";
-            /**
-             * Tono Progreso
-             * @enum {string}
-             */
-            tono_progreso: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
-            /** Tiene Cupo */
-            tiene_cupo: boolean;
-            /** Disponible */
-            disponible: number | null;
-            /** Uso Pct */
-            uso_pct: number;
-            /**
-             * Tono Uso
-             * @enum {string}
-             */
-            tono_uso: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
-            /** Icono Url */
-            icono_url: string;
-            pago: components["schemas"]["PagoSugerido"];
-            /** Modos Disponibles */
-            modos_disponibles: ("cuota" | "abono" | "liquidar")[];
-            frases: components["schemas"]["FrasesDeuda"];
-        };
-        /** DeudaAdelanto */
-        DeudaAdelanto: {
-            /** Nuevo Saldo */
-            nuevo_saldo?: number | null;
-            /** Disponible Nuevo */
-            disponible_nuevo?: number | null;
-            /** Monto */
-            monto: number;
-            /**
-             * Fecha
-             * @default
-             */
-            fecha?: string;
-            /**
-             * Descripcion
-             * @default
-             */
-            descripcion?: string;
-            /**
-             * Notas
-             * @default
-             */
-            notas?: string;
-            /**
-             * Registrar Tx
-             * @default true
-             */
-            registrar_tx?: boolean;
-        };
-        /** DeudaBackup */
-        DeudaBackup: {
-            /** Id */
-            id: number;
-            /** Nombre */
-            nombre: string;
-            /** Monto Inicial */
-            monto_inicial: number;
-            /** Saldo Actual */
-            saldo_actual: number;
-            /** Tasa Ea */
-            tasa_ea: number;
-            /** Cuota Mensual */
-            cuota_mensual: number;
-            /** Fecha Inicio */
-            fecha_inicio: string;
-            /** Proxima Cuota */
-            proxima_cuota: string;
-            /** Es Tarjeta */
-            es_tarjeta: number;
-            /** Cupo */
-            cupo: number;
-            /** Franquicia */
-            franquicia: string;
-            /** Total Intereses */
-            total_intereses: number;
-        };
-        /** DeudaCrear */
-        DeudaCrear: {
-            /** Nombre */
-            nombre: string;
-            /**
-             * Monto Inicial
-             * @default 0
-             */
-            monto_inicial?: number;
-            /**
-             * Saldo Actual
-             * @default 0
-             */
-            saldo_actual?: number;
-            /**
-             * Tasa Ea
-             * @default 0
-             */
-            tasa_ea?: number;
-            /**
-             * Tasa Tipo
-             * @default ea
-             * @enum {string}
-             */
-            tasa_tipo?: "ea" | "mv";
-            /**
-             * Cuota Mensual
-             * @default 0
-             */
-            cuota_mensual?: number;
-            /**
-             * Fecha Inicio
-             * @default
-             */
-            fecha_inicio?: string;
-            /**
-             * Proxima Cuota
-             * @default
-             */
-            proxima_cuota?: string;
-            /**
-             * Clase Deuda
-             * @default prestamo
-             * @enum {string}
-             */
-            clase_deuda?: "prestamo" | "tarjeta";
-            /**
-             * Cupo
-             * @default 0
-             */
-            cupo?: number;
-            /**
-             * Franquicia
-             * @default
-             * @enum {string}
-             */
-            franquicia?: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
-            /**
-             * Crear Tx
-             * @default false
-             */
-            crear_tx?: boolean;
-        };
-        /** DeudaCruda */
-        DeudaCruda: {
-            /** Id */
-            id: number;
-            /** Nombre */
-            nombre: string;
-            /** Monto Inicial */
-            monto_inicial: number;
-            /** Saldo Actual */
-            saldo_actual: number;
-            /** Tasa Ea */
-            tasa_ea: number;
-            /** Cuota Mensual */
-            cuota_mensual: number;
-            /** Fecha Inicio */
-            fecha_inicio: string;
-            /** Proxima Cuota */
-            proxima_cuota: string;
-            /** Cupo */
-            cupo: number;
-            /**
-             * Franquicia
-             * @enum {string}
-             */
-            franquicia: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
-            /**
-             * Clase Deuda
-             * @enum {string}
-             */
-            clase_deuda: "prestamo" | "tarjeta";
-        };
-        /** DeudaIn */
-        DeudaIn: {
-            /** Nombre */
-            nombre: string;
-            /**
-             * Monto Inicial
-             * @default 0
-             */
-            monto_inicial?: number;
-            /**
-             * Saldo Actual
-             * @default 0
-             */
-            saldo_actual?: number;
-            /**
-             * Tasa Ea
-             * @default 0
-             */
-            tasa_ea?: number;
-            /**
-             * Tasa Tipo
-             * @default ea
-             * @enum {string}
-             */
-            tasa_tipo?: "ea" | "mv";
-            /**
-             * Cuota Mensual
-             * @default 0
-             */
-            cuota_mensual?: number;
-            /**
-             * Fecha Inicio
-             * @default
-             */
-            fecha_inicio?: string;
-            /**
-             * Proxima Cuota
-             * @default
-             */
-            proxima_cuota?: string;
-            /**
-             * Clase Deuda
-             * @default prestamo
-             * @enum {string}
-             */
-            clase_deuda?: "prestamo" | "tarjeta";
-            /**
-             * Cupo
-             * @default 0
-             */
-            cupo?: number;
-            /**
-             * Franquicia
-             * @default
-             * @enum {string}
-             */
-            franquicia?: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
-        };
-        /** DeudaPago */
-        DeudaPago: {
-            /** Op Clave */
-            op_clave?: string | null;
-            /**
-             * Modo
-             * @enum {string}
-             */
-            modo: "cuota" | "abono" | "liquidar";
-            /** Nuevo Saldo */
-            nuevo_saldo?: number | null;
-            /** Total Pagado */
-            total_pagado: number;
-            /** Intereses */
-            intereses?: number | null;
-            /**
-             * Fecha
-             * @default
-             */
-            fecha?: string;
-            /**
-             * Descripcion
-             * @default
-             */
-            descripcion?: string;
-            /**
-             * Notas
-             * @default
-             */
-            notas?: string;
-            /**
-             * Registrar Tx
-             * @default true
-             */
-            registrar_tx?: boolean;
-        };
         /** EquivalenciaTasa */
         EquivalenciaTasa: {
             /** Texto */
@@ -1779,17 +1473,17 @@ export interface components {
              * Tono Ingresos
              * @enum {string}
              */
-            tono_ingresos: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            tono_ingresos: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Tono Gastos
              * @enum {string}
              */
-            tono_gastos: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            tono_gastos: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Tono Quedo
              * @enum {string}
              */
-            tono_quedo: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            tono_quedo: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Signo Ingresos
              * @enum {string}
@@ -1848,7 +1542,7 @@ export interface components {
              * Tono
              * @enum {string}
              */
-            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /** Descripcion Grafico */
             descripcion_grafico: string;
             frase: components["schemas"]["Frase"];
@@ -1891,7 +1585,7 @@ export interface components {
              * Tono
              * @enum {string}
              */
-            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /** Icono Url */
             icono_url: string;
             /** Tipo Label */
@@ -1957,8 +1651,8 @@ export interface components {
              */
             tipo: "sin_ingresos";
         };
-        /** FrasesDeuda */
-        FrasesDeuda: {
+        /** FrasesPasivo */
+        FrasesPasivo: {
             /** Detalle */
             detalle: string;
             /** Meses Restantes Texto */
@@ -1978,7 +1672,7 @@ export interface components {
             /** Capital Pagado Texto */
             capital_pagado_texto: string;
             /** Columnas */
-            columnas: components["schemas"]["ColumnaDeuda"][];
+            columnas: components["schemas"]["ColumnaPasivo"][];
             /** Titulos Pago */
             titulos_pago: {
                 [key: string]: string;
@@ -2025,10 +1719,10 @@ export interface components {
                 [key: string]: unknown;
             }[];
             /**
-             * Deudas
+             * Pasivos
              * @default []
              */
-            deudas?: {
+            pasivos?: {
                 [key: string]: unknown;
             }[];
             /**
@@ -2276,7 +1970,7 @@ export interface components {
              * Ganancia Tono
              * @enum {string}
              */
-            ganancia_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            ganancia_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Ganancia Signo
              * @enum {string}
@@ -2375,8 +2069,8 @@ export interface components {
             tipos_tasa: components["schemas"]["OpcionTipoTasa"][];
             /** Pagos Inversion */
             pagos_inversion: components["schemas"]["OpcionPagoInversion"][];
-            /** Clases Deuda */
-            clases_deuda: components["schemas"]["OpcionClaseDeuda"][];
+            /** Clases Pasivo */
+            clases_pasivo: components["schemas"]["OpcionClasePasivo"][];
             /** Modos Pago */
             modos_pago: components["schemas"]["OpcionModoPago"][];
             /** Tipos Retiro */
@@ -2400,9 +2094,9 @@ export interface components {
             /** Dispositivo */
             dispositivo: string;
             /** Entidades */
-            entidades: ("transacciones" | "deudas" | "inversiones" | "activos" | "recurrentes" | "categorias" | "ajustes" | "opsOcultas")[];
+            entidades: ("transacciones" | "pasivos" | "inversiones" | "activos" | "recurrentes" | "categorias" | "ajustes" | "opsOcultas")[];
             /** Entidades Del Bootstrap */
-            entidades_del_bootstrap: ("transacciones" | "deudas" | "inversiones" | "activos" | "recurrentes" | "categorias" | "ajustes" | "opsOcultas")[];
+            entidades_del_bootstrap: ("transacciones" | "pasivos" | "inversiones" | "activos" | "recurrentes" | "categorias" | "ajustes" | "opsOcultas")[];
         };
         /** MontoPreview */
         MontoPreview: {
@@ -2437,7 +2131,7 @@ export interface components {
              * Tono
              * @enum {string}
              */
-            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
         };
         /** Movimientos */
         Movimientos: {
@@ -2500,8 +2194,8 @@ export interface components {
             /** Label */
             label: string;
         };
-        /** OpcionClaseDeuda */
-        OpcionClaseDeuda: {
+        /** OpcionClasePasivo */
+        OpcionClasePasivo: {
             /**
              * Value
              * @enum {string}
@@ -2519,7 +2213,7 @@ export interface components {
             /** Label */
             label: string;
             /** Tono */
-            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas") | null;
+            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos") | null;
             /** Hint */
             hint: string;
             /** Capitaliza */
@@ -2532,7 +2226,7 @@ export interface components {
             /** Label */
             label: string;
             /** Tono */
-            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas") | null;
+            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos") | null;
         };
         /** OpcionFranquicia */
         OpcionFranquicia: {
@@ -2576,7 +2270,7 @@ export interface components {
             /** Label */
             label: string;
             /** Tono */
-            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas") | null;
+            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos") | null;
             /** Requiere Dia */
             requiere_dia: boolean;
         };
@@ -2610,7 +2304,7 @@ export interface components {
             /** Label */
             label: string;
             /** Tono */
-            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas") | null;
+            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos") | null;
             /** Pide Saldo Queda */
             pide_saldo_queda: boolean;
             /** Prellena Monto */
@@ -2626,7 +2320,7 @@ export interface components {
             /** Label */
             label: string;
             /** Tono */
-            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas") | null;
+            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos") | null;
         };
         /** OpcionTipoInversion */
         OpcionTipoInversion: {
@@ -2638,7 +2332,7 @@ export interface components {
             /** Label */
             label: string;
             /** Tono */
-            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas") | null;
+            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos") | null;
             /** Campos */
             campos: string[];
         };
@@ -2720,7 +2414,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "deuda" | "inversion" | "recurrente";
+            tipo: "pasivo" | "inversion" | "recurrente";
             /** Fuente Id */
             fuente_id: number;
             /** Fecha */
@@ -2745,7 +2439,7 @@ export interface components {
              * Monto Tono
              * @enum {string}
              */
-            monto_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            monto_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Monto Signo
              * @enum {string}
@@ -2809,7 +2503,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "activos" | "inversiones" | "balance" | "deudas";
+            id: "activos" | "inversiones" | "balance" | "pasivos";
             /** Nombre */
             nombre: string;
             /** Valor */
@@ -2831,7 +2525,313 @@ export interface components {
              * Tono
              * @enum {string}
              */
-            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+        };
+        /** Pasivo */
+        Pasivo: {
+            /** Id */
+            id: number;
+            /** Nombre */
+            nombre: string;
+            /** Monto Inicial */
+            monto_inicial: number;
+            /** Saldo Actual */
+            saldo_actual: number;
+            /** Tasa Ea */
+            tasa_ea: number;
+            /** Cuota Mensual */
+            cuota_mensual: number;
+            /** Fecha Inicio */
+            fecha_inicio: string;
+            /** Proxima Cuota */
+            proxima_cuota: string;
+            /** Cupo */
+            cupo: number;
+            /**
+             * Franquicia
+             * @enum {string}
+             */
+            franquicia: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
+            /**
+             * Clase Pasivo
+             * @enum {string}
+             */
+            clase_pasivo: "prestamo" | "tarjeta";
+            /** Progreso Pct */
+            progreso_pct: number;
+            /** Capital Pagado */
+            capital_pagado: number;
+            /**
+             * Nivel Progreso
+             * @enum {string}
+             */
+            nivel_progreso: "alto" | "medio" | "bajo";
+            /**
+             * Tono Progreso
+             * @enum {string}
+             */
+            tono_progreso: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+            /** Tiene Cupo */
+            tiene_cupo: boolean;
+            /** Disponible */
+            disponible: number | null;
+            /** Uso Pct */
+            uso_pct: number;
+            /**
+             * Tono Uso
+             * @enum {string}
+             */
+            tono_uso: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+            /** Icono Url */
+            icono_url: string;
+            pago: components["schemas"]["PagoSugerido"];
+            /** Modos Disponibles */
+            modos_disponibles: ("cuota" | "abono" | "liquidar")[];
+            frases: components["schemas"]["FrasesPasivo"];
+        };
+        /** PasivoAdelanto */
+        PasivoAdelanto: {
+            /** Nuevo Saldo */
+            nuevo_saldo?: number | null;
+            /** Disponible Nuevo */
+            disponible_nuevo?: number | null;
+            /** Monto */
+            monto: number;
+            /**
+             * Fecha
+             * @default
+             */
+            fecha?: string;
+            /**
+             * Descripcion
+             * @default
+             */
+            descripcion?: string;
+            /**
+             * Notas
+             * @default
+             */
+            notas?: string;
+            /**
+             * Registrar Tx
+             * @default true
+             */
+            registrar_tx?: boolean;
+        };
+        /** PasivoBackup */
+        PasivoBackup: {
+            /** Id */
+            id: number;
+            /** Nombre */
+            nombre: string;
+            /** Monto Inicial */
+            monto_inicial: number;
+            /** Saldo Actual */
+            saldo_actual: number;
+            /** Tasa Ea */
+            tasa_ea: number;
+            /** Cuota Mensual */
+            cuota_mensual: number;
+            /** Fecha Inicio */
+            fecha_inicio: string;
+            /** Proxima Cuota */
+            proxima_cuota: string;
+            /** Es Tarjeta */
+            es_tarjeta: number;
+            /** Cupo */
+            cupo: number;
+            /** Franquicia */
+            franquicia: string;
+            /** Total Intereses */
+            total_intereses: number;
+        };
+        /** PasivoCrear */
+        PasivoCrear: {
+            /** Nombre */
+            nombre: string;
+            /**
+             * Monto Inicial
+             * @default 0
+             */
+            monto_inicial?: number;
+            /**
+             * Saldo Actual
+             * @default 0
+             */
+            saldo_actual?: number;
+            /**
+             * Tasa Ea
+             * @default 0
+             */
+            tasa_ea?: number;
+            /**
+             * Tasa Tipo
+             * @default ea
+             * @enum {string}
+             */
+            tasa_tipo?: "ea" | "mv";
+            /**
+             * Cuota Mensual
+             * @default 0
+             */
+            cuota_mensual?: number;
+            /**
+             * Fecha Inicio
+             * @default
+             */
+            fecha_inicio?: string;
+            /**
+             * Proxima Cuota
+             * @default
+             */
+            proxima_cuota?: string;
+            /**
+             * Clase Pasivo
+             * @default prestamo
+             * @enum {string}
+             */
+            clase_pasivo?: "prestamo" | "tarjeta";
+            /**
+             * Cupo
+             * @default 0
+             */
+            cupo?: number;
+            /**
+             * Franquicia
+             * @default
+             * @enum {string}
+             */
+            franquicia?: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
+            /**
+             * Crear Tx
+             * @default false
+             */
+            crear_tx?: boolean;
+        };
+        /** PasivoCruda */
+        PasivoCruda: {
+            /** Id */
+            id: number;
+            /** Nombre */
+            nombre: string;
+            /** Monto Inicial */
+            monto_inicial: number;
+            /** Saldo Actual */
+            saldo_actual: number;
+            /** Tasa Ea */
+            tasa_ea: number;
+            /** Cuota Mensual */
+            cuota_mensual: number;
+            /** Fecha Inicio */
+            fecha_inicio: string;
+            /** Proxima Cuota */
+            proxima_cuota: string;
+            /** Cupo */
+            cupo: number;
+            /**
+             * Franquicia
+             * @enum {string}
+             */
+            franquicia: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
+            /**
+             * Clase Pasivo
+             * @enum {string}
+             */
+            clase_pasivo: "prestamo" | "tarjeta";
+        };
+        /** PasivoIn */
+        PasivoIn: {
+            /** Nombre */
+            nombre: string;
+            /**
+             * Monto Inicial
+             * @default 0
+             */
+            monto_inicial?: number;
+            /**
+             * Saldo Actual
+             * @default 0
+             */
+            saldo_actual?: number;
+            /**
+             * Tasa Ea
+             * @default 0
+             */
+            tasa_ea?: number;
+            /**
+             * Tasa Tipo
+             * @default ea
+             * @enum {string}
+             */
+            tasa_tipo?: "ea" | "mv";
+            /**
+             * Cuota Mensual
+             * @default 0
+             */
+            cuota_mensual?: number;
+            /**
+             * Fecha Inicio
+             * @default
+             */
+            fecha_inicio?: string;
+            /**
+             * Proxima Cuota
+             * @default
+             */
+            proxima_cuota?: string;
+            /**
+             * Clase Pasivo
+             * @default prestamo
+             * @enum {string}
+             */
+            clase_pasivo?: "prestamo" | "tarjeta";
+            /**
+             * Cupo
+             * @default 0
+             */
+            cupo?: number;
+            /**
+             * Franquicia
+             * @default
+             * @enum {string}
+             */
+            franquicia?: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
+        };
+        /** PasivoPago */
+        PasivoPago: {
+            /** Op Clave */
+            op_clave?: string | null;
+            /**
+             * Modo
+             * @enum {string}
+             */
+            modo: "cuota" | "abono" | "liquidar";
+            /** Nuevo Saldo */
+            nuevo_saldo?: number | null;
+            /** Total Pagado */
+            total_pagado: number;
+            /** Intereses */
+            intereses?: number | null;
+            /**
+             * Fecha
+             * @default
+             */
+            fecha?: string;
+            /**
+             * Descripcion
+             * @default
+             */
+            descripcion?: string;
+            /**
+             * Notas
+             * @default
+             */
+            notas?: string;
+            /**
+             * Registrar Tx
+             * @default true
+             */
+            registrar_tx?: boolean;
         };
         /** PasskeyCreado */
         PasskeyCreado: {
@@ -2908,7 +2908,7 @@ export interface components {
              * Delta Tono
              * @enum {string}
              */
-            delta_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            delta_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Delta Signo
              * @enum {string}
@@ -2920,7 +2920,7 @@ export interface components {
              * Total Tono
              * @enum {string}
              */
-            total_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            total_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Total Signo
              * @enum {string}
@@ -2937,7 +2937,7 @@ export interface components {
              * Vs Inicial Tono
              * @enum {string}
              */
-            vs_inicial_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            vs_inicial_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Vs Inicial Signo
              * @enum {string}
@@ -2949,7 +2949,7 @@ export interface components {
              * Vs Actual Tono
              * @enum {string}
              */
-            vs_actual_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            vs_actual_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Vs Actual Signo
              * @enum {string}
@@ -3108,7 +3108,7 @@ export interface components {
              * Mensual Tono
              * @enum {string}
              */
-            mensual_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            mensual_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /** Frecuencia Label */
             frecuencia_label: string;
             /** Mensual */
@@ -3152,7 +3152,7 @@ export interface components {
              * Variacion Tono
              * @enum {string}
              */
-            variacion_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            variacion_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Variacion Signo
              * @enum {string}
@@ -3178,7 +3178,7 @@ export interface components {
              * Patrimonio Tono
              * @enum {string}
              */
-            patrimonio_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            patrimonio_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Patrimonio Signo
              * @enum {string}
@@ -3190,7 +3190,7 @@ export interface components {
              * Proy Delta Tono
              * @enum {string}
              */
-            proy_delta_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            proy_delta_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Proy Delta Signo
              * @enum {string}
@@ -3200,22 +3200,6 @@ export interface components {
             texto_proyeccion: string;
             /** Partes */
             partes: components["schemas"]["ParteResumen"][];
-        };
-        /** ResumenDeudas */
-        ResumenDeudas: {
-            /** Total */
-            total: number;
-            /** Segmentos */
-            segmentos: components["schemas"]["Segmento"][];
-            /** Creditos */
-            creditos: components["schemas"]["Deuda"][];
-            /** Tarjetas */
-            tarjetas: components["schemas"]["Deuda"][];
-            /** Terminadas */
-            terminadas: components["schemas"]["Deuda"][];
-            texto_vacio_creditos: components["schemas"]["TextoVacio"];
-            texto_vacio_tarjetas: components["schemas"]["TextoVacio"];
-            dato: components["schemas"]["DatoResumenDeudas"];
         };
         /** ResumenInversiones */
         ResumenInversiones: {
@@ -3227,7 +3211,7 @@ export interface components {
              * Ganancia Tono
              * @enum {string}
              */
-            ganancia_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            ganancia_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Ganancia Signo
              * @enum {string}
@@ -3250,6 +3234,22 @@ export interface components {
             texto_vacio_fijas: components["schemas"]["TextoVacio"];
             texto_vacio_variables: components["schemas"]["TextoVacio"];
         };
+        /** ResumenPasivos */
+        ResumenPasivos: {
+            /** Total */
+            total: number;
+            /** Segmentos */
+            segmentos: components["schemas"]["Segmento"][];
+            /** Creditos */
+            creditos: components["schemas"]["Pasivo"][];
+            /** Tarjetas */
+            tarjetas: components["schemas"]["Pasivo"][];
+            /** Terminadas */
+            terminadas: components["schemas"]["Pasivo"][];
+            texto_vacio_creditos: components["schemas"]["TextoVacio"];
+            texto_vacio_tarjetas: components["schemas"]["TextoVacio"];
+            dato: components["schemas"]["DatoResumenPasivos"];
+        };
         /** ResumenRecurrentes */
         ResumenRecurrentes: {
             /** Neto Mensual */
@@ -3258,7 +3258,7 @@ export interface components {
              * Neto Mensual Tono
              * @enum {string}
              */
-            neto_mensual_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            neto_mensual_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Neto Mensual Signo
              * @enum {string}
@@ -3288,7 +3288,7 @@ export interface components {
              * Neto Tono
              * @enum {string}
              */
-            neto_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            neto_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /**
              * Neto Signo
              * @enum {string}
@@ -3406,8 +3406,8 @@ export interface components {
             label_saldo_nuevo: string;
             /** Placeholder Saldo Nuevo */
             placeholder_saldo_nuevo: string;
-            /** Label Deuda Total */
-            label_deuda_total: string;
+            /** Label Pasivo Total */
+            label_pasivo_total: string;
             /** Label Comision */
             label_comision: string;
             /** Label Fecha */
@@ -3442,35 +3442,6 @@ export interface components {
         TextosCampos: {
             /** Label Nombre */
             label_nombre: string;
-        };
-        /** TextosDeuda */
-        TextosDeuda: {
-            /** Placeholder Nombre Tarjeta */
-            placeholder_nombre_tarjeta: string;
-            /** Placeholder Nombre Prestamo */
-            placeholder_nombre_prestamo: string;
-            /** Label Monto Inicial */
-            label_monto_inicial: string;
-            /** Label Monto Credito */
-            label_monto_credito: string;
-            /** Label Cupo */
-            label_cupo: string;
-            /** Label Franquicia */
-            label_franquicia: string;
-            /** Label Deuda Tarjeta */
-            label_deuda_tarjeta: string;
-            /** Label Saldo */
-            label_saldo: string;
-            /** Hint Deuda Tarjeta */
-            hint_deuda_tarjeta: string;
-            /** Label Tasa */
-            label_tasa: string;
-            /** Label Cuota Mensual */
-            label_cuota_mensual: string;
-            /** Label Fecha Inicio */
-            label_fecha_inicio: string;
-            /** Label Proxima Cuota */
-            label_proxima_cuota: string;
         };
         /** TextosFilaActivo */
         TextosFilaActivo: {
@@ -3560,7 +3531,7 @@ export interface components {
             activo: components["schemas"]["TextosActivo"];
             registro: components["schemas"]["TextosRegistro"];
             campos: components["schemas"]["TextosCampos"];
-            deuda: components["schemas"]["TextosDeuda"];
+            pasivo: components["schemas"]["TextosPasivo"];
             inversion: components["schemas"]["TextosInversion"];
             notificaciones: components["schemas"]["TextosNotificaciones"];
             transacciones: components["schemas"]["TextosTransacciones"];
@@ -3617,6 +3588,35 @@ export interface components {
             label_fecha: string;
             /** Label Editar */
             label_editar: string;
+        };
+        /** TextosPasivo */
+        TextosPasivo: {
+            /** Placeholder Nombre Tarjeta */
+            placeholder_nombre_tarjeta: string;
+            /** Placeholder Nombre Prestamo */
+            placeholder_nombre_prestamo: string;
+            /** Label Monto Inicial */
+            label_monto_inicial: string;
+            /** Label Monto Credito */
+            label_monto_credito: string;
+            /** Label Cupo */
+            label_cupo: string;
+            /** Label Franquicia */
+            label_franquicia: string;
+            /** Label Pasivo Tarjeta */
+            label_pasivo_tarjeta: string;
+            /** Label Saldo */
+            label_saldo: string;
+            /** Hint Pasivo Tarjeta */
+            hint_pasivo_tarjeta: string;
+            /** Label Tasa */
+            label_tasa: string;
+            /** Label Cuota Mensual */
+            label_cuota_mensual: string;
+            /** Label Fecha Inicio */
+            label_fecha_inicio: string;
+            /** Label Proxima Cuota */
+            label_proxima_cuota: string;
         };
         /** TextosPeligro */
         TextosPeligro: {
@@ -3784,7 +3784,7 @@ export interface components {
              * Tono
              * @enum {string}
              */
-            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
+            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
             /** Icono Url */
             icono_url: string;
         };
@@ -4675,7 +4675,7 @@ export interface operations {
             };
         };
     };
-    get_deuda_api_deuda__row_id__get: {
+    get_pasivo_api_pasivo__row_id__get: {
         parameters: {
             query?: never;
             header?: never;
@@ -4692,7 +4692,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["Deuda"];
+                    "application/json": components["schemas"]["Pasivo"];
                 };
             };
             /** @description Validation Error */
@@ -4706,7 +4706,7 @@ export interface operations {
             };
         };
     };
-    update_deuda_api_deuda__row_id__put: {
+    update_pasivo_api_pasivo__row_id__put: {
         parameters: {
             query?: never;
             header?: never;
@@ -4717,7 +4717,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DeudaIn"];
+                "application/json": components["schemas"]["PasivoIn"];
             };
         };
         responses: {
@@ -4727,7 +4727,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeudaCruda"];
+                    "application/json": components["schemas"]["PasivoCruda"];
                 };
             };
             /** @description Validation Error */
@@ -4741,7 +4741,7 @@ export interface operations {
             };
         };
     };
-    delete_deuda_api_deuda__row_id__delete: {
+    delete_pasivo_api_pasivo__row_id__delete: {
         parameters: {
             query?: never;
             header?: never;
@@ -4770,7 +4770,7 @@ export interface operations {
             };
         };
     };
-    create_deuda_api_deuda_post: {
+    create_pasivo_api_pasivo_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -4779,7 +4779,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DeudaCrear"];
+                "application/json": components["schemas"]["PasivoCrear"];
             };
         };
         responses: {
@@ -4789,7 +4789,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeudaCruda"];
+                    "application/json": components["schemas"]["PasivoCruda"];
                 };
             };
             /** @description Validation Error */
@@ -4803,7 +4803,7 @@ export interface operations {
             };
         };
     };
-    pagar_deuda_api_deuda__row_id__pago_post: {
+    pagar_pasivo_api_pasivo__row_id__pago_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -4814,7 +4814,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DeudaPago"];
+                "application/json": components["schemas"]["PasivoPago"];
             };
         };
         responses: {
@@ -4824,7 +4824,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeudaCruda"];
+                    "application/json": components["schemas"]["PasivoCruda"];
                 };
             };
             /** @description Validation Error */
@@ -4838,7 +4838,7 @@ export interface operations {
             };
         };
     };
-    pedir_adelanto_api_deuda__row_id__adelanto_post: {
+    pedir_adelanto_api_pasivo__row_id__adelanto_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -4849,7 +4849,7 @@ export interface operations {
         };
         requestBody: {
             content: {
-                "application/json": components["schemas"]["DeudaAdelanto"];
+                "application/json": components["schemas"]["PasivoAdelanto"];
             };
         };
         responses: {
@@ -4859,7 +4859,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["DeudaCruda"];
+                    "application/json": components["schemas"]["PasivoCruda"];
                 };
             };
             /** @description Validation Error */
@@ -4873,7 +4873,7 @@ export interface operations {
             };
         };
     };
-    pago_preview_api_deuda__row_id__pago_preview_post: {
+    pago_preview_api_pasivo__row_id__pago_preview_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -4908,7 +4908,7 @@ export interface operations {
             };
         };
     };
-    adelanto_preview_api_deuda__row_id__adelanto_preview_post: {
+    adelanto_preview_api_pasivo__row_id__adelanto_preview_post: {
         parameters: {
             query?: never;
             header?: never;
@@ -4943,7 +4943,7 @@ export interface operations {
             };
         };
     };
-    deudas_resumen_api_deudas_resumen_get: {
+    pasivos_resumen_api_pasivos_resumen_get: {
         parameters: {
             query?: never;
             header?: never;
@@ -4958,7 +4958,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["ResumenDeudas"];
+                    "application/json": components["schemas"]["ResumenPasivos"];
                 };
             };
         };

@@ -18,7 +18,7 @@ afterEach(() => {
 
 const OPS = {
   items: [
-    { clave: 'deuda:1:2026-01-01', tipo: 'deuda', fuente_id: 1, fecha: '2026-01-01', etiqueta: 'Moto', texto: 'Moto · 1 ene 2026' },
+    { clave: 'pasivo:1:2026-01-01', tipo: 'pasivo', fuente_id: 1, fecha: '2026-01-01', etiqueta: 'Moto', texto: 'Moto · 1 ene 2026' },
     { clave: 'recurrente:2:2026-02-01', tipo: 'recurrente', fuente_id: 2, fecha: '2026-02-01', etiqueta: null, texto: 'Recurrente 2 · 1 feb 2026' },
   ],
   texto_vacio: 'Ninguna operación oculta.',
@@ -53,7 +53,7 @@ describe('categorias', () => {
     renderWithProviders(<Settings active />)
     expect(screen.getByText('Intereses')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Eliminar Intereses' })).toBeNull()
-    expect(screen.queryByRole('button', { name: 'Eliminar Pago deuda' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Eliminar Pago pasivo' })).toBeNull()
   })
 })
 
@@ -62,10 +62,10 @@ describe('operaciones ocultas', () => {
     const f = mockFetch({ 'GET /api/ops-ocultas': OPS, 'DELETE /api/ops-ocultas': {} })
     renderWithProviders(<Settings active />)
     expect(await screen.findByText('Moto · 1 ene 2026')).toBeInTheDocument()
-    expect(screen.queryByText('deuda:1:2026-01-01')).toBeNull()
+    expect(screen.queryByText('pasivo:1:2026-01-01')).toBeNull()
     await userEvent.click(screen.getAllByRole('button', { name: 'Restaurar' })[0] as HTMLElement)
     await waitFor(() => expect(screen.queryByText('Mascotas')).toBeNull())
-    expect(f.mutations()[0]).toMatchObject({ method: 'DELETE', url: '/api/ops-ocultas?clave=deuda%3A1%3A2026-01-01', headers: { 'X-Moni-Request': '1' } })
+    expect(f.mutations()[0]).toMatchObject({ method: 'DELETE', url: '/api/ops-ocultas?clave=pasivo%3A1%3A2026-01-01', headers: { 'X-Moni-Request': '1' } })
     await waitFor(() => expect(f.callsTo('GET', '/api/ops-ocultas').length).toBeGreaterThan(1))
   })
 
@@ -108,7 +108,7 @@ describe('moneda', () => {
 
 describe('backup', () => {
   it('exporta el JSON de /api/backup con el nombre esperado', async () => {
-    const data = { transacciones: [{ id: 1 }], deudas: [], inversiones: [], activos: [], recurrentes: [] }
+    const data = { transacciones: [{ id: 1 }], pasivos: [], inversiones: [], activos: [], recurrentes: [] }
     mockFetch({ 'GET /api/backup': data })
     const create = vi.fn(() => 'blob:x')
     const revoke = vi.fn()
@@ -134,12 +134,12 @@ describe('backup', () => {
   }
 
   it('importar pide la clave en un modal y manda POST /api/import con payload y clave', async () => {
-    const f = mockFetch({ 'POST /api/import': conAfectadas({ counts: { transacciones: 2, deudas: 1 }, texto: 'Importado: 2 transacciones, 1 deuda' }, 'transacciones,deudas,categorias') })
+    const f = mockFetch({ 'POST /api/import': conAfectadas({ counts: { transacciones: 2, pasivos: 1 }, texto: 'Importado: 2 transacciones, 1 pasivo' }, 'transacciones,pasivos,categorias') })
     renderWithProviders(<Settings active />)
-    const payload = { transacciones: [{ id: 1 }, { id: 2 }], deudas: [{ id: 1 }] }
+    const payload = { transacciones: [{ id: 1 }, { id: 2 }], pasivos: [{ id: 1 }] }
     elegirArchivo(JSON.stringify(payload))
     await userEvent.type(await screen.findByLabelText('Clave'), 'secreta{Enter}')
-    await waitFor(() => expect(document.getElementById('settings-backup-status')?.textContent).toBe('Importado: 2 transacciones, 1 deuda'))
+    await waitFor(() => expect(document.getElementById('settings-backup-status')?.textContent).toBe('Importado: 2 transacciones, 1 pasivo'))
     expect(f.mutations()).toHaveLength(1)
     expect(f.mutations()[0]).toMatchObject({ method: 'POST', url: '/api/import', headers: { 'X-Moni-Request': '1' }, body: { ...payload, clave: 'secreta' } })
     expect(document.getElementById('settings-backup-status')).toHaveClass('form-status', 'ok')

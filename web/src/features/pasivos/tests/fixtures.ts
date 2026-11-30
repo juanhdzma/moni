@@ -1,9 +1,9 @@
 import { within } from '@testing-library/react'
 import { afterEach, beforeEach, vi } from 'vitest'
-import { deuda, estado, frasesConNombre } from '@/test/factories'
+import { pasivo, estado, frasesConNombre } from '@/test/factories'
 import { mockFetch } from '@/test/mockFetch'
 
-export const credito = deuda({
+export const credito = pasivo({
   id: 1,
   nombre: 'Crédito carro',
   monto_inicial: 10000000,
@@ -32,16 +32,16 @@ export const credito = deuda({
     capital_pagado_texto: 'capital pagado en total',
     columnas: [
       { etiqueta: 'Capital', texto: '$4.000.000', ayuda: null, tono: null },
-      { etiqueta: 'Intereses', texto: '$800.000', ayuda: 'Suma de los pagos registrados en Moni', tono: 'deudas' },
+      { etiqueta: 'Intereses', texto: '$800.000', ayuda: 'Suma de los pagos registrados en Moni', tono: 'pasivos' },
       { etiqueta: 'Total', texto: '$10.000.000', ayuda: null, tono: null },
     ],
     ...frasesConNombre('Crédito carro'),
   },
 })
-export const tarjeta = deuda({
+export const tarjeta = pasivo({
   id: 2,
   nombre: 'Visa Oro',
-  clase_deuda: 'tarjeta',
+  clase_pasivo: 'tarjeta',
   cupo: 5000000,
   saldo_actual: 1000000,
   franquicia: 'Visa',
@@ -65,7 +65,7 @@ export const tarjeta = deuda({
     ...frasesConNombre('Visa Oro'),
   },
 })
-export const saldado = deuda({
+export const saldado = pasivo({
   id: 3,
   nombre: 'Moto',
   monto_inicial: 3000000,
@@ -91,7 +91,7 @@ export const saldado = deuda({
   },
 })
 
-export const full = () => estado({ deudas: [credito, tarjeta, saldado] })
+export const full = () => estado({ pasivos: [credito, tarjeta, saldado] })
 
 export const resumenCompleto = {
   total: 7000000,
@@ -108,7 +108,7 @@ export const resumenCompleto = {
 }
 
 export const conResumen = (r: unknown = resumenCompleto, extra: Record<string, unknown> = {}) =>
-  mockFetch({ 'GET /api/deudas/resumen': r, ...extra })
+  mockFetch({ 'GET /api/pasivos/resumen': r, ...extra })
 
 beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 8, 5, 10, 30) }))
 afterEach(() => {

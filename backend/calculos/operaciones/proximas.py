@@ -9,13 +9,13 @@ from .finanzas import proxima_fecha_inversion, rendimiento_esperado
 from .frecuencias import frecuencia_label, proxima_fecha_recurrente
 from .sugerencias_pago import monto_cuota
 
-PROX_OP_DEUDA_VENCIDA_DIAS = 10
+PROX_OP_PASIVO_VENCIDA_DIAS = 10
 PROX_OP_ADELANTE_DIAS = 45
 PROX_OP_MAX_ITEMS = 20
 PROX_OP_VISIBLES = 5
 
 
-FUENTES_OPS = {"deuda": "deudas", "inversion": "inversiones", "recurrente": "recurrentes"}
+FUENTES_OPS = {"pasivo": "pasivos", "inversion": "inversiones", "recurrente": "recurrentes"}
 _CLAVE_OP_RE = re.compile(rf"^({'|'.join(FUENTES_OPS)}):(\d+):(\d{{4}}-\d{{2}}-\d{{2}})$")
 
 
@@ -44,17 +44,17 @@ def _candidato(fecha: datetime.date, etiqueta: str, sub: str, monto: float, tipo
     }
 
 
-def calcular_proximas_operaciones(deudas: list, inversiones: list, recurrentes: list, hoy: datetime.date) -> list[dict]:
-    pasado = hoy - datetime.timedelta(days=PROX_OP_DEUDA_VENCIDA_DIAS)
+def calcular_proximas_operaciones(pasivos: list, inversiones: list, recurrentes: list, hoy: datetime.date) -> list[dict]:
+    pasado = hoy - datetime.timedelta(days=PROX_OP_PASIVO_VENCIDA_DIAS)
     limite = hoy + datetime.timedelta(days=PROX_OP_ADELANTE_DIAS)
     ops = []
 
-    for d in deudas:
+    for d in pasivos:
         if not (tiene_saldo(d) and d.get("proxima_cuota")):
             continue
         f = parse_fecha(d["proxima_cuota"])
         if f and pasado <= f <= limite:
-            ops.append(_candidato(f, d["nombre"], "Cuota deuda", -monto_cuota(d["saldo_actual"], d["cuota_mensual"]), "deuda", d["id"]))
+            ops.append(_candidato(f, d["nombre"], "Cuota pasivo", -monto_cuota(d["saldo_actual"], d["cuota_mensual"]), "pasivo", d["id"]))
 
     for i in inversiones:
         if not (i["tipo"] == "fija" and i.get("pago") == "mensual" and i.get("dia_pago") and i.get("tasa_ea")):

@@ -11,7 +11,7 @@ import type {
   ProximasOperaciones,
   ResumenActivos,
   ResumenDashboard,
-  ResumenDeudas,
+  ResumenPasivos,
   ResumenInversiones,
   ResumenRecurrentes,
 } from '@/types'
@@ -52,7 +52,7 @@ const EVOLUCION: Evolucion = {
   frase: { texto: '', partes: [] },
 }
 
-const ESTE_MES: EsteMes = { ingresos: 0, gastos: 0, gastos_firmado: 0, quedo: 0, tono_ingresos: 'neutro', tono_gastos: 'deudas', tono_quedo: 'neutro', signo_ingresos: '', signo_gastos: '', signo_quedo: '', titulo: 'Este mes en tu cartera', etiqueta_ingresos: 'Entró', etiqueta_gastos: 'Salió', titulo_quedo: 'Te quedó', texto_tarjeta: 'Lo pagado con tarjeta no sale de la cartera.', frase: FRASE_SIN_INGRESOS, descripcion_grafico: 'Entró y salió por mes, últimos 6 meses', meses: [] }
+const ESTE_MES: EsteMes = { ingresos: 0, gastos: 0, gastos_firmado: 0, quedo: 0, tono_ingresos: 'neutro', tono_gastos: 'pasivos', tono_quedo: 'neutro', signo_ingresos: '', signo_gastos: '', signo_quedo: '', titulo: 'Este mes en tu cartera', etiqueta_ingresos: 'Entró', etiqueta_gastos: 'Salió', titulo_quedo: 'Te quedó', texto_tarjeta: 'Lo pagado con tarjeta no sale de la cartera.', frase: FRASE_SIN_INGRESOS, descripcion_grafico: 'Entró y salió por mes, últimos 6 meses', meses: [] }
 
 const GASTOS: GastosPeriodo = {
   periodo: '1M',
@@ -97,7 +97,7 @@ const VISTAS_VACIAS: Record<string, Handler> = {
   'GET /api/proximas-operaciones': PROXIMAS,
   'GET /api/tx': LISTADO_TX,
   'GET /api/tx/opciones': OPCIONES_TX,
-  'GET /api/deudas/resumen': {
+  'GET /api/pasivos/resumen': {
     total: 0,
     dato: { cuotas: '$0', cuotas_sufijo: '/mes en cuotas', intereses: null, intereses_sufijo: 'pagados en intereses' },
     segmentos: [],
@@ -106,7 +106,7 @@ const VISTAS_VACIAS: Record<string, Handler> = {
     terminadas: [],
     texto_vacio_creditos: { titulo: 'Sin créditos', texto: 'Agregá uno con el botón + de arriba.' },
     texto_vacio_tarjetas: { titulo: 'Sin tarjetas', texto: 'Agregá una con el botón + de arriba.' },
-  } satisfies ResumenDeudas,
+  } satisfies ResumenPasivos,
   'GET /api/inv/resumen': {
     total_actual: 0,
     ganancia: 0,

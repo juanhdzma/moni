@@ -12,21 +12,21 @@ import { entero, parseMoney, soloFecha } from '@/lib/format'
 import { useGuardarEntidad } from '@/shell/hooks/acciones/useGuardarEntidad'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useEtiquetaMoneda } from '@/shell/hooks/datos/useMonedaCodigo'
-import type { Deuda, DeudaIn, TasaTipo } from '@/types'
+import type { Pasivo, PasivoIn, TasaTipo } from '@/types'
 import { FormModal } from '@/controls/forms/FormModal'
 
-export function DeudaForm({ d }: { d: Deuda | null }) {
+export function PasivoForm({ d }: { d: Pasivo | null }) {
   const meta = useMeta()
-  const t = meta?.textos.deuda
+  const t = meta?.textos.pasivo
   const conMoneda = useEtiquetaMoneda()
-  const { guardar, eliminar, esEdicion: isEdit, etiquetaGuardar } = useGuardarEntidad('deuda', {
+  const { guardar, eliminar, esEdicion: isEdit, etiquetaGuardar } = useGuardarEntidad('pasivo', {
     item: d,
     mensajeEliminar: d?.frases.confirmar_eliminar,
     conNuevo: (data) => ({ ...data, crear_tx: esNueva }),
   })
-  const [claseSel, setClaseSel] = useState<NonNullable<DeudaIn['clase_deuda']> | null>(null)
-  const clase = claseSel ?? d?.clase_deuda ?? meta?.defaults.clase_deuda ?? ''
-  const esTarjeta = meta?.clases_deuda.find((c) => c.value === clase)?.es_tarjeta ?? false
+  const [claseSel, setClaseSel] = useState<NonNullable<PasivoIn['clase_pasivo']> | null>(null)
+  const clase = claseSel ?? d?.clase_pasivo ?? meta?.defaults.clase_pasivo ?? ''
+  const esTarjeta = meta?.clases_pasivo.find((c) => c.value === clase)?.es_tarjeta ?? false
   const [nombre, setNombre] = useState(d?.nombre || '')
   const [montoIni, setMontoIni] = useState(d ? entero(d.monto_inicial) : '')
   const [cupo, setCupo] = useState(d ? entero(d.cupo) : '')
@@ -44,7 +44,7 @@ export function DeudaForm({ d }: { d: Deuda | null }) {
   const tasaNoDefault = tasaVal > 0 && tipoTasa !== meta?.defaults.tipo_tasa
 
   const save = async () => {
-    const data: DeudaIn = {
+    const data: PasivoIn = {
       nombre: nombre.trim(),
       monto_inicial: parseMoney(montoIni),
       saldo_actual: parseMoney(saldo),
@@ -52,9 +52,9 @@ export function DeudaForm({ d }: { d: Deuda | null }) {
       cuota_mensual: parseMoney(cuota),
       fecha_inicio: fechaIni,
       proxima_cuota: proxima,
-      clase_deuda: clase || undefined,
+      clase_pasivo: clase || undefined,
       cupo: parseMoney(cupo),
-      franquicia: franquiciaActual as DeudaIn['franquicia'],
+      franquicia: franquiciaActual as PasivoIn['franquicia'],
       ...(tasaNoDefault && tipoTasa && { tasa_tipo: tipoTasa }),
     }
     await guardar(data)
@@ -62,7 +62,7 @@ export function DeudaForm({ d }: { d: Deuda | null }) {
 
   return (
     <FormModal>
-      <TipoToggle value={clase} opciones={meta?.clases_deuda ?? []} onChange={setClaseSel} />
+      <TipoToggle value={clase} opciones={meta?.clases_pasivo ?? []} onChange={setClaseSel} />
       <NombreField value={nombre} onChange={setNombre} placeholder={esTarjeta ? t?.placeholder_nombre_tarjeta : t?.placeholder_nombre_prestamo} />
       {!esTarjeta && (
         <div id="wrap-monto-ini">
@@ -79,10 +79,10 @@ export function DeudaForm({ d }: { d: Deuda | null }) {
       )}
       <MoneyField
         id="m-saldo"
-        label={conMoneda(esTarjeta ? t?.label_deuda_tarjeta : t?.label_saldo)}
+        label={conMoneda(esTarjeta ? t?.label_pasivo_tarjeta : t?.label_saldo)}
         value={saldo}
         onChange={setSaldo}
-        hint={esTarjeta ? t?.hint_deuda_tarjeta : undefined}
+        hint={esTarjeta ? t?.hint_pasivo_tarjeta : undefined}
       />
       {!esTarjeta && (
         <div id="wrap-prestamo-fields">
@@ -99,7 +99,7 @@ export function DeudaForm({ d }: { d: Deuda | null }) {
         </div>
       )}
       {!esTarjeta && <div id="wrap-advanced">{!isEdit && <CrearTxToggle checked={esNueva} onChange={setEsNueva} />}</div>}
-      <FormFooter saveLabel={etiquetaGuardar('Agregar deuda')} onSave={() => void save()} onDelete={eliminar} />
+      <FormFooter saveLabel={etiquetaGuardar('Agregar pasivo')} onSave={() => void save()} onDelete={eliminar} />
     </FormModal>
   )
 }

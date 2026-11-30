@@ -1,10 +1,10 @@
 from pydantic import BaseModel
 
-from ..deuda import ClaseDeuda, Franquicia, ModoPago
+from ..pasivo import ClasePasivo, Franquicia, ModoPago
 from .comun import Nivel, Segmento, TextoVacio, Tono
 
 
-class DeudaCruda(BaseModel):
+class PasivoCruda(BaseModel):
     id: int
     nombre: str
     monto_inicial: float
@@ -15,7 +15,7 @@ class DeudaCruda(BaseModel):
     proxima_cuota: str
     cupo: float
     franquicia: Franquicia
-    clase_deuda: ClaseDeuda
+    clase_pasivo: ClasePasivo
 
 
 class SugerenciaPago(BaseModel):
@@ -30,14 +30,14 @@ class PagoSugerido(BaseModel):
     liquidar: SugerenciaPago
 
 
-class ColumnaDeuda(BaseModel):
+class ColumnaPasivo(BaseModel):
     etiqueta: str
     texto: str
     ayuda: str | None
     tono: Tono | None
 
 
-class FrasesDeuda(BaseModel):
+class FrasesPasivo(BaseModel):
     detalle: str
     meses_restantes_texto: str | None
     progreso_texto: str
@@ -47,13 +47,13 @@ class FrasesDeuda(BaseModel):
     intereses_saldada_texto: str | None
     saldada_badge: str
     capital_pagado_texto: str
-    columnas: list[ColumnaDeuda]
+    columnas: list[ColumnaPasivo]
     titulos_pago: dict[ModoPago, str]
     titulo_adelanto: str
     confirmar_eliminar: str
 
 
-class Deuda(DeudaCruda):
+class Pasivo(PasivoCruda):
     progreso_pct: float
     capital_pagado: float
     nivel_progreso: Nivel
@@ -65,25 +65,25 @@ class Deuda(DeudaCruda):
     icono_url: str
     pago: PagoSugerido
     modos_disponibles: list[ModoPago]
-    frases: FrasesDeuda
+    frases: FrasesPasivo
 
 
-class DatoResumenDeudas(BaseModel):
+class DatoResumenPasivos(BaseModel):
     cuotas: str
     cuotas_sufijo: str
     intereses: str | None
     intereses_sufijo: str
 
 
-class ResumenDeudas(BaseModel):
+class ResumenPasivos(BaseModel):
     total: float
     segmentos: list[Segmento]
-    creditos: list[Deuda]
-    tarjetas: list[Deuda]
-    terminadas: list[Deuda]
+    creditos: list[Pasivo]
+    tarjetas: list[Pasivo]
+    terminadas: list[Pasivo]
     texto_vacio_creditos: TextoVacio
     texto_vacio_tarjetas: TextoVacio
-    dato: DatoResumenDeudas
+    dato: DatoResumenPasivos
 
 
 class PreviewPago(BaseModel):

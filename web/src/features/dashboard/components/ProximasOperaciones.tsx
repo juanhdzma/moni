@@ -7,7 +7,7 @@ import { useMutations } from '@/shell/hooks/acciones/useMutations'
 import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
 import { useVista } from '@/shell/hooks/datos/useVista'
 import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
-import { openDeudaPayFormById } from '@/features/deudas'
+import { openPasivoPayFormById } from '@/features/pasivos'
 import { openInvYieldFormById } from '@/features/inversiones'
 import { openRecurrenteMaterializeFormById } from '@/features/recurrentes'
 import { Monto } from '@/components/Monto'
@@ -27,7 +27,7 @@ export function ProximasOperaciones() {
     const op = events.find((e) => e.clave === clave)
     if (!op) return
     setPendingProxOp(clave)
-    if (op.tipo === 'deuda') openDeudaPayFormById(ctx, op.fuente_id)
+    if (op.tipo === 'pasivo') openPasivoPayFormById(ctx, op.fuente_id)
     else if (op.tipo === 'inversion') openInvYieldFormById(ctx, op.fuente_id)
     else openRecurrenteMaterializeFormById(ctx, op.fuente_id, op.fecha)
   }
@@ -52,7 +52,7 @@ export function ProximasOperaciones() {
               return (
                 <li key={e.clave} data-op={e.clave} className="prox-op-row flex items-center gap-3 py-2">
                   <div className="w-10 shrink-0 text-center leading-none" aria-hidden="true">
-                    <div className={cn('text-xl font-semibold', vencida ? 'text-deudas' : 'text-foreground')}>{e.dia}</div>
+                    <div className={cn('text-xl font-semibold', vencida ? 'text-pasivos' : 'text-foreground')}>{e.dia}</div>
                     <div className="mt-0.5 text-label font-medium tracking-wide text-muted-foreground uppercase">
                       {e.mes_corto}
                     </div>
@@ -60,7 +60,7 @@ export function ProximasOperaciones() {
                   <div className="min-w-0 flex-1">
                     <div className="prox-op-label truncate text-sm">{e.etiqueta}</div>
                     <div className="text-xs text-muted-foreground">
-                      {e.sub} · <span className={cn(vencida && 'font-medium text-deudas')}>{e.texto_dias}</span>
+                      {e.sub} · <span className={cn(vencida && 'font-medium text-pasivos')}>{e.texto_dias}</span>
                     </div>
                   </div>
                   <div className="shrink-0 text-right text-sm font-semibold">
@@ -72,7 +72,7 @@ export function ProximasOperaciones() {
                       onClick={() => void skip(e.clave)}
                       title="No tomar esta vez"
                       aria-label={e.aria_omitir}
-                      className="grid size-11 cursor-pointer place-items-center rounded-md text-muted-foreground sm:size-8 transition-colors hover:bg-muted hover:text-deudas"
+                      className="grid size-11 cursor-pointer place-items-center rounded-md text-muted-foreground sm:size-8 transition-colors hover:bg-muted hover:text-pasivos"
                     >
                       <X className="size-4" strokeWidth={2.25} />
                     </button>

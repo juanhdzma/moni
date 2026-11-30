@@ -42,7 +42,7 @@ export default defineConfig(
           patterns: [
             { group: ['../*'], message: "Use the '@/' alias instead of parent-relative imports." },
             {
-              regex: '(^|/)lib/(dinero|deudas|inversiones|recurrentes|transacciones|proximasOps)$',
+              regex: '(^|/)lib/(dinero|pasivos|inversiones|recurrentes|transacciones|proximasOps)$',
               message: 'Business logic lives in the backend; the front only formats and renders.',
             },
           ],

@@ -2,7 +2,7 @@ from backend.calculos.operaciones import (
     con_categoria_sugerida,
     preview_venta_activo,
     resumen_activos,
-    resumen_deudas,
+    resumen_pasivos,
     resumen_inversiones,
     resumen_recurrentes,
 )
@@ -16,7 +16,7 @@ from backend.calculos.operaciones.textos_filas import con_textos_activo, con_tex
 VACIO_INV = texto_vacio_inversiones("inversiones fijas")
 
 
-def fila_deuda(id, saldo, cuota, tarjeta=False, **kw):
+def fila_pasivo(id, saldo, cuota, tarjeta=False, **kw):
     activa = saldo >= 1
     return {
         "id": id, "nombre": f"D{id}", "saldo_actual": saldo, "cuota_mensual": cuota, "es_tarjeta": tarjeta,
@@ -24,11 +24,11 @@ def fila_deuda(id, saldo, cuota, tarjeta=False, **kw):
     }
 
 
-def test_resumen_deudas_totales_y_listas():
+def test_resumen_pasivos_totales_y_listas():
     credito, tarjeta, saldada, tarjeta_en_cero = (
-        fila_deuda(1, 600, 100), fila_deuda(2, 300, 50, True), fila_deuda(3, 0, 20), fila_deuda(4, 0, 30, True),
+        fila_pasivo(1, 600, 100), fila_pasivo(2, 300, 50, True), fila_pasivo(3, 0, 20), fila_pasivo(4, 0, 30, True),
     )
-    r = resumen_deudas([credito, tarjeta, saldada, tarjeta_en_cero])
+    r = resumen_pasivos([credito, tarjeta, saldada, tarjeta_en_cero])
     assert r == {
         "total": 900, "total_cuotas": 180, "total_intereses": 0, "intereses_aproximado": False,
         "segmentos": [{"key": "1", "label": "D1", "valor": 600, "opacidad": 1}, {"key": "2", "label": "D2", "valor": 300, "opacidad": 0.65}],
@@ -36,19 +36,19 @@ def test_resumen_deudas_totales_y_listas():
     }
 
 
-def test_resumen_deudas_suma_intereses_exactos_y_marca_aproximado_si_hay_estimados():
-    exacto = fila_deuda(1, 100, 10, total_intereses=40)
-    otro = fila_deuda(2, 50, 10, total_intereses=60)
-    assert resumen_deudas([exacto, otro])["total_intereses"] == 100
-    assert resumen_deudas([exacto, otro])["intereses_aproximado"] is False
-    estimado = fila_deuda(3, 500, 100, monto_inicial=1000, tasa_ea=12)
-    r = resumen_deudas([exacto, estimado])
+def test_resumen_pasivos_suma_intereses_exactos_y_marca_aproximado_si_hay_estimados():
+    exacto = fila_pasivo(1, 100, 10, total_intereses=40)
+    otro = fila_pasivo(2, 50, 10, total_intereses=60)
+    assert resumen_pasivos([exacto, otro])["total_intereses"] == 100
+    assert resumen_pasivos([exacto, otro])["intereses_aproximado"] is False
+    estimado = fila_pasivo(3, 500, 100, monto_inicial=1000, tasa_ea=12)
+    r = resumen_pasivos([exacto, estimado])
     assert r["intereses_aproximado"] is True
     assert r["total_intereses"] == 40 + 44
 
 
-def test_resumen_deudas_vacio():
-    r = resumen_deudas([])
+def test_resumen_pasivos_vacio():
+    r = resumen_pasivos([])
     assert r["total"] == 0 and r["intereses_aproximado"] is False and r["segmentos"] == []
 
 

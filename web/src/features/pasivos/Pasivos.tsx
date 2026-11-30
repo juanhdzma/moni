@@ -2,21 +2,21 @@ import { PartyPopper, CreditCard } from 'lucide-react'
 import { BotonNuevo } from '@/components/BotonNuevo'
 import { EmptyCard } from '@/components/EmptyCard'
 import { Panel, Resumen } from '@/components/Panel'
-import { cargarResumenDeudas } from '@/lib/api'
+import { cargarResumenPasivos } from '@/lib/api'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { useData } from '@/shell/providers/DataProvider'
 import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
 import { TabContent, type TabProps } from '@/shell/layout/TabContent'
 import { useVista } from '@/shell/hooks/datos/useVista'
 import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
-import { PrestamoCard, TarjetaCard, Terminada } from './DeudaCards'
-import { openDeudaForm } from './forms/openers'
+import { PrestamoCard, TarjetaCard, Terminada } from './PasivoCards'
+import { openPasivoForm } from './forms/openers'
 
-export function Deudas({ active }: TabProps) {
+export function Pasivos({ active }: TabProps) {
   const { cop } = useMoneda()
   const ctx = useOpenerCtx()
   const { loaded: cargado } = useData()
-  const { data, error } = useVista('deudas', cargarResumenDeudas, DEPENDENCIAS_DE_VISTA.resumenDeudas)
+  const { data, error } = useVista('pasivos', cargarResumenPasivos, DEPENDENCIAS_DE_VISTA.resumenPasivos)
   const loaded = cargado && data !== null
   const total = data?.total ?? 0
   const creditos = data?.creditos ?? []
@@ -24,16 +24,16 @@ export function Deudas({ active }: TabProps) {
   const terminadas = data?.terminadas ?? []
 
   return (
-    <TabContent id="deudas" active={active}>
+    <TabContent id="pasivos" active={active}>
       <div className="space-y-4">
         <Resumen
-          id="deudas-total"
+          id="pasivos-total"
           titulo="Lo que debés"
           loaded={loaded}
           error={error}
           valor={cop(total)}
-          valorClassName="text-deudas"
-          color="bg-deudas"
+          valorClassName="text-pasivos"
+          color="bg-pasivos"
           segmentos={data?.segmentos ?? []}
           dato={
             data && (
@@ -43,19 +43,19 @@ export function Deudas({ active }: TabProps) {
                 {data.dato.intereses && (
                   <>
                     {' · '}
-                    <strong className="font-semibold text-deudas">{data.dato.intereses}</strong> {data.dato.intereses_sufijo}
+                    <strong className="font-semibold text-pasivos">{data.dato.intereses}</strong> {data.dato.intereses_sufijo}
                   </>
                 )}
               </span>
             )
           }
           extra={
-            <BotonNuevo label="Nueva deuda" onClick={() => openDeudaForm(ctx)} />
+            <BotonNuevo label="Nuevo pasivo" onClick={() => openPasivoForm(ctx)} />
           }
         />
         <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-          <Panel id="deudas-creditos" titulo="Créditos">
-            <div id="deudas-grid-credito" className="space-y-3">
+          <Panel id="pasivos-creditos" titulo="Créditos">
+            <div id="pasivos-grid-credito" className="space-y-3">
               {loaded &&
                 (creditos.length ? (
                   creditos.map((d) => <PrestamoCard key={d.id} d={d} />)
@@ -68,8 +68,8 @@ export function Deudas({ active }: TabProps) {
                 ))}
             </div>
           </Panel>
-          <Panel id="deudas-tarjetas" titulo="Tarjetas">
-            <div id="deudas-grid-tarjeta" className="space-y-3">
+          <Panel id="pasivos-tarjetas" titulo="Tarjetas">
+            <div id="pasivos-grid-tarjeta" className="space-y-3">
               {loaded &&
                 (tarjetas.length ? (
                   tarjetas.map((d) => <TarjetaCard key={d.id} d={d} />)
@@ -83,9 +83,9 @@ export function Deudas({ active }: TabProps) {
             </div>
           </Panel>
         </div>
-        <div id="deudas-terminados">
+        <div id="pasivos-terminados">
           {loaded && terminadas.length > 0 && (
-            <Panel id="deudas-terminadas" titulo="Préstamos terminados">
+            <Panel id="pasivos-terminadas" titulo="Préstamos terminados">
               <div className="grid gap-3 md:grid-cols-2">
                 {terminadas.map((d) => (
                   <Terminada key={d.id} d={d} />

@@ -60,12 +60,12 @@ def test_valor_actualizado_en_explicito_manda_sobre_todo():
     assert act["valor_actualizado_en"] == "2026-04-04"
 
 
-def _deuda(**kw):
+def _pasivo(**kw):
     return {"es_tarjeta": False, "fecha_inicio": "", **kw}
 
 
-def test_completar_deuda_pone_hoy_solo_a_prestamos_sin_fecha():
-    assert operaciones.completar_deuda(_deuda(), HOY)["fecha_inicio"] == "2026-07-01"
-    assert operaciones.completar_deuda(_deuda(fecha_inicio="2026-02-02"), HOY)["fecha_inicio"] == "2026-02-02"
-    assert operaciones.completar_deuda(_deuda(es_tarjeta=True), HOY)["fecha_inicio"] == ""
-    assert operaciones.completar_deuda(_deuda(es_tarjeta=True, fecha_inicio="2026-02-02"), HOY)["fecha_inicio"] == "2026-02-02"
+def test_completar_pasivo_pone_hoy_solo_a_prestamos_sin_fecha():
+    assert operaciones.completar_pasivo(_pasivo(), HOY)["fecha_inicio"] == "2026-07-01"
+    assert operaciones.completar_pasivo(_pasivo(fecha_inicio="2026-02-02"), HOY)["fecha_inicio"] == "2026-02-02"
+    assert operaciones.completar_pasivo(_pasivo(es_tarjeta=True), HOY)["fecha_inicio"] == ""
+    assert operaciones.completar_pasivo(_pasivo(es_tarjeta=True, fecha_inicio="2026-02-02"), HOY)["fecha_inicio"] == "2026-02-02"

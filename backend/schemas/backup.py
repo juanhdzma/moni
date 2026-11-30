@@ -9,7 +9,7 @@ Filas = Annotated[list[dict], Field(max_length=FILAS_MAX_POR_COLECCION)]
 
 class ImportPayload(BaseModel):
     transacciones: Filas = []
-    deudas: Filas = []
+    pasivos: Filas = []
     inversiones: Filas = []
     activos: Filas = []
     recurrentes: Filas = []

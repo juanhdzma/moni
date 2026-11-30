@@ -2,7 +2,7 @@ import { act, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { useState } from 'react'
-import { cargarMovimientos, cargarResumenDeudas, cargarResumenRecurrentes } from '@/lib/api'
+import { cargarMovimientos, cargarResumenPasivos, cargarResumenRecurrentes } from '@/lib/api'
 import { TabActivaProvider } from '@/shell/layout/TabActiva'
 import { failure, mockFetch } from '@/test/mockFetch'
 import { DataProvider, ESTADO_VACIO, useData } from '@/shell/providers/DataProvider'
@@ -99,38 +99,38 @@ describe('useVista', () => {
     expect(screen.getByTestId('n')).toHaveTextContent('-')
   })
 
-  it('una mutación de deuda refetchea las vistas de deudas y no la de recurrentes', async () => {
+  it('una mutación de pasivo refetchea las vistas de pasivos y no la de recurrentes', async () => {
     const user = userEvent.setup()
     const f = mockFetch({
-      'GET /api/deudas/resumen': { creditos: [] },
+      'GET /api/pasivos/resumen': { creditos: [] },
       'GET /api/rec/resumen': { ingresos: [] },
     })
     function Vistas() {
       const { reload } = useData()
-      useVista('deudas', cargarResumenDeudas, ['deudas'])
+      useVista('pasivos', cargarResumenPasivos, ['pasivos'])
       useVista('rec', cargarResumenRecurrentes, ['recurrentes'])
-      return <button onClick={() => void reload(['deudas', 'transacciones'])}>mutar deuda</button>
+      return <button onClick={() => void reload(['pasivos', 'transacciones'])}>mutar pasivo</button>
     }
     render(
       <DataProvider initialEstado={ESTADO_VACIO}>
         <Vistas />
       </DataProvider>,
     )
-    await waitFor(() => expect(f.callsTo('GET', '/api/deudas/resumen')).toHaveLength(1))
+    await waitFor(() => expect(f.callsTo('GET', '/api/pasivos/resumen')).toHaveLength(1))
     expect(f.callsTo('GET', '/api/rec/resumen')).toHaveLength(1)
-    await user.click(screen.getByText('mutar deuda'))
-    await waitFor(() => expect(f.callsTo('GET', '/api/deudas/resumen')).toHaveLength(2))
+    await user.click(screen.getByText('mutar pasivo'))
+    await waitFor(() => expect(f.callsTo('GET', '/api/pasivos/resumen')).toHaveLength(2))
     expect(f.callsTo('GET', '/api/rec/resumen')).toHaveLength(1)
   })
 
-  it('una mutación de deuda no refetchea vistas de transacciones ni de otras entidades', async () => {
+  it('una mutación de pasivo no refetchea vistas de transacciones ni de otras entidades', async () => {
     const user = userEvent.setup()
     const f = mockFetch()
     function Vistas() {
       const { reload } = useData()
       useVista('mov', cargarMovimientos, ['transacciones'])
       useVista('rec', cargarResumenRecurrentes, ['recurrentes'])
-      return <button onClick={() => void reload(['deudas'])}>mutar deuda</button>
+      return <button onClick={() => void reload(['pasivos'])}>mutar pasivo</button>
     }
     render(
       <DataProvider initialEstado={ESTADO_VACIO}>
@@ -138,7 +138,7 @@ describe('useVista', () => {
       </DataProvider>,
     )
     await waitFor(() => expect(f.callsTo('GET', '/api/rec/resumen')).toHaveLength(1))
-    await user.click(screen.getByText('mutar deuda'))
+    await user.click(screen.getByText('mutar pasivo'))
     await act(async () => {})
     expect(f.callsTo('GET', '/api/rec/resumen')).toHaveLength(1)
     expect(f.callsTo('GET', '/api/dashboard/movimientos')).toHaveLength(1)
@@ -146,9 +146,9 @@ describe('useVista', () => {
 
   it('una vista de pestaña inactiva no pide nada hasta que se activa, y solo si cambió algo', async () => {
     const user = userEvent.setup()
-    const f = mockFetch({ 'GET /api/deudas/resumen': { creditos: [] } })
+    const f = mockFetch({ 'GET /api/pasivos/resumen': { creditos: [] } })
     function Vista() {
-      useVista('deudas', cargarResumenDeudas, ['deudas'])
+      useVista('pasivos', cargarResumenPasivos, ['pasivos'])
       return null
     }
     function Pestana({ activa }: { activa: boolean }) {
@@ -163,7 +163,7 @@ describe('useVista', () => {
       const [activa, setActiva] = useState(false)
       return (
         <>
-          <button onClick={() => void reload(['deudas'])}>mutar</button>
+          <button onClick={() => void reload(['pasivos'])}>mutar</button>
           <button onClick={() => setActiva((a) => !a)}>alternar</button>
           <Pestana activa={activa} />
         </>
@@ -175,12 +175,12 @@ describe('useVista', () => {
       </DataProvider>,
     )
     await user.click(screen.getByText('mutar'))
-    expect(f.callsTo('GET', '/api/deudas/resumen')).toHaveLength(0)
+    expect(f.callsTo('GET', '/api/pasivos/resumen')).toHaveLength(0)
     await user.click(screen.getByText('alternar'))
-    await waitFor(() => expect(f.callsTo('GET', '/api/deudas/resumen')).toHaveLength(1))
+    await waitFor(() => expect(f.callsTo('GET', '/api/pasivos/resumen')).toHaveLength(1))
     await user.click(screen.getByText('alternar'))
     await user.click(screen.getByText('alternar'))
-    expect(f.callsTo('GET', '/api/deudas/resumen')).toHaveLength(1)
+    expect(f.callsTo('GET', '/api/pasivos/resumen')).toHaveLength(1)
   })
 
   describe('respuestas viejas con dos fetches en vuelo', () => {

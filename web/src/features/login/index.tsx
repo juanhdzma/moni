@@ -102,7 +102,7 @@ function Formulario() {
       <form className="w-full max-w-sm space-y-4 rounded-2xl border bg-card p-6 text-card-foreground" onSubmit={(e) => void enviar(e)}>
         <h1 className="text-lg font-semibold">Moni</h1>
         {textoBloqueo && (
-          <p className="text-sm text-deudas" role="alert">
+          <p className="text-sm text-pasivos" role="alert">
             {textoBloqueo}
           </p>
         )}
@@ -119,7 +119,7 @@ function Formulario() {
           />
         </Campo>
         {error && !textoBloqueo && (
-          <p className="text-sm text-deudas" role="alert">
+          <p className="text-sm text-pasivos" role="alert">
             {error}
           </p>
         )}

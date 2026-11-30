@@ -2,7 +2,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from backend.api import activos, deudas, inversiones, transacciones
+from backend.api import activos, pasivos, inversiones, transacciones
 
 HILOS = 4
 PETICIONES = 24
@@ -13,8 +13,8 @@ def _en_paralelo(accion):
         return list(pool.map(accion, range(PETICIONES)))
 
 
-def _saldo(client, deuda_id):
-    return client.get(f"/api/deuda/{deuda_id}").json()["saldo_actual"]
+def _saldo(client, pasivo_id):
+    return client.get(f"/api/pasivo/{pasivo_id}").json()["saldo_actual"]
 
 
 def test_gastos_simultaneos_sobre_la_misma_tarjeta_no_pierden_saldo(client, tarjeta):
@@ -36,14 +36,14 @@ def test_borrados_simultaneos_devuelven_cada_saldo_una_sola_vez(client, tarjeta)
 def test_pagos_simultaneos_acumulan_intereses_sin_perder_ninguno(client, prestamo):
     def pagar(_):
         return client.post(
-            f"/api/deuda/{prestamo['id']}/pago",
+            f"/api/pasivo/{prestamo['id']}/pago",
             json={"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100_000, "intereses": 1_000,
                   "fecha": "2026-07-01", "descripcion": "Abono", "registrar_tx": False},
         ).status_code
 
     assert _en_paralelo(pagar) == [200] * PETICIONES
-    deuda = next(d for d in client.get("/api/backup").json()["deudas"] if d["id"] == prestamo["id"])
-    assert deuda["total_intereses"] == PETICIONES * 1_000
+    pasivo = next(d for d in client.get("/api/backup").json()["pasivos"] if d["id"] == prestamo["id"])
+    assert pasivo["total_intereses"] == PETICIONES * 1_000
 
 
 def test_aportes_simultaneos_suman_todos(client):
@@ -78,7 +78,7 @@ def test_delete_simultaneo_de_la_misma_tx_devuelve_el_saldo_una_sola_vez(client,
     "modulo, lectura, metodo, ruta, cuerpo",
     [
         (transacciones, "buscar_row", "post", "/api/tx", {"tipo": "gasto", "categoria": "A", "monto": 1, "tarjeta_id": "TARJETA"}),
-        (deudas, "get_row", "put", "/api/deuda/PRESTAMO", {"nombre": "X", "saldo_actual": 1}),
+        (pasivos, "get_row", "put", "/api/pasivo/PRESTAMO", {"nombre": "X", "saldo_actual": 1}),
         (inversiones, "get_row", "put", "/api/inv/1", {"nombre": "X", "tipo": "fija", "monto_invertido": 1}),
         (activos, "get_row", "put", "/api/activo/1", {"nombre": "X", "valor_inicial": 1}),
     ],

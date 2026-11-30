@@ -7,7 +7,7 @@ interface ClaseTono {
 }
 
 const positivo: ClaseTono = { texto: 'text-inversiones-text', fondo: 'bg-inversiones', chip: 'bg-inversiones/15 text-inversiones-text' }
-const negativo: ClaseTono = { texto: 'text-deudas', fondo: 'bg-deudas', chip: 'bg-deudas/15 text-deudas' }
+const negativo: ClaseTono = { texto: 'text-pasivos', fondo: 'bg-pasivos', chip: 'bg-pasivos/15 text-pasivos' }
 const neutro: ClaseTono = { texto: 'text-muted-foreground', fondo: 'bg-muted-foreground', chip: 'bg-muted text-muted-foreground' }
 
 const TONO_A_CLASE = {
@@ -15,7 +15,7 @@ const TONO_A_CLASE = {
   ingreso: positivo,
   inversiones: positivo,
   negativo,
-  deudas: negativo,
+  pasivos: negativo,
   alerta: { texto: 'text-alerta-text', fondo: 'bg-alerta', chip: 'bg-alerta/15 text-alerta-text' },
   neutro,
   transfer: neutro,

@@ -26,7 +26,7 @@ def borrar_ocultas(conn):
 
 def candidatas(conn, hoy):
     return operaciones.calcular_proximas_operaciones(
-        filas(conn, "deudas"), filas(conn, "inversiones"), filas(conn, "recurrentes"), hoy
+        filas(conn, "pasivos"), filas(conn, "inversiones"), filas(conn, "recurrentes"), hoy
     )
 
 
@@ -46,7 +46,7 @@ def podar_ocultas(conn, hoy):
     conn.execute(f"DELETE FROM ops_ocultas WHERE clave NOT IN ({', '.join('?' * len(vigentes))})", vigentes)
 
 
-TIPO_OP = {"deuda": "Cuota", "inversion": "Rendimiento", "recurrente": "Recurrente"}
+TIPO_OP = {"pasivo": "Cuota", "inversion": "Rendimiento", "recurrente": "Recurrente"}
 TEXTO_SIN_FUENTE = "ya no existe"
 TEXTO_VACIO_OCULTAS = "Ninguna operación oculta."
 

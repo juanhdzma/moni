@@ -21,7 +21,7 @@ PAGOS_INVERSION = [
     {"value": "vencimiento", "label": "Al vencimiento", "requiere_dia": False},
 ]
 TIPOS_TASA = [{"value": "ea", "label": "EA"}, {"value": "mv", "label": "MV"}]
-CLASES_DEUDA = [
+CLASES_PASIVO = [
     {"value": "prestamo", "label": "Préstamo", "es_tarjeta": False},
     {"value": "tarjeta", "label": "Tarjeta", "es_tarjeta": True},
 ]
@@ -45,7 +45,7 @@ def icono_url(clave: str | None) -> str:
 MODOS_PAGO = [
     {"value": "cuota", "label": "Pagar cuota", "placeholder_notas": "Ej. Cuota #14"},
     {"value": "abono", "label": "Abonar", "placeholder_notas": "Ej. Abono extraordinario"},
-    {"value": "liquidar", "label": "Liquidar", "placeholder_notas": "Liquidar la deuda"},
+    {"value": "liquidar", "label": "Liquidar", "placeholder_notas": "Liquidar el pasivo"},
 ]
 MODOS_SOLO_PRESTAMO = ("cuota",)
 TIPOS_RETIRO = [
@@ -90,7 +90,7 @@ DEFAULTS_FORMULARIOS = {
     "tipo_inversion": "fija",
     "pago_inversion": "vencimiento",
     "tipo_tasa": "ea",
-    "clase_deuda": "prestamo",
+    "clase_pasivo": "prestamo",
     "franquicia": "Visa",
     "tipo_retiro": "total",
     "tipo_tx": "gasto",
@@ -125,7 +125,7 @@ def frase_aviso_diario(hora: str) -> str:
     return f"Aviso diario a las {hora} de las cuotas, rendimientos y recurrentes que vencen {TEXTO_VENTANA_AVISO}."
 
 
-def clase_deuda_de(es_tarjeta) -> str:
+def clase_pasivo_de(es_tarjeta) -> str:
     return "tarjeta" if es_tarjeta else "prestamo"
 
 
@@ -151,10 +151,10 @@ CATEGORIAS_SISTEMA = {
         "compra_activos": "Compra activos",
     },
     "transfer": {
-        "pago_deuda": "Pago deuda",
+        "pago_pasivo": "Pago pasivo",
     },
 }
 
 
-def tiene_saldo(deuda):
-    return deuda["saldo_actual"] >= SALDO_MINIMO
+def tiene_saldo(pasivo):
+    return pasivo["saldo_actual"] >= SALDO_MINIMO

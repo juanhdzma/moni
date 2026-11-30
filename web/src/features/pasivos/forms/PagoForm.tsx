@@ -4,7 +4,7 @@ import { MovimientoCampos } from '@/controls/forms/FormFields'
 import { FormFooter } from '@/controls/forms/FormFooter'
 import { ModalPanel } from '@/controls/forms/ModalPanel'
 import { MoneyField } from '@/controls/inputs/MoneyField'
-import { pagarDeuda, previewPago } from '@/lib/api'
+import { pagarPasivo, previewPago } from '@/lib/api'
 import { entero, parseMoney } from '@/lib/format'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useEtiquetaMoneda } from '@/shell/hooks/datos/useMonedaCodigo'
@@ -14,13 +14,13 @@ import { useCamposMovimiento } from '@/shell/hooks/formulario/useCamposMovimient
 import { useMutations } from '@/shell/hooks/acciones/useMutations'
 import { useGuardar } from '@/shell/hooks/acciones/useGuardar'
 import { usePreview } from '@/shell/hooks/datos/usePreview'
-import type { Deuda, DeudaPago, ModoPago } from '@/types'
-import { openDeudaFormById } from './openers'
+import type { Pasivo, PasivoPago, ModoPago } from '@/types'
+import { openPasivoFormById } from './openers'
 import { FormModal } from '@/controls/forms/FormModal'
 
-export function PagoForm({ d, modo }: { d: Deuda; modo: ModoPago }) {
+export function PagoForm({ d, modo }: { d: Pasivo; modo: ModoPago }) {
   const { cop } = useMoneda()
-  const editar = useCerrarYAbrir((ctx) => openDeudaFormById(ctx, d.id))
+  const editar = useCerrarYAbrir((ctx) => openPasivoFormById(ctx, d.id))
   const guardar = useGuardar()
   const { accion } = useMutations()
   const meta = useMeta()
@@ -41,20 +41,20 @@ export function PagoForm({ d, modo }: { d: Deuda; modo: ModoPago }) {
 
   const save = async () => {
     await guardar(async () => {
-      const body: DeudaPago = {
+      const body: PasivoPago = {
         ...(saldoEscrito && { nuevo_saldo: saldoNuevoN }),
         total_pagado: total,
         ...campos.cuerpo(),
         modo,
       }
-      await accion((o) => pagarDeuda(d.id, body, o))
+      await accion((o) => pagarPasivo(d.id, body, o))
     })
   }
 
   return (
     <FormModal>
       <ModalPanel
-        izquierda={{ label: t?.label_saldo_pendiente ?? '', valor: cop(d.saldo_actual), clase: 'text-deudas' }}
+        izquierda={{ label: t?.label_saldo_pendiente ?? '', valor: cop(d.saldo_actual), clase: 'text-pasivos' }}
         derecha={{ label: t?.label_cuota_mensual ?? '', valor: cop(d.cuota_mensual) }}
       />
       <MoneyField id="m-monto" label={conMoneda(t?.label_monto)} value={monto} onChange={setMonto} hint={sugerido.hint} />
@@ -64,7 +64,7 @@ export function PagoForm({ d, modo }: { d: Deuda; modo: ModoPago }) {
           <span className="text-cartera">{preview ? cop(preview.capital) : '—'}</span>
         </BreakdownRow>
         <BreakdownRow id="pay-intereses" label={t?.label_intereses ?? ''}>
-          <span className="text-deudas">{preview ? cop(preview.intereses) : '—'}</span>
+          <span className="text-pasivos">{preview ? cop(preview.intereses) : '—'}</span>
         </BreakdownRow>
       </Breakdown>
       <MovimientoCampos

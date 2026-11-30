@@ -151,14 +151,14 @@ describe('filtros obsoletos', () => {
 })
 
 describe('fila y columnas desde el backend', () => {
-  const transfer = { ...mercado, id: 3, tipo: 'transfer' as const, categoria: 'Pago deuda', descripcion: '', editable: false, tono: 'neutro' as const, icono_url: '/assets/icons/efectivo.svg', monto_signo: '−' as const, tarjeta_id: null, grupo: 'Marzo - 2026' }
+  const transfer = { ...mercado, id: 3, tipo: 'transfer' as const, categoria: 'Pago pasivo', descripcion: '', editable: false, tono: 'neutro' as const, icono_url: '/assets/icons/efectivo.svg', monto_signo: '−' as const, tarjeta_id: null, grupo: 'Marzo - 2026' }
 
   it('editable decide si la fila es un botón; tono pinta el monto; icono_url elige el asset', async () => {
     mockFetch({ 'GET /api/tx': listado({ items: [salario, mercado, transfer] }) })
     ui()
     await screen.findByText('Abril - 2026'.replace('Abril', 'Marzo'))
     expect(screen.getByRole('button', { name: 'Editar Mercado' })).toBeInTheDocument()
-    expect(screen.queryByRole('button', { name: 'Editar Pago deuda' })).toBeNull()
+    expect(screen.queryByRole('button', { name: 'Editar Pago pasivo' })).toBeNull()
     const montos = [...document.querySelectorAll('td[data-label="Monto"] span')]
     expect(montos.map((m) => m.className)).toEqual(['text-inversiones-text', 'text-foreground', 'text-muted-foreground'])
     const iconos = [...document.querySelectorAll('td[data-label="Método de pago"] img')].map((i) => i.getAttribute('src'))

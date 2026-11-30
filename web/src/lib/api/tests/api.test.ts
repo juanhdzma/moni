@@ -4,9 +4,9 @@ import {
   agregarCategoria,
   apiFetch,
   cargarListadoTx,
-  cargarResumenDeudas,
+  cargarResumenPasivos,
   cargarBootstrap,
-  cargarDeuda,
+  cargarPasivo,
   guardarAjustes,
   importarBackup,
   vaciarDatos,
@@ -69,10 +69,10 @@ test('cargarBootstrap pide /api/bootstrap y devuelve el cuerpo tal cual', async 
   expect(fn).toHaveBeenCalledWith('/api/bootstrap', { method: 'GET', headers: {}, body: undefined })
 })
 
-test('cargarDeuda pide GET /api/deuda/{id}', async () => {
+test('cargarPasivo pide GET /api/pasivo/{id}', async () => {
   const fn = mockFetch({ json: () => Promise.resolve({ id: 5 }) })
-  expect(await cargarDeuda(5)).toEqual({ id: 5 })
-  expect(fn).toHaveBeenCalledWith('/api/deuda/5', { method: 'GET', headers: {}, body: undefined })
+  expect(await cargarPasivo(5)).toEqual({ id: 5 })
+  expect(fn).toHaveBeenCalledWith('/api/pasivo/5', { method: 'GET', headers: {}, body: undefined })
 })
 
 test('cargarListadoTx arma el query solo con lo definido', async () => {
@@ -83,11 +83,11 @@ test('cargarListadoTx arma el query solo con lo definido', async () => {
   expect(fn).toHaveBeenLastCalledWith('/api/tx', expect.objectContaining({ method: 'GET' }))
 })
 
-test('el resumen de deudas llega con las filas tal cual, con id', async () => {
+test('el resumen de pasivos llega con las filas tal cual, con id', async () => {
   mockFetch({
     json: () => Promise.resolve({ total: 1, creditos: [{ id: 2 }], tarjetas: [{ id: 3 }], terminadas: [{ id: 4 }] }),
   })
-  const r = await cargarResumenDeudas()
+  const r = await cargarResumenPasivos()
   expect([r.creditos[0]?.id, r.tarjetas[0]?.id, r.terminadas[0]?.id]).toEqual([2, 3, 4])
   expect(r.total).toBe(1)
 })
@@ -96,7 +96,7 @@ test('previews y mutaciones nuevas mandan método, ruta, header y body', async (
   const fn = mockFetch({ json: () => Promise.resolve({}) })
   const mut = { 'X-Moni-Request': '1', 'Content-Type': 'application/json' }
   await previewPago(3, { total_pagado: 10, nuevo_saldo: 5 })
-  expect(fn).toHaveBeenLastCalledWith('/api/deuda/3/pago/preview', {
+  expect(fn).toHaveBeenLastCalledWith('/api/pasivo/3/pago/preview', {
     method: 'POST',
     headers: mut,
     body: '{"total_pagado":10,"nuevo_saldo":5}',
@@ -111,8 +111,8 @@ test('previews y mutaciones nuevas mandan método, ruta, header y body', async (
   })
   await guardarAjustes({ moneda_simbolo: '€' })
   expect(fn).toHaveBeenLastCalledWith('/api/ajustes', { method: 'PUT', headers: mut, body: '{"moneda_simbolo":"€"}' })
-  await restaurarOp('deuda:1:2026-01-01')
-  expect(fn).toHaveBeenLastCalledWith('/api/ops-ocultas?clave=deuda%3A1%3A2026-01-01', {
+  await restaurarOp('pasivo:1:2026-01-01')
+  expect(fn).toHaveBeenLastCalledWith('/api/ops-ocultas?clave=pasivo%3A1%3A2026-01-01', {
     method: 'DELETE',
     headers: { 'X-Moni-Request': '1' },
     body: undefined,
@@ -167,8 +167,8 @@ test('importar y vaciar mandan la clave del dueño y exponen las afectadas', asy
   const fn = mockFetch({ json: () => Promise.resolve({}), headers: new Headers({ 'X-Moni-Afectadas': 'transacciones' }) })
   const visto = vi.fn()
   const mut = { 'X-Moni-Request': '1', 'Content-Type': 'application/json' }
-  await importarBackup({ deudas: [] }, 'secreta', visto)
-  expect(fn).toHaveBeenLastCalledWith('/api/import', { method: 'POST', headers: mut, body: '{"deudas":[],"clave":"secreta"}' })
+  await importarBackup({ pasivos: [] }, 'secreta', visto)
+  expect(fn).toHaveBeenLastCalledWith('/api/import', { method: 'POST', headers: mut, body: '{"pasivos":[],"clave":"secreta"}' })
   await vaciarDatos('secreta', visto)
   expect(fn).toHaveBeenLastCalledWith('/api/truncate', { method: 'POST', headers: mut, body: '{"clave":"secreta"}' })
   expect(visto).toHaveBeenCalledTimes(2)

@@ -27,26 +27,26 @@ def _intereses_texto(intereses: Optional[dict], simbolo: str) -> Optional[str]:
     return ("" if intereses["exacto"] else "~") + cop(intereses["valor"], simbolo)
 
 
-def _columnas(deuda: dict, intereses: Optional[str], ayuda: str, simbolo: str) -> list[dict]:
+def _columnas(pasivo: dict, intereses: Optional[str], ayuda: str, simbolo: str) -> list[dict]:
     def columna(etiqueta, texto, ayuda=None, tono=None):
         return {"etiqueta": etiqueta, "texto": texto, "ayuda": ayuda, "tono": tono}
 
     return [
-        columna("Capital", cop(deuda["capital_pagado"], simbolo)),
-        *([columna("Intereses", intereses, ayuda, "deudas")] if intereses is not None else []),
-        columna("Total", cop(deuda["monto_inicial"], simbolo)),
+        columna("Capital", cop(pasivo["capital_pagado"], simbolo)),
+        *([columna("Intereses", intereses, ayuda, "pasivos")] if intereses is not None else []),
+        columna("Total", cop(pasivo["monto_inicial"], simbolo)),
     ]
 
 
-def _titulos_pago(deuda: dict) -> dict:
-    return {m["value"]: f"{m['label']} · {deuda['nombre']}" for m in MODOS_PAGO}
+def _titulos_pago(pasivo: dict) -> dict:
+    return {m["value"]: f"{m['label']} · {pasivo['nombre']}" for m in MODOS_PAGO}
 
 
-def frases_deuda(deuda: dict, simbolo: str = SIMBOLO_POR_DEFECTO) -> dict:
-    cupo = deuda.get("cupo") or 0
-    cuota = deuda["cuota_mensual"]
-    meses = math.ceil(deuda["saldo_actual"] / cuota) if cuota > 0 else None
-    pagados = intereses_pagados(deuda)
+def frases_pasivo(pasivo: dict, simbolo: str = SIMBOLO_POR_DEFECTO) -> dict:
+    cupo = pasivo.get("cupo") or 0
+    cuota = pasivo["cuota_mensual"]
+    meses = math.ceil(pasivo["saldo_actual"] / cuota) if cuota > 0 else None
+    pagados = intereses_pagados(pasivo)
     intereses = _intereses_texto(pagados, simbolo)
     ayuda = (
         "Suma de los pagos registrados en Moni"
@@ -56,22 +56,22 @@ def frases_deuda(deuda: dict, simbolo: str = SIMBOLO_POR_DEFECTO) -> dict:
     return {
         "detalle": (
             f"Cupo {cop(cupo, simbolo)}" if cupo > 0 else "Sin cupo definido"
-        ) if deuda["es_tarjeta"] else (
-            f"{porcentaje_texto(deuda['tasa_ea'])}% EA · {cop(deuda['cuota_mensual'], simbolo)}/mes"
-            if deuda["activa"] else f"{porcentaje_texto(deuda['tasa_ea'])}% EA"
+        ) if pasivo["es_tarjeta"] else (
+            f"{porcentaje_texto(pasivo['tasa_ea'])}% EA · {cop(pasivo['cuota_mensual'], simbolo)}/mes"
+            if pasivo["activa"] else f"{porcentaje_texto(pasivo['tasa_ea'])}% EA"
         ),
         "meses_restantes_texto": f"~{meses}m" if meses else None,
-        "progreso_texto": f"{porcentaje_texto(deuda['progreso_pct'])}% pagado",
+        "progreso_texto": f"{porcentaje_texto(pasivo['progreso_pct'])}% pagado",
         "intereses_texto": intereses,
         "intereses_ayuda": ayuda,
-        "disponible_texto": cop(deuda["disponible"], simbolo) if deuda["tiene_cupo"] else None,
+        "disponible_texto": cop(pasivo["disponible"], simbolo) if pasivo["tiene_cupo"] else None,
         "intereses_saldada_texto": f"{intereses} en intereses" if intereses else None,
         "saldada_badge": "Saldado",
         "capital_pagado_texto": "capital total pagado",
-        "columnas": _columnas(deuda, intereses, ayuda, simbolo),
-        "titulos_pago": _titulos_pago(deuda),
-        "titulo_adelanto": f"Pedir adelanto · {deuda['nombre']}",
-        "confirmar_eliminar": confirmar_eliminar(deuda["nombre"]),
+        "columnas": _columnas(pasivo, intereses, ayuda, simbolo),
+        "titulos_pago": _titulos_pago(pasivo),
+        "titulo_adelanto": f"Pedir adelanto · {pasivo['nombre']}",
+        "confirmar_eliminar": confirmar_eliminar(pasivo["nombre"]),
     }
 
 
@@ -97,7 +97,7 @@ TEXTO_VACIO_TARJETAS = {"titulo": "Sin tarjetas", "texto": "Agregá una para car
 def con_frases(resumen: dict, simbolo: str = SIMBOLO_POR_DEFECTO) -> dict:
     def anotar(filas: list[dict]) -> list[dict]:
         return [
-            {**d, "frases": frases_deuda(d, simbolo)}
+            {**d, "frases": frases_pasivo(d, simbolo)}
             for d in filas
         ]
 

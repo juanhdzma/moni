@@ -25,7 +25,7 @@ export function ActivoCard({ activo: a }: { activo: Activo }) {
       {a.textos.desde && <div className="mt-0.5 text-xs text-muted-foreground">{a.textos.desde}</div>}
       <div className="card-actions mt-4 flex gap-2">
         <button type="button" className="btn btn-accent btn-sm flex-1" onClick={() => openActivoUpdateFormById(ctx, a.id)}>Actualizar valor</button>
-        <button type="button" className="btn btn-dim btn-sm text-deudas" onClick={() => openActivoSellFormById(ctx, a.id)}>Vender</button>
+        <button type="button" className="btn btn-dim btn-sm text-pasivos" onClick={() => openActivoSellFormById(ctx, a.id)}>Vender</button>
         <button type="button" className="btn btn-dim btn-sm" onClick={() => openActivoFormById(ctx, a.id)}>Editar</button>
       </div>
     </article>

@@ -48,8 +48,8 @@ export function Peligro() {
     <Panel
       id="settings-danger-card"
       titulo={t?.titulo ?? ''}
-      className="border-deudas/40"
-      extra={<TriangleAlert className="size-4 text-deudas" aria-hidden="true" />}
+      className="border-pasivos/40"
+      extra={<TriangleAlert className="size-4 text-pasivos" aria-hidden="true" />}
     >
       <div className="mb-3 text-sm text-muted-foreground">{t?.nota}</div>
       <button

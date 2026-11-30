@@ -28,10 +28,10 @@
   --inversiones-text: #15803d;
   --activos: #d4961c;
   --activos-text: #a16207;
-  --deudas: #dc2626;
+  --pasivos: #dc2626;
   --alerta: #d97706;
   --alerta-text: #a85a03;
-  --destructive: var(--deudas);
+  --destructive: var(--pasivos);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -59,7 +59,7 @@
     --inversiones-text: #5cc272;
     --activos: #e2b04f;
     --activos-text: #e2b04f;
-    --deudas: #ef5c53;
+    --pasivos: #ef5c53;
     --alerta: #f0a020;
     --alerta-text: #f0a020;
   }
@@ -98,7 +98,7 @@
   --color-inversiones-text: var(--inversiones-text);
   --color-activos: var(--activos);
   --color-activos-text: var(--activos-text);
-  --color-deudas: var(--deudas);
+  --color-pasivos: var(--pasivos);
   --color-alerta: var(--alerta);
   --color-alerta-text: var(--alerta-text);
   --radius-sm: calc(var(--radius) - 4px);

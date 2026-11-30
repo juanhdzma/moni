@@ -69,12 +69,12 @@ describe('StatusMessage', () => {
 
 describe('ModalPanel', () => {
   it('solo izquierda: una columna sin alineación derecha ni detalle', () => {
-    renderWithProviders(<ModalPanel izquierda={{ label: 'Saldo', valor: '$10', clase: 'text-deudas' }} />)
+    renderWithProviders(<ModalPanel izquierda={{ label: 'Saldo', valor: '$10', clase: 'text-pasivos' }} />)
     const cols = document.querySelectorAll('.modal-panel-col')
     expect(cols).toHaveLength(1)
     expect(cols[0]).not.toHaveClass('right')
     expect(screen.getByText('Saldo')).toHaveClass('modal-panel-label')
-    expect(screen.getByText('$10')).toHaveClass('modal-panel-value', 'text-deudas')
+    expect(screen.getByText('$10')).toHaveClass('modal-panel-value', 'text-pasivos')
     expect(cols[0]!.children).toHaveLength(2)
   })
 

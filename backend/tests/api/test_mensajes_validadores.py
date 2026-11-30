@@ -5,7 +5,7 @@ from backend.schemas.validadores import validar_fecha
 MSG_FECHA = "fecha debe ser YYYY-MM-DD o YYYY-MM-DDTHH:MM"
 MSG_CLAVE = "clave de operación inválida"
 INV = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1000}
-DEUDA = {"nombre": "Credito", "saldo_actual": 100}
+PASIVO = {"nombre": "Credito", "saldo_actual": 100}
 REC = {"nombre": "Netflix", "tipo": "gasto", "monto": 100, "frecuencia": "mensual"}
 ACTIVO = {"nombre": "Casa", "valor_inicial": 1000}
 TX = {"tipo": "gasto", "categoria": "Mercado", "monto": 100}
@@ -13,13 +13,13 @@ TX = {"tipo": "gasto", "categoria": "Mercado", "monto": 100}
 CAMPOS_FECHA_OPCIONAL = [
     ("/api/inv", INV, "fecha_inicio"),
     ("/api/inv", INV, "valor_actualizado_en"),
-    ("/api/deuda", DEUDA, "fecha_inicio"),
-    ("/api/deuda", DEUDA, "proxima_cuota"),
+    ("/api/pasivo", PASIVO, "fecha_inicio"),
+    ("/api/pasivo", PASIVO, "proxima_cuota"),
     ("/api/rec", REC, "fecha_inicio"),
     ("/api/activo", ACTIVO, "fecha_adquisicion"),
     ("/api/activo", ACTIVO, "valor_actualizado_en"),
-    ("/api/deuda/1/pago", {"modo": "abono", "nuevo_saldo": 0, "total_pagado": 10}, "fecha"),
-    ("/api/deuda/1/adelanto", {"monto": 10, "nuevo_saldo": 0}, "fecha"),
+    ("/api/pasivo/1/pago", {"modo": "abono", "nuevo_saldo": 0, "total_pagado": 10}, "fecha"),
+    ("/api/pasivo/1/adelanto", {"monto": 10, "nuevo_saldo": 0}, "fecha"),
     ("/api/inv/1/rendimiento", {"monto": 10}, "fecha"),
     ("/api/inv/1/aporte", {"monto": 10}, "fecha"),
     ("/api/inv/1/retiro", {"tipo": "parcial", "monto": 10}, "fecha"),
@@ -32,7 +32,7 @@ IDS_FECHA = [f"{r}:{c}" for r, _, c in CAMPOS_FECHA_OPCIONAL]
 CAMPOS_CLAVE = [
     ("/api/tx", TX, "op_clave"),
     ("/api/ops-ocultas", {}, "clave"),
-    ("/api/deuda/1/pago", {"modo": "abono", "nuevo_saldo": 0, "total_pagado": 10}, "op_clave"),
+    ("/api/pasivo/1/pago", {"modo": "abono", "nuevo_saldo": 0, "total_pagado": 10}, "op_clave"),
     ("/api/inv/1/rendimiento", {"monto": 10}, "op_clave"),
 ]
 IDS_CLAVE = [f"{r}:{c}" for r, _, c in CAMPOS_CLAVE]
@@ -83,17 +83,17 @@ def test_fecha_de_tx_omitida_toma_el_instante_de_bogota(client):
     [
         ("/api/rec", REC, "fecha_inicio"),
         ("/api/activo", ACTIVO, "fecha_adquisicion"),
-        ("/api/deuda", DEUDA, "fecha_inicio"),
+        ("/api/pasivo", PASIVO, "fecha_inicio"),
     ],
 )
 def test_fecha_opcional_valida_se_normaliza_y_vacia_se_guarda_vacia(client, ruta, base, campo):
     ok = client.post(ruta, json={**base, campo: " 2026-07-01 14:30:59 "})
     assert ok.status_code == 200
-    assert client.get("/api/backup").json()[{"/api/rec": "recurrentes", "/api/activo": "activos", "/api/deuda": "deudas"}[ruta]][0][campo] == "2026-07-01T14:30"
+    assert client.get("/api/backup").json()[{"/api/rec": "recurrentes", "/api/activo": "activos", "/api/pasivo": "pasivos"}[ruta]][0][campo] == "2026-07-01T14:30"
 
 
 @pytest.mark.parametrize("ruta,base,campo", CAMPOS_CLAVE, ids=IDS_CLAVE)
-@pytest.mark.parametrize("clave", ["basura", "deuda:1:2026-13-45", "x:1:2026-01-01:extra"])
+@pytest.mark.parametrize("clave", ["basura", "pasivo:1:2026-13-45", "x:1:2026-01-01:extra"])
 def test_clave_invalida_da_el_mensaje_exacto(client, ruta, base, campo, clave):
     e = _primer_error(client.post(ruta, json={**base, campo: clave}))
     assert e["loc"] == ["body", campo]
@@ -107,7 +107,7 @@ def test_clave_opcional_acepta_nulo_y_ausente(client, ruta, base, campo):
 
 
 def test_ops_ocultas_clave_requerida_y_valida(client):
-    assert client.post("/api/ops-ocultas", json={"clave": "deuda:1:2026-01-01"}).status_code == 201
+    assert client.post("/api/ops-ocultas", json={"clave": "pasivo:1:2026-01-01"}).status_code == 201
     assert _primer_error(client.post("/api/ops-ocultas", json={}))["msg"] == "Este valor es requerido"
 
 
@@ -123,9 +123,9 @@ def test_monto_pesos_redondea_a_cero_en_cada_entidad(client, ruta, base, campo):
 
 
 def test_monto_cero_redondea_half_up_y_admite_cero(client):
-    d = client.post("/api/deuda", json={**DEUDA, "saldo_actual": 10.5, "cuota_mensual": 0.4}).json()
+    d = client.post("/api/pasivo", json={**PASIVO, "saldo_actual": 10.5, "cuota_mensual": 0.4}).json()
     assert d["saldo_actual"] == 11 and d["cuota_mensual"] == 0
-    e = _primer_error(client.post("/api/deuda", json={**DEUDA, "saldo_actual": -1}))
+    e = _primer_error(client.post("/api/pasivo", json={**PASIVO, "saldo_actual": -1}))
     assert e["msg"] == "Debe ser mayor o igual que 0"
 
 

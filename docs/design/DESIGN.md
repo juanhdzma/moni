@@ -14,7 +14,7 @@ colors:
   inversiones-text: "#15803d"
   activos: "#d4961c"
   activos-text: "#a16207"
-  deudas: "#dc2626"
+  pasivos: "#dc2626"
   alerta: "#d97706"
   background-dark: "#0f141c"
   foreground-dark: "#eef2f7"
@@ -27,7 +27,7 @@ colors:
   inversiones-dark: "#46b25e"
   inversiones-text-dark: "#5cc272"
   activos-dark: "#e2b04f"
-  deudas-dark: "#ef5c53"
+  pasivos-dark: "#ef5c53"
   alerta-dark: "#f0a020"
 typography:
   display:
@@ -142,7 +142,7 @@ components:
 
 Moni is a compact card dashboard. Each card states its finding in one plain Spanish sentence ("Subiste +$20,1M desde fin de jun.", "Arriendo se lleva el 39% de lo que gastaste en el último mes"), then shows the chart, list or sum that backs it up. The cards sit on slate neutrals: white panels on a faintly blue-gray ground with hairline borders, or blue-black panels on a night-slate ground in dark mode. The theme follows the system preference and the app has no theme toggle.
 
-The density is set by the owner. The dashboard replaced an Isotype layout that was rejected for being empty and wasting space, so every block takes only the room its content needs. Color carries meaning, not decoration. Four fixed domain colors (activos ochre, inversiones green, cartera blue, deudas red) are the only hues allowed, and they show up wherever those domains appear. Everything else is neutral. Sums are shown the way an adding machine would: entró, salió, a rule, then te quedó.
+The density is set by the owner. The dashboard replaced an Isotype layout that was rejected for being empty and wasting space, so every block takes only the room its content needs. Color carries meaning, not decoration. Four fixed domain colors (activos ochre, inversiones green, cartera blue, pasivos red) are the only hues allowed, and they show up wherever those domains appear. Everything else is neutral. Sums are shown the way an adding machine would: entró, salió, a rule, then te quedó.
 
 Archivo sets every word and every number, with tabular figures across the whole document so amounts line up in columns. The app has no display face, no monospace and no decorative type.
 
@@ -165,7 +165,7 @@ Neutral zinc-family surfaces carry the structure, and four domain colors carry t
 - **Cartera Blue** (cartera / cartera-dark): available cash, money that came in, the patrimonio line on the evolution chart, the "entró" bars, and the selection highlight (mixed at 30%).
 - **Inversiones Green** (inversiones / inversiones-dark): fills only, meaning composition bar segments, chips and chart series. When it is used on text, switch to **Inversiones Text** (inversiones-text / inversiones-text-dark), which is darker in light mode so small figures pass AA. That covers gains, positive projections and savings rates.
 - **Activos Ochre** (activos / activos-dark): fills for assets. Text uses **Activos Text** (activos-text), a deeper ochre that stays legible on white.
-- **Deudas Red** (deudas / deudas-dark): debts, money that went out, overdue dates, negative balances and errors. `destructive` is an alias of it.
+- **Pasivos Red** (pasivos / pasivos-dark): debts, money that went out, overdue dates, negative balances and errors. `destructive` is an alias of it.
 - **Alerta Amber** (alerta / alerta-dark): stale prices only: the 6px dot on a nav item and the "Valor sin actualizar" warning (icon + text) on investment and asset cards.
 
 ### Neutral
@@ -177,7 +177,7 @@ Neutral zinc-family surfaces carry the structure, and four domain colors carry t
 - **Ring** (ring / ring-dark): the 2px focus outline.
 
 ### Named Rules
-**The Four Meanings Rule.** Activos is ochre, inversiones is green, cartera is blue, deudas is red, on every surface and in every chart. No fifth hue is ever introduced, and none of these colors is borrowed for decoration or for an unrelated meaning.
+**The Four Meanings Rule.** Activos is ochre, inversiones is green, cartera is blue, pasivos is red, on every surface and in every chart. No fifth hue is ever introduced, and none of these colors is borrowed for decoration or for an unrelated meaning.
 
 **The Text Variant Rule.** Green and ochre each have a fill value and a text value. Any figure or word set in those colors uses the `-text` token. Blue and red are AA on both grounds as they are.
 
@@ -234,7 +234,7 @@ Corners are softly rounded on a 10px base (`--radius`): cards use 14px, segmente
 
 ### Resumen (tab header)
 
-- **Where:** the top of Transacciones, Deudas, Inversiones, Activos and Recurrentes (`Resumen` in `web/src/components/panel.tsx`).
+- **Where:** the top of Transacciones, Pasivos, Inversiones, Activos and Recurrentes (`Resumen` in `web/src/components/panel.tsx`).
 - **Structure:** a small muted label ("Tus activos", "Lo que debés"), one big figure (36px, 600, domain color), and a short fact beside it (change %, cuotas, entra/sale). Below it, a 12px composition bar of what makes up the figure, one segment per item in tones of the domain color, with a legend. Items beyond four collapse into "Otros". The tab's add button sits top right.
 - **No sentence and no row of stat columns.** The figure and the bar say it.
 
@@ -259,7 +259,7 @@ A period or series picker, restyled from shadcn toggle-group.
 - **Composition bar:** a 12px full-round strip with 2px gaps between segments in the four domain fills, each segment proportional to its absolute value. A legend sits underneath: square chip, label, Headline value, Label detail.
 
 ### Sum line (Total)
-The adding-machine total under a list or under entró/salió: a 2px rule in Ink at 80%, an 8px top padding, then a 15px semibold label and value on the baseline. When a value is negative it turns Deudas Red and gets a real minus sign (U+2212).
+The adding-machine total under a list or under entró/salió: a 2px rule in Ink at 80%, an 8px top padding, then a 15px semibold label and value on the baseline. When a value is negative it turns Pasivos Red and gets a real minus sign (U+2212).
 
 ### Charts
 shadcn charts on Recharts. Grid lines are horizontal only, in Hairline. Axes have no tick lines and no axis lines, and labels use Quiet Ink at 12px. The area chart has a 2px stroke over a vertical gradient fill (25% to 2% opacity) in the series domain color. Bar charts use domain colors with 3px top corners. Series animate in over 500ms. Tooltips use shadcn's ChartTooltipContent with the semibold amount on the right.
@@ -276,7 +276,7 @@ A calendar stamp (20px semibold day over a short uppercase month), the label wit
 On mobile only: a 56px Ink-filled circle with a plus icon, placed above the bottom safe-area inset with the floating shadow. It scales to 1.05 on hover and 0.95 when pressed, and is hidden on tabs that have no create action.
 
 ### Error banner
-A full-width alert at the top of main: Deudas Red border at 40%, fill at 10%, 8px radius, a triangle icon in red, and 14px text.
+A full-width alert at the top of main: Pasivos Red border at 40%, fill at 10%, 8px radius, a triangle icon in red, and 14px text.
 
 ### Shared form classes
 Modal forms on every tab use the classes in `web/src/styles/ui.css` (inputs, labels, buttons, segmented `tipo-toggle`, modal panels, breakdown previews) so forms look identical everywhere; tab bodies use `Panel` and Tailwind utilities.
@@ -289,7 +289,7 @@ Modal forms on every tab use the classes in `web/src/styles/ui.css` (inputs, lab
 - **Do** show sums as an adding machine would: the items, a 2px Ink rule, then the total.
 - **Do** use the `-text` variants for green and ochre whenever they color text.
 - **Do** use a real minus sign (U+2212) and an explicit plus sign on signed amounts.
-- **Do** keep the four domain colors bound to activos, inversiones, cartera and deudas everywhere.
+- **Do** keep the four domain colors bound to activos, inversiones, cartera and pasivos everywhere.
 
 ### Don't:
 - **Don't** add a fifth accent hue or use a domain color for decoration.

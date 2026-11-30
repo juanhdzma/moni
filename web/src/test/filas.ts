@@ -1,8 +1,8 @@
-import type { Activo, Deuda, Inversion, Recurrente, Transaccion } from '@/types'
+import type { Activo, Pasivo, Inversion, Recurrente, Transaccion } from '@/types'
 
 export interface Filas {
   transacciones?: Transaccion[]
-  deudas?: Deuda[]
+  pasivos?: Pasivo[]
   inversiones?: Inversion[]
   activos?: Activo[]
   recurrentes?: Recurrente[]
@@ -10,7 +10,7 @@ export interface Filas {
 
 const RUTA_POR_COLECCION: Record<keyof Filas, string> = {
   transacciones: 'tx',
-  deudas: 'deuda',
+  pasivos: 'pasivo',
   inversiones: 'inv',
   activos: 'activo',
   recurrentes: 'rec',

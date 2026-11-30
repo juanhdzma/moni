@@ -5,9 +5,9 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ActivoForm } from '@/features/activos/forms/ActivoForm'
 import { ActivoValorForm } from '@/features/activos/forms/ActivoValorForm'
 import { ActivoVentaForm } from '@/features/activos/forms/ActivoVentaForm'
-import { AdelantoForm } from '@/features/deudas/forms/AdelantoForm'
-import { DeudaForm } from '@/features/deudas/forms/DeudaForm'
-import { PagoForm } from '@/features/deudas/forms/PagoForm'
+import { AdelantoForm } from '@/features/pasivos/forms/AdelantoForm'
+import { PasivoForm } from '@/features/pasivos/forms/PasivoForm'
+import { PagoForm } from '@/features/pasivos/forms/PagoForm'
 import { AporteForm } from '@/features/inversiones/forms/AporteForm'
 import { InversionForm } from '@/features/inversiones/forms/InversionForm'
 import { RendimientoForm } from '@/features/inversiones/forms/RendimientoForm'
@@ -16,7 +16,7 @@ import { ValorForm } from '@/features/inversiones/forms/ValorForm'
 import { MaterializeForm } from '@/features/recurrentes/forms/MaterializeForm'
 import { RecurrenteForm } from '@/features/recurrentes/forms/RecurrenteForm'
 import { TxForm } from '@/features/transacciones/forms/TxForm'
-import { activo, deuda, inversion, recurrente } from '@/test/factories'
+import { activo, pasivo, inversion, recurrente } from '@/test/factories'
 import { mockFetch } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 
@@ -33,13 +33,13 @@ interface Caso {
 
 const casos: Caso[] = [
   { nombre: 'tx', form: <TxForm tx={null} />, campo: '#m-desc', texto: 'Café', ruta: '/api/tx', body: { descripcion: 'Café' } },
-  { nombre: 'deuda', form: <DeudaForm d={null} />, campo: '#m-nombre', texto: 'Carro', ruta: '/api/deuda', body: { nombre: 'Carro' } },
+  { nombre: 'pasivo', form: <PasivoForm d={null} />, campo: '#m-nombre', texto: 'Carro', ruta: '/api/pasivo', body: { nombre: 'Carro' } },
   { nombre: 'inversion', form: <InversionForm inv={null} />, campo: '#m-nombre', texto: 'CDT', ruta: '/api/inv', body: { nombre: 'CDT' } },
   { nombre: 'activo', form: <ActivoForm activo={null} />, campo: '#m-nombre', texto: 'Casa', ruta: '/api/activo', body: { nombre: 'Casa' } },
   { nombre: 'recurrente', form: <RecurrenteForm item={null} />, campo: '#m-nombre', texto: 'Netflix', ruta: '/api/rec', body: { nombre: 'Netflix' } },
   { nombre: 'materializar recurrente', form: <MaterializeForm r={recurrente({ id: 4 })} dateISO="2026-08-01" />, campo: '#m-desc', texto: ' Extra', ruta: '/api/tx', body: { descripcion: 'Rec Extra' } },
-  { nombre: 'pago', form: <PagoForm d={deuda({ id: 1 })} modo="cuota" />, campo: '#m-notas', texto: 'nota', ruta: '/api/deuda/1/pago', body: { notas: 'nota', modo: 'cuota' } },
-  { nombre: 'adelanto', form: <AdelantoForm d={deuda({ id: 1 })} />, campo: '#m-notas', texto: 'nota', ruta: '/api/deuda/1/adelanto', body: { notas: 'nota' } },
+  { nombre: 'pago', form: <PagoForm d={pasivo({ id: 1 })} modo="cuota" />, campo: '#m-notas', texto: 'nota', ruta: '/api/pasivo/1/pago', body: { notas: 'nota', modo: 'cuota' } },
+  { nombre: 'adelanto', form: <AdelantoForm d={pasivo({ id: 1 })} />, campo: '#m-notas', texto: 'nota', ruta: '/api/pasivo/1/adelanto', body: { notas: 'nota' } },
   { nombre: 'aporte', form: <AporteForm inv={inversion({ id: 1 })} />, campo: '#m-notas', texto: 'nota', ruta: '/api/inv/1/aporte', body: { notas: 'nota' } },
   { nombre: 'rendimiento', form: <RendimientoForm inv={inversion({ id: 1 })} />, campo: '#m-notas', texto: 'nota', ruta: '/api/inv/1/rendimiento', body: { notas: 'nota' } },
   { nombre: 'retiro', form: <RetiroForm inv={inversion({ id: 1 })} />, campo: '#m-notas-retiro', texto: 'nota', ruta: '/api/inv/1/retiro', body: { notas: 'nota' } },

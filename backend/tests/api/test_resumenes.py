@@ -1,6 +1,6 @@
 from backend.schemas.activo import ActivoIn
 
-from .helpers_api import ACTIVO_DERIVADOS, DEUDA_DERIVADOS, sembrar
+from .helpers_api import ACTIVO_DERIVADOS, PASIVO_DERIVADOS, sembrar
 
 
 def test_put_ignora_campos_derivados(client):
@@ -20,22 +20,22 @@ def test_put_rechaza_campos_derivados(client):
     assert {e["msg"] for e in r.json()["detail"]} == {"Campo no permitido"}
 
 
-def test_deudas_resumen(client, tarjeta):
+def test_pasivos_resumen(client, tarjeta):
     s = sembrar(client)
-    saldada = client.post("/api/deuda", json={"nombre": "Saldada", "monto_inicial": 100, "saldo_actual": 100}).json()
-    client.post(f"/api/deuda/{saldada['id']}/pago", json={"modo": "liquidar", "nuevo_saldo": 0, "total_pagado": 100})
-    r = client.get("/api/deudas/resumen").json()
+    saldada = client.post("/api/pasivo", json={"nombre": "Saldada", "monto_inicial": 100, "saldo_actual": 100}).json()
+    client.post(f"/api/pasivo/{saldada['id']}/pago", json={"modo": "liquidar", "nuevo_saldo": 0, "total_pagado": 100})
+    r = client.get("/api/pasivos/resumen").json()
     assert set(r) == {"total", "segmentos", "creditos", "tarjetas", "terminadas", "dato", "texto_vacio_creditos", "texto_vacio_tarjetas"}
     assert r["texto_vacio_tarjetas"]["titulo"] == "Sin tarjetas"
     assert r["terminadas"][0]["frases"]["saldada_badge"] == "Saldado" and r["terminadas"][0]["frases"]["capital_pagado_texto"] == "capital total pagado"
     assert r["total"] == 500_000
-    assert [d["id"] for d in r["creditos"]] == [s["deuda"]["id"]]
+    assert [d["id"] for d in r["creditos"]] == [s["pasivo"]["id"]]
     assert [d["id"] for d in r["tarjetas"]] == [tarjeta["id"]]
     assert [d["nombre"] for d in r["terminadas"]] == ["Saldada"]
-    assert r["segmentos"] == [{"key": str(s["deuda"]["id"]), "label": "Credito", "valor": 500_000, "opacidad": 1}]
+    assert r["segmentos"] == [{"key": str(s["pasivo"]["id"]), "label": "Credito", "valor": 500_000, "opacidad": 1}]
     assert "total_intereses" not in r and r["dato"]["intereses"].startswith("~")
     assert all("intereses_pagados" not in d for d in r["creditos"])
-    assert set(r["creditos"][0]) >= DEUDA_DERIVADOS | {"tiene_cupo"}
+    assert set(r["creditos"][0]) >= PASIVO_DERIVADOS | {"tiene_cupo"}
     assert "meses_restantes" not in r["creditos"][0]
 
 

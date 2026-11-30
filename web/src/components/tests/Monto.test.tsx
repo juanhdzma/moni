@@ -23,12 +23,12 @@ describe('tono', () => {
   it.each([
     ['ingreso', 'text-inversiones-text'],
     ['neutro', 'text-muted-foreground'],
-    ['deudas', 'text-deudas'],
+    ['pasivos', 'text-pasivos'],
     ['cartera', 'text-cartera'],
     ['activos', 'text-activos-text'],
     ['positivo', 'text-inversiones-text'],
     ['inversiones', 'text-inversiones-text'],
-    ['negativo', 'text-deudas'],
+    ['negativo', 'text-pasivos'],
     ['alerta', 'text-alerta-text'],
     ['transfer', 'text-muted-foreground'],
     ['gasto', 'text-foreground'],
@@ -37,16 +37,16 @@ describe('tono', () => {
     expect(screen.getByText('+$10')).toHaveClass(clase)
   })
 
-  it('negativo usa el chip de deudas', () => {
+  it('negativo usa el chip de pasivos', () => {
     renderWithProviders(<Monto valor={-1} {...NEG} chip />)
-    expect(screen.getByText('−$1')).toHaveClass('bg-deudas/15 text-deudas')
+    expect(screen.getByText('−$1')).toHaveClass('bg-pasivos/15 text-pasivos')
   })
 })
 
 describe('Monto', () => {
   it('muestra el signo del backend, el valor absoluto y el color del tono', () => {
     renderWithProviders(<Monto valor={-1500} {...NEG} />)
-    expect(screen.getByText('−$1.500')).toHaveClass('text-deudas')
+    expect(screen.getByText('−$1.500')).toHaveClass('text-pasivos')
   })
 
   it('positivo con sufijo y formato propio', () => {
@@ -72,9 +72,9 @@ describe('Monto', () => {
 
   it('sin chip el color es solo texto, sin fondo; con chip lleva el fondo', () => {
     const { rerender } = renderWithProviders(<Monto valor={-10} {...NEG} />)
-    expect(screen.getByText('−$10').className).toBe('text-deudas')
+    expect(screen.getByText('−$10').className).toBe('text-pasivos')
     rerender(<Monto valor={-10} {...NEG} chip />)
-    expect(screen.getByText('−$10').className).toBe('bg-deudas/15 text-deudas')
+    expect(screen.getByText('−$10').className).toBe('bg-pasivos/15 text-pasivos')
   })
 })
 
@@ -101,8 +101,8 @@ describe('Monto: cada "cuando"', () => {
     [POS, 'siempre', 'text-inversiones-text'],
     [POS, 'negativo', null],
     [POS, 'ninguno', null],
-    [NEG, 'siempre', 'text-deudas'],
-    [NEG, 'negativo', 'text-deudas'],
+    [NEG, 'siempre', 'text-pasivos'],
+    [NEG, 'negativo', 'text-pasivos'],
     [NEG, 'ninguno', null],
   ] as const)('color %j con color=%s aplica %s', (backend, color, clase) => {
     renderWithProviders(<Monto valor={backend === CERO ? 0 : 10} {...backend} mostrarSigno="ninguno" color={color} className="base" />)
@@ -113,7 +113,7 @@ describe('Monto: cada "cuando"', () => {
 
   it('el tono negativo activa color=negativo aunque el valor sea positivo', () => {
     renderWithProviders(<Monto valor={10} {...NEG} color="negativo" mostrarSigno="negativo" />)
-    expect(screen.getByText('−$10')).toHaveClass('text-deudas')
+    expect(screen.getByText('−$10')).toHaveClass('text-pasivos')
   })
 
   it('un tono no negativo no activa color=negativo aunque el valor sea negativo', () => {
@@ -139,14 +139,14 @@ describe('Monto: cada "cuando"', () => {
 describe('Tendencia', () => {
   it('tiñe el texto del backend según el tono', () => {
     renderWithProviders(<Tendencia {...NEG}>$5k (1,0%) perdido</Tendencia>)
-    expect(screen.getByText('$5k (1,0%) perdido')).toHaveClass('text-deudas')
+    expect(screen.getByText('$5k (1,0%) perdido')).toHaveClass('text-pasivos')
   })
 })
 
 describe('Variacion', () => {
   it('el porcentaje comparte tono y signo con el valor', () => {
     renderWithProviders(<Variacion valor={-200} porcentaje={5} {...NEG} />)
-    expect(screen.getByText('−$200')).toHaveClass('text-deudas')
-    expect(screen.getByText('−5,0%')).toHaveClass('text-deudas')
+    expect(screen.getByText('−$200')).toHaveClass('text-pasivos')
+    expect(screen.getByText('−5,0%')).toHaveClass('text-pasivos')
   })
 })

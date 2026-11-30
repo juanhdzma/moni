@@ -20,12 +20,12 @@ def test_roundtrip_export_import(client, tarjeta):
     client.post("/api/inv", json=INV_OK)
     client.post("/api/activo", json={"nombre": "Casa", "valor_inicial": 1000, "valor_actual": 1200})
     client.post("/api/categorias", json={"tipo": "gasto", "nombre": "Extra"})
-    client.post("/api/ops-ocultas", json={"clave": "deuda:1:2026-01-01"})
+    client.post("/api/ops-ocultas", json={"clave": "pasivo:1:2026-01-01"})
     client.put("/api/ajustes", json={"moneda_simbolo": "US$"})
     antes = client.get("/api/backup").json()
     assert antes["ajustes"] == [{"clave": "moneda_simbolo", "valor": "US$"}]
-    assert set(antes) == {"transacciones", "deudas", "inversiones", "activos", "recurrentes", "categorias", "ops_ocultas", "ajustes"}
-    assert all(len(filas) == 1 for tabla, filas in antes.items() if tabla not in ("deudas", "ajustes"))
+    assert set(antes) == {"transacciones", "pasivos", "inversiones", "activos", "recurrentes", "categorias", "ops_ocultas", "ajustes"}
+    assert all(len(filas) == 1 for tabla, filas in antes.items() if tabla not in ("pasivos", "ajustes"))
 
     truncar(client)
     client.put("/api/ajustes", json={"moneda_simbolo": "$"})
@@ -34,7 +34,7 @@ def test_roundtrip_export_import(client, tarjeta):
 
     r = importar(client, antes).json()
     assert r["counts"]["transacciones"] == 1 and r["counts"]["categorias"] == 1
-    assert r["texto"].startswith("Importado: 1 deuda, 1 inversión, 1 activo")
+    assert r["texto"].startswith("Importado: 1 pasivo, 1 inversión, 1 activo")
     assert "1 operación oculta" in r["texto"]
     assert client.get("/api/backup").json() == antes
 
@@ -78,7 +78,7 @@ def test_import_ids_duplicados_se_reporta_como_tal(client):
 def test_truncate_reinicia_ids_y_vacia_categorias_y_ops_pero_no_ajustes(client):
     client.post("/api/tx", json=TX_OK)
     client.post("/api/categorias", json={"tipo": "gasto", "nombre": "Extra"})
-    client.post("/api/ops-ocultas", json={"clave": "deuda:1:2026-01-01"})
+    client.post("/api/ops-ocultas", json={"clave": "pasivo:1:2026-01-01"})
     client.put("/api/ajustes", json={"moneda_simbolo": "US$"})
     r = truncar(client)
     assert (r.status_code, r.json()) == (200, {"ok": True})
@@ -95,7 +95,7 @@ def test_lectura_no_necesita_header_csrf(client):
     client.headers.pop("x-moni-request")
     r = client.get("/api/backup")
     assert r.status_code == 200 and set(r.json()) == {
-        "transacciones", "deudas", "inversiones", "activos", "recurrentes", "categorias", "ops_ocultas", "ajustes",
+        "transacciones", "pasivos", "inversiones", "activos", "recurrentes", "categorias", "ops_ocultas", "ajustes",
     }
 
 
@@ -129,12 +129,12 @@ def test_import_categoria_valida_se_guarda_limpia(client):
     assert client.get("/api/backup").json()["categorias"] == [{"tipo": "gasto", "nombre": "Extra"}]
 
 
-def test_import_acepta_deuda_cruda_con_es_tarjeta_y_redondea(client):
+def test_import_acepta_pasivo_cruda_con_es_tarjeta_y_redondea(client):
     fila = {"nombre": "Visa", "es_tarjeta": 1, "cupo": 100.5, "saldo_actual": 10.5, "tasa_ea": 12.3456, "total_intereses": 0}
     prestamo = {"nombre": "P", "es_tarjeta": 0, "saldo_actual": 100.5, "tasa_ea": 12.3456, "total_intereses": 0}
-    r = importar(client, {"deudas": [fila, prestamo]})
+    r = importar(client, {"pasivos": [fila, prestamo]})
     assert r.status_code == 200, r.json()
-    visa, p = client.get("/api/backup").json()["deudas"]
+    visa, p = client.get("/api/backup").json()["pasivos"]
     assert (visa["es_tarjeta"], visa["cupo"], visa["saldo_actual"]) == (1, 101, 11)
     assert (p["es_tarjeta"], p["saldo_actual"], p["tasa_ea"]) == (0, 101, 12.35)
 
@@ -154,24 +154,24 @@ def test_import_rechaza_id_invalido(client, id_malo):
 @pytest.mark.parametrize("valor", [-500, "5", True])
 def test_import_rechaza_total_intereses_invalido(client, valor):
     fila = {"nombre": "D", "saldo_actual": 1000, "total_intereses": valor}
-    r = importar(client, {"deudas": [fila]})
+    r = importar(client, {"pasivos": [fila]})
     assert r.status_code == 400 and "total_intereses" in r.json()["detail"]
-    resumen = client.get("/api/deudas/resumen").json()
+    resumen = client.get("/api/pasivos/resumen").json()
     assert resumen["creditos"] == [] and resumen["tarjetas"] == []
 
 
 def test_import_acepta_id_y_total_intereses_validos(client):
     fila = {"id": 7, "nombre": "D", "saldo_actual": 1000, "total_intereses": 250.4}
-    assert importar(client, {"deudas": [fila]}).status_code == 200
-    d = client.get("/api/backup").json()["deudas"][0]
+    assert importar(client, {"pasivos": [fila]}).status_code == 200
+    d = client.get("/api/backup").json()["pasivos"][0]
     assert d["id"] == 7 and d["total_intereses"] == 250
 
 
 def test_import_rechaza_total_intereses_infinito(client):
-    cuerpo = '{"clave": "%s", "deudas": [{"nombre": "D", "saldo_actual": 1000, "total_intereses": 1e999}]}' % CLAVE_TEST
+    cuerpo = '{"clave": "%s", "pasivos": [{"nombre": "D", "saldo_actual": 1000, "total_intereses": 1e999}]}' % CLAVE_TEST
     r = client.post("/api/import", content=cuerpo, headers={"content-type": "application/json"})
     assert r.status_code == 400 and "total_intereses" in r.json()["detail"]
-    resumen = client.get("/api/deudas/resumen").json()
+    resumen = client.get("/api/pasivos/resumen").json()
     assert resumen["creditos"] == [] and resumen["tarjetas"] == []
 
 
@@ -192,23 +192,23 @@ def test_import_texto_mas_largo_que_el_tope_falla_con_fila_y_campo(client):
 
 
 def test_import_op_oculta_con_columnas_derivadas_sigue_entrando(client):
-    fila = {"clave": "deuda:1:2026-01-01", "tipo": "deuda", "fuente_id": 1, "fecha": "2026-01-01", "creada_en": ""}
+    fila = {"clave": "pasivo:1:2026-01-01", "tipo": "pasivo", "fuente_id": 1, "fecha": "2026-01-01", "creada_en": ""}
     assert importar(client, {"ops_ocultas": [fila]}).status_code == 200
-    assert [o["clave"] for o in client.get("/api/ops-ocultas").json()["items"]] == ["deuda:1:2026-01-01"]
+    assert [o["clave"] for o in client.get("/api/ops-ocultas").json()["items"]] == ["pasivo:1:2026-01-01"]
 
 
 def test_import_rechaza_transaccion_con_tarjeta_inexistente_o_que_no_es_tarjeta(client):
     huerfana = importar(client, {"transacciones": [{**TX_OK, "tarjeta_id": 99}]})
     assert huerfana.status_code == 400
     assert "transacciones[0]" in huerfana.json()["detail"] and "tarjeta_id" in huerfana.json()["detail"]
-    prestamo = {"id": 1, "nombre": "P", "saldo_actual": 100, "clase_deuda": "prestamo"}
-    assert importar(client, {"deudas": [prestamo], "transacciones": [{**TX_OK, "tarjeta_id": 1}]}).status_code == 400
+    prestamo = {"id": 1, "nombre": "P", "saldo_actual": 100, "clase_pasivo": "prestamo"}
+    assert importar(client, {"pasivos": [prestamo], "transacciones": [{**TX_OK, "tarjeta_id": 1}]}).status_code == 400
     assert client.get("/api/backup").json()["transacciones"] == []
 
 
 def test_import_acepta_transaccion_ligada_a_una_tarjeta_importada(client):
-    tarjeta = {"id": 4, "nombre": "Visa", "saldo_actual": 100, "clase_deuda": "tarjeta", "cupo": 1000}
-    r = importar(client, {"deudas": [tarjeta], "transacciones": [{**TX_OK, "tarjeta_id": 4}]})
+    tarjeta = {"id": 4, "nombre": "Visa", "saldo_actual": 100, "clase_pasivo": "tarjeta", "cupo": 1000}
+    r = importar(client, {"pasivos": [tarjeta], "transacciones": [{**TX_OK, "tarjeta_id": 4}]})
     assert r.status_code == 200
     assert client.get("/api/backup").json()["transacciones"][0]["tarjeta_id"] == 4
 
@@ -219,7 +219,7 @@ def test_import_de_tx_sin_fecha_usa_el_ahora_inyectado(client):
     assert client.get("/api/backup").json()["transacciones"][0]["fecha"].startswith("2026-")
 
 
-OP = {"clave": "deuda:1:2026-01-01"}
+OP = {"clave": "pasivo:1:2026-01-01"}
 
 
 def _backup(client):
@@ -231,10 +231,10 @@ def test_el_aviso_de_truncate_nombra_todas_las_entidades_en_orden(client):
     assert truncate == {
         "palabra": "BORRAR",
         "texto": (
-            "Esto borra permanentemente todas las deudas, inversiones, activos, recurrentes, transacciones, "
+            "Esto borra permanentemente todos los pasivos, inversiones, activos, recurrentes, transacciones, "
             "categorías y operaciones ocultas. Se conservan los ajustes y las suscripciones push."
         ),
-        "entidades": ["deudas", "inversiones", "activos", "recurrentes", "transacciones", "categorías", "operaciones ocultas"],
+        "entidades": ["pasivos", "inversiones", "activos", "recurrentes", "transacciones", "categorías", "operaciones ocultas"],
     }
 
 
@@ -249,10 +249,10 @@ def test_una_fila_con_varios_errores_los_junta_con_punto_y_coma_y_el_campo(clien
 
 
 def test_un_campo_extra_invalido_lleva_fila_campo_y_mensaje_en_espanol(client):
-    r = importar(client, {"deudas": [{"nombre": "D", "saldo_actual": 10, "total_intereses": -5}]})
+    r = importar(client, {"pasivos": [{"nombre": "D", "saldo_actual": 10, "total_intereses": -5}]})
     assert r.status_code == 400
-    assert r.json()["detail"].startswith("Fila deudas[0] inválida: total_intereses: ")
-    assert len(r.json()["detail"]) > len("Fila deudas[0] inválida: total_intereses: ")
+    assert r.json()["detail"].startswith("Fila pasivos[0] inválida: total_intereses: ")
+    assert len(r.json()["detail"]) > len("Fila pasivos[0] inválida: total_intereses: ")
 
 
 def test_op_oculta_sin_creada_en_recibe_el_ahora_de_bogota(client):
@@ -266,19 +266,19 @@ def test_op_oculta_con_creada_en_la_conserva(client):
 
 
 def test_op_oculta_con_clave_mala_dice_cual_es_el_problema(client):
-    r = importar(client, {"ops_ocultas": [{"clave": "deuda:1:2026-13-45"}]})
+    r = importar(client, {"ops_ocultas": [{"clave": "pasivo:1:2026-13-45"}]})
     assert r.status_code == 400
     assert r.json()["detail"].startswith("Fila ops_ocultas[0] inválida: ")
 
 
-def test_deuda_con_clase_deuda_ignora_es_tarjeta_en_la_misma_fila(client):
-    fila = {"nombre": "V", "clase_deuda": "tarjeta", "es_tarjeta": 0, "cupo": 50, "total_intereses": 0}
-    assert importar(client, {"deudas": [fila]}).status_code == 200
-    assert _backup(client)["deudas"][0]["es_tarjeta"] == 1
+def test_pasivo_con_clase_pasivo_ignora_es_tarjeta_en_la_misma_fila(client):
+    fila = {"nombre": "V", "clase_pasivo": "tarjeta", "es_tarjeta": 0, "cupo": 50, "total_intereses": 0}
+    assert importar(client, {"pasivos": [fila]}).status_code == 200
+    assert _backup(client)["pasivos"][0]["es_tarjeta"] == 1
 
 
-def test_deuda_con_solo_es_tarjeta_deriva_la_clase(client):
+def test_pasivo_con_solo_es_tarjeta_deriva_la_clase(client):
     fila = {"nombre": "V", "es_tarjeta": 1, "cupo": 50, "total_intereses": 0}
-    assert importar(client, {"deudas": [fila]}).status_code == 200
-    assert client.get("/api/deudas/resumen").json()["tarjetas"][0]["clase_deuda"] == "tarjeta"
+    assert importar(client, {"pasivos": [fila]}).status_code == 200
+    assert client.get("/api/pasivos/resumen").json()["tarjetas"][0]["clase_pasivo"] == "tarjeta"
 

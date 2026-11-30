@@ -3,7 +3,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { mockFetch } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { Activos } from '@/features/activos'
-import { Deudas } from '@/features/deudas'
+import { Pasivos } from '@/features/pasivos'
 import { Inversiones } from '@/features/inversiones'
 import { Recurrentes } from '@/features/recurrentes'
 
@@ -16,7 +16,7 @@ afterEach(() => {
 })
 
 const casos = [
-  ['deudas-total', Deudas],
+  ['pasivos-total', Pasivos],
   ['inv-total', Inversiones],
   ['activos-total', Activos],
   ['rec-total', Recurrentes],
@@ -33,7 +33,7 @@ describe('placeholders antes de la primera carga', () => {
 })
 
 const contenedores = [
-  ['deudas', Deudas, ['deudas-grid-credito', 'deudas-grid-tarjeta', 'deudas-terminados']],
+  ['pasivos', Pasivos, ['pasivos-grid-credito', 'pasivos-grid-tarjeta', 'pasivos-terminados']],
   ['inversiones', Inversiones, ['inv-grid-fija', 'inv-grid-variable']],
   ['activos', Activos, ['activos-grid']],
 ] as const

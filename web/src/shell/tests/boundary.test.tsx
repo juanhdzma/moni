@@ -3,9 +3,9 @@ import { describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { Shell } from '@/shell/layout/Shell'
 
-vi.mock('@/features/deudas', async (orig) => ({
-  ...(await orig<typeof import('@/features/deudas')>()),
-  Deudas: () => {
+vi.mock('@/features/pasivos', async (orig) => ({
+  ...(await orig<typeof import('@/features/pasivos')>()),
+  Pasivos: () => {
     throw new Error('rota')
   },
 }))
@@ -21,12 +21,12 @@ describe('TabBoundary', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     renderWithProviders(<Shell />)
     const banner = document.getElementById('err-banner') as HTMLElement
-    expect(banner).toHaveTextContent('No se pudo dibujar: deudas, activos. Mirá la consola.')
+    expect(banner).toHaveTextContent('No se pudo dibujar: pasivos, activos. Mirá la consola.')
     expect(banner).toHaveStyle({ display: 'flex' })
-    expect(document.getElementById('tab-deudas')).toBeInTheDocument()
+    expect(document.getElementById('tab-pasivos')).toBeInTheDocument()
     expect(document.getElementById('tab-dashboard')).toHaveClass('active')
     expect(screen.getByText('Lo que viene')).toBeInTheDocument()
-    expect(spy).toHaveBeenCalledWith('render deudas falló:', expect.any(Error))
+    expect(spy).toHaveBeenCalledWith('render pasivos falló:', expect.any(Error))
     spy.mockRestore()
   })
 })

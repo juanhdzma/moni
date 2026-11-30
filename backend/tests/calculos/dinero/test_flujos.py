@@ -10,7 +10,7 @@ from backend.calculos.dinero.series import (
 )
 from backend.calculos.catalogo.constantes import tiene_saldo
 
-from ..helpers_calculos import HOY, activo, deuda, estado, inversion, tx
+from ..helpers_calculos import HOY, activo, pasivo, estado, inversion, tx
 
 
 def test_la_cartera_ignora_los_gastos_con_tarjeta_y_descuenta_los_transfers():
@@ -18,7 +18,7 @@ def test_la_cartera_ignora_los_gastos_con_tarjeta_y_descuenta_los_transfers():
         tx("ingreso", "Salario", 5_000_000),
         tx("gasto", "Mercado", 300_000),
         tx("gasto", "Ropa", 200_000, tarjeta_id=1),
-        tx("transfer", "Pago deuda", 1_000_000),
+        tx("transfer", "Pago pasivo", 1_000_000),
     ]
     assert flujo_cartera(lista) == 5_000_000 - 300_000 - 1_000_000
 
@@ -27,8 +27,8 @@ def test_el_patrimonio_descuenta_el_gasto_con_tarjeta():
     assert flujo_patrimonio([tx("gasto", "Ropa", 200_000, tarjeta_id=1)]) == -200_000
 
 
-def test_pagar_una_deuda_no_cambia_el_patrimonio():
-    assert flujo_patrimonio([tx("transfer", "Pago deuda", 1_000_000)]) == 0
+def test_pagar_un_pasivo_no_cambia_el_patrimonio():
+    assert flujo_patrimonio([tx("transfer", "Pago pasivo", 1_000_000)]) == 0
 
 
 def test_mover_plata_entre_bolsillos_no_cambia_el_patrimonio():
@@ -54,12 +54,12 @@ def test_la_curva_de_evolucion_cierra_en_el_patrimonio_actual():
         transacciones=[
             tx("ingreso", "Salario", 5_000_000, fecha="2026-07-10"),
             tx("gasto", "Mercado", 300_000, fecha="2026-08-02"),
-            tx("transfer", "Pago deuda", 1_000_000, fecha="2026-08-05"),
+            tx("transfer", "Pago pasivo", 1_000_000, fecha="2026-08-05"),
         ],
-        deudas=[deuda(2_000_000)],
+        pasivos=[pasivo(2_000_000)],
         inversiones=[inversion(1_500_000)],
     )
-    patrimonio = net_worth(e["transacciones"], e["inversiones"], e["activos"], e["deudas"])
+    patrimonio = net_worth(e["transacciones"], e["inversiones"], e["activos"], e["pasivos"])
     deltas = monthly_patrimonio(e["transacciones"], 3, HOY)
     data = serie_hacia_atras(patrimonio, deltas)
 
@@ -83,7 +83,7 @@ def test_la_serie_mensual_cruza_el_cambio_de_anio():
     assert monthly_patrimonio(txs, 3, datetime.date(2026, 1, 20)) == [0, 7, 0]
 
 
-def test_un_residuo_flotante_no_mantiene_viva_una_deuda_pagada():
+def test_un_residuo_flotante_no_mantiene_vivo_un_pasivo_pagado():
     assert tiene_saldo({"saldo_actual": 1.16e-10}) is False
     assert tiene_saldo({"saldo_actual": 0}) is False
     assert tiene_saldo({"saldo_actual": 0.4}) is False
@@ -93,11 +93,11 @@ def test_un_residuo_flotante_no_mantiene_viva_una_deuda_pagada():
 
 def test_el_rendimiento_no_infla_el_patrimonio_por_los_dos_lados():
     pagado = estado(transacciones=[tx("ingreso", "Intereses", 95_000)], inversiones=[inversion(1_000_000)])
-    assert net_worth(pagado["transacciones"], pagado["inversiones"], pagado["activos"], pagado["deudas"]) == 1_095_000
+    assert net_worth(pagado["transacciones"], pagado["inversiones"], pagado["activos"], pagado["pasivos"]) == 1_095_000
 
     capitalizado = estado(inversiones=[inversion(1_095_000)])
     assert (
-        net_worth(capitalizado["transacciones"], capitalizado["inversiones"], capitalizado["activos"], capitalizado["deudas"])
+        net_worth(capitalizado["transacciones"], capitalizado["inversiones"], capitalizado["activos"], capitalizado["pasivos"])
         == 1_095_000
     )
 
@@ -111,8 +111,8 @@ def test_la_curva_de_inversiones_sigue_aportes_y_retiros_no_rendimientos():
     assert monthly_inv_delta(txs, 2, HOY) == [0, 300_000]
 
 
-def test_net_worth_suma_activos_y_resta_deudas():
-    assert net_worth([], [], [activo(10_000_000)], [deuda(4_000_000)]) == 6_000_000
+def test_net_worth_suma_activos_y_resta_pasivos():
+    assert net_worth([], [], [activo(10_000_000)], [pasivo(4_000_000)]) == 6_000_000
 
 
 def test_meses_periodo_fijos_y_todo_desde_la_fecha_mas_antigua():
@@ -131,8 +131,8 @@ def test_etiquetas_meses_arrancan_count_menos_uno_atras():
     assert etiquetas_meses(3, datetime.date(2026, 1, 5))[0] == "nov."
 
 
-def test_net_worth_ignora_deuda_saldada_pero_cuenta_tarjeta_en_cero():
-    saldada = {**deuda(0.4), "es_tarjeta": 0}
-    tarjeta = {**deuda(500_000), "es_tarjeta": 1}
+def test_net_worth_ignora_pasivo_saldado_pero_cuenta_tarjeta_en_cero():
+    saldada = {**pasivo(0.4), "es_tarjeta": 0}
+    tarjeta = {**pasivo(500_000), "es_tarjeta": 1}
     assert net_worth([], [], [activo(1_000_000)], [saldada, tarjeta]) == 500_000
     assert net_worth([], [], [], [saldada]) == 0

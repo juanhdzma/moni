@@ -7,7 +7,7 @@ import { Dashboard } from '@/features/dashboard/index'
 import { PROXIMAS, frase, list, rutas, stat } from './fixtures'
 
 const spies = vi.hoisted(() => ({ pay: vi.fn(), yield: vi.fn(), mat: vi.fn() }))
-vi.mock('@/features/deudas', () => ({ openDeudaPayFormById: spies.pay }))
+vi.mock('@/features/pasivos', () => ({ openPasivoPayFormById: spies.pay }))
 vi.mock('@/features/inversiones', () => ({ openInvYieldFormById: spies.yield }))
 vi.mock('@/features/recurrentes', () => ({ openRecurrenteMaterializeFormById: spies.mat }))
 
@@ -26,7 +26,7 @@ describe('Próximas operaciones', () => {
     await screen.findByText('Banco')
     const rows = list().querySelectorAll('.prox-op-row')
     expect(Array.from(rows).map((r) => r.querySelector('.prox-op-label')?.textContent)).toEqual(['Gym', 'Banco', 'CDT'])
-    expect(rows[1]).toHaveTextContent('Cuota deuda')
+    expect(rows[1]).toHaveTextContent('Cuota pasivo')
     expect(rows[1]).toHaveTextContent('−$20.000')
     expect(rows[1]).toHaveTextContent('en 5d')
     expect(rows[1]).toHaveTextContent('20ago')
@@ -34,14 +34,14 @@ describe('Próximas operaciones', () => {
   })
 
   it('ocultar hace POST /api/ops-ocultas, recarga y no abre formulario', async () => {
-    const m = mockFetch(rutas({ 'POST /api/ops-ocultas': { clave: 'deuda:1:2026-08-20' } }))
+    const m = mockFetch(rutas({ 'POST /api/ops-ocultas': { clave: 'pasivo:1:2026-08-20' } }))
     renderWithProviders(<Dashboard active />)
     const row = (await screen.findByText('Banco')).closest('.prox-op-row') as HTMLElement
-    m.set('GET /api/proximas-operaciones', { ...PROXIMAS, items: PROXIMAS.items.filter((i) => i.tipo !== 'deuda') })
+    m.set('GET /api/proximas-operaciones', { ...PROXIMAS, items: PROXIMAS.items.filter((i) => i.tipo !== 'pasivo') })
     fireEvent.click(within(row).getByTitle('No tomar esta vez'))
     await waitFor(() => expect(within(list()).queryByText('Banco')).not.toBeInTheDocument())
     expect(m.mutations()).toEqual([
-      expect.objectContaining({ method: 'POST', url: '/api/ops-ocultas', body: { clave: 'deuda:1:2026-08-20' } }),
+      expect.objectContaining({ method: 'POST', url: '/api/ops-ocultas', body: { clave: 'pasivo:1:2026-08-20' } }),
     ])
     expect(m.mutations()[0]?.headers['X-Moni-Request']).toBe('1')
     expect(spies.pay).not.toHaveBeenCalled()

@@ -189,7 +189,7 @@ describe('tx form', () => {
   })
 
   it('does not open the form for transfers: meta.tipos_manuales decide qué tipo es editable', async () => {
-    mockFetch({ 'GET /api/tx/3': tx('transfer', 'Pago deuda', 100, { id: 3 }), 'GET /api/tx/4': tx('gasto', 'Comida', 100, { id: 4 }) })
+    mockFetch({ 'GET /api/tx/3': tx('transfer', 'Pago pasivo', 100, { id: 3 }), 'GET /api/tx/4': tx('gasto', 'Comida', 100, { id: 4 }) })
     ui()
     const ctx = { openModal: vi.fn(), setPendingProxOp: vi.fn(), showBanner: vi.fn() }
     openTxFormById(ctx, 3)

@@ -5,7 +5,7 @@ def test_valores_extrae_el_value_de_cada_opcion():
     assert C.valores(C.TIPOS_TX) == ("ingreso", "gasto", "transfer")
     assert C.valores(C.TIPOS_INVERSION) == ("fija", "variable")
     assert C.valores(C.PAGOS_INVERSION) == ("mensual", "vencimiento")
-    assert C.valores(C.CLASES_DEUDA) == ("prestamo", "tarjeta")
+    assert C.valores(C.CLASES_PASIVO) == ("prestamo", "tarjeta")
     assert C.valores(C.MONEDAS) == ("$", "US$", "€", "MX$", "£")
     assert C.valores([]) == ()
     assert isinstance(C.valores([{"value": 1}]), tuple)
@@ -19,9 +19,9 @@ def test_tiene_saldo_usa_el_umbral_de_un_peso():
     assert C.tiene_saldo({"saldo_actual": 5_000_000}) is True
 
 
-def test_clase_deuda_de():
-    assert C.clase_deuda_de(1) == "tarjeta" and C.clase_deuda_de(True) == "tarjeta"
-    assert C.clase_deuda_de(0) == "prestamo" and C.clase_deuda_de(None) == "prestamo"
+def test_clase_pasivo_de():
+    assert C.clase_pasivo_de(1) == "tarjeta" and C.clase_pasivo_de(True) == "tarjeta"
+    assert C.clase_pasivo_de(0) == "prestamo" and C.clase_pasivo_de(None) == "prestamo"
 
 
 def test_frase_aviso_diario():

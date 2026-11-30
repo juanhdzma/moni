@@ -88,33 +88,33 @@ def test_proxima_cuota_tras_pago():
     assert proxima_cuota_tras_pago(False, "2025-01-31", 50, False) is None
 
 
-def _deuda(**kw):
+def _pasivo(**kw):
     return {"nombre": "Credito", "saldo_actual": 1_000_000, "es_tarjeta": 0, "proxima_cuota": "2026-01-31", **kw}
 
 
-def _pago(deuda, **kw):
+def _pago(pasivo, **kw):
     base = dict(
         total_pagado=100_000, nuevo_saldo=920_000, intereses=None, avanzar_cuota=True,
         fecha="2026-02-01", descripcion="", notas="", simbolo="$",
     )
-    return aplicar_pago(deuda, **{**base, **kw})
+    return aplicar_pago(pasivo, **{**base, **kw})
 
 
 def test_aplicar_pago_deriva_intereses_cuota_y_tx():
-    p = _pago(_deuda())
+    p = _pago(_pasivo())
     assert (p.saldo_actual, p.intereses, p.proxima_cuota) == (920_000, 20_000, "2026-02-28")
     assert p.tx["descripcion"] == "Cuota · Credito (capital $80.000, intereses $20.000)"
     assert p.tx["monto"] == 100_000 and p.tx["tipo"] == "transfer"
 
 
 def test_aplicar_pago_respeta_intereses_y_descripcion_explicitos():
-    p = _pago(_deuda(), intereses=5_000, descripcion="Mia", avanzar_cuota=False)
+    p = _pago(_pasivo(), intereses=5_000, descripcion="Mia", avanzar_cuota=False)
     assert (p.intereses, p.proxima_cuota, p.tx["descripcion"]) == (5_000, None, "Mia")
 
 
 def test_aplicar_pago_rechaza_subir_el_saldo():
     with pytest.raises(ErrorDeDominio):
-        _pago(_deuda(), nuevo_saldo=1_100_000)
+        _pago(_pasivo(), nuevo_saldo=1_100_000)
 
 
 def test_saldo_tras_adelanto():
@@ -177,7 +177,7 @@ def test_mensajes_exactos_de_validaciones():
     assert mensaje_de_error(sumar_un_mes, "nope") == ("Fecha inválida: nope", 400)
     assert mensaje_de_error(saldo_tras_adelanto, None, None, 5) == ("La tarjeta no tiene cupo definido", 400)
     assert mensaje_de_error(validar_cambio_de_tipo, True, False, True) == (
-        "No se puede cambiar el tipo de una deuda que tiene movimientos ligados", 400,
+        "No se puede cambiar el tipo de un pasivo que tiene movimientos ligados", 400,
     )
 
 
@@ -196,22 +196,22 @@ def test_retiro_parcial_prorratea_con_valor_actual_de_un_peso():
 
 
 def test_aplicar_pago_con_saldo_residual_de_un_peso_no_liquida_la_cuota():
-    p = _pago(_deuda(), total_pagado=999_999, nuevo_saldo=1)
+    p = _pago(_pasivo(), total_pagado=999_999, nuevo_saldo=1)
     assert p.saldo_actual == 1 and p.proxima_cuota == "2026-02-28"
-    assert _pago(_deuda(), total_pagado=1_000_000, nuevo_saldo=0).proxima_cuota == ""
+    assert _pago(_pasivo(), total_pagado=1_000_000, nuevo_saldo=0).proxima_cuota == ""
 
 
 def test_aplicar_pago_de_tarjeta_no_toca_la_fecha_y_deja_la_tx_exacta():
-    p = _pago(_deuda(es_tarjeta=1), notas="n", simbolo="US$")
+    p = _pago(_pasivo(es_tarjeta=1), notas="n", simbolo="US$")
     assert p.proxima_cuota is None
     assert p.tx == {
-        "fecha": "2026-02-01", "tipo": "transfer", "categoria": "Pago deuda",
+        "fecha": "2026-02-01", "tipo": "transfer", "categoria": "Pago pasivo",
         "descripcion": "Cuota · Credito (capital US$80.000, intereses US$20.000)", "monto": 100_000, "notas": "n",
     }
 
 
 def test_aplicar_pago_redondea_saldo_e_intereses():
-    p = _pago(_deuda(), nuevo_saldo=920_000.4, intereses=10.5)
+    p = _pago(_pasivo(), nuevo_saldo=920_000.4, intereses=10.5)
     assert (p.saldo_actual, p.intereses) == (920_000.0, 11.0)
 
 
@@ -224,6 +224,6 @@ def test_tx_credito_recibido_completa():
 
 
 def test_aplicar_pago_propaga_la_bandera_liquidar():
-    assert _pago(_deuda(), total_pagado=1_000_000, nuevo_saldo=0, liquidar=True).saldo_actual == 0
-    assert mensaje_de_error(_pago, _deuda(), nuevo_saldo=5, liquidar=True)[0] == "Para liquidar, el saldo después del pago debe ser 0"
-    assert _pago(_deuda(), nuevo_saldo=5).saldo_actual == 5
+    assert _pago(_pasivo(), total_pagado=1_000_000, nuevo_saldo=0, liquidar=True).saldo_actual == 0
+    assert mensaje_de_error(_pago, _pasivo(), nuevo_saldo=5, liquidar=True)[0] == "Para liquidar, el saldo después del pago debe ser 0"
+    assert _pago(_pasivo(), nuevo_saldo=5).saldo_actual == 5

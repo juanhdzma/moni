@@ -20,7 +20,7 @@ class Bootstrap(BaseModel):
     alertas: Alertas
 
 
-class DeudaBackup(BaseModel):
+class PasivoBackup(BaseModel):
     id: int
     nombre: str
     monto_inicial: float
@@ -98,7 +98,7 @@ class AjusteBackup(BaseModel):
 
 
 class Backup(BaseModel):
-    deudas: list[DeudaBackup]
+    pasivos: list[PasivoBackup]
     inversiones: list[InversionBackup]
     activos: list[ActivoBackup]
     recurrentes: list[RecurrenteBackup]
@@ -109,7 +109,7 @@ class Backup(BaseModel):
 
 
 class ConteosImport(BaseModel):
-    deudas: int
+    pasivos: int
     inversiones: int
     activos: int
     recurrentes: int

@@ -43,15 +43,15 @@ def simbolo(conn):
 
 DERIVADORES = {
     "transacciones": lambda t, hoy, por_id: listados.derivar_tx(t, por_id),
-    "deudas": lambda d, hoy, por_id: operaciones.derivar_deuda(d),
+    "pasivos": lambda d, hoy, por_id: operaciones.derivar_pasivo(d),
     "inversiones": lambda i, hoy, por_id: operaciones.derivar_inversion(i, hoy),
     "activos": lambda a, hoy, por_id: operaciones.derivar_activo(a, hoy),
     "recurrentes": lambda r, hoy, por_id: operaciones.derivar_recurrente(r, hoy),
 }
 
 
-def _deudas_por_id(conn):
-    return {d["id"]: d for d in filas(conn, "deudas")}
+def _pasivos_por_id(conn):
+    return {d["id"]: d for d in filas(conn, "pasivos")}
 
 
 def _derivar(conn, nombre, hoy, por_id):
@@ -61,15 +61,15 @@ def _derivar(conn, nombre, hoy, por_id):
 
 def cargar_estado(conn, hoy, nombres=tuple(DERIVADORES)):
     iniciar_lectura(conn)
-    por_id = _deudas_por_id(conn) if "transacciones" in nombres else None
+    por_id = _pasivos_por_id(conn) if "transacciones" in nombres else None
     return {nombre: _derivar(conn, nombre, hoy, por_id) for nombre in nombres}
 
 
 def coleccion(conn, nombre, hoy):
-    por_id = _deudas_por_id(conn) if nombre == "transacciones" else None
+    por_id = _pasivos_por_id(conn) if nombre == "transacciones" else None
     return _derivar(conn, nombre, hoy, por_id)
 
 
 def detalle(conn, nombre, row_id, hoy):
-    por_id = _deudas_por_id(conn) if nombre == "transacciones" else None
+    por_id = _pasivos_por_id(conn) if nombre == "transacciones" else None
     return DERIVADORES[nombre](get_row(conn, nombre, row_id), hoy, por_id)

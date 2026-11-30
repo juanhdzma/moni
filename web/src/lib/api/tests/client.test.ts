@@ -156,10 +156,10 @@ describe('ApiError', () => {
 describe('respuestas exitosas', () => {
   it('avisa X-Moni-Afectadas solo en éxito', async () => {
     const visto = vi.fn()
-    mockFetch({ 'POST /ok': json({}, 200, { 'X-Moni-Afectadas': 'deudas' }), 'POST /mal': failure(422, 'x') })
+    mockFetch({ 'POST /ok': json({}, 200, { 'X-Moni-Afectadas': 'pasivos' }), 'POST /mal': failure(422, 'x') })
     await apiFetch('/ok', { method: 'POST', onAfectadas: visto })
     await apiFetch('/mal', { method: 'POST', onAfectadas: visto }).catch(() => undefined)
-    expect(visto.mock.calls).toEqual([['deudas']])
+    expect(visto.mock.calls).toEqual([['pasivos']])
   })
 
   it('un 204 avisa las afectadas y devuelve null', async () => {

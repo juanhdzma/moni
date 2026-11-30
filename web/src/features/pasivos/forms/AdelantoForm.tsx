@@ -4,7 +4,7 @@ import { FechaNotas, RegistrarToggle } from '@/controls/forms/FormFields'
 import { FormFooter } from '@/controls/forms/FormFooter'
 import { ModalPanel } from '@/controls/forms/ModalPanel'
 import { MoneyField } from '@/controls/inputs/MoneyField'
-import { adelantarDeuda, previewAdelanto } from '@/lib/api'
+import { adelantarPasivo, previewAdelanto } from '@/lib/api'
 import { parseMoney } from '@/lib/format'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useEtiquetaMoneda } from '@/shell/hooks/datos/useMonedaCodigo'
@@ -13,10 +13,10 @@ import { useCamposMovimiento } from '@/shell/hooks/formulario/useCamposMovimient
 import { useMutations } from '@/shell/hooks/acciones/useMutations'
 import { useGuardar } from '@/shell/hooks/acciones/useGuardar'
 import { usePreview } from '@/shell/hooks/datos/usePreview'
-import type { Deuda, DeudaAdelanto } from '@/types'
+import type { Pasivo, PasivoAdelanto } from '@/types'
 import { FormModal } from '@/controls/forms/FormModal'
 
-export function AdelantoForm({ d }: { d: Deuda }) {
+export function AdelantoForm({ d }: { d: Pasivo }) {
   const { cop } = useMoneda()
   const guardar = useGuardar()
   const t = useMeta()?.textos.adelanto
@@ -30,7 +30,7 @@ export function AdelantoForm({ d }: { d: Deuda }) {
 
   const montoV = parseMoney(monto)
   const saldoEscrito = tieneCupo ? disponible : saldoNuevoIn
-  const saldoBody = (): Pick<DeudaAdelanto, 'nuevo_saldo' | 'disponible_nuevo'> =>
+  const saldoBody = (): Pick<PasivoAdelanto, 'nuevo_saldo' | 'disponible_nuevo'> =>
     tieneCupo ? { disponible_nuevo: parseMoney(disponible) } : { nuevo_saldo: parseMoney(saldoNuevoIn) }
   const preview = usePreview(saldoEscrito.trim() ? `${montoV}:${saldoEscrito}` : null, () =>
     previewAdelanto(d.id, { monto: montoV, ...saldoBody() }),
@@ -39,19 +39,19 @@ export function AdelantoForm({ d }: { d: Deuda }) {
 
   const save = async () => {
     await guardar(async () => {
-      const body: Pick<DeudaAdelanto, 'monto'> & Partial<DeudaAdelanto> = {
+      const body: Pick<PasivoAdelanto, 'monto'> & Partial<PasivoAdelanto> = {
         monto: montoV,
         ...(saldoEscrito.trim() && saldoBody()),
         ...campos.cuerpo(),
       }
-      await accion((o) => adelantarDeuda(d.id, body, o))
+      await accion((o) => adelantarPasivo(d.id, body, o))
     })
   }
 
   return (
     <FormModal>
       <ModalPanel
-        izquierda={{ label: t?.label_debes ?? '', valor: cop(d.saldo_actual), clase: 'text-deudas' }}
+        izquierda={{ label: t?.label_debes ?? '', valor: cop(d.saldo_actual), clase: 'text-pasivos' }}
         derecha={d.frases.disponible_texto ? { label: t?.label_disponible ?? '', valor: d.frases.disponible_texto } : undefined}
       />
       <MoneyField id="m-monto" label={conMoneda(t?.label_monto)} value={monto} onChange={setMonto} hint={t?.hint_monto} />
@@ -73,12 +73,12 @@ export function AdelantoForm({ d }: { d: Deuda }) {
         />
       )}
       <Breakdown id="adelanto-breakdown" visible={preview !== null}>
-        <BreakdownRow id="adelanto-deuda" label={t?.label_deuda_total ?? ''}>
-          <span className="text-deudas">{preview ? cop(preview.nuevo_saldo) : '—'}</span>
+        <BreakdownRow id="adelanto-pasivo" label={t?.label_pasivo_total ?? ''}>
+          <span className="text-pasivos">{preview ? cop(preview.nuevo_saldo) : '—'}</span>
         </BreakdownRow>
         {comision > 0 && (
           <BreakdownRow id="adelanto-comision" label={t?.label_comision ?? ''}>
-            <span className="text-deudas">{cop(comision)}</span>
+            <span className="text-pasivos">{cop(comision)}</span>
           </BreakdownRow>
         )}
       </Breakdown>

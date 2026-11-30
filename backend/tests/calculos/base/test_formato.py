@@ -77,9 +77,9 @@ def test_pct_barra():
 
 
 def test_plural():
-    assert plural(1, "deuda", "deudas") == "1 deuda"
-    assert plural(0, "deuda", "deudas") == "0 deudas"
-    assert plural(2, "deuda", "deudas") == "2 deudas"
+    assert plural(1, "pasivo", "pasivos") == "1 pasivo"
+    assert plural(0, "pasivo", "pasivos") == "0 pasivos"
+    assert plural(2, "pasivo", "pasivos") == "2 pasivos"
 
 
 def test_frase_une_partes_y_conserva_tonos():

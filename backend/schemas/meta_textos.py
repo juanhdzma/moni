@@ -22,7 +22,7 @@ class TextosAdelanto(BaseModel):
     placeholder_disponible_nuevo: str
     label_saldo_nuevo: str
     placeholder_saldo_nuevo: str
-    label_deuda_total: str
+    label_pasivo_total: str
     label_comision: str
     label_fecha: str
     placeholder_notas: str
@@ -69,16 +69,16 @@ class TextosCampos(BaseModel):
     label_nombre: str
 
 
-class TextosDeuda(BaseModel):
+class TextosPasivo(BaseModel):
     placeholder_nombre_tarjeta: str
     placeholder_nombre_prestamo: str
     label_monto_inicial: str
     label_monto_credito: str
     label_cupo: str
     label_franquicia: str
-    label_deuda_tarjeta: str
+    label_pasivo_tarjeta: str
     label_saldo: str
-    hint_deuda_tarjeta: str
+    hint_pasivo_tarjeta: str
     label_tasa: str
     label_cuota_mensual: str
     label_fecha_inicio: str
@@ -171,7 +171,7 @@ class TextosMeta(BaseModel):
     activo: TextosActivo
     registro: TextosRegistro
     campos: TextosCampos
-    deuda: TextosDeuda
+    pasivo: TextosPasivo
     inversion: TextosInversion
     notificaciones: TextosNotificaciones
     transacciones: TextosTransacciones

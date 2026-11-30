@@ -1,4 +1,4 @@
-import { deuda, estado, tx } from '@/test/factories'
+import { pasivo, estado, tx } from '@/test/factories'
 import { mockFetch as base } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import type { ListadoTx, OpcionesTx } from '@/types'
@@ -6,11 +6,11 @@ import { Transacciones } from '..'
 
 export const datos = () =>
   estado({
-    deudas: [deuda({ id: 5, nombre: 'Visa Oro', clase_deuda: 'tarjeta', franquicia: 'Visa' })],
+    pasivos: [pasivo({ id: 5, nombre: 'Visa Oro', clase_pasivo: 'tarjeta', franquicia: 'Visa' })],
     transacciones: [
       tx('gasto', 'Comida', 5000, { id: 1, fecha: '2026-03-10T10:00', descripcion: 'Mercado', tarjeta_id: 5 }),
       tx('ingreso', 'Salario', 900000, { id: 2, fecha: '2026-04-02T08:00' }),
-      tx('transfer', 'Pago deuda', 100, { id: 3, fecha: '2026-04-03T08:00' }),
+      tx('transfer', 'Pago pasivo', 100, { id: 3, fecha: '2026-04-03T08:00' }),
     ],
   })
 

@@ -1,5 +1,5 @@
 from ..catalogo.constantes import CATEGORIAS_SISTEMA
-from .frases_deuda import descripcion_adelanto
+from .frases_pasivo import descripcion_adelanto
 from .textos import descripcion_tx
 
 _GASTO = CATEGORIAS_SISTEMA["gasto"]

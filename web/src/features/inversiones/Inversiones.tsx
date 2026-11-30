@@ -73,7 +73,7 @@ function InvCard({ inv }: { inv: Inversion }) {
         <button type="button" className="btn btn-dim btn-sm" onClick={() => openInvAddMoreFormById(ctx, inv.id)}>
           + Más
         </button>
-        <button type="button" className="btn btn-dim btn-sm text-deudas" onClick={() => openInvRetirarFormById(ctx, inv.id)}>
+        <button type="button" className="btn btn-dim btn-sm text-pasivos" onClick={() => openInvRetirarFormById(ctx, inv.id)}>
           Retirar
         </button>
         <button type="button" className="btn btn-dim btn-sm" onClick={() => openInvFormById(ctx, inv.id)}>

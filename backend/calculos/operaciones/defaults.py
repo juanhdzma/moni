@@ -24,7 +24,7 @@ def completar_activo(datos: dict, anterior: dict | None, hoy, ahora: str) -> dic
     return datos
 
 
-def completar_deuda(datos: dict, hoy) -> dict:
+def completar_pasivo(datos: dict, hoy) -> dict:
     if not datos["es_tarjeta"]:
         datos["fecha_inicio"] = datos["fecha_inicio"] or hoy.isoformat()
     return datos

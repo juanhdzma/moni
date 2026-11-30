@@ -89,7 +89,7 @@
     @apply text-inversiones-text;
   }
   .form-status.err {
-    @apply text-deudas;
+    @apply text-pasivos;
   }
   .money-wrap {
     @apply relative flex items-center;
@@ -111,7 +111,7 @@
     @apply border bg-card text-foreground hover:bg-muted;
   }
   .btn-danger {
-    @apply border border-deudas/40 bg-deudas/10 text-deudas hover:bg-deudas/15;
+    @apply border border-pasivos/40 bg-pasivos/10 text-pasivos hover:bg-pasivos/15;
   }
   .btn-sm {
     @apply h-11 px-3 text-small sm:h-9;
@@ -133,7 +133,7 @@
     @apply text-cartera;
   }
   .tipo-btn.gasto.sel {
-    @apply text-deudas;
+    @apply text-pasivos;
   }
 
   details.advanced-toggle {

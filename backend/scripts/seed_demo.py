@@ -39,7 +39,7 @@ def _transacciones(hoy: datetime.date) -> list[dict]:
             tx(_dia(hoy, m, d), "gasto", "Transporte", "Gasolina y peajes", azar.randint(80, 160) * 1000)
         for d in (9, 18):
             tx(_dia(hoy, m, d), "gasto", "Ocio", "Cine y salidas", azar.randint(60, 190) * 1000, 1)
-        tx(_dia(hoy, m, 10), "transfer", "Pago deuda", "Cuota préstamo vehículo", 780_000)
+        tx(_dia(hoy, m, 10), "transfer", "Pago pasivo", "Cuota préstamo vehículo", 780_000)
         if m % 3 == 0:
             tx(_dia(hoy, m, 16), "ingreso", "Intereses", "Rendimiento CDT", 91_125)
     return filas
@@ -48,10 +48,10 @@ def _transacciones(hoy: datetime.date) -> list[dict]:
 def payload(hoy: datetime.date) -> dict:
     return {
         "transacciones": _transacciones(hoy),
-        "deudas": [
-            {"id": 1, "nombre": "Tarjeta Visa", "clase_deuda": "tarjeta", "saldo_actual": 1_850_000,
+        "pasivos": [
+            {"id": 1, "nombre": "Tarjeta Visa", "clase_pasivo": "tarjeta", "saldo_actual": 1_850_000,
              "cupo": 8_000_000, "franquicia": "Visa", "total_intereses": 0},
-            {"id": 2, "nombre": "Préstamo vehículo", "clase_deuda": "prestamo", "monto_inicial": 28_000_000,
+            {"id": 2, "nombre": "Préstamo vehículo", "clase_pasivo": "prestamo", "monto_inicial": 28_000_000,
              "saldo_actual": 19_400_000, "tasa_ea": 17.5, "cuota_mensual": 780_000,
              "total_intereses": 1_900_000, "fecha_inicio": _dia(hoy, 14, 10), "proxima_cuota": (hoy + datetime.timedelta(days=5)).isoformat()},
         ],

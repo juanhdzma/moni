@@ -15,7 +15,7 @@ def tx(tipo, categoria, monto, fecha="2026-08-10", tarjeta_id=None, id=1, descri
     }
 
 
-def deuda(saldo_actual=0, cuota_mensual=0, es_tarjeta=False):
+def pasivo(saldo_actual=0, cuota_mensual=0, es_tarjeta=False):
     return {
         "saldo_actual": saldo_actual,
         "cuota_mensual": cuota_mensual,
@@ -33,7 +33,7 @@ def activo(valor_actual=0):
 
 
 def estado(**kw):
-    base = {"transacciones": [], "deudas": [], "inversiones": [], "activos": []}
+    base = {"transacciones": [], "pasivos": [], "inversiones": [], "activos": []}
     base.update(kw)
     return base
 
@@ -44,9 +44,9 @@ def estado_completo():
             tx("ingreso", "Salario", 5_000_000, fecha="2026-07-10", id=1),
             tx("gasto", "Mercado", 300_000, fecha="2026-08-02", id=2),
             tx("gasto", "Ropa", 100_000, fecha="2026-08-04", tarjeta_id=1, id=3),
-            tx("transfer", "Pago deuda", 50_000, fecha="2026-08-05", id=4),
+            tx("transfer", "Pago pasivo", 50_000, fecha="2026-08-05", id=4),
         ],
-        deudas=[deuda(500_000, 50_000), deuda(0.2, 9), deuda(0, 70_000, es_tarjeta=True)],
+        pasivos=[pasivo(500_000, 50_000), pasivo(0.2, 9), pasivo(0, 70_000, es_tarjeta=True)],
         inversiones=[inversion(1_100_000, 1_000_000, "2026-05-01")],
         activos=[activo(2_000_000)],
     )

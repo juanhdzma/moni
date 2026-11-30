@@ -30,6 +30,10 @@ def _base_vieja(path):
         "CREATE TABLE activos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, valor_inicial REAL NOT NULL, valor_actual REAL NOT NULL,"
         " fecha_adquisicion TEXT NOT NULL DEFAULT '');"
         "INSERT INTO deudas (nombre, monto_inicial, saldo_actual) VALUES ('Vieja', 10, 10);"
+        "INSERT INTO transacciones (fecha, tipo, categoria, monto) VALUES ('2026-01-01', 'transfer', 'Pago deuda', 5);"
+        "CREATE TABLE ops_ocultas (clave TEXT PRIMARY KEY, tipo TEXT NOT NULL, fuente_id INTEGER NOT NULL,"
+        " fecha TEXT NOT NULL, creada_en TEXT NOT NULL);"
+        "INSERT INTO ops_ocultas VALUES ('deuda:1:2030-01-01', 'deuda', 1, '2030-01-01', 'x');"
     )
     conn.commit()
     conn.close()
@@ -43,7 +47,7 @@ def test_user_version_migra_una_base_vieja_y_no_repite(monkeypatch, tmp_path):
     conn = db.get_conn()
     try:
         assert conn.execute("PRAGMA user_version").fetchone()[0] == len(db.MIGRATIONS)
-        assert conn.execute("SELECT es_tarjeta, total_intereses FROM deudas").fetchone()[:] == (0, 0)
+        assert conn.execute("SELECT es_tarjeta, total_intereses FROM pasivos").fetchone()[:] == (0, 0)
         assert conn.execute("SELECT COUNT(*) FROM pragma_table_info('transacciones') WHERE name='tarjeta_id'").fetchone()[0] == 1
     finally:
         conn.close()
@@ -69,7 +73,7 @@ def test_dos_hilos_sobre_la_misma_tarjeta_no_pierden_ajustes(client, tarjeta):
     [h.join() for h in hilos]
     assert errores == []
     with db.conexion() as conn:
-        assert conn.execute("SELECT saldo_actual FROM deudas WHERE id = ?", (tarjeta["id"],)).fetchone()[0] == 50_000
+        assert conn.execute("SELECT saldo_actual FROM pasivos WHERE id = ?", (tarjeta["id"],)).fetchone()[0] == 50_000
 
 
 def test_init_db_deja_data_en_0700_y_la_base_en_0600(entorno):
@@ -83,3 +87,17 @@ def test_conexion_usa_wal_con_synchronous_normal(client):
     with db.conexion() as conn:
         assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
         assert conn.execute("PRAGMA synchronous").fetchone()[0] == 1
+
+
+def test_renombra_deudas_a_pasivos_sin_perder_datos(monkeypatch, tmp_path):
+    ruta = tmp_path / "vieja.db"
+    _base_vieja(ruta)
+    monkeypatch.setattr(db, "DB_PATH", ruta)
+    db.init_db()
+    db.init_db()
+    with db.conexion() as conn:
+        assert conn.execute("SELECT nombre FROM pasivos").fetchone()["nombre"] == "Vieja"
+        assert conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'deudas'").fetchone() is None
+        assert conn.execute("SELECT categoria FROM transacciones").fetchone()["categoria"] == "Pago pasivo"
+        op = conn.execute("SELECT clave, tipo FROM ops_ocultas").fetchone()
+        assert (op["clave"], op["tipo"]) == ("pasivo:1:2030-01-01", "pasivo")

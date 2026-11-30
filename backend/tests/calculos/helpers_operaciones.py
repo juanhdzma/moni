@@ -11,7 +11,7 @@ def fecha(s):
     return datetime.date.fromisoformat(s)
 
 
-def deuda(id=1, nombre="Deuda", saldo_actual=100, cuota_mensual=10, proxima_cuota="", **kw):
+def pasivo(id=1, nombre="Pasivo", saldo_actual=100, cuota_mensual=10, proxima_cuota="", **kw):
     return {"id": id, "nombre": nombre, "saldo_actual": saldo_actual, "cuota_mensual": cuota_mensual,
             "proxima_cuota": proxima_cuota, "monto_inicial": 1000, "total_intereses": 0, "tasa_ea": 0, **kw}
 

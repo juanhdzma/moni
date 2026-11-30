@@ -44,13 +44,13 @@
 
 ![Transacciones](docs/img/transacciones.png)
 
-**Deudas**
+**Pasivos**
 
 - Loans and credit cards side by side, with balance, installment and interest paid
 - Pay the monthly cuota, make an extra abono, take a card advance or pay it off
 - Settled debts move to a "terminados" section
 
-![Deudas](docs/img/deudas.png)
+![Pasivos](docs/img/pasivos.png)
 
 **Inversiones**
 
@@ -79,7 +79,7 @@ Screenshots use fictional data.
 ## How do I…
 
 ### Register the monthly payment of a loan
-Deudas, then the payment action on the loan, with mode `cuota`. The balance drops, interest paid accumulates and the due date moves forward one month. The form can also log the payment in the ledger. Mode `abono` pays down the balance without moving the date; `liquidar` pays it off.
+Pasivos, then the payment action on the loan, with mode `cuota`. The balance drops, interest paid accumulates and the due date moves forward one month. The form can also log the payment in the ledger. Mode `abono` pays down the balance without moving the date; `liquidar` pays it off.
 
 ### Confirm or skip an upcoming operation
 On the dashboard, "próximas operaciones": the check opens the matching form already filled in and hides the operation once you save; the X hides it without registering anything. Hidden ones are listed in Ajustes.

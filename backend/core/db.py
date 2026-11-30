@@ -1,7 +1,10 @@
 import contextlib
+import logging
 import os
 import sqlite3
 from pathlib import Path
+
+log = logging.getLogger(__name__)
 
 DB_PATH = Path(__file__).resolve().parent.parent / "data" / "moni.db"
 
@@ -17,7 +20,7 @@ CREATE TABLE IF NOT EXISTS transacciones (
   tarjeta_id INTEGER
 );
 
-CREATE TABLE IF NOT EXISTS deudas (
+CREATE TABLE IF NOT EXISTS pasivos (
   id INTEGER PRIMARY KEY AUTOINCREMENT,
   nombre TEXT NOT NULL,
   monto_inicial REAL NOT NULL,
@@ -165,10 +168,10 @@ def conexion():
 
 MIGRATIONS = [
     "ALTER TABLE transacciones ADD COLUMN tarjeta_id INTEGER",
-    "ALTER TABLE deudas ADD COLUMN es_tarjeta INTEGER NOT NULL DEFAULT 0",
-    "ALTER TABLE deudas ADD COLUMN cupo REAL NOT NULL DEFAULT 0",
-    "ALTER TABLE deudas ADD COLUMN franquicia TEXT NOT NULL DEFAULT ''",
-    "ALTER TABLE deudas ADD COLUMN total_intereses REAL NOT NULL DEFAULT 0",
+    "ALTER TABLE pasivos ADD COLUMN es_tarjeta INTEGER NOT NULL DEFAULT 0",
+    "ALTER TABLE pasivos ADD COLUMN cupo REAL NOT NULL DEFAULT 0",
+    "ALTER TABLE pasivos ADD COLUMN franquicia TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE pasivos ADD COLUMN total_intereses REAL NOT NULL DEFAULT 0",
     "ALTER TABLE inversiones ADD COLUMN valor_actualizado_en TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE activos ADD COLUMN valor_actualizado_en TEXT NOT NULL DEFAULT ''",
 ]
@@ -187,12 +190,30 @@ def _migrar(conn):
     conn.execute(f"PRAGMA user_version = {len(MIGRATIONS)}")
 
 
+def _renombrar_deudas(conn):
+    # corre antes de SCHEMA: si no, se crea "pasivos" vacía y los datos quedan en la tabla vieja
+    tablas = {r["name"] for r in conn.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+    if "deudas" not in tablas:
+        return
+    conn.execute("BEGIN IMMEDIATE")
+    conn.execute("ALTER TABLE deudas RENAME TO pasivos")
+    conn.execute("UPDATE transacciones SET categoria = 'Pago pasivo' WHERE tipo = 'transfer' AND categoria = 'Pago deuda'")
+    if "ops_ocultas" in tablas:
+        conn.execute(
+            "UPDATE ops_ocultas SET tipo = 'pasivo', clave = 'pasivo' || substr(clave, length('deuda') + 1)"
+            " WHERE tipo = 'deuda'"
+        )
+    conn.commit()
+    log.info("tabla deudas renombrada a pasivos")
+
+
 def init_db():
     DB_PATH.parent.mkdir(parents=True, exist_ok=True)
     os.chmod(DB_PATH.parent, 0o700)
     conn = get_conn()
     try:
         conn.execute("PRAGMA journal_mode = WAL")
+        _renombrar_deudas(conn)
         conn.executescript(SCHEMA)
         _migrar(conn)
         conn.executescript(INDICES)

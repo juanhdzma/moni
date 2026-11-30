@@ -32,8 +32,8 @@ def test_tx_sin_tarjeta_solo_transacciones(client):
     assert afectadas(client.post("/api/tx", json=TX)) == ["transacciones"]
 
 
-def test_tx_con_tarjeta_toca_deudas(client, tarjeta):
-    assert afectadas(client.post("/api/tx", json={**TX, "tarjeta_id": tarjeta["id"]})) == ["transacciones", "deudas"]
+def test_tx_con_tarjeta_toca_pasivos(client, tarjeta):
+    assert afectadas(client.post("/api/tx", json={**TX, "tarjeta_id": tarjeta["id"]})) == ["transacciones", "pasivos"]
 
 
 def test_tx_con_op_clave_toca_ops_ocultas(client):
@@ -44,32 +44,32 @@ def test_update_tx_mira_tarjeta_previa_y_nueva(client, tarjeta):
     sin = client.post("/api/tx", json=TX).json()["id"]
     con = client.post("/api/tx", json={**TX, "tarjeta_id": tarjeta["id"]}).json()["id"]
     assert afectadas(client.put(f"/api/tx/{sin}", json=TX)) == ["transacciones"]
-    assert afectadas(client.put(f"/api/tx/{sin}", json={**TX, "tarjeta_id": tarjeta["id"]})) == ["transacciones", "deudas"]
-    assert afectadas(client.put(f"/api/tx/{con}", json=TX)) == ["transacciones", "deudas"]
+    assert afectadas(client.put(f"/api/tx/{sin}", json={**TX, "tarjeta_id": tarjeta["id"]})) == ["transacciones", "pasivos"]
+    assert afectadas(client.put(f"/api/tx/{con}", json=TX)) == ["transacciones", "pasivos"]
 
 
 def test_delete_tx_depende_de_la_tarjeta(client, tarjeta):
     sin = client.post("/api/tx", json=TX).json()["id"]
     con = client.post("/api/tx", json={**TX, "tarjeta_id": tarjeta["id"]}).json()["id"]
     assert afectadas(client.delete(f"/api/tx/{sin}")) == ["transacciones"]
-    assert afectadas(client.delete(f"/api/tx/{con}")) == ["transacciones", "deudas"]
+    assert afectadas(client.delete(f"/api/tx/{con}")) == ["transacciones", "pasivos"]
 
 
-@pytest.mark.parametrize("registrar,esperado", [(True, ["deudas", "transacciones"]), (False, ["deudas"])])
+@pytest.mark.parametrize("registrar,esperado", [(True, ["pasivos", "transacciones"]), (False, ["pasivos"])])
 def test_pago_segun_registrar_tx(client, prestamo, registrar, esperado):
-    r = client.post(f"/api/deuda/{prestamo['id']}/pago", json={**PAGO, "registrar_tx": registrar})
+    r = client.post(f"/api/pasivo/{prestamo['id']}/pago", json={**PAGO, "registrar_tx": registrar})
     assert afectadas(r) == esperado
 
 
 def test_pago_con_op_clave_agrega_ops_ocultas(client, prestamo):
-    clave = f"deuda:{prestamo['id']}:2026-07-01"
-    r = client.post(f"/api/deuda/{prestamo['id']}/pago", json={**PAGO, "registrar_tx": False, "op_clave": clave})
-    assert afectadas(r) == ["deudas", "opsOcultas"]
+    clave = f"pasivo:{prestamo['id']}:2026-07-01"
+    r = client.post(f"/api/pasivo/{prestamo['id']}/pago", json={**PAGO, "registrar_tx": False, "op_clave": clave})
+    assert afectadas(r) == ["pasivos", "opsOcultas"]
 
 
-@pytest.mark.parametrize("registrar,esperado", [(True, ["deudas", "transacciones"]), (False, ["deudas"])])
+@pytest.mark.parametrize("registrar,esperado", [(True, ["pasivos", "transacciones"]), (False, ["pasivos"])])
 def test_adelanto_segun_registrar_tx(client, tarjeta, registrar, esperado):
-    r = client.post(f"/api/deuda/{tarjeta['id']}/adelanto", json={"monto": 100_000, "nuevo_saldo": 100_000, "registrar_tx": registrar})
+    r = client.post(f"/api/pasivo/{tarjeta['id']}/adelanto", json={"monto": 100_000, "nuevo_saldo": 100_000, "registrar_tx": registrar})
     assert afectadas(r) == esperado
 
 
@@ -127,17 +127,17 @@ def test_crear_activo_segun_crear_tx(client, crear_tx, esperado):
     assert afectadas(client.post("/api/activo", json={**ACTIVO, "crear_tx": crear_tx})) == esperado
 
 
-def test_crear_deuda_con_credito_recibido(client):
+def test_crear_pasivo_con_credito_recibido(client):
     body = {"nombre": "Credito", "monto_inicial": 1000, "saldo_actual": 1000, "tasa_ea": 24, "cuota_mensual": 100}
-    assert afectadas(client.post("/api/deuda", json={**body, "crear_tx": True})) == ["deudas", "transacciones"]
-    assert afectadas(client.post("/api/deuda", json=body)) == ["deudas"]
+    assert afectadas(client.post("/api/pasivo", json={**body, "crear_tx": True})) == ["pasivos", "transacciones"]
+    assert afectadas(client.post("/api/pasivo", json=body)) == ["pasivos"]
 
 
-def test_editar_deuda_y_borrados(client, prestamo, inv, activo):
-    assert afectadas(client.put(f"/api/deuda/{prestamo['id']}", json={
+def test_editar_pasivo_y_borrados(client, prestamo, inv, activo):
+    assert afectadas(client.put(f"/api/pasivo/{prestamo['id']}", json={
         "nombre": "Credito", "monto_inicial": 1_000_000, "saldo_actual": 1_000_000, "tasa_ea": 24,
-        "cuota_mensual": 100_000})) == ["deudas"]
-    assert afectadas(client.delete(f"/api/deuda/{prestamo['id']}")) == ["deudas", "transacciones"]
+        "cuota_mensual": 100_000})) == ["pasivos"]
+    assert afectadas(client.delete(f"/api/pasivo/{prestamo['id']}")) == ["pasivos", "transacciones"]
     assert afectadas(client.delete(f"/api/inv/{inv['id']}")) == ["inversiones"]
     assert afectadas(client.delete(f"/api/activo/{activo['id']}")) == ["activos"]
     rec = client.post("/api/rec", json=REC).json()
@@ -174,7 +174,7 @@ def test_error_no_trae_header(client):
 
 
 def test_preview_y_lecturas_no_traen_header(client, prestamo):
-    r = client.post(f"/api/deuda/{prestamo['id']}/pago/preview", json={"modo": "abono", "total_pagado": 100_000, "nuevo_saldo": 900_000})
+    r = client.post(f"/api/pasivo/{prestamo['id']}/pago/preview", json={"modo": "abono", "total_pagado": 100_000, "nuevo_saldo": 900_000})
     assert r.status_code == 200 and HEADER_AFECTADAS not in r.headers
     assert r.json() == {"capital": 100_000, "intereses": 0}
     assert HEADER_AFECTADAS not in client.get("/api/meta").headers

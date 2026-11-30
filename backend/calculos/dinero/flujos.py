@@ -31,10 +31,10 @@ def flujo_inversiones(txs) -> float:
     return total
 
 
-def net_worth(txs, inversiones, activos, deudas) -> float:
+def net_worth(txs, inversiones, activos, pasivos) -> float:
     return (
         flujo_cartera(txs)
         + sum(i["valor_actual"] for i in inversiones)
         + sum(a["valor_actual"] for a in activos)
-        - sum(d["saldo_actual"] for d in deudas if es_vigente(d))
+        - sum(d["saldo_actual"] for d in pasivos if es_vigente(d))
     )

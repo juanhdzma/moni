@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { estado } from '@/test/factories'
 import { failure, previewSi } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
-import { Deudas } from '@/features/deudas/index'
+import { Pasivos } from '@/features/pasivos/index'
 import { acc, conResumen, credito, dialog, full, hdr, resumenCompleto, installFakeDate } from './fixtures'
 
 installFakeDate()
@@ -12,12 +12,12 @@ installFakeDate()
 const conSaldo = (ok: unknown) => previewSi((b) => Number(b.total_pagado) > 0 && b.nuevo_saldo !== undefined, ok)
 
 describe('pago', () => {
-  const pagar = (name: string) => within(document.getElementById('deudas-grid-credito') as HTMLElement).findByText(name)
+  const pagar = (name: string) => within(document.getElementById('pasivos-grid-credito') as HTMLElement).findByText(name)
 
   it('pagar cuota: modo cuota, desglose y body', async () => {
     const user = userEvent.setup()
-    const f = conResumen(resumenCompleto, { 'POST /api/deuda/1/pago': {}, 'POST /api/deuda/1/pago/preview': conSaldo({ capital: 400000, intereses: 100000 }) })
-    renderWithProviders(<Deudas active />, { estado: full() })
+    const f = conResumen(resumenCompleto, { 'POST /api/pasivo/1/pago': {}, 'POST /api/pasivo/1/pago/preview': conSaldo({ capital: 400000, intereses: 100000 }) })
+    renderWithProviders(<Pasivos active />, { estado: full() })
     await user.click(await pagar('Pagar cuota'))
     expect(dialog()).toHaveTextContent('Pagar cuota · Crédito carro')
     await waitFor(() => expect(document.getElementById('m-monto')).toHaveValue('500.000'))
@@ -26,13 +26,13 @@ describe('pago', () => {
     await waitFor(() => expect(document.getElementById('pay-breakdown')).toHaveClass('visible'))
     await waitFor(() => expect(document.getElementById('pay-capital')).toHaveTextContent('400.000'))
     expect(document.getElementById('pay-intereses')).toHaveTextContent('100.000')
-    const previews = f.mutations().filter((c) => c.url === '/api/deuda/1/pago/preview')
+    const previews = f.mutations().filter((c) => c.url === '/api/pasivo/1/pago/preview')
     expect(previews.at(-1)).toMatchObject({ method: 'POST', headers: hdr, body: { total_pagado: 500000, nuevo_saldo: 5600000 } })
     await user.type(document.getElementById('m-notas') as HTMLElement, ' Cuota #1 ')
     await user.click(within(dialog()).getByRole('button', { name: 'Pagar cuota' }))
     await waitFor(() => expect(acc(f)).toHaveLength(1))
     const m = acc(f)[0]
-    expect(m).toMatchObject({ method: 'POST', url: '/api/deuda/1/pago', headers: hdr })
+    expect(m).toMatchObject({ method: 'POST', url: '/api/pasivo/1/pago', headers: hdr })
     expect(m?.body).toMatchObject({
       nuevo_saldo: 5600000,
       total_pagado: 500000,
@@ -48,19 +48,19 @@ describe('pago', () => {
 
   it('pide el preview siempre: sin saldo nuevo no manda nuevo_saldo y el null del backend oculta el desglose', async () => {
     const user = userEvent.setup()
-    const f = conResumen(resumenCompleto, { 'POST /api/deuda/1/pago/preview': conSaldo({ capital: 1, intereses: 1 }) })
-    renderWithProviders(<Deudas active />, { estado: full() })
+    const f = conResumen(resumenCompleto, { 'POST /api/pasivo/1/pago/preview': conSaldo({ capital: 1, intereses: 1 }) })
+    renderWithProviders(<Pasivos active />, { estado: full() })
     await user.click(await pagar('Pagar cuota'))
-    await waitFor(() => expect(f.callsTo('POST', '/api/deuda/1/pago/preview')).toHaveLength(1))
-    expect(f.callsTo('POST', '/api/deuda/1/pago/preview')[0]).toMatchObject({ headers: hdr, body: { total_pagado: 500000 } })
-    expect(f.callsTo('POST', '/api/deuda/1/pago/preview')[0]?.body).not.toHaveProperty('nuevo_saldo')
+    await waitFor(() => expect(f.callsTo('POST', '/api/pasivo/1/pago/preview')).toHaveLength(1))
+    expect(f.callsTo('POST', '/api/pasivo/1/pago/preview')[0]).toMatchObject({ headers: hdr, body: { total_pagado: 500000 } })
+    expect(f.callsTo('POST', '/api/pasivo/1/pago/preview')[0]?.body).not.toHaveProperty('nuevo_saldo')
     expect(document.getElementById('pay-breakdown')).not.toHaveClass('visible')
   })
 
   it('muestra el desglose que devuelve el backend para un saldo fraccionario', async () => {
     const user = userEvent.setup()
-    conResumen(resumenCompleto, { 'POST /api/deuda/1/pago': {}, 'POST /api/deuda/1/pago/preview': conSaldo({ capital: 235, intereses: 266 }) })
-    renderWithProviders(<Deudas active />, { estado: estado({ deudas: [{ ...credito, saldo_actual: 1234.5, cuota_mensual: 500 }] }) })
+    conResumen(resumenCompleto, { 'POST /api/pasivo/1/pago': {}, 'POST /api/pasivo/1/pago/preview': conSaldo({ capital: 235, intereses: 266 }) })
+    renderWithProviders(<Pasivos active />, { estado: estado({ pasivos: [{ ...credito, saldo_actual: 1234.5, cuota_mensual: 500 }] }) })
     await user.click(await pagar('Pagar cuota'))
     await user.type(document.getElementById('m-saldo-nuevo') as HTMLElement, '1000')
     await waitFor(() => expect(document.getElementById('pay-capital')).toHaveTextContent('$235'))
@@ -69,8 +69,8 @@ describe('pago', () => {
 
   it('pagar sin registrar_tx', async () => {
     const user = userEvent.setup()
-    const f = conResumen(resumenCompleto, { 'POST /api/deuda/1/pago': {}, 'POST /api/deuda/1/pago/preview': conSaldo({ capital: 400000, intereses: 100000 }) })
-    renderWithProviders(<Deudas active />, { estado: full() })
+    const f = conResumen(resumenCompleto, { 'POST /api/pasivo/1/pago': {}, 'POST /api/pasivo/1/pago/preview': conSaldo({ capital: 400000, intereses: 100000 }) })
+    renderWithProviders(<Pasivos active />, { estado: full() })
     await user.click(await pagar('Pagar cuota'))
     await user.type(document.getElementById('m-saldo-nuevo') as HTMLElement, '5500000')
     await user.click(document.getElementById('m-es-nueva') as HTMLElement)
@@ -81,8 +81,8 @@ describe('pago', () => {
 
   it('abono: parte vacío, manda modo abono sin avanzar_cuota', async () => {
     const user = userEvent.setup()
-    const f = conResumen(resumenCompleto, { 'POST /api/deuda/1/pago': {}, 'POST /api/deuda/1/pago/preview': conSaldo({ capital: 900000, intereses: 100000 }) })
-    renderWithProviders(<Deudas active />, { estado: full() })
+    const f = conResumen(resumenCompleto, { 'POST /api/pasivo/1/pago': {}, 'POST /api/pasivo/1/pago/preview': conSaldo({ capital: 900000, intereses: 100000 }) })
+    renderWithProviders(<Pasivos active />, { estado: full() })
     await user.click(await pagar('Abonar'))
     expect(dialog()).toHaveTextContent('Abonar · Crédito carro')
     expect(dialog()).toHaveTextContent('Ingresá cuánto abonaste.')
@@ -92,12 +92,12 @@ describe('pago', () => {
     await user.type(document.getElementById('m-monto') as HTMLElement, '1000000')
     await user.type(document.getElementById('m-saldo-nuevo') as HTMLElement, '5000000')
     await waitFor(() => expect(document.getElementById('pay-capital')).toHaveTextContent('900.000'))
-    const previews = f.mutations().filter((c) => c.url === '/api/deuda/1/pago/preview')
+    const previews = f.mutations().filter((c) => c.url === '/api/pasivo/1/pago/preview')
     expect(previews.at(-1)).toMatchObject({ body: { total_pagado: 1000000, nuevo_saldo: 5000000 } })
     await user.click(within(dialog()).getByRole('button', { name: 'Abonar' }))
     await waitFor(() => expect(acc(f)).toHaveLength(1))
     expect(acc(f)[0]).toMatchObject({
-      url: '/api/deuda/1/pago',
+      url: '/api/pasivo/1/pago',
       body: { nuevo_saldo: 5000000, total_pagado: 1000000, modo: 'abono', registrar_tx: true },
     })
     expect(acc(f)[0]?.body).not.toHaveProperty('avanzar_cuota')
@@ -105,8 +105,8 @@ describe('pago', () => {
 
   it('liquidar: prellenado con el saldo completo, modo liquidar', async () => {
     const user = userEvent.setup()
-    const f = conResumen(resumenCompleto, { 'POST /api/deuda/1/pago': {}, 'POST /api/deuda/1/pago/preview': conSaldo({ capital: 6000000, intereses: 0 }) })
-    renderWithProviders(<Deudas active />, { estado: full() })
+    const f = conResumen(resumenCompleto, { 'POST /api/pasivo/1/pago': {}, 'POST /api/pasivo/1/pago/preview': conSaldo({ capital: 6000000, intereses: 0 }) })
+    renderWithProviders(<Pasivos active />, { estado: full() })
     await user.click(await pagar('Liquidar'))
     expect(dialog()).toHaveTextContent('Liquidar · Crédito carro')
     await waitFor(() => expect(document.getElementById('m-monto')).toHaveValue('6.000.000'))
@@ -114,11 +114,11 @@ describe('pago', () => {
     await waitFor(() => expect(document.getElementById('pay-breakdown')).toHaveClass('visible'))
     expect(document.getElementById('pay-capital')).toHaveTextContent('6.000.000')
     expect(document.getElementById('pay-intereses')).toHaveTextContent('0')
-    expect(f.mutations()[0]).toMatchObject({ url: '/api/deuda/1/pago/preview', body: { total_pagado: 6000000, nuevo_saldo: 0 } })
+    expect(f.mutations()[0]).toMatchObject({ url: '/api/pasivo/1/pago/preview', body: { total_pagado: 6000000, nuevo_saldo: 0 } })
     await user.click(within(dialog()).getByRole('button', { name: 'Liquidar' }))
     await waitFor(() => expect(acc(f)).toHaveLength(1))
     expect(acc(f)[0]).toMatchObject({
-      url: '/api/deuda/1/pago',
+      url: '/api/pasivo/1/pago',
       body: { nuevo_saldo: 0, total_pagado: 6000000, modo: 'liquidar', registrar_tx: true },
     })
     expect(acc(f)[0]?.body).not.toHaveProperty('avanzar_cuota')
@@ -127,13 +127,13 @@ describe('pago', () => {
   it('sin saldo nuevo no valida en el cliente: omite nuevo_saldo y muestra el mensaje en español del backend', async () => {
     const user = userEvent.setup()
     const f = conResumen(resumenCompleto, {
-      'POST /api/deuda/1/pago': failure(422, [{ loc: ['body'], msg: 'Ingresá el saldo capital que queda después del pago', type: 'value_error' }]),
+      'POST /api/pasivo/1/pago': failure(422, [{ loc: ['body'], msg: 'Ingresá el saldo capital que queda después del pago', type: 'value_error' }]),
     })
-    renderWithProviders(<Deudas active />, { estado: full() })
+    renderWithProviders(<Pasivos active />, { estado: full() })
     await user.click(await pagar('Pagar cuota'))
     await user.click(within(dialog()).getByRole('button', { name: 'Pagar cuota' }))
     await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Ingresá el saldo capital que queda después del pago'))
-    const m = f.mutations().filter((c) => c.url === '/api/deuda/1/pago')
+    const m = f.mutations().filter((c) => c.url === '/api/pasivo/1/pago')
     expect(m).toHaveLength(1)
     expect(m[0]?.body).not.toHaveProperty('nuevo_saldo')
   })
@@ -141,34 +141,34 @@ describe('pago', () => {
   it('muestra el 422 en español del backend cuando el monto va vacío', async () => {
     const user = userEvent.setup()
     const f = conResumen(resumenCompleto, {
-      'POST /api/deuda/1/pago': failure(422, [{ loc: ['body', 'total_pagado'], msg: 'Debe ser mayor que 0', type: 'greater_than' }]),
+      'POST /api/pasivo/1/pago': failure(422, [{ loc: ['body', 'total_pagado'], msg: 'Debe ser mayor que 0', type: 'greater_than' }]),
     })
-    renderWithProviders(<Deudas active />, { estado: full() })
+    renderWithProviders(<Pasivos active />, { estado: full() })
     await user.click(await pagar('Pagar cuota'))
     await user.clear(document.getElementById('m-monto') as HTMLElement)
     await user.type(document.getElementById('m-saldo-nuevo') as HTMLElement, '5600000')
     await user.click(within(dialog()).getByRole('button', { name: 'Pagar cuota' }))
     await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Debe ser mayor que 0'))
-    expect(f.mutations().filter((c) => c.url === '/api/deuda/1/pago')).toHaveLength(1)
+    expect(f.mutations().filter((c) => c.url === '/api/pasivo/1/pago')).toHaveLength(1)
   })
 
   it('muestra el 400 del backend y no calcula nada en el cliente', async () => {
     const user = userEvent.setup()
-    const f = conResumen(resumenCompleto, { 'POST /api/deuda/1/pago': failure(400, 'El saldo después del pago no puede superar el saldo actual') })
-    renderWithProviders(<Deudas active />, { estado: full() })
+    const f = conResumen(resumenCompleto, { 'POST /api/pasivo/1/pago': failure(400, 'El saldo después del pago no puede superar el saldo actual') })
+    renderWithProviders(<Pasivos active />, { estado: full() })
     await user.click(await pagar('Pagar cuota'))
     await user.type(document.getElementById('m-saldo-nuevo') as HTMLElement, '7000000')
     await user.click(within(dialog()).getByRole('button', { name: 'Pagar cuota' }))
     await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('no puede superar el saldo actual'))
-    expect(f.mutations().filter((c) => c.url === '/api/deuda/1/pago')).toHaveLength(1)
+    expect(f.mutations().filter((c) => c.url === '/api/pasivo/1/pago')).toHaveLength(1)
   })
 
-  it('"Editar deuda" desde el pago abre el form de edición', async () => {
+  it('"Editar pasivo" desde el pago abre el form de edición', async () => {
     const user = userEvent.setup()
     conResumen()
-    renderWithProviders(<Deudas active />, { estado: full() })
+    renderWithProviders(<Pasivos active />, { estado: full() })
     await user.click(await pagar('Pagar cuota'))
-    await user.click(screen.getByText('Editar deuda'))
-    await waitFor(() => expect(dialog()).toHaveTextContent('Editar deuda'))
+    await user.click(screen.getByText('Editar pasivo'))
+    await waitFor(() => expect(dialog()).toHaveTextContent('Editar pasivo'))
   })
 })

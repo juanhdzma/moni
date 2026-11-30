@@ -5,13 +5,13 @@ from .helpers_api import tx
 
 def _tarjeta(client, nombre="Visa Oro"):
     return client.post(
-        "/api/deuda", json={"nombre": nombre, "monto_inicial": 0, "saldo_actual": 0, "clase_deuda": "tarjeta"}
+        "/api/pasivo", json={"nombre": nombre, "monto_inicial": 0, "saldo_actual": 0, "clase_pasivo": "tarjeta"}
     ).json()
 
 
 def test_opciones_de_movimiento_nuevo(client):
     t = _tarjeta(client)
-    client.post("/api/deuda", json={"nombre": "Credito", "monto_inicial": 10, "saldo_actual": 10})
+    client.post("/api/pasivo", json={"nombre": "Credito", "monto_inicial": 10, "saldo_actual": 10})
     client.post("/api/categorias", json={"tipo": "gasto", "nombre": "Mascotas"})
     o = client.get("/api/tx/opciones").json()
     assert o["tarjetas"] == [{"id": t["id"], "nombre": "Visa Oro"}]
@@ -35,7 +35,7 @@ def test_opciones_de_edicion_conservan_categoria_vieja_y_tarjeta(client):
 def test_opciones_ingreso_y_tarjeta_borrada(client):
     t = _tarjeta(client)
     fila = tx(client, tarjeta_id=t["id"])
-    client.delete(f"/api/deuda/{t['id']}")
+    client.delete(f"/api/pasivo/{t['id']}")
     assert client.get("/api/tx/opciones", params={"tx_id": fila["id"]}).json()["inicial"]["tarjeta_id"] is None
     ing = tx(client, tipo="ingreso", categoria="Salario")
     o = client.get("/api/tx/opciones", params={"tx_id": ing["id"]}).json()

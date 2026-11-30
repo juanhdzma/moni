@@ -15,7 +15,7 @@ function Panel() {
       <button onClick={() => void reload(['activos'])}>recargar</button>
       <button onClick={() => showBanner('aviso')}>aviso</button>
       <button onClick={cerrarBanner}>cerrar</button>
-      <button onClick={() => reportRenderFailure('Deudas')}>falla-deudas</button>
+      <button onClick={() => reportRenderFailure('Pasivos')}>falla-pasivos</button>
       <button onClick={() => reportRenderFailure('Activos')}>falla-activos</button>
       <button onClick={() => void conBanner(() => Promise.reject(new ApiError('conflicto', 409)), { recargar: true })}>conflicto</button>
       <button onClick={() => void conBanner(() => Promise.reject(new ApiError('boom', 500)), { recargar: true })}>servidor</button>
@@ -111,10 +111,10 @@ describe('DataProvider banner', () => {
     const user = userEvent.setup()
     mockFetch()
     montar({ initialEstado: ESTADO_VACIO })
-    await user.click(screen.getByText('falla-deudas'))
-    expect(screen.getByTestId('banner')).toHaveTextContent('No se pudo dibujar: Deudas. Mirá la consola.')
+    await user.click(screen.getByText('falla-pasivos'))
+    expect(screen.getByTestId('banner')).toHaveTextContent('No se pudo dibujar: Pasivos. Mirá la consola.')
     await user.click(screen.getByText('falla-activos'))
-    expect(screen.getByTestId('banner')).toHaveTextContent('No se pudo dibujar: Deudas, Activos. Mirá la consola.')
+    expect(screen.getByTestId('banner')).toHaveTextContent('No se pudo dibujar: Pasivos, Activos. Mirá la consola.')
     await user.click(screen.getByText('recargar'))
     await waitFor(() => expect(screen.getByTestId('banner')).toBeEmptyDOMElement())
     await user.click(screen.getByText('falla-activos'))

@@ -1,4 +1,4 @@
-import type { Activo, Categorias, Deuda, Estado, Inversion, Recurrente, Transaccion } from '@/types'
+import type { Activo, Categorias, Pasivo, Estado, Inversion, Recurrente, Transaccion } from '@/types'
 import { registrarFilas, type Filas } from './filas'
 
 export const tx = (
@@ -33,16 +33,16 @@ export const frasesConNombre = (nombre: string) => ({
   confirmar_eliminar: confirmar(nombre),
 })
 
-export const deuda = (extra: Partial<Deuda> = {}): Deuda => ({
+export const pasivo = (extra: Partial<Pasivo> = {}): Pasivo => ({
   id: 1,
-  nombre: 'Deuda',
+  nombre: 'Pasivo',
   monto_inicial: 0,
   saldo_actual: 0,
   tasa_ea: 0,
   cuota_mensual: 0,
   fecha_inicio: '',
   proxima_cuota: '',
-  clase_deuda: 'prestamo',
+  clase_pasivo: 'prestamo',
   pago: {
     cuota: { monto: null, nuevo_saldo: null, hint: 'Ingresá cuánto pagaste.' },
     abono: { monto: null, nuevo_saldo: null, hint: 'Ingresá cuánto abonaste.' },
@@ -71,7 +71,7 @@ export const deuda = (extra: Partial<Deuda> = {}): Deuda => ({
     saldada_badge: 'Saldado',
     capital_pagado_texto: 'capital total pagado',
     columnas: [],
-    ...frasesConNombre(extra.nombre ?? 'Deuda'),
+    ...frasesConNombre(extra.nombre ?? 'Pasivo'),
   },
   ...extra,
 })
@@ -158,12 +158,12 @@ const sistema = (nombre: string) => ({ nombre, sistema: true })
 export const categoriasBase = (): Categorias => ({
   ingreso: ['Crédito recibido', 'Avance de tarjeta', 'Intereses', 'Dividendos', 'Venta activos'].map(sistema),
   gasto: ['Inversión', 'Compra activos'].map(sistema),
-  transfer: ['Pago deuda'].map(sistema),
+  transfer: ['Pago pasivo'].map(sistema),
 })
 
 export const estado = (extra: Partial<Estado> & Filas = {}): Estado => {
-  const { transacciones, deudas, inversiones, activos, recurrentes, ...bootstrap } = extra
-  registrarFilas({ transacciones, deudas, inversiones, activos, recurrentes })
+  const { transacciones, pasivos, inversiones, activos, recurrentes, ...bootstrap } = extra
+  registrarFilas({ transacciones, pasivos, inversiones, activos, recurrentes })
   return {
     hoy: '2026-08-20',
     ahora: '2026-08-20T10:30',

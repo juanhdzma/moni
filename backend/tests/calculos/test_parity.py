@@ -22,17 +22,17 @@ def _con_id(filas):
 
 
 TXS = DS["transacciones"]
-DEUDAS = DS["deudas"]
+PASIVOS = DS["pasivos"]
 INVS = DS["inversiones"]
 ACTIVOS = DS["activos"]
 RECS = DS["recurrentes"]
-ESTADO = {"transacciones": TXS, "deudas": [operaciones.derivar_deuda(d) for d in DEUDAS], "inversiones": INVS, "activos": ACTIVOS, "recurrentes": RECS}
+ESTADO = {"transacciones": TXS, "pasivos": [operaciones.derivar_pasivo(d) for d in PASIVOS], "inversiones": INVS, "activos": ACTIVOS, "recurrentes": RECS}
 
 
 def test_flujos_y_net_worth():
     assert flujos.flujo_cartera(TXS) == EXP["flujo_cartera"]
     assert flujos.flujo_patrimonio(TXS) == EXP["flujo_patrimonio"]
-    assert flujos.net_worth(TXS, INVS, ACTIVOS, DEUDAS) == EXP["net_worth"]
+    assert flujos.net_worth(TXS, INVS, ACTIVOS, PASIVOS) == EXP["net_worth"]
 
 
 def test_series_mensuales():
@@ -63,11 +63,11 @@ def test_resumen_dashboard():
     r = resumen.resumen_dashboard(ESTADO, HOY)
     esperado = EXP["resumen_dashboard"]
     mes = {"ingresos_mes", "gastos_mes", "ahorro_pct"}
-    redefinidos = {"deudas_activas", "cuota_total", "total_deuda"}
-    vigentes = [d for d in ESTADO["deudas"] if d["vigente"]]
-    assert r["deudas_activas"] == len(vigentes)
+    redefinidos = {"pasivos_activos", "cuota_total", "total_pasivo"}
+    vigentes = [d for d in ESTADO["pasivos"] if d["vigente"]]
+    assert r["pasivos_activos"] == len(vigentes)
     assert r["cuota_total"] == sum(d["cuota_mensual"] for d in vigentes)
-    assert r["total_deuda"] == sum(d["saldo_actual"] for d in vigentes)
+    assert r["total_pasivo"] == sum(d["saldo_actual"] for d in vigentes)
     for k, v in esperado.items():
         if k in mes or k in redefinidos:
             continue
@@ -97,7 +97,7 @@ def test_gastos(periodo):
 
 
 def test_proximas_operaciones():
-    cands = operaciones.calcular_proximas_operaciones(DEUDAS, INVS, RECS, HOY)
+    cands = operaciones.calcular_proximas_operaciones(PASIVOS, INVS, RECS, HOY)
     items = operaciones.armar_proximas(cands, HOY)
     items = items["items"] + items["extra"]
     obtenido = [
@@ -164,9 +164,9 @@ def test_cambio_valor_y_desglose():
         assert operaciones.comision_adelanto(saldo, total, nuevo) == comision
 
 
-def test_deudas_intereses_y_saldo():
-    for esperado in EXP["deudas"]:
-        d = next(x for x in DEUDAS if x["id"] == esperado["id"])
+def test_pasivos_intereses_y_saldo():
+    for esperado in EXP["pasivos"]:
+        d = next(x for x in PASIVOS if x["id"] == esperado["id"])
         assert tiene_saldo(d) == esperado["tiene_saldo"], d["nombre"]
         assert operaciones.finanzas.estimar_intereses_pagados(d["monto_inicial"], d["saldo_actual"], d["tasa_ea"], d["cuota_mensual"]) == esperado["estimado"]
         assert operaciones.finanzas.intereses_pagados(d) == esperado["intereses"], d["nombre"]

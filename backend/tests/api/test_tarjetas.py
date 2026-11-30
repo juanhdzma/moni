@@ -9,9 +9,9 @@ def _gasto(client, tarjeta_id, monto, **kw):
     return client.post("/api/tx", json=body)
 
 
-def _saldo(client, deuda_id):
-    deudas = client.get("/api/backup").json()["deudas"]
-    return next(d["saldo_actual"] for d in deudas if d["id"] == deuda_id)
+def _saldo(client, pasivo_id):
+    pasivos = client.get("/api/backup").json()["pasivos"]
+    return next(d["saldo_actual"] for d in pasivos if d["id"] == pasivo_id)
 
 
 def test_gasto_con_tarjeta_sube_el_saldo(client, tarjeta):
@@ -36,8 +36,8 @@ def test_borrar_gasto_devuelve_el_saldo(client, tarjeta):
 
 def test_mover_gasto_entre_tarjetas(client, tarjeta):
     otra = client.post(
-        "/api/deuda",
-        json={"nombre": "Amex", "monto_inicial": 0, "saldo_actual": 0, "clase_deuda": "tarjeta"},
+        "/api/pasivo",
+        json={"nombre": "Amex", "monto_inicial": 0, "saldo_actual": 0, "clase_pasivo": "tarjeta"},
     ).json()
     tx = _gasto(client, tarjeta["id"], 500).json()
     client.put(
@@ -63,7 +63,7 @@ def test_gasto_contra_un_prestamo_es_rechazado(client, prestamo):
 
 def test_borrar_tarjeta_desvincula_sus_transacciones(client, tarjeta):
     tx = _gasto(client, tarjeta["id"], 500).json()
-    client.delete(f"/api/deuda/{tarjeta['id']}")
+    client.delete(f"/api/pasivo/{tarjeta['id']}")
     quedan = client.get("/api/backup").json()["transacciones"]
     assert [t["tarjeta_id"] for t in quedan if t["id"] == tx["id"]] == [None]
 
@@ -73,7 +73,7 @@ def test_tx_huerfana_se_puede_editar_y_borrar(client, tarjeta):
     from backend.core import db
 
     conn = db.get_conn()
-    conn.execute("DELETE FROM deudas WHERE id = ?", (tarjeta["id"],))
+    conn.execute("DELETE FROM pasivos WHERE id = ?", (tarjeta["id"],))
     conn.commit()
     conn.close()
 
@@ -90,17 +90,17 @@ def test_tarjeta_id_se_anula_si_no_es_gasto(client, tarjeta):
     base = {"fecha": "2026-05-01", "categoria": "Salario", "monto": 100, "tarjeta_id": tarjeta["id"]}
     ingreso = client.post("/api/tx", json={**base, "tipo": "ingreso"}).json()
     assert ingreso["tarjeta_id"] is None
-    saldo = client.get(f"/api/deuda/{tarjeta['id']}").json()["saldo_actual"]
+    saldo = client.get(f"/api/pasivo/{tarjeta['id']}").json()["saldo_actual"]
     gasto = client.post("/api/tx", json={**base, "tipo": "gasto"}).json()
     assert gasto["tarjeta_id"] == tarjeta["id"]
     editado = client.put(f"/api/tx/{gasto['id']}", json={**base, "tipo": "ingreso"}).json()
     assert editado["tarjeta_id"] is None
-    assert client.get(f"/api/deuda/{tarjeta['id']}").json()["saldo_actual"] == saldo
+    assert client.get(f"/api/pasivo/{tarjeta['id']}").json()["saldo_actual"] == saldo
 
 
 def test_gasto_fraccionario_en_tarjeta_aplicar_y_deshacer_es_inverso(client):
     tarjeta = client.post(
-        "/api/deuda", json={"nombre": "Visa", "saldo_actual": 101, "clase_deuda": "tarjeta", "cupo": 1_000_000}
+        "/api/pasivo", json={"nombre": "Visa", "saldo_actual": 101, "clase_pasivo": "tarjeta", "cupo": 1_000_000}
     ).json()
     tx = _gasto(client, tarjeta["id"], 10.5).json()
     assert tx["monto"] == 11
@@ -109,18 +109,18 @@ def test_gasto_fraccionario_en_tarjeta_aplicar_y_deshacer_es_inverso(client):
     assert _saldo(client, tarjeta["id"]) == 101
 
 
-def test_no_se_cambia_el_tipo_de_una_deuda_con_movimientos_ligados(client, tarjeta):
+def test_no_se_cambia_el_tipo_de_un_pasivo_con_movimientos_ligados(client, tarjeta):
     _gasto(client, tarjeta["id"], 500)
-    cuerpo = {"nombre": "Visa", "saldo_actual": 500, "monto_inicial": 500, "clase_deuda": "prestamo"}
-    r = client.put(f"/api/deuda/{tarjeta['id']}", json=cuerpo)
+    cuerpo = {"nombre": "Visa", "saldo_actual": 500, "monto_inicial": 500, "clase_pasivo": "prestamo"}
+    r = client.put(f"/api/pasivo/{tarjeta['id']}", json=cuerpo)
     assert r.status_code == 400 and "movimientos ligados" in r.json()["detail"]
-    assert client.get(f"/api/deuda/{tarjeta['id']}").json()["clase_deuda"] == "tarjeta"
+    assert client.get(f"/api/pasivo/{tarjeta['id']}").json()["clase_pasivo"] == "tarjeta"
 
 
-def test_se_cambia_el_tipo_de_una_deuda_sin_movimientos(client, tarjeta):
-    cuerpo = {"nombre": "Visa", "saldo_actual": 500, "monto_inicial": 500, "clase_deuda": "prestamo"}
-    r = client.put(f"/api/deuda/{tarjeta['id']}", json=cuerpo)
-    assert (r.status_code, r.json()["clase_deuda"]) == (200, "prestamo")
+def test_se_cambia_el_tipo_de_un_pasivo_sin_movimientos(client, tarjeta):
+    cuerpo = {"nombre": "Visa", "saldo_actual": 500, "monto_inicial": 500, "clase_pasivo": "prestamo"}
+    r = client.put(f"/api/pasivo/{tarjeta['id']}", json=cuerpo)
+    assert (r.status_code, r.json()["clase_pasivo"]) == (200, "prestamo")
 
 
 def test_gasto_con_tarjeta_inexistente_es_400(client):
@@ -129,7 +129,7 @@ def test_gasto_con_tarjeta_inexistente_es_400(client):
     assert client.get("/api/backup").json()["transacciones"] == []
 
 
-def test_gasto_con_deuda_que_no_es_tarjeta_es_400(client, prestamo):
+def test_gasto_con_pasivo_que_no_es_tarjeta_es_400(client, prestamo):
     assert _gasto(client, prestamo["id"], 500).status_code == 400
 
 
@@ -143,6 +143,6 @@ def test_editar_hacia_tarjeta_inexistente_es_400_y_no_toca_el_saldo(client, tarj
 def test_borrar_tx_con_tarjeta_huerfana_sigue_funcionando(client, tarjeta):
     tx = _gasto(client, tarjeta["id"], 500).json()
     with conexion() as conn:
-        conn.execute("DELETE FROM deudas WHERE id = ?", (tarjeta["id"],))
+        conn.execute("DELETE FROM pasivos WHERE id = ?", (tarjeta["id"],))
         conn.commit()
     assert client.delete(f"/api/tx/{tx['id']}").status_code == 204

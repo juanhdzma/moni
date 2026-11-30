@@ -3,19 +3,19 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { expectLabels, modalBody } from '@/test/labels'
-import { Deudas } from '@/features/deudas/index'
+import { Pasivos } from '@/features/pasivos/index'
 import { conResumen, full, installFakeDate } from './fixtures'
 
 installFakeDate()
 
 describe('labels', () => {
-  const pagar = (name: string) => within(document.getElementById('deudas-grid-credito') as HTMLElement).findByText(name)
+  const pagar = (name: string) => within(document.getElementById('pasivos-grid-credito') as HTMLElement).findByText(name)
 
-  it('el form de deuda se encuentra por sus labels', async () => {
+  it('el form de pasivo se encuentra por sus labels', async () => {
     conResumen()
     const user = userEvent.setup()
-    renderWithProviders(<Deudas active />, { estado: full() })
-    await user.click(screen.getByText('Nueva deuda'))
+    renderWithProviders(<Pasivos active />, { estado: full() })
+    await user.click(screen.getByText('Nuevo pasivo'))
     expectLabels(modalBody(), {
       Nombre: 'm-nombre',
       'Monto del crédito (COP)': 'm-monto-ini',
@@ -33,7 +33,7 @@ describe('labels', () => {
   it('el form de pago se encuentra por sus labels', async () => {
     conResumen()
     const user = userEvent.setup()
-    renderWithProviders(<Deudas active />, { estado: full() })
+    renderWithProviders(<Pasivos active />, { estado: full() })
     await user.click(await pagar('Pagar cuota'))
     expectLabels(modalBody(), {
       'Monto total pagado (COP)': 'm-monto',

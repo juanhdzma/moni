@@ -7,7 +7,7 @@ from ..base.fechas import parse_fecha, sumar_meses
 from ..base.numeros import pesos
 from . import asientos, textos
 from .finanzas import desglose_pago
-from .frases_deuda import descripcion_credito, descripcion_pago
+from .frases_pasivo import descripcion_credito, descripcion_pago
 
 
 @dataclass(frozen=True)
@@ -97,22 +97,22 @@ class PagoAplicado:
 
 
 def aplicar_pago(
-    deuda: dict, *, total_pagado: float, nuevo_saldo: float, intereses: Optional[float], avanzar_cuota: bool,
+    pasivo: dict, *, total_pagado: float, nuevo_saldo: float, intereses: Optional[float], avanzar_cuota: bool,
     fecha: str, descripcion: str, notas: str, simbolo: str, liquidar: bool = False,
 ) -> PagoAplicado:
-    validar_pago(deuda["saldo_actual"], nuevo_saldo, liquidar)
-    validar_coherencia_pago(deuda["saldo_actual"], nuevo_saldo, total_pagado, intereses, liquidar)
-    desglose = desglose_pago(deuda["saldo_actual"], total_pagado, nuevo_saldo)
+    validar_pago(pasivo["saldo_actual"], nuevo_saldo, liquidar)
+    validar_coherencia_pago(pasivo["saldo_actual"], nuevo_saldo, total_pagado, intereses, liquidar)
+    desglose = desglose_pago(pasivo["saldo_actual"], total_pagado, nuevo_saldo)
     intereses_pago = desglose["intereses"] if intereses is None else intereses
     return PagoAplicado(
         saldo_actual=pesos(nuevo_saldo),
         intereses=pesos(intereses_pago),
         proxima_cuota=proxima_cuota_tras_pago(
-            bool(deuda["es_tarjeta"]), deuda["proxima_cuota"], nuevo_saldo, avanzar_cuota
+            bool(pasivo["es_tarjeta"]), pasivo["proxima_cuota"], nuevo_saldo, avanzar_cuota
         ),
         tx={
-            "fecha": fecha, "tipo": "transfer", "categoria": CATEGORIAS_SISTEMA["transfer"]["pago_deuda"],
-            "descripcion": descripcion or descripcion_pago(deuda["nombre"], desglose["capital"], intereses_pago, simbolo),
+            "fecha": fecha, "tipo": "transfer", "categoria": CATEGORIAS_SISTEMA["transfer"]["pago_pasivo"],
+            "descripcion": descripcion or descripcion_pago(pasivo["nombre"], desglose["capital"], intereses_pago, simbolo),
             "monto": total_pagado, "notas": notas,
         },
     )
@@ -128,17 +128,17 @@ def saldo_tras_adelanto(
     return cupo - disponible_nuevo
 
 
-def tx_credito_recibido(deuda: dict) -> dict:
+def tx_credito_recibido(pasivo: dict) -> dict:
     return {
-        "fecha": deuda["fecha_inicio"], "tipo": "ingreso", "categoria": CATEGORIAS_SISTEMA["ingreso"]["credito_recibido"],
-        "descripcion": descripcion_credito(deuda["nombre"]),
-        "monto": deuda["monto_inicial"] or deuda["saldo_actual"], "notas": "",
+        "fecha": pasivo["fecha_inicio"], "tipo": "ingreso", "categoria": CATEGORIAS_SISTEMA["ingreso"]["credito_recibido"],
+        "descripcion": descripcion_credito(pasivo["nombre"]),
+        "monto": pasivo["monto_inicial"] or pasivo["saldo_actual"], "notas": "",
     }
 
 
 def validar_cambio_de_tipo(es_tarjeta_actual: bool, es_tarjeta_nuevo: bool, tiene_tx_ligadas: bool) -> None:
     if es_tarjeta_actual != es_tarjeta_nuevo and tiene_tx_ligadas:
-        raise ErrorDeDominio("No se puede cambiar el tipo de una deuda que tiene movimientos ligados")
+        raise ErrorDeDominio("No se puede cambiar el tipo de un pasivo que tiene movimientos ligados")
 
 
 @dataclass(frozen=True)

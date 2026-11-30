@@ -14,7 +14,7 @@ def test_categorias_con_custom():
     assert cats["ingreso"][-1] == {"nombre": "Freelance", "sistema": False}
     assert [c["nombre"] for c in cats["ingreso"]].count("Intereses") == 1
     assert cats["gasto"] == [{"nombre": "Inversión", "sistema": True}, {"nombre": "Compra activos", "sistema": True}, {"nombre": "Viajes", "sistema": False}]
-    assert C.categorias_con_custom([])["transfer"] == [{"nombre": "Pago deuda", "sistema": True}]
+    assert C.categorias_con_custom([])["transfer"] == [{"nombre": "Pago pasivo", "sistema": True}]
 
 
 def test_es_categoria_sistema():
@@ -85,5 +85,5 @@ def test_categorias_con_custom_ignora_tipos_desconocidos_y_no_muta_el_sistema():
     assert C.categorias_con_custom([])["gasto"][-1] == {"nombre": "Compra activos", "sistema": True}
     assert C.NOMBRES_SISTEMA == {
         "Crédito recibido", "Avance de tarjeta", "Intereses", "Dividendos", "Venta activos",
-        "Inversión", "Compra activos", "Pago deuda",
+        "Inversión", "Compra activos", "Pago pasivo",
     }

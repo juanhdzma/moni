@@ -5,7 +5,7 @@ import {
   borrarEntidad,
   crearEntidad,
   ocultarOperacion,
-  pagarDeuda,
+  pagarPasivo,
   pausarRecurrente,
   registrarRendimiento,
   retirarInversion,
@@ -30,7 +30,7 @@ describe('op_clave solo en los endpoints que lo aceptan', () => {
   it('POST /api/tx, pago y rendimiento la llevan', async () => {
     for (const llamar of [
       () => crearEntidad('tx', tx, { opClave: 'k' }),
-      () => pagarDeuda(1, pago, { opClave: 'k' }),
+      () => pagarPasivo(1, pago, { opClave: 'k' }),
       () => registrarRendimiento(2, rendimiento, { opClave: 'k' }),
     ]) {
       const fn = fetchOk()
@@ -45,21 +45,21 @@ describe('op_clave solo en los endpoints que lo aceptan', () => {
     await aportarInversion(1, { monto: 1, notas: '', registrar_tx: true }, { opClave: 'k' })
     await retirarInversion(1, { tipo: 'total', monto: 1, notas: '', registrar_tx: true }, { opClave: 'k' })
     await venderActivo(1, { precio: 1, notas: '', registrar_tx: true }, { opClave: 'k' })
-    await crearEntidad('deuda', { nombre: 'D' }, { opClave: 'k' })
-    await ocultarOperacion('deuda:1:2026-01-01', { opClave: 'k' })
+    await crearEntidad('pasivo', { nombre: 'D' }, { opClave: 'k' })
+    await ocultarOperacion('pasivo:1:2026-01-01', { opClave: 'k' })
     for (const [, init] of fn.mock.calls as [string, { body?: string }][]) expect(init.body ?? '').not.toContain('op_clave')
   })
 
   it('sin clave el cuerpo viaja intacto', async () => {
     const fn = fetchOk()
-    await pagarDeuda(1, pago)
+    await pagarPasivo(1, pago)
     expect(cuerpoEnviado(fn)).toEqual(pago)
   })
 })
 
 describe('URLs por acción', () => {
   it.each([
-    ['actualizar', () => actualizarEntidad('deuda', 7, {} as never), 'PUT', '/api/deuda/7'],
+    ['actualizar', () => actualizarEntidad('pasivo', 7, {} as never), 'PUT', '/api/pasivo/7'],
     ['borrar', () => borrarEntidad('tx', 9), 'DELETE', '/api/tx/9'],
     ['pausar', () => pausarRecurrente(2), 'POST', '/api/rec/2/pausar'],
     ['ocultar', () => ocultarOperacion('x'), 'POST', '/api/ops-ocultas'],

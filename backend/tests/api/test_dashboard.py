@@ -9,9 +9,9 @@ def test_dashboard_resumen(client):
     assert set(r) == {"patrimonio", "patrimonio_tono", "patrimonio_signo", "proy_delta", "proy_delta_tono", "proy_delta_signo", "texto_proyeccion", "partes"}
     assert r["texto_proyeccion"] == "proyectados en 12 meses"
     assert r["patrimonio"] == 3_000_000 + 1_500_000 + 3_500_000 - 500_000
-    assert [p["id"] for p in r["partes"]] == ["activos", "inversiones", "balance", "deudas"]
+    assert [p["id"] for p in r["partes"]] == ["activos", "inversiones", "balance", "pasivos"]
     assert r["partes"][1]["detalle"].startswith("+$") and r["partes"][1]["detalle"].endswith("%)")
-    assert r["partes"][3]["detalle"] == "$100.000/mes · 1 deuda"
+    assert r["partes"][3]["detalle"] == "$100.000/mes · 1 pasivo"
 
 
 def test_dashboard_evolucion(client):
@@ -35,7 +35,7 @@ def test_dashboard_este_mes(client):
     assert set(r) == {"ingresos", "gastos", "gastos_firmado", "quedo", "tono_ingresos", "tono_gastos", "tono_quedo", "signo_ingresos", "signo_gastos", "signo_quedo", "titulo", "etiqueta_ingresos", "etiqueta_gastos", "titulo_quedo", "texto_tarjeta", "frase", "descripcion_grafico", "meses"}
     assert (r["ingresos"], r["gastos"], r["quedo"], r["frase"]["pct"]) == (4_000_000, 1_000_000, 3_000_000, 75.0)
     assert r["titulo_quedo"] == "Te quedó"
-    assert (r["gastos_firmado"], r["tono_ingresos"], r["tono_gastos"], r["tono_quedo"]) == (-1_000_000, "positivo", "deudas", "positivo")
+    assert (r["gastos_firmado"], r["tono_ingresos"], r["tono_gastos"], r["tono_quedo"]) == (-1_000_000, "positivo", "pasivos", "positivo")
     assert r["texto_tarjeta"] == "Lo pagado con tarjeta no sale de la cartera."
     assert len(r["meses"]) == 6 and set(r["meses"][-1]) == {"mes", "entro", "salio"}
     assert r["meses"][-1]["entro"] == 4_000_000 and r["meses"][-1]["salio"] == 1_000_000
@@ -80,7 +80,7 @@ def test_dashboard_frases_usan_el_simbolo_de_moneda(client):
     sembrar(client)
     client.put("/api/ajustes", json={"moneda_simbolo": "US$"})
     r = client.get("/api/dashboard/resumen").json()
-    assert r["partes"][3]["detalle"] == "US$100.000/mes · 1 deuda"
+    assert r["partes"][3]["detalle"] == "US$100.000/mes · 1 pasivo"
     assert "US$" in client.get("/api/dashboard/evolucion").json()["frase"]["texto"]
 
 
@@ -103,7 +103,7 @@ def test_te_quedo_es_la_misma_cifra_en_el_dashboard_y_en_transacciones(client, p
     ):
         assert client.post("/api/tx", json={"fecha": HOY_ISO, **body}).status_code == 200
     pago = {"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 1_000, "fecha": HOY_ISO}
-    assert client.post(f"/api/deuda/{prestamo['id']}/pago", json=pago).status_code == 200
+    assert client.post(f"/api/pasivo/{prestamo['id']}/pago", json=pago).status_code == 200
     dashboard = client.get("/api/dashboard/este-mes").json()
     pestana = client.get("/api/tx", params={"mes": HOY_ISO[:7]}).json()["resumen"]
     assert dashboard["quedo"] == pestana["neto"] == 5_000 - 700 - 1_000

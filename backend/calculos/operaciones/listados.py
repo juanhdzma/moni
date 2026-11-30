@@ -60,13 +60,13 @@ def alertas(activos, inversiones, hoy):
     }
 
 
-def derivar_tx(fila, deudas_por_id):
+def derivar_tx(fila, pasivos_por_id):
     tx = dict(fila)
     tx["fecha"] = normalizar_fecha(fila["fecha"])
     tx["monto_firmado"] = monto_firmado(fila["tipo"], fila["monto"])
     tx["monto_signo"] = signo_de(tx["monto_firmado"])
     tarjeta_id = fila.get("tarjeta_id")
-    tarjeta = deudas_por_id.get(tarjeta_id) if fila["tipo"] == "gasto" and tarjeta_id else None
+    tarjeta = pasivos_por_id.get(tarjeta_id) if fila["tipo"] == "gasto" and tarjeta_id else None
     tx["tarjeta_nombre"] = tarjeta["nombre"] if tarjeta else None
     tx["tarjeta_franquicia"] = tarjeta["franquicia"] if tarjeta else None
     if tarjeta:
@@ -200,13 +200,13 @@ def _fecha_con_hora(fecha):
     return f if len(f) == 16 else ""
 
 
-def opciones_tx(categorias, deudas, tx, ahora):
+def opciones_tx(categorias, pasivos, tx, ahora):
     tipo = "ingreso" if tx and tx["tipo"] == "ingreso" else DEFAULTS_FORMULARIOS["tipo_tx"]
     nombres = {t: [c["nombre"] for c in categorias[t]] for t in ("ingreso", "gasto")}
     if tx and tx["categoria"] not in nombres[tipo]:
         nombres[tipo].append(tx["categoria"])
     por_defecto = {t: n[0] if n else "" for t, n in nombres.items()}
-    tarjetas = [{"id": d["id"], "nombre": d["nombre"]} for d in deudas if d["es_tarjeta"]]
+    tarjetas = [{"id": d["id"], "nombre": d["nombre"]} for d in pasivos if d["es_tarjeta"]]
     tarjeta_id = tx["tarjeta_id"] if tx and any(t["id"] == tx["tarjeta_id"] for t in tarjetas) else None
     return {
         "tarjetas": tarjetas,

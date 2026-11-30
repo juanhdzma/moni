@@ -9,7 +9,7 @@ def _segmentos(filas: list, campo: str) -> list[dict]:
     return top_segmentos([{"key": str(f["id"]), "label": f["nombre"], "valor": f[campo]} for f in filas])
 
 
-def resumen_deudas(filas: list[dict]) -> dict:
+def resumen_pasivos(filas: list[dict]) -> dict:
     vigentes = [d for d in filas if d["vigente"]]
     intereses = [i for i in map(intereses_pagados, filas) if i is not None]
     return {

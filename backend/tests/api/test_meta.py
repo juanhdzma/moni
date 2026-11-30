@@ -12,7 +12,7 @@ def test_meta_listas_de_dominio(client):
     assert [t["value"] for t in body["tipos_manuales"]] == ["ingreso", "gasto"]
     assert [t["label"] for t in body["tipos_categoria"]] == ["Ingresos", "Gastos", "Transferencias"]
     assert [t["tono"] for t in body["tipos_categoria"]] == ["ingreso", "gasto", "transfer"]
-    assert [c["value"] for c in body["clases_deuda"]] == ["prestamo", "tarjeta"]
+    assert [c["value"] for c in body["clases_pasivo"]] == ["prestamo", "tarjeta"]
     assert [t["value"] for t in body["tipos_retiro"]] == ["total", "parcial"]
     assert [d["value"] for d in body["destinos_rendimiento"]] == ["cuenta", "capitaliza"]
     assert all(d["hint"] for d in body["destinos_rendimiento"])
@@ -39,7 +39,7 @@ def test_meta_defaults_y_push(client):
         "tipo_inversion": "fija",
         "pago_inversion": "vencimiento",
         "tipo_tasa": "ea",
-        "clase_deuda": "prestamo",
+        "clase_pasivo": "prestamo",
         "franquicia": "Visa",
         "tipo_retiro": "total",
         "tipo_tx": "gasto",
@@ -61,7 +61,7 @@ def test_meta_defaults_existen_en_sus_listas(client):
     assert d["tipo_inversion"] in [o["value"] for o in body["tipos_inversion"]]
     assert d["pago_inversion"] in [o["value"] for o in body["pagos_inversion"]]
     assert d["tipo_tasa"] in [o["value"] for o in body["tipos_tasa"]]
-    assert d["clase_deuda"] in [o["value"] for o in body["clases_deuda"]]
+    assert d["clase_pasivo"] in [o["value"] for o in body["clases_pasivo"]]
     assert d["franquicia"] in [o["value"] for o in body["franquicias"]]
     assert d["frecuencia_recurrente"] in [o["value"] for o in body["frecuencias"]]
 
@@ -90,7 +90,7 @@ def test_meta_campos_por_tipo_y_pago(client):
     body = client.get("/api/meta").json()
     assert {t["value"]: t["campos"] for t in body["tipos_inversion"]} == {"fija": ["tasa", "pago"], "variable": []}
     assert {p["value"]: p["requiere_dia"] for p in body["pagos_inversion"]} == {"mensual": True, "vencimiento": False}
-    assert {c["value"]: c["es_tarjeta"] for c in body["clases_deuda"]} == {"prestamo": False, "tarjeta": True}
+    assert {c["value"]: c["es_tarjeta"] for c in body["clases_pasivo"]} == {"prestamo": False, "tarjeta": True}
 
 
 def test_meta_modos_de_pago(client):
@@ -98,7 +98,7 @@ def test_meta_modos_de_pago(client):
     assert modos == [
         {"value": "cuota", "label": "Pagar cuota", "placeholder_notas": "Ej. Cuota #14"},
         {"value": "abono", "label": "Abonar", "placeholder_notas": "Ej. Abono extraordinario"},
-        {"value": "liquidar", "label": "Liquidar", "placeholder_notas": "Liquidar la deuda"},
+        {"value": "liquidar", "label": "Liquidar", "placeholder_notas": "Liquidar el pasivo"},
     ]
 
 
@@ -108,9 +108,9 @@ def test_meta_series_con_tono_limites_y_truncate(client):
     assert body["limites"] == {"nombre": 40, "descripcion": 120, "notas": 200, "dia_pago_max": 31, "clave": 256, "monto_max": 1e12, "tasa_max": 1000.0}
     assert body["truncate"]["palabra"] == "BORRAR"
     assert set(body["truncate"]["entidades"]) == {
-        "deudas", "inversiones", "activos", "recurrentes", "transacciones", "categorías", "operaciones ocultas",
+        "pasivos", "inversiones", "activos", "recurrentes", "transacciones", "categorías", "operaciones ocultas",
     }
-    assert body["truncate"]["texto"].startswith("Esto borra permanentemente todas las deudas, inversiones")
+    assert body["truncate"]["texto"].startswith("Esto borra permanentemente todos los pasivos, inversiones")
     assert body["truncate"]["texto"].endswith("Se conservan los ajustes y las suscripciones push.")
 
 
@@ -153,5 +153,5 @@ def test_meta_trae_los_textos_de_formularios_y_ajustes(client):
     assert textos["campos"]["label_nombre"] == "Nombre"
     assert textos["inversion"]["label_destino_rendimiento"] == "¿Dónde queda el rendimiento?"
     assert textos["inversion"]["hint_rendimiento_esperado"].startswith("Pre-llenado")
-    assert textos["deuda"]["label_proxima_cuota"] == "Próxima cuota"
+    assert textos["pasivo"]["label_proxima_cuota"] == "Próxima cuota"
     assert "no soporta notificaciones" in textos["notificaciones"]["no_soportado"]

@@ -2,17 +2,17 @@ import pytest
 
 from backend.calculos import operaciones as op
 
-from ..helpers_operaciones import D, deuda, inversion, recurrente
+from ..helpers_operaciones import D, pasivo, inversion, recurrente
 
 
-def test_derivar_deuda_y_tarjeta():
-    d = op.derivar_deuda(deuda(saldo_actual=250, monto_inicial=1000, cuota_mensual=100))
+def test_derivar_pasivo_y_tarjeta():
+    d = op.derivar_pasivo(pasivo(saldo_actual=250, monto_inicial=1000, cuota_mensual=100))
     assert d["activa"] and d["vigente"] and d["progreso_pct"] == 75 and d["capital_pagado"] == 750
     assert "meses_restantes" not in d and d["nivel_progreso"] == "alto" and d["disponible"] is None
-    t = op.derivar_deuda(deuda(es_tarjeta=1, saldo_actual=0, cupo=1000, cuota_mensual=0))
+    t = op.derivar_pasivo(pasivo(es_tarjeta=1, saldo_actual=0, cupo=1000, cuota_mensual=0))
     assert t["vigente"] and not t["activa"] and t["disponible"] == 1000 and t["uso_pct"] == 0
     assert t["nivel_uso"] == "bajo"
-    assert op.derivar_deuda(deuda(es_tarjeta=1, saldo_actual=950, cupo=1000))["nivel_uso"] == "alto"
+    assert op.derivar_pasivo(pasivo(es_tarjeta=1, saldo_actual=950, cupo=1000))["nivel_uso"] == "alto"
 
 
 def test_derivar_inversion_ganancia():
@@ -22,21 +22,21 @@ def test_derivar_inversion_ganancia():
     assert i["rendimiento_esperado"] == op.finanzas.rendimiento_mensual_fija(1_100_000, 12)
 
 
-def test_deuda_trae_tono_de_nivel():
-    d = op.derivar_deuda(deuda(es_tarjeta=1, saldo_actual=950, cupo=1000))
+def test_pasivo_trae_tono_de_nivel():
+    d = op.derivar_pasivo(pasivo(es_tarjeta=1, saldo_actual=950, cupo=1000))
     assert (d["nivel_uso"], d["tono_uso"]) == ("alto", "negativo")
-    assert op.derivar_deuda(deuda(es_tarjeta=1, saldo_actual=0, cupo=1000))["tono_uso"] == "positivo"
-    assert op.derivar_deuda(deuda(saldo_actual=250))["tono_progreso"] == "positivo"
+    assert op.derivar_pasivo(pasivo(es_tarjeta=1, saldo_actual=0, cupo=1000))["tono_uso"] == "positivo"
+    assert op.derivar_pasivo(pasivo(saldo_actual=250))["tono_progreso"] == "positivo"
 
 
 HOY = D(2026, 8, 15)
 HINT_ABONO = "Abono extraordinario: no mueve la fecha de la próxima cuota."
 
 
-def test_derivar_deuda_objeto_completo():
-    assert op.derivar_deuda(deuda(saldo_actual=250, monto_inicial=1000, cuota_mensual=100)) == {
-        "id": 1, "nombre": "Deuda", "saldo_actual": 250, "cuota_mensual": 100, "proxima_cuota": "", "monto_inicial": 1000,
-        "total_intereses": 0, "tasa_ea": 0, "es_tarjeta": False, "clase_deuda": "prestamo", "activa": True, "vigente": True,
+def test_derivar_pasivo_objeto_completo():
+    assert op.derivar_pasivo(pasivo(saldo_actual=250, monto_inicial=1000, cuota_mensual=100)) == {
+        "id": 1, "nombre": "Pasivo", "saldo_actual": 250, "cuota_mensual": 100, "proxima_cuota": "", "monto_inicial": 1000,
+        "total_intereses": 0, "tasa_ea": 0, "es_tarjeta": False, "clase_pasivo": "prestamo", "activa": True, "vigente": True,
         "progreso_pct": 75.0, "capital_pagado": 750, "nivel_progreso": "alto", "tono_progreso": "positivo",
         "tiene_cupo": False, "disponible": None, "uso_pct": 0, "nivel_uso": "bajo", "tono_uso": "positivo",
         "modos_disponibles": ["cuota", "abono", "liquidar"],
@@ -54,7 +54,7 @@ def test_derivar_deuda_objeto_completo():
     (250, "alto", "positivo"), (0, "alto", "positivo"),
 ])
 def test_nivel_y_tono_de_progreso_en_los_bordes_40_y_75(saldo, nivel, tono):
-    d = op.derivar_deuda(deuda(saldo_actual=saldo, monto_inicial=1000))
+    d = op.derivar_pasivo(pasivo(saldo_actual=saldo, monto_inicial=1000))
     assert (d["nivel_progreso"], d["tono_progreso"]) == (nivel, tono)
 
 
@@ -63,44 +63,44 @@ def test_nivel_y_tono_de_progreso_en_los_bordes_40_y_75(saldo, nivel, tono):
     (900, "alto", "negativo"), (1000, "alto", "negativo"),
 ])
 def test_nivel_y_tono_de_uso_en_los_bordes_60_y_90(saldo, nivel, tono):
-    d = op.derivar_deuda(deuda(es_tarjeta=1, saldo_actual=saldo, cupo=1000))
+    d = op.derivar_pasivo(pasivo(es_tarjeta=1, saldo_actual=saldo, cupo=1000))
     assert (d["nivel_uso"], d["tono_uso"]) == (nivel, tono)
 
 
 def test_uso_y_progreso_se_acotan_a_100_y_disponible_a_0():
-    t = op.derivar_deuda(deuda(es_tarjeta=1, saldo_actual=1500, cupo=1000))
+    t = op.derivar_pasivo(pasivo(es_tarjeta=1, saldo_actual=1500, cupo=1000))
     assert (t["uso_pct"], t["disponible"], t["tiene_cupo"]) == (100, 0, True)
-    assert op.derivar_deuda(deuda(es_tarjeta=1, saldo_actual=1000, cupo=1000))["uso_pct"] == 100
-    assert op.derivar_deuda(deuda(es_tarjeta=1, saldo_actual=500, cupo=1000))["uso_pct"] == 50
-    assert op.derivar_deuda(deuda(es_tarjeta=1, saldo_actual=250, cupo=1000))["uso_pct"] == 25
-    p = op.derivar_deuda(deuda(saldo_actual=-50, monto_inicial=1000))
+    assert op.derivar_pasivo(pasivo(es_tarjeta=1, saldo_actual=1000, cupo=1000))["uso_pct"] == 100
+    assert op.derivar_pasivo(pasivo(es_tarjeta=1, saldo_actual=500, cupo=1000))["uso_pct"] == 50
+    assert op.derivar_pasivo(pasivo(es_tarjeta=1, saldo_actual=250, cupo=1000))["uso_pct"] == 25
+    p = op.derivar_pasivo(pasivo(saldo_actual=-50, monto_inicial=1000))
     assert p["progreso_pct"] == 100 and p["capital_pagado"] == 1050
-    p = op.derivar_deuda(deuda(saldo_actual=1500, monto_inicial=1000))
+    p = op.derivar_pasivo(pasivo(saldo_actual=1500, monto_inicial=1000))
     assert p["progreso_pct"] == 0 and p["capital_pagado"] == -500
 
 
-def test_deuda_sin_cupo_ni_monto_inicial_tiene_ceros():
-    d = op.derivar_deuda(deuda(saldo_actual=100, monto_inicial=0, cupo=0))
+def test_pasivo_sin_cupo_ni_monto_inicial_tiene_ceros():
+    d = op.derivar_pasivo(pasivo(saldo_actual=100, monto_inicial=0, cupo=0))
     assert (d["progreso_pct"], d["uso_pct"], d["tiene_cupo"], d["disponible"]) == (0, 0, False, None)
-    d = op.derivar_deuda(deuda(saldo_actual=100, monto_inicial=1, cupo=1))
+    d = op.derivar_pasivo(pasivo(saldo_actual=100, monto_inicial=1, cupo=1))
     assert (d["tiene_cupo"], d["disponible"], d["uso_pct"], d["progreso_pct"]) == (True, 0, 100, 0)
-    d = op.derivar_deuda(deuda(saldo_actual=0, monto_inicial=1, cupo=None))
+    d = op.derivar_pasivo(pasivo(saldo_actual=0, monto_inicial=1, cupo=None))
     assert d["tiene_cupo"] is False and d["progreso_pct"] == 100
 
 
-def test_deuda_clase_y_vigencia():
-    d = op.derivar_deuda(deuda(es_tarjeta=1, saldo_actual=0))
-    assert (d["clase_deuda"], d["es_tarjeta"], d["vigente"], d["activa"]) == ("tarjeta", True, True, False)
-    d = op.derivar_deuda(deuda(es_tarjeta=0, saldo_actual=0))
-    assert (d["clase_deuda"], d["es_tarjeta"], d["vigente"], d["activa"]) == ("prestamo", False, False, False)
-    assert op.derivar_deuda(deuda(es_tarjeta=0, saldo_actual=0.5))["vigente"] is False
-    assert op.derivar_deuda(deuda(es_tarjeta=0, saldo_actual=1))["vigente"] is True
-    assert op.derivar_deuda(deuda())["clase_deuda"] == "prestamo"
+def test_pasivo_clase_y_vigencia():
+    d = op.derivar_pasivo(pasivo(es_tarjeta=1, saldo_actual=0))
+    assert (d["clase_pasivo"], d["es_tarjeta"], d["vigente"], d["activa"]) == ("tarjeta", True, True, False)
+    d = op.derivar_pasivo(pasivo(es_tarjeta=0, saldo_actual=0))
+    assert (d["clase_pasivo"], d["es_tarjeta"], d["vigente"], d["activa"]) == ("prestamo", False, False, False)
+    assert op.derivar_pasivo(pasivo(es_tarjeta=0, saldo_actual=0.5))["vigente"] is False
+    assert op.derivar_pasivo(pasivo(es_tarjeta=0, saldo_actual=1))["vigente"] is True
+    assert op.derivar_pasivo(pasivo())["clase_pasivo"] == "prestamo"
 
 
-def test_derivar_deuda_trae_la_sugerencia_de_pago_con_su_saldo_y_cuota():
-    assert op.derivar_deuda(deuda(saldo_actual=80, cuota_mensual=100))["pago"]["cuota"]["monto"] == 80
-    assert op.derivar_deuda(deuda(saldo_actual=500, cuota_mensual=0))["pago"]["cuota"]["monto"] is None
+def test_derivar_pasivo_trae_la_sugerencia_de_pago_con_su_saldo_y_cuota():
+    assert op.derivar_pasivo(pasivo(saldo_actual=80, cuota_mensual=100))["pago"]["cuota"]["monto"] == 80
+    assert op.derivar_pasivo(pasivo(saldo_actual=500, cuota_mensual=0))["pago"]["cuota"]["monto"] is None
 
 
 def test_derivar_inversion_fija_objeto_completo():
@@ -162,11 +162,11 @@ def test_derivar_recurrente_mensualiza_segun_la_frecuencia():
 
 
 def test_cuota_no_aplica_a_las_tarjetas():
-    assert op.derivar_deuda(deuda(es_tarjeta=0))["modos_disponibles"] == ["cuota", "abono", "liquidar"]
-    assert op.derivar_deuda(deuda(es_tarjeta=1))["modos_disponibles"] == ["abono", "liquidar"]
+    assert op.derivar_pasivo(pasivo(es_tarjeta=0))["modos_disponibles"] == ["cuota", "abono", "liquidar"]
+    assert op.derivar_pasivo(pasivo(es_tarjeta=1))["modos_disponibles"] == ["abono", "liquidar"]
 
 
 @pytest.mark.parametrize("franquicia,archivo", [("Visa", "visa"), ("Mastercard", "mastercard"), ("Amex", "americanexpress")])
 def test_tarjeta_deriva_el_icono_de_su_franquicia(franquicia, archivo):
-    d = op.derivar_deuda(deuda(es_tarjeta=1, franquicia=franquicia))
+    d = op.derivar_pasivo(pasivo(es_tarjeta=1, franquicia=franquicia))
     assert d["icono_url"] == f"/assets/franquicias/{archivo}.svg"

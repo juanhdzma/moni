@@ -23,7 +23,7 @@ def test_listar_excluye_transfers_ordena_y_filtra():
     txs = [
         tx("gasto", "A", 10, fecha="2026-08-02"),
         tx("ingreso", "B", 50, fecha="2026-07-01"),
-        tx("transfer", "Pago deuda", 99),
+        tx("transfer", "Pago pasivo", 99),
         tx("gasto", "A", 30, fecha="2026-08-05"),
     ]
     montos = lambda r: [t["monto"] for t in r["items"]]
@@ -119,14 +119,14 @@ def test_top_segmentos():
 
 
 def test_derivar_tx():
-    deudas = {7: {"nombre": "Visa Platinum Banco Muy Largo", "franquicia": "Visa"}}
-    d = L.derivar_tx(tx("gasto", "A", 5, fecha="3/8/2026 14:05", tarjeta_id=7), deudas)
+    pasivos = {7: {"nombre": "Visa Platinum Banco Muy Largo", "franquicia": "Visa"}}
+    d = L.derivar_tx(tx("gasto", "A", 5, fecha="3/8/2026 14:05", tarjeta_id=7), pasivos)
     assert d["fecha"] == "2026-08-03T14:05" and "mes" not in d and "es_gasto_cartera" not in d
     assert d["metodo_pago"] == "Visa Platinum Banco …" and d["tarjeta_franquicia"] == "Visa"
-    d = L.derivar_tx(tx("gasto", "A", 5), deudas)
+    d = L.derivar_tx(tx("gasto", "A", 5), pasivos)
     assert d["metodo_pago"] == "Efectivo / Débito" and d["tarjeta_nombre"] is None
-    assert L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=99), deudas)["metodo_pago"] == "Efectivo / Débito"
-    assert L.derivar_tx(tx("ingreso", "A", 5, tarjeta_id=7), deudas)["metodo_pago"] == "Efectivo / Débito"
+    assert L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=99), pasivos)["metodo_pago"] == "Efectivo / Débito"
+    assert L.derivar_tx(tx("ingreso", "A", 5, tarjeta_id=7), pasivos)["metodo_pago"] == "Efectivo / Débito"
 
 
 def test_alertas():
@@ -139,23 +139,23 @@ def test_alertas():
 
 
 def test_atributos_visuales_tx():
-    deudas = {7: {"nombre": "Visa", "franquicia": "Mastercard"}}
-    gasto_tarjeta = L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=7), deudas)
+    pasivos = {7: {"nombre": "Visa", "franquicia": "Mastercard"}}
+    gasto_tarjeta = L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=7), pasivos)
     assert (gasto_tarjeta["editable"], gasto_tarjeta["tono"]) == (True, "gasto")
-    ingreso = L.derivar_tx(tx("ingreso", "A", 5), deudas)
+    ingreso = L.derivar_tx(tx("ingreso", "A", 5), pasivos)
     assert (ingreso["editable"], ingreso["tono"]) == (True, "ingreso")
-    transfer = L.derivar_tx(tx("transfer", "Pago deuda", 5), deudas)
+    transfer = L.derivar_tx(tx("transfer", "Pago pasivo", 5), pasivos)
     assert (transfer["editable"], transfer["tono"]) == (False, "neutro")
-    huerfano = L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=99), deudas)
+    huerfano = L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=99), pasivos)
     assert huerfano["icono_url"] == "/assets/icons/efectivo.svg"
     assert gasto_tarjeta["icono_url"] == "/assets/franquicias/mastercard.svg" and ingreso["icono_url"] == "/assets/icons/efectivo.svg"
 
 
 def test_resumen_tx_usa_el_flujo_de_cartera_con_tarjeta_y_pagos():
-    deudas = {7: {"nombre": "Visa", "franquicia": "Visa"}}
+    pasivos = {7: {"nombre": "Visa", "franquicia": "Visa"}}
     txs = [
-        L.derivar_tx(t, deudas)
-        for t in (tx("gasto", "A", 5), tx("ingreso", "S", 20), tx("gasto", "B", 3, tarjeta_id=7), tx("transfer", "Pago deuda", 2))
+        L.derivar_tx(t, pasivos)
+        for t in (tx("gasto", "A", 5), tx("ingreso", "S", 20), tx("gasto", "B", 3, tarjeta_id=7), tx("transfer", "Pago pasivo", 2))
     ]
     r = L.listar_transacciones(txs, hoy=HOY)
     assert len(r["items"]) == 3
@@ -176,7 +176,7 @@ CATEGORIAS = {
     "ingreso": [{"nombre": "Salario"}, {"nombre": "Extra"}],
     "gasto": [{"nombre": "Comida"}, {"nombre": "Ocio"}],
 }
-DEUDAS = [
+PASIVOS = [
     {"id": 1, "nombre": "Visa", "es_tarjeta": 1},
     {"id": 2, "nombre": "Préstamo", "es_tarjeta": 0},
     {"id": 3, "nombre": "Master", "es_tarjeta": True},
@@ -184,7 +184,7 @@ DEUDAS = [
 
 
 def test_opciones_tx_nueva_ofrece_gasto_y_la_fecha_de_ahora():
-    assert L.opciones_tx(CATEGORIAS, DEUDAS, None, "2026-08-20T10:30") == {
+    assert L.opciones_tx(CATEGORIAS, PASIVOS, None, "2026-08-20T10:30") == {
         "tarjetas": [{"id": 1, "nombre": "Visa"}, {"id": 3, "nombre": "Master"}],
         "categorias": {"ingreso": ["Salario", "Extra"], "gasto": ["Comida", "Ocio"]},
         "categoria_default": {"ingreso": "Salario", "gasto": "Comida"},
@@ -193,27 +193,27 @@ def test_opciones_tx_nueva_ofrece_gasto_y_la_fecha_de_ahora():
 
 
 def test_opciones_tx_edicion_de_ingreso_conserva_categoria_y_fecha():
-    r = L.opciones_tx(CATEGORIAS, DEUDAS, tx("ingreso", "Extra", 5, fecha="2026-03-04T08:15"), "ahora")
+    r = L.opciones_tx(CATEGORIAS, PASIVOS, tx("ingreso", "Extra", 5, fecha="2026-03-04T08:15"), "ahora")
     assert r["inicial"] == {"tipo": "ingreso", "categoria": "Extra", "tarjeta_id": None, "fecha": "2026-03-04T08:15"}
 
 
 def test_opciones_tx_edicion_de_gasto_con_tarjeta_conserva_la_tarjeta():
-    r = L.opciones_tx(CATEGORIAS, DEUDAS, tx("gasto", "Ocio", 5, tarjeta_id=3, fecha="2026-03-04"), "ahora")
+    r = L.opciones_tx(CATEGORIAS, PASIVOS, tx("gasto", "Ocio", 5, tarjeta_id=3, fecha="2026-03-04"), "ahora")
     assert r["inicial"] == {"tipo": "gasto", "categoria": "Ocio", "tarjeta_id": 3, "fecha": "2026-03-04T00:00"}
 
 
 def test_opciones_tx_tarjeta_que_ya_no_existe_o_no_es_tarjeta_se_descarta():
-    assert L.opciones_tx(CATEGORIAS, DEUDAS, tx("gasto", "Ocio", 5, tarjeta_id=99), "a")["inicial"]["tarjeta_id"] is None
-    assert L.opciones_tx(CATEGORIAS, DEUDAS, tx("gasto", "Ocio", 5, tarjeta_id=2), "a")["inicial"]["tarjeta_id"] is None
-    assert L.opciones_tx(CATEGORIAS, DEUDAS, tx("gasto", "Ocio", 5, tarjeta_id=1), "a")["inicial"]["tarjeta_id"] == 1
+    assert L.opciones_tx(CATEGORIAS, PASIVOS, tx("gasto", "Ocio", 5, tarjeta_id=99), "a")["inicial"]["tarjeta_id"] is None
+    assert L.opciones_tx(CATEGORIAS, PASIVOS, tx("gasto", "Ocio", 5, tarjeta_id=2), "a")["inicial"]["tarjeta_id"] is None
+    assert L.opciones_tx(CATEGORIAS, PASIVOS, tx("gasto", "Ocio", 5, tarjeta_id=1), "a")["inicial"]["tarjeta_id"] == 1
 
 
 def test_opciones_tx_agrega_la_categoria_borrada_del_tx_solo_a_su_tipo():
-    r = L.opciones_tx(CATEGORIAS, DEUDAS, tx("gasto", "Vieja", 5), "a")
+    r = L.opciones_tx(CATEGORIAS, PASIVOS, tx("gasto", "Vieja", 5), "a")
     assert r["categorias"] == {"ingreso": ["Salario", "Extra"], "gasto": ["Comida", "Ocio", "Vieja"]}
     assert r["categoria_default"]["gasto"] == "Comida" and r["inicial"]["categoria"] == "Vieja"
     assert CATEGORIAS["gasto"] == [{"nombre": "Comida"}, {"nombre": "Ocio"}]
-    r = L.opciones_tx(CATEGORIAS, DEUDAS, tx("ingreso", "Vieja", 5), "a")
+    r = L.opciones_tx(CATEGORIAS, PASIVOS, tx("ingreso", "Vieja", 5), "a")
     assert r["categorias"]["ingreso"] == ["Salario", "Extra", "Vieja"] and r["categorias"]["gasto"] == ["Comida", "Ocio"]
 
 
@@ -281,13 +281,13 @@ def test_columna_invalida_mensaje_exacto():
 
 
 def test_derivar_tx_firma_el_monto_y_trunca_el_metodo_de_pago_en_el_borde():
-    deudas = {7: {"nombre": "x" * 20, "franquicia": "Visa"}, 8: {"nombre": "y" * 21, "franquicia": None}}
-    assert L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=7), deudas)["metodo_pago"] == "x" * 20
-    assert L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=8), deudas)["metodo_pago"] == "y" * 20 + "…"
-    assert L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=8), deudas)["icono_url"] == "/assets/franquicias/otra.svg"
-    assert L.derivar_tx(tx("gasto", "A", 5), deudas)["monto_firmado"] == -5
-    assert L.derivar_tx(tx("ingreso", "A", 5), deudas)["monto_firmado"] == 5
-    assert L.derivar_tx(tx("transfer", "A", 5), deudas)["monto_firmado"] == -5
+    pasivos = {7: {"nombre": "x" * 20, "franquicia": "Visa"}, 8: {"nombre": "y" * 21, "franquicia": None}}
+    assert L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=7), pasivos)["metodo_pago"] == "x" * 20
+    assert L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=8), pasivos)["metodo_pago"] == "y" * 20 + "…"
+    assert L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=8), pasivos)["icono_url"] == "/assets/franquicias/otra.svg"
+    assert L.derivar_tx(tx("gasto", "A", 5), pasivos)["monto_firmado"] == -5
+    assert L.derivar_tx(tx("ingreso", "A", 5), pasivos)["monto_firmado"] == 5
+    assert L.derivar_tx(tx("transfer", "A", 5), pasivos)["monto_firmado"] == -5
 
 
 def test_resumen_tx_suma_varios_ingresos_y_gastos():

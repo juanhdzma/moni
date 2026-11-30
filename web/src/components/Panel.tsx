@@ -43,7 +43,7 @@ export function Panel({
         {extra}
       </div>
       {error ? (
-        <p role="alert" className="py-4 text-sm text-deudas">
+        <p role="alert" className="py-4 text-sm text-pasivos">
           {error}
         </p>
       ) : (
@@ -138,7 +138,7 @@ export function Resumen({
             {titulo}
           </h2>
           {error ? (
-            <p role="alert" className="mt-2 text-sm text-deudas">
+            <p role="alert" className="mt-2 text-sm text-pasivos">
               {error}
             </p>
           ) : loaded ? (

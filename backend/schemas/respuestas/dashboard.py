@@ -7,7 +7,7 @@ from .comun import Frase, Signo, TextoVacio, Tono
 
 
 class ParteResumen(BaseModel):
-    id: Literal["activos", "inversiones", "balance", "deudas"]
+    id: Literal["activos", "inversiones", "balance", "pasivos"]
     nombre: str
     valor: float
     valor_firmado: float

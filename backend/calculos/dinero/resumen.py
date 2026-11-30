@@ -44,12 +44,12 @@ def _balance_mes(txs, hoy: datetime.date) -> dict:
 
 def resumen_dashboard(estado, hoy: datetime.date) -> dict:
     txs = estado["transacciones"]
-    deudas = estado["deudas"]
+    pasivos = estado["pasivos"]
     inversiones = estado["inversiones"]
     activos = estado["activos"]
 
-    vigentes = [d for d in deudas if d["vigente"]]
-    total_deuda = sum(d["saldo_actual"] for d in vigentes)
+    vigentes = [d for d in pasivos if d["vigente"]]
+    total_pasivo = sum(d["saldo_actual"] for d in vigentes)
     total_inv = sum(i["valor_actual"] for i in inversiones)
     total_activos = sum(a["valor_actual"] for a in activos)
     ultimos12 = monthly_patrimonio(txs, MESES_VENTANA_PROYECCION, hoy)
@@ -58,15 +58,15 @@ def resumen_dashboard(estado, hoy: datetime.date) -> dict:
     efectivo = flujo_cartera(txs)
 
     return con_variacion({
-        "patrimonio": net_worth(txs, inversiones, activos, deudas),
+        "patrimonio": net_worth(txs, inversiones, activos, pasivos),
         "efectivo": efectivo,
-        "total_deuda": total_deuda,
+        "total_pasivo": total_pasivo,
         "total_inv": total_inv,
         "total_activos": total_activos,
         "proy_delta": sum(ultimos12) / len(ultimos12) * MESES_PROYECCION,
         "texto_proyeccion": f"proyectados en {MESES_PROYECCION} meses",
         "cuota_total": sum(d["cuota_mensual"] for d in vigentes),
-        "deudas_activas": len(vigentes),
+        "pasivos_activos": len(vigentes),
         "total_invertido": total_invertido,
         "ganancia_inv": ganancia,
         "ganancia_inv_pct": porcentaje(ganancia, total_invertido),
@@ -100,12 +100,12 @@ def partes_patrimonio(resumen: dict, conteos: dict, simbolo: str = "$") -> list[
         if resumen["total_invertido"] > 0
         else plural(conteos["inversiones"], "posición", "posiciones")
     )
-    detalle_deudas = f"{cop(resumen['cuota_total'], simbolo)}/mes · {plural(resumen['deudas_activas'], 'deuda', 'deudas')}"
+    detalle_pasivos = f"{cop(resumen['cuota_total'], simbolo)}/mes · {plural(resumen['pasivos_activos'], 'pasivo', 'pasivos')}"
     partes = [
         _parte("activos", "Activos", resumen["total_activos"], False, plural(conteos["activos"], "activo", "activos"), "activos"),
         _parte("inversiones", "Inversiones", resumen["total_inv"], False, detalle_inversiones, "inversiones"),
-        _parte("balance", "Cartera", resumen["efectivo"], resumen["efectivo"] < 0, "Efectivo y cuentas", "deudas" if resumen["efectivo"] < 0 else "cartera"),
-        _parte("deudas", "Deudas", resumen["total_deuda"], True, detalle_deudas, "deudas"),
+        _parte("balance", "Cartera", resumen["efectivo"], resumen["efectivo"] < 0, "Efectivo y cuentas", "pasivos" if resumen["efectivo"] < 0 else "cartera"),
+        _parte("pasivos", "Pasivos", resumen["total_pasivo"], True, detalle_pasivos, "pasivos"),
     ]
     total = sum(abs(p["valor"]) for p in partes)
     return [{**p, "proporcion": abs(p["valor"]) / total * 100 if total > 0 else 0} for p in partes]
@@ -133,7 +133,7 @@ def evolucion(estado, serie: str, periodo: str, hoy: datetime.date, simbolo: str
         final = sum(i["valor_actual"] for i in estado["inversiones"])
         deltas = monthly_inv_delta(txs, count, hoy)
     else:
-        final = net_worth(txs, estado["inversiones"], estado["activos"], estado["deudas"])
+        final = net_worth(txs, estado["inversiones"], estado["activos"], estado["pasivos"])
         deltas = monthly_patrimonio(txs, count, hoy)
     niveles = serie_hacia_atras(final, deltas)
     etiquetas = etiquetas_meses(count, hoy)
@@ -169,7 +169,7 @@ def este_mes(estado, hoy: datetime.date) -> dict:
         "gastos_firmado": -mes["gastos"],
         "quedo": mes["quedo"],
         "tono_ingresos": tono_de_valor(mes["ingresos"]),
-        "tono_gastos": "deudas",
+        "tono_gastos": "pasivos",
         "tono_quedo": tono_de_valor(mes["quedo"]),
         "signo_ingresos": signo_de(mes["ingresos"]),
         "signo_gastos": signo_de(-mes["gastos"]),

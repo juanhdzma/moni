@@ -66,15 +66,15 @@ def client(anon_client):
 @pytest.fixture
 def tarjeta(client):
     return client.post(
-        "/api/deuda",
-        json={"nombre": "Visa", "monto_inicial": 0, "saldo_actual": 0, "clase_deuda": "tarjeta", "cupo": 1_000_000},
+        "/api/pasivo",
+        json={"nombre": "Visa", "monto_inicial": 0, "saldo_actual": 0, "clase_pasivo": "tarjeta", "cupo": 1_000_000},
     ).json()
 
 
 @pytest.fixture
 def prestamo(client):
     return client.post(
-        "/api/deuda",
+        "/api/pasivo",
         json={
             "nombre": "Credito",
             "monto_inicial": 1_000_000,

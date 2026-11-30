@@ -86,7 +86,7 @@ curl -b jar 'localhost:8080/api/dashboard/gastos?periodo=3M'
 ## Conventions
 
 - Business logic goes in the backend; the frontend fetches and paints. If a number or phrase is missing, add it to an endpoint instead of computing it in React.
-- Domain vocabulary is Spanish (`deuda`, `inversion`, `activo`, `recurrente`, `monto`, `saldo`, `cuota`) in backend and frontend.
+- Domain vocabulary is Spanish (`pasivo`, `inversion`, `activo`, `recurrente`, `monto`, `saldo`, `cuota`) in backend and frontend.
 - Changing a table: add the column to `SCHEMA` and append the matching `ALTER TABLE` to `MIGRATIONS` in `backend/core/db.py`.
 - Money goes through `pesos()` before it is written; dates are `YYYY-MM-DD`, "today" comes from `hoy_bogota()` and never from the browser, and no `setMonth` on a day that may not exist (use `sumar_meses`).
 - A new money-moving action is a composite endpoint that touches both tables in one transaction and starts with `iniciar_escritura(conn)`.

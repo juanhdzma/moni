@@ -5,20 +5,20 @@ from pydantic import BaseModel, Field, TypeAdapter, ValidationError, field_valid
 
 from ..calculos import operaciones
 from ..calculos.catalogo.categorias import validar_categoria, validar_simbolo
-from ..calculos.catalogo.constantes import PALABRA_TRUNCATE, clase_deuda_de
+from ..calculos.catalogo.constantes import PALABRA_TRUNCATE, clase_pasivo_de
 from ..calculos.base.errores import ErrorDeDominio
 from ..calculos.base.formato import plural
 from ..calculos.operaciones.proximas import parse_clave
 from ..schemas.activo import ActivoIn
 from ..schemas.ajustes import CategoriaIn, OpOcultaBackup
-from ..schemas.deuda import DeudaIn
+from ..schemas.pasivo import PasivoIn
 from ..schemas.inversion import InvIn
 from ..schemas.recurrente import RecIn
 from ..schemas.transaccion import TxIn
 from ..schemas.validadores import MontoCero
 from . import estado as store
 from .mensajes import mensaje_en_espanol
-from .sql import ACTIVO_COLS, DEUDA_COLS, INV_COLS, REC_COLS, TX_COLS
+from .sql import ACTIVO_COLS, PASIVO_COLS, INV_COLS, REC_COLS, TX_COLS
 
 
 class AjusteBackup(BaseModel):
@@ -32,7 +32,7 @@ class AjusteBackup(BaseModel):
 
 
 IMPORT_TABLES = [
-    ("deudas", ["id"] + DEUDA_COLS + ["total_intereses"], DeudaIn, ("deuda", "deudas")),
+    ("pasivos", ["id"] + PASIVO_COLS + ["total_intereses"], PasivoIn, ("pasivo", "pasivos")),
     ("inversiones", ["id"] + INV_COLS, InvIn, ("inversión", "inversiones")),
     ("activos", ["id"] + ACTIVO_COLS, ActivoIn, ("activo", "activos")),
     ("recurrentes", ["id"] + REC_COLS, RecIn, ("recurrente", "recurrentes")),
@@ -51,7 +51,7 @@ def _normalizar_activo(fila, hoy, ahora):
     operaciones.completar_activo(fila, None, hoy, ahora)
 
 
-def _normalizar_deuda(fila, hoy, ahora):
+def _normalizar_pasivo(fila, hoy, ahora):
     operaciones.normalizar_tasa(fila)
     fila.setdefault("total_intereses", 0)
 
@@ -62,9 +62,9 @@ def _normalizar_tx(fila, hoy, ahora):
 
 def _clase_desde_es_tarjeta(fila: dict) -> dict:
     sin_es_tarjeta = {k: v for k, v in fila.items() if k != "es_tarjeta"}
-    if "clase_deuda" in fila or "es_tarjeta" not in fila:
+    if "clase_pasivo" in fila or "es_tarjeta" not in fila:
         return sin_es_tarjeta
-    return {**sin_es_tarjeta, "clase_deuda": clase_deuda_de(fila["es_tarjeta"])}
+    return {**sin_es_tarjeta, "clase_pasivo": clase_pasivo_de(fila["es_tarjeta"])}
 
 
 def _normalizar_op_oculta(fila, hoy, ahora):
@@ -76,14 +76,14 @@ def _normalizar_op_oculta(fila, hoy, ahora):
 
 
 NORMALIZADORES = {
-    "deudas": _normalizar_deuda,
+    "pasivos": _normalizar_pasivo,
     "inversiones": _normalizar_inversion,
     "activos": _normalizar_activo,
     "transacciones": _normalizar_tx,
     "ops_ocultas": _normalizar_op_oculta,
 }
 
-PRENORMALIZADORES = {"deudas": _clase_desde_es_tarjeta}
+PRENORMALIZADORES = {"pasivos": _clase_desde_es_tarjeta}
 
 
 def _mensajes(error):
@@ -162,7 +162,7 @@ def _texto_importado(counts):
 
 
 def _exigir_tarjetas_de_las_tx(conn, transacciones):
-    tarjetas = {f["id"] for f in conn.execute("SELECT id FROM deudas WHERE es_tarjeta = 1")}
+    tarjetas = {f["id"] for f in conn.execute("SELECT id FROM pasivos WHERE es_tarjeta = 1")}
     for i, tx in enumerate(transacciones):
         if tx["tarjeta_id"] is not None and tx["tarjeta_id"] not in tarjetas:
             raise ErrorDeDominio(f"Fila transacciones[{i}] inválida: tarjeta_id: La tarjeta indicada no existe")
@@ -194,7 +194,7 @@ def insertar_import(conn, validadas):
 def aviso_truncate() -> dict:
     entidades = [nombres[1] for _t, _c, _m, nombres in IMPORT_TABLES]
     texto = (
-        f"Esto borra permanentemente todas las {', '.join(entidades[:-1])} y {entidades[-1]}. "
+        f"Esto borra permanentemente todos los {', '.join(entidades[:-1])} y {entidades[-1]}. "
         "Se conservan los ajustes y las suscripciones push."
     )
     return {"palabra": PALABRA_TRUNCATE, "texto": texto, "entidades": entidades}

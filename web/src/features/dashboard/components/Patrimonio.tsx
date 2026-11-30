@@ -19,7 +19,7 @@ export function Patrimonio({ r, loading, error }: { r: ResumenDashboard | null; 
           Patrimonio
         </h2>
         {error ? (
-          <span role="alert" className="text-sm text-deudas">
+          <span role="alert" className="text-sm text-pasivos">
             {error}
           </span>
         ) : loading || !r ? (

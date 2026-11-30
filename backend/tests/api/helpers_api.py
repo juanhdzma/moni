@@ -2,7 +2,7 @@ import datetime
 import re
 
 from backend.main import app
-from backend.schemas.deuda import DeudaIn
+from backend.schemas.pasivo import PasivoIn
 
 HOY = datetime.date(2026, 7, 15)
 AHORA = datetime.datetime(2026, 7, 15, 10, 30, tzinfo=datetime.timezone(datetime.timedelta(hours=-5)))
@@ -11,7 +11,7 @@ MES = HOY_ISO[:7]
 
 TX_KEYS = {"id", "fecha", "tipo", "categoria", "descripcion", "monto", "notas", "tarjeta_id"}
 TX_DERIVADOS = {"monto_firmado", "monto_signo", "tarjeta_nombre", "metodo_pago", "editable", "tono", "icono_url"}
-DEUDA_DERIVADOS = {
+PASIVO_DERIVADOS = {
     "progreso_pct", "capital_pagado", "nivel_progreso",
     "disponible", "uso_pct", "modos_disponibles", "icono_url", "tono_progreso", "tono_uso",
 }
@@ -36,8 +36,8 @@ def txs_guardadas(client):
     return client.get("/api/backup").json()["transacciones"]
 
 
-def editable(deuda):
-    return {k: v for k, v in deuda.items() if k in DeudaIn.model_fields}
+def editable(pasivo):
+    return {k: v for k, v in pasivo.items() if k in PasivoIn.model_fields}
 
 
 def tx(client, **kw):
@@ -51,7 +51,7 @@ def sembrar(client):
     tx(client, tipo="ingreso", categoria="Salario", monto=4_000_000)
     tx(client, monto=900_000, categoria="Comida")
     tx(client, monto=100_000, categoria="Transporte")
-    deuda = client.post("/api/deuda", json={
+    pasivo = client.post("/api/pasivo", json={
         "nombre": "Credito", "monto_inicial": 1_000_000, "saldo_actual": 500_000, "tasa_ea": 24,
         "cuota_mensual": 100_000, "proxima_cuota": (HOY + datetime.timedelta(days=3)).isoformat(),
     }).json()
@@ -67,4 +67,4 @@ def sembrar(client):
     rec = client.post("/api/rec", json={
         "nombre": "Arriendo", "tipo": "gasto", "monto": 800_000, "frecuencia": "mensual", "fecha_inicio": "2026-01-05",
     }).json()
-    return {"deuda": deuda, "inv": inv, "var": var, "activo": activo, "rec": rec}
+    return {"pasivo": pasivo, "inv": inv, "var": var, "activo": activo, "rec": rec}

@@ -1,9 +1,9 @@
 from .helpers_api import editable, fila_guardada, txs_guardadas
 
 
-def test_crear_deuda_con_crear_tx_registra_el_credito(client):
+def test_crear_pasivo_con_crear_tx_registra_el_credito(client):
     client.post(
-        "/api/deuda",
+        "/api/pasivo",
         json={"nombre": "Credito", "monto_inicial": 500_000, "saldo_actual": 500_000, "crear_tx": True},
     )
     tx = txs_guardadas(client)[0]
@@ -12,17 +12,17 @@ def test_crear_deuda_con_crear_tx_registra_el_credito(client):
 
 def test_crear_tarjeta_nunca_registratxs_guardadas(client):
     client.post(
-        "/api/deuda",
-        json={"nombre": "Visa", "monto_inicial": 0, "saldo_actual": 0, "clase_deuda": "tarjeta", "crear_tx": True},
+        "/api/pasivo",
+        json={"nombre": "Visa", "monto_inicial": 0, "saldo_actual": 0, "clase_pasivo": "tarjeta", "crear_tx": True},
     )
     assert txs_guardadas(client) == []
 
 
 def test_tarjeta_ignora_los_campos_de_prestamo(client):
     r = client.post(
-        "/api/deuda",
+        "/api/pasivo",
         json={
-            "nombre": "  Visa  ", "clase_deuda": "tarjeta", "monto_inicial": 5, "tasa_ea": 30, "cuota_mensual": 9,
+            "nombre": "  Visa  ", "clase_pasivo": "tarjeta", "monto_inicial": 5, "tasa_ea": 30, "cuota_mensual": 9,
             "fecha_inicio": "2026-01-01", "proxima_cuota": "2026-02-01", "cupo": 1000, "franquicia": "Visa",
             "crear_tx": True,
         },
@@ -33,20 +33,20 @@ def test_tarjeta_ignora_los_campos_de_prestamo(client):
 
 
 def test_prestamo_ignora_cupo_y_exige_saldo(client):
-    sin_saldo = client.post("/api/deuda", json={"nombre": "X", "monto_inicial": 100})
+    sin_saldo = client.post("/api/pasivo", json={"nombre": "X", "monto_inicial": 100})
     assert sin_saldo.status_code == 422 and "Saldo requerido" in sin_saldo.text
-    r = client.post("/api/deuda", json={"nombre": "X", "saldo_actual": 100, "cupo": 5, "franquicia": "Visa"}).json()
+    r = client.post("/api/pasivo", json={"nombre": "X", "saldo_actual": 100, "cupo": 5, "franquicia": "Visa"}).json()
     assert (r["cupo"], r["franquicia"]) == (0, "")
 
 
 def test_franquicia_invalida_y_nombre_vacio_son_422(client):
-    base = {"nombre": "V", "clase_deuda": "tarjeta"}
-    assert client.post("/api/deuda", json={**base, "franquicia": "Diners"}).status_code == 422
-    assert client.post("/api/deuda", json={**base, "nombre": "   "}).status_code == 422
+    base = {"nombre": "V", "clase_pasivo": "tarjeta"}
+    assert client.post("/api/pasivo", json={**base, "franquicia": "Diners"}).status_code == 422
+    assert client.post("/api/pasivo", json={**base, "nombre": "   "}).status_code == 422
 
 
 def test_resumen_trae_frases_resueltas(client, prestamo, tarjeta):
-    r = client.get("/api/deudas/resumen").json()
+    r = client.get("/api/pasivos/resumen").json()
     assert r["dato"] == {
         "cuotas": "$100.000", "cuotas_sufijo": "/mes en cuotas",
         "intereses": None, "intereses_sufijo": "pagados en intereses",
@@ -57,10 +57,10 @@ def test_resumen_trae_frases_resueltas(client, prestamo, tarjeta):
     assert r["tarjetas"][0]["frases"]["detalle"] == "Cupo $1.000.000"
 
 
-def test_get_deuda_devuelve_frases_como_el_resumen(client, prestamo):
-    deuda = client.get(f"/api/deuda/{prestamo['id']}").json()
-    resumen = client.get("/api/deudas/resumen").json()
-    assert deuda["frases"] == resumen["creditos"][0]["frases"]
+def test_get_pasivo_devuelve_frases_como_el_resumen(client, prestamo):
+    pasivo = client.get(f"/api/pasivo/{prestamo['id']}").json()
+    resumen = client.get("/api/pasivos/resumen").json()
+    assert pasivo["frases"] == resumen["creditos"][0]["frases"]
 
 
 def test_normalizar_tasa_convierte_mv_a_ea():
@@ -71,32 +71,32 @@ def test_normalizar_tasa_convierte_mv_a_ea():
     assert "tasa_tipo" not in convertida and convertida["tasa_ea"] > 26
 
 
-def test_clase_deuda_sale_en_las_filas_y_progreso_no_pasa_de_100(client, prestamo):
-    assert prestamo["clase_deuda"] == "prestamo"
-    tarjeta = client.post("/api/deuda", json={"nombre": "Visa", "clase_deuda": "tarjeta", "cupo": 1000}).json()
-    assert tarjeta["clase_deuda"] == "tarjeta"
-    assert client.get(f"/api/deuda/{tarjeta['id']}").json()["clase_deuda"] == "tarjeta"
-    sobrepagada = client.put(f"/api/deuda/{prestamo['id']}", json={**editable(prestamo), "monto_inicial": 100, "saldo_actual": 0})
-    assert sobrepagada.json()["clase_deuda"] == "prestamo"
-    creciente = client.put(f"/api/deuda/{prestamo['id']}", json={**editable(prestamo), "monto_inicial": 100, "saldo_actual": 500}).json()
-    deuda = client.get(f"/api/deuda/{creciente['id']}").json()
-    assert deuda["progreso_pct"] == 0 and "intereses_pagados" not in deuda
+def test_clase_pasivo_sale_en_las_filas_y_progreso_no_pasa_de_100(client, prestamo):
+    assert prestamo["clase_pasivo"] == "prestamo"
+    tarjeta = client.post("/api/pasivo", json={"nombre": "Visa", "clase_pasivo": "tarjeta", "cupo": 1000}).json()
+    assert tarjeta["clase_pasivo"] == "tarjeta"
+    assert client.get(f"/api/pasivo/{tarjeta['id']}").json()["clase_pasivo"] == "tarjeta"
+    sobrepagada = client.put(f"/api/pasivo/{prestamo['id']}", json={**editable(prestamo), "monto_inicial": 100, "saldo_actual": 0})
+    assert sobrepagada.json()["clase_pasivo"] == "prestamo"
+    creciente = client.put(f"/api/pasivo/{prestamo['id']}", json={**editable(prestamo), "monto_inicial": 100, "saldo_actual": 500}).json()
+    pasivo = client.get(f"/api/pasivo/{creciente['id']}").json()
+    assert pasivo["progreso_pct"] == 0 and "intereses_pagados" not in pasivo
 
 
 def test_credito_con_crear_tx_sin_fecha_usa_hoy_y_el_listado_responde(client):
     from backend.calculos.base.fechas import hoy_bogota
 
-    deuda = client.post(
-        "/api/deuda", json={"nombre": "Libre", "monto_inicial": 500_000, "saldo_actual": 500_000, "crear_tx": True}
+    pasivo = client.post(
+        "/api/pasivo", json={"nombre": "Libre", "monto_inicial": 500_000, "saldo_actual": 500_000, "crear_tx": True}
     ).json()
-    assert deuda["fecha_inicio"] == hoy_bogota().isoformat()
-    assert txs_guardadas(client)[0]["fecha"] == deuda["fecha_inicio"]
+    assert pasivo["fecha_inicio"] == hoy_bogota().isoformat()
+    assert txs_guardadas(client)[0]["fecha"] == pasivo["fecha_inicio"]
     listado = client.get("/api/tx").json()["items"]
-    assert [(t["monto"], t["categoria"], t["fecha"]) for t in listado] == [(500_000, "Crédito recibido", deuda["fecha_inicio"])]
+    assert [(t["monto"], t["categoria"], t["fecha"]) for t in listado] == [(500_000, "Crédito recibido", pasivo["fecha_inicio"])]
 
 
 def test_resumen_frases_de_tarjeta_texto_vacio_y_campos_retirados(client, tarjeta):
-    r = client.get("/api/deudas/resumen").json()
+    r = client.get("/api/pasivos/resumen").json()
     frases = r["tarjetas"][0]["frases"]
     assert frases["disponible_texto"] == "$1.000.000" and frases["intereses_texto"] is None
     assert r["tarjetas"][0]["tiene_cupo"] is True
@@ -105,40 +105,40 @@ def test_resumen_frases_de_tarjeta_texto_vacio_y_campos_retirados(client, tarjet
 
 
 def test_tiene_cupo_en_el_detalle(client, prestamo, tarjeta):
-    assert client.get(f"/api/deuda/{tarjeta['id']}").json()["tiene_cupo"] is True
-    assert client.get(f"/api/deuda/{prestamo['id']}").json()["tiene_cupo"] is False
+    assert client.get(f"/api/pasivo/{tarjeta['id']}").json()["tiene_cupo"] is True
+    assert client.get(f"/api/pasivo/{prestamo['id']}").json()["tiene_cupo"] is False
 
 
 def test_credito_saldado_se_puede_editar_pero_no_crear_sin_saldo(client):
-    deuda = client.post("/api/deuda", json={"nombre": "X", "monto_inicial": 100, "saldo_actual": 100}).json()
-    editada = client.put(f"/api/deuda/{deuda['id']}", json={"nombre": "X2", "monto_inicial": 100, "saldo_actual": 0})
+    pasivo = client.post("/api/pasivo", json={"nombre": "X", "monto_inicial": 100, "saldo_actual": 100}).json()
+    editada = client.put(f"/api/pasivo/{pasivo['id']}", json={"nombre": "X2", "monto_inicial": 100, "saldo_actual": 0})
     assert editada.status_code == 200
     assert (editada.json()["nombre"], editada.json()["saldo_actual"]) == ("X2", 0)
-    assert client.post("/api/deuda", json={"nombre": "Y", "monto_inicial": 100}).status_code == 422
+    assert client.post("/api/pasivo", json={"nombre": "Y", "monto_inicial": 100}).status_code == 422
 
 
-def test_montos_de_deuda_se_redondean_a_pesos(client):
-    r = client.post("/api/deuda", json={
+def test_montos_de_pasivo_se_redondean_a_pesos(client):
+    r = client.post("/api/pasivo", json={
         "nombre": "P", "monto_inicial": 100.5, "saldo_actual": 100.5, "cuota_mensual": 10.5, "crear_tx": True,
     }).json()
     assert (r["monto_inicial"], r["saldo_actual"], r["cuota_mensual"]) == (101, 101, 11)
     assert [t["monto"] for t in client.get("/api/tx").json()["items"]] == [101]
-    assert client.post("/api/deuda", json={"nombre": "P", "saldo_actual": 0.4}).status_code == 422
+    assert client.post("/api/pasivo", json={"nombre": "P", "saldo_actual": 0.4}).status_code == 422
 
 
-def test_clase_deuda_sale_en_las_filas_sin_es_tarjeta(client):
-    t = client.post("/api/deuda", json={"nombre": "V", "clase_deuda": "tarjeta", "cupo": 10}).json()
-    assert t["clase_deuda"] == "tarjeta" and "es_tarjeta" not in t
-    p = client.post("/api/deuda", json={"nombre": "P", "saldo_actual": 5}).json()
-    assert p["clase_deuda"] == "prestamo" and "es_tarjeta" not in p
-    assert client.get(f"/api/deuda/{t['id']}").json()["clase_deuda"] == "tarjeta"
-    resumen = client.get("/api/deudas/resumen").json()
-    assert {d["clase_deuda"] for d in resumen["creditos"] + resumen["tarjetas"]} == {"tarjeta", "prestamo"}
+def test_clase_pasivo_sale_en_las_filas_sin_es_tarjeta(client):
+    t = client.post("/api/pasivo", json={"nombre": "V", "clase_pasivo": "tarjeta", "cupo": 10}).json()
+    assert t["clase_pasivo"] == "tarjeta" and "es_tarjeta" not in t
+    p = client.post("/api/pasivo", json={"nombre": "P", "saldo_actual": 5}).json()
+    assert p["clase_pasivo"] == "prestamo" and "es_tarjeta" not in p
+    assert client.get(f"/api/pasivo/{t['id']}").json()["clase_pasivo"] == "tarjeta"
+    resumen = client.get("/api/pasivos/resumen").json()
+    assert {d["clase_pasivo"] for d in resumen["creditos"] + resumen["tarjetas"]} == {"tarjeta", "prestamo"}
     assert not {"es_tarjeta", "activa", "vigente"} & set(resumen["creditos"][0])
-    assert client.post("/api/deuda", json={"nombre": "X", "clase_deuda": "otra"}).status_code == 422
+    assert client.post("/api/pasivo", json={"nombre": "X", "clase_pasivo": "otra"}).status_code == 422
 
 
-def test_tasa_deuda_ea_a_dos_decimales_y_mv_convertida():
+def test_tasa_pasivo_ea_a_dos_decimales_y_mv_convertida():
     from backend.calculos.operaciones import normalizar_tasa
 
     assert normalizar_tasa({"tasa_ea": 12.3456}) == {"tasa_ea": 12.35}
@@ -147,13 +147,13 @@ def test_tasa_deuda_ea_a_dos_decimales_y_mv_convertida():
 
 def test_es_tarjeta_en_el_body_se_rechaza_en_espanol(client, prestamo):
     body = {"nombre": "Visa", "es_tarjeta": True, "cupo": 1000}
-    for r in (client.post("/api/deuda", json=body), client.put(f"/api/deuda/{prestamo['id']}", json=body)):
+    for r in (client.post("/api/pasivo", json=body), client.put(f"/api/pasivo/{prestamo['id']}", json=body)):
         assert r.status_code == 422
-        assert r.json()["detail"][0]["msg"] == "es_tarjeta fue reemplazado por clase_deuda"
+        assert r.json()["detail"][0]["msg"] == "es_tarjeta fue reemplazado por clase_pasivo"
 
 
 def test_sugerencia_de_pago_de_un_prestamo(client, prestamo):
-    pago = client.get(f"/api/deuda/{prestamo['id']}").json()["pago"]
+    pago = client.get(f"/api/pasivo/{prestamo['id']}").json()["pago"]
     assert pago["cuota"]["monto"] == 100_000 and pago["cuota"]["nuevo_saldo"] is None
     assert pago["abono"]["monto"] is None
     assert pago["liquidar"]["monto"] == 1_000_000 and pago["liquidar"]["nuevo_saldo"] == 0
@@ -161,7 +161,7 @@ def test_sugerencia_de_pago_de_un_prestamo(client, prestamo):
 
 
 def test_la_cuota_sugerida_no_pasa_del_saldo_y_sin_cuota_no_hay_monto(client, prestamo):
-    url = f"/api/deuda/{prestamo['id']}"
+    url = f"/api/pasivo/{prestamo['id']}"
     cuerpo = {**editable(prestamo), "saldo_actual": 40_000}
     client.put(url, json=cuerpo)
     assert client.get(url).json()["pago"]["cuota"]["monto"] == 40_000
@@ -171,7 +171,7 @@ def test_la_cuota_sugerida_no_pasa_del_saldo_y_sin_cuota_no_hay_monto(client, pr
 
 
 def test_sugerencia_de_pago_de_una_tarjeta(client):
-    t = client.post("/api/deuda", json={"nombre": "Visa", "clase_deuda": "tarjeta", "cupo": 1000, "saldo_actual": 300}).json()
-    pago = client.get(f"/api/deuda/{t['id']}").json()["pago"]
+    t = client.post("/api/pasivo", json={"nombre": "Visa", "clase_pasivo": "tarjeta", "cupo": 1000, "saldo_actual": 300}).json()
+    pago = client.get(f"/api/pasivo/{t['id']}").json()["pago"]
     assert pago["cuota"]["monto"] is None
     assert pago["liquidar"]["monto"] == 300

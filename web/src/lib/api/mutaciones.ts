@@ -3,8 +3,8 @@ import type {
   ActivoVenta,
   CrudEntity,
   CrudPayloads,
-  DeudaAdelanto,
-  DeudaPago,
+  PasivoAdelanto,
+  PasivoPago,
   InvAporte,
   InvRendimiento,
   InvRetiro,
@@ -32,9 +32,9 @@ export const actualizarEntidad = <E extends CrudEntity>(entidad: E, id: number, 
 export const borrarEntidad = (entidad: CrudEntity, id: number, { onAfectadas }: OpcionesMutacion = {}) =>
   apiFetch(`/api/${entidad}/${id}`, { method: 'DELETE', onAfectadas })
 
-export const pagarDeuda = (id: number, body: DeudaPago, o: OpcionesMutacion = {}) =>
-  post(`/api/deuda/${id}/pago`, conOpClave(body, o.opClave), o)
-export const adelantarDeuda = (id: number, body: DeudaAdelanto, o: OpcionesMutacion = {}) => post(`/api/deuda/${id}/adelanto`, body, o)
+export const pagarPasivo = (id: number, body: PasivoPago, o: OpcionesMutacion = {}) =>
+  post(`/api/pasivo/${id}/pago`, conOpClave(body, o.opClave), o)
+export const adelantarPasivo = (id: number, body: PasivoAdelanto, o: OpcionesMutacion = {}) => post(`/api/pasivo/${id}/adelanto`, body, o)
 
 export const registrarRendimiento = (id: number, body: InvRendimiento, o: OpcionesMutacion = {}) =>
   post(`/api/inv/${id}/rendimiento`, conOpClave(body, o.opClave), o)

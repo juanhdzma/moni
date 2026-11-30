@@ -27,7 +27,7 @@ A private, self-hosted tracker built around the owner's real financial life in C
 
 ## Capabilities and Constraints
 
-- Tabs: Dashboard, Transacciones, Deudas, Inversiones, Activos, Recurrentes, Ajustes.
+- Tabs: Dashboard, Transacciones, Pasivos, Inversiones, Activos, Recurrentes, Ajustes.
 - Spanish UI, Colombian peso (COP, no cents), `es-CO` formatting.
 - Two money definitions must stay distinct: cartera (available cash) and patrimonio (net worth).
 - Every asset (fonts, icons, chart library) is self-hosted; no CDN.

@@ -1,13 +1,13 @@
 from .helpers_api import sembrar
 
-NO_LEIDOS_DEUDA = {"es_tarjeta", "activa", "vigente"}
+NO_LEIDOS_PASIVO = {"es_tarjeta", "activa", "vigente"}
 
 
-def test_deuda_sale_sin_es_tarjeta_activa_ni_vigente(client):
+def test_pasivo_sale_sin_es_tarjeta_activa_ni_vigente(client):
     s = sembrar(client)
-    filas = [client.get(f"/api/deuda/{s['deuda']['id']}").json(), *client.get("/api/deudas/resumen").json()["creditos"]]
-    assert all(not NO_LEIDOS_DEUDA & set(f) for f in filas)
-    assert "es_tarjeta" not in client.post("/api/deuda", json={"nombre": "P", "saldo_actual": 5}).json()
+    filas = [client.get(f"/api/pasivo/{s['pasivo']['id']}").json(), *client.get("/api/pasivos/resumen").json()["creditos"]]
+    assert all(not NO_LEIDOS_PASIVO & set(f) for f in filas)
+    assert "es_tarjeta" not in client.post("/api/pasivo", json={"nombre": "P", "saldo_actual": 5}).json()
 
 
 def test_inversion_y_activo_salen_sin_valor_actualizado_en(client):

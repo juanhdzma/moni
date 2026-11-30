@@ -180,10 +180,10 @@ describe('IconButton y ModalPanel', () => {
   })
 
   it('las dos columnas usan el mismo estilo de valor y la derecha va alineada', () => {
-    renderWithProviders(<ModalPanel izquierda={{ label: 'A', valor: '1', clase: 'text-deudas' }} derecha={{ label: 'B', valor: '2', detalle: 'det' }} />)
+    renderWithProviders(<ModalPanel izquierda={{ label: 'A', valor: '1', clase: 'text-pasivos' }} derecha={{ label: 'B', valor: '2', detalle: 'det' }} />)
     const valores = document.querySelectorAll('.modal-panel-value')
     expect(valores).toHaveLength(2)
-    expect(valores[0]).toHaveClass('text-deudas')
+    expect(valores[0]).toHaveClass('text-pasivos')
     expect(document.querySelectorAll('.modal-panel-col')[1]).toHaveClass('right')
     expect(screen.getByText('det')).toBeInTheDocument()
   })

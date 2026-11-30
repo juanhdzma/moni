@@ -196,9 +196,9 @@
           "oklch(95% 0.072 66.4)"
         ]
       },
-      "deudas": {
+      "pasivos": {
         "role": "secondary",
-        "displayName": "Deudas Red",
+        "displayName": "Pasivos Red",
         "canonical": "#dc2626",
         "oklch": "oklch(57.7% 0.215 27.3)",
         "tonalRamp": [
@@ -404,9 +404,9 @@
           "oklch(95% 0.076 81.5)"
         ]
       },
-      "deudas-dark": {
+      "pasivos-dark": {
         "role": "secondary",
-        "displayName": "Deudas Red (dark)",
+        "displayName": "Pasivos Red (dark)",
         "canonical": "#ef5c53",
         "oklch": "oklch(66.5% 0.183 26.7)",
         "tonalRamp": [
@@ -523,7 +523,7 @@
       "refersTo": "panel",
       "description": "The single dashboard container: title, interpretive sentence, then evidence.",
       "html": "<section class=\"ds-panel\"><h2 class=\"ds-panel-title\">Este mes en tu cartera</h2><p class=\"ds-panel-frase\">Te quedó el <b class=\"ds-pos\">63,4%</b> de lo que entró.</p><div class=\"ds-row\"><span>Entró</span><span class=\"ds-in\">+$6.500.000</span></div><div class=\"ds-row\"><span>Salió</span><span class=\"ds-out\">−$1.527.000</span></div><div class=\"ds-total\"><span>Te quedó</span><span>$4.973.000</span></div></section>",
-      "css": ".ds-panel{font-family:'Archivo Variable',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--card,#fff);color:var(--foreground,#0f172a);border:1px solid var(--border,#e2e8f0);border-radius:14px;padding:20px;max-width:360px}.ds-panel-title{margin:0 0 12px;font-size:14px;font-weight:600;color:var(--muted-foreground,#5b6b80)}.ds-panel-frase{margin:0 0 16px;font-size:15px;line-height:1.375}.ds-pos{font-weight:600;color:var(--inversiones-text,#15803d)}.ds-row{display:flex;justify-content:space-between;font-size:15px;margin-top:4px}.ds-in{font-weight:500;color:var(--cartera,#2563eb)}.ds-out{font-weight:500;color:var(--deudas,#dc2626)}.ds-total{display:flex;justify-content:space-between;margin-top:12px;padding-top:8px;border-top:2px solid color-mix(in oklab,var(--foreground,#0f172a) 80%,transparent);font-size:15px;font-weight:600}"
+      "css": ".ds-panel{font-family:'Archivo Variable',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--card,#fff);color:var(--foreground,#0f172a);border:1px solid var(--border,#e2e8f0);border-radius:14px;padding:20px;max-width:360px}.ds-panel-title{margin:0 0 12px;font-size:14px;font-weight:600;color:var(--muted-foreground,#5b6b80)}.ds-panel-frase{margin:0 0 16px;font-size:15px;line-height:1.375}.ds-pos{font-weight:600;color:var(--inversiones-text,#15803d)}.ds-row{display:flex;justify-content:space-between;font-size:15px;margin-top:4px}.ds-in{font-weight:500;color:var(--cartera,#2563eb)}.ds-out{font-weight:500;color:var(--pasivos,#dc2626)}.ds-total{display:flex;justify-content:space-between;margin-top:12px;padding-top:8px;border-top:2px solid color-mix(in oklab,var(--foreground,#0f172a) 80%,transparent);font-size:15px;font-weight:600}"
     },
     {
       "name": "Segmented control",
@@ -547,7 +547,7 @@
       "refersTo": "button-confirm",
       "description": "32px icon pair on upcoming rows: quiet skip, Ink-filled register.",
       "html": "<div class=\"ds-pair\"><button class=\"ds-quiet\" aria-label=\"No tomar esta vez\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg></button><button class=\"ds-confirm\" aria-label=\"Registrar\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg></button></div>",
-      "css": ".ds-pair{display:flex;gap:4px}.ds-quiet,.ds-confirm{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:8px;cursor:pointer}.ds-quiet{background:transparent;color:var(--muted-foreground,#5b6b80);transition:background .15s,color .15s}.ds-quiet:hover{background:var(--muted,#f1f5f9);color:var(--deudas,#dc2626)}.ds-confirm{background:var(--primary,#0f172a);color:var(--primary-foreground,#f6f8fa);transition:opacity .15s}.ds-confirm:hover{opacity:.85}.ds-quiet:focus-visible,.ds-confirm:focus-visible{outline:2px solid var(--ring,#94a3b8);outline-offset:2px}"
+      "css": ".ds-pair{display:flex;gap:4px}.ds-quiet,.ds-confirm{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:8px;cursor:pointer}.ds-quiet{background:transparent;color:var(--muted-foreground,#5b6b80);transition:background .15s,color .15s}.ds-quiet:hover{background:var(--muted,#f1f5f9);color:var(--pasivos,#dc2626)}.ds-confirm{background:var(--primary,#0f172a);color:var(--primary-foreground,#f6f8fa);transition:opacity .15s}.ds-confirm:hover{opacity:.85}.ds-quiet:focus-visible,.ds-confirm:focus-visible{outline:2px solid var(--ring,#94a3b8);outline-offset:2px}"
     },
     {
       "name": "Category bars with sum",
@@ -562,7 +562,7 @@
       "kind": "custom",
       "refersTo": "composition-bar",
       "description": "Patrimonio figure, four-domain stacked bar and labeled legend.",
-      "html": "<div class=\"ds-comp\"><div class=\"ds-head\"><span class=\"ds-t\">Patrimonio</span><span class=\"ds-big\">$319,1M</span></div><div class=\"ds-strip\"><span style=\"flex-grow:287;background:var(--activos,#d4961c)\"></span><span style=\"flex-grow:20;background:var(--inversiones,#16a34a)\"></span><span style=\"flex-grow:27;background:var(--cartera,#2563eb)\"></span><span style=\"flex-grow:15;background:var(--deudas,#dc2626)\"></span></div><ul class=\"ds-leg\"><li><i style=\"background:var(--activos,#d4961c)\"></i>Activos<b style=\"color:var(--activos-text,#a16207)\">$287,0M</b></li><li><i style=\"background:var(--deudas,#dc2626)\"></i>Deudas<b style=\"color:var(--deudas,#dc2626)\">−$15,3M</b></li></ul></div>",
+      "html": "<div class=\"ds-comp\"><div class=\"ds-head\"><span class=\"ds-t\">Patrimonio</span><span class=\"ds-big\">$319,1M</span></div><div class=\"ds-strip\"><span style=\"flex-grow:287;background:var(--activos,#d4961c)\"></span><span style=\"flex-grow:20;background:var(--inversiones,#16a34a)\"></span><span style=\"flex-grow:27;background:var(--cartera,#2563eb)\"></span><span style=\"flex-grow:15;background:var(--pasivos,#dc2626)\"></span></div><ul class=\"ds-leg\"><li><i style=\"background:var(--activos,#d4961c)\"></i>Activos<b style=\"color:var(--activos-text,#a16207)\">$287,0M</b></li><li><i style=\"background:var(--pasivos,#dc2626)\"></i>Pasivos<b style=\"color:var(--pasivos,#dc2626)\">−$15,3M</b></li></ul></div>",
       "css": ".ds-comp{font-family:'Archivo Variable',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--foreground,#0f172a);max-width:520px}.ds-head{display:flex;align-items:baseline;gap:16px}.ds-t{font-size:14px;font-weight:600;color:var(--muted-foreground,#5b6b80)}.ds-big{font-size:36px;font-weight:600;letter-spacing:-.025em}.ds-strip{display:flex;gap:2px;height:12px;margin-top:16px;border-radius:9999px;overflow:hidden;background:var(--muted,#f1f5f9)}.ds-strip span{flex-basis:0}.ds-leg{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted-foreground,#5b6b80)}.ds-leg i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:2px}.ds-leg b{display:block;margin-top:2px;font-size:18px;font-weight:600}"
     },
     {
@@ -576,7 +576,7 @@
   ],
   "narrative": {
     "northStar": "The Annotated Ledger",
-    "overview": "Moni is a compact card dashboard. Each card states its finding in one plain Spanish sentence (\"Subiste +$20,1M desde fin de jun.\", \"Arriendo se lleva el 39% de lo que gastaste en el último mes\"), then shows the chart, list or sum that backs it up. The cards use the shadcn neutral style: white panels on an off-white ground with hairline borders, or near-black panels on a cool charcoal ground in dark mode. The theme follows the system preference and the app has no theme toggle.\n\nThe density is set by the owner. The dashboard replaced an Isotype layout that was rejected for being empty and wasting space, so every block takes only the room its content needs. Color carries meaning, not decoration. Four fixed domain colors (activos ochre, inversiones green, cartera blue, deudas red) are the only hues allowed, and they show up wherever those domains appear. Everything else is neutral. Sums are shown the way an adding machine would: entró, salió, a rule, then te quedó.\n\nArchivo sets every word and every number, with tabular figures across the whole document so amounts line up in columns. The app has no display face, no monospace and no decorative type.",
+    "overview": "Moni is a compact card dashboard. Each card states its finding in one plain Spanish sentence (\"Subiste +$20,1M desde fin de jun.\", \"Arriendo se lleva el 39% de lo que gastaste en el último mes\"), then shows the chart, list or sum that backs it up. The cards use the shadcn neutral style: white panels on an off-white ground with hairline borders, or near-black panels on a cool charcoal ground in dark mode. The theme follows the system preference and the app has no theme toggle.\n\nThe density is set by the owner. The dashboard replaced an Isotype layout that was rejected for being empty and wasting space, so every block takes only the room its content needs. Color carries meaning, not decoration. Four fixed domain colors (activos ochre, inversiones green, cartera blue, pasivos red) are the only hues allowed, and they show up wherever those domains appear. Everything else is neutral. Sums are shown the way an adding machine would: entró, salió, a rule, then te quedó.\n\nArchivo sets every word and every number, with tabular figures across the whole document so amounts line up in columns. The app has no display face, no monospace and no decorative type.",
     "keyCharacteristics": [
       "One plain-language sentence at the top of every card, before any chart or list.",
       "Compact cards: 16px padding (20px from 640px), 12 to 16px gaps between cards.",
@@ -588,7 +588,7 @@
     "rules": [
       {
         "name": "The Four Meanings Rule",
-        "body": "Activos is ochre, inversiones is green, cartera is blue, deudas is red, on every surface and in every chart. No fifth hue is ever introduced, and none of these colors is borrowed for decoration or for an unrelated meaning.",
+        "body": "Activos is ochre, inversiones is green, cartera is blue, pasivos is red, on every surface and in every chart. No fifth hue is ever introduced, and none of these colors is borrowed for decoration or for an unrelated meaning.",
         "section": "colors"
       },
       {
@@ -633,7 +633,7 @@
       "Do show sums as an adding machine would: the items, a 2px Ink rule, then the total.",
       "Do use the `-text` variants for green and ochre whenever they color text.",
       "Do use a real minus sign (U+2212) and an explicit plus sign on signed amounts.",
-      "Do keep the four domain colors bound to activos, inversiones, cartera and deudas everywhere."
+      "Do keep the four domain colors bound to activos, inversiones, cartera and pasivos everywhere."
     ],
     "donts": [
       "Don't add a fifth accent hue or use a domain color for decoration.",

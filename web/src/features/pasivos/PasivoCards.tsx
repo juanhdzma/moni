@@ -6,8 +6,8 @@ import { cn } from '@/lib/utils'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
-import type { Deuda } from '@/types'
-import { openDeudaAdelantoFormById, openDeudaFormById, openDeudaPayFormById } from './forms/openers'
+import type { Pasivo } from '@/types'
+import { openPasivoAdelantoFormById, openPasivoFormById, openPasivoPayFormById } from './forms/openers'
 
 const miniLabel = 'text-xs text-muted-foreground'
 const miniValue = 'text-small font-semibold'
@@ -35,13 +35,13 @@ function Item({ nombre, badge, sub, children, actions, className }: ItemProps) {
   )
 }
 
-function BotonesPago({ d }: { d: Deuda }) {
+function BotonesPago({ d }: { d: Pasivo }) {
   const ctx = useOpenerCtx()
   const modos = (useMeta()?.modos_pago ?? []).filter((m) => d.modos_disponibles.includes(m.value))
   return (
     <>
       {modos.map((m, i) => (
-        <button type="button" key={m.value} className={cn('btn btn-sm', i === 0 ? 'btn-accent flex-1' : 'btn-dim')} onClick={() => openDeudaPayFormById(ctx, d.id, m.value)}>
+        <button type="button" key={m.value} className={cn('btn btn-sm', i === 0 ? 'btn-accent flex-1' : 'btn-dim')} onClick={() => openPasivoPayFormById(ctx, d.id, m.value)}>
           {m.label}
         </button>
       ))}
@@ -52,15 +52,15 @@ function BotonesPago({ d }: { d: Deuda }) {
 function BotonEditar({ id, children = 'Editar', className }: { id: number; children?: ReactNode; className?: string }) {
   const ctx = useOpenerCtx()
   return (
-    <button type="button" className={cn('btn btn-dim btn-sm', className)} onClick={() => openDeudaFormById(ctx, id)}>
+    <button type="button" className={cn('btn btn-dim btn-sm', className)} onClick={() => openPasivoFormById(ctx, id)}>
       {children}
     </button>
   )
 }
 
-export function PrestamoCard({ d }: { d: Deuda }) {
+export function PrestamoCard({ d }: { d: Pasivo }) {
   const { cop } = useMoneda()
-  const etiquetaCuota = useMeta()?.textos.deuda.label_proxima_cuota
+  const etiquetaCuota = useMeta()?.textos.pasivo.label_proxima_cuota
   const frases = d.frases
   return (
     <Item
@@ -75,7 +75,7 @@ export function PrestamoCard({ d }: { d: Deuda }) {
       }
     >
       <div className="flex items-baseline justify-between gap-3">
-        <div className="text-2xl font-semibold leading-none tracking-tight text-deudas">{cop(d.saldo_actual)}</div>
+        <div className="text-2xl font-semibold leading-none tracking-tight text-pasivos">{cop(d.saldo_actual)}</div>
         <div className="text-small font-medium text-muted-foreground">{frases.progreso_texto}</div>
       </div>
       <div className="mt-3">
@@ -100,7 +100,7 @@ export function PrestamoCard({ d }: { d: Deuda }) {
   )
 }
 
-export function TarjetaCard({ d }: { d: Deuda }) {
+export function TarjetaCard({ d }: { d: Pasivo }) {
   const { cop } = useMoneda()
   const ctx = useOpenerCtx()
   return (
@@ -115,14 +115,14 @@ export function TarjetaCard({ d }: { d: Deuda }) {
       actions={
         <>
           <BotonesPago d={d} />
-          <button type="button" className="btn btn-dim btn-sm" onClick={() => openDeudaAdelantoFormById(ctx, d.id)}>
+          <button type="button" className="btn btn-dim btn-sm" onClick={() => openPasivoAdelantoFormById(ctx, d.id)}>
             Adelanto
           </button>
           <BotonEditar id={d.id} />
         </>
       }
     >
-      <div className="text-2xl font-semibold leading-none tracking-tight text-deudas">{cop(d.saldo_actual)}</div>
+      <div className="text-2xl font-semibold leading-none tracking-tight text-pasivos">{cop(d.saldo_actual)}</div>
       {d.tiene_cupo && (
         <>
           <div className="mt-3">
@@ -135,14 +135,14 @@ export function TarjetaCard({ d }: { d: Deuda }) {
       )}
       {d.frases.intereses_texto && (
         <div className="mt-1 text-small text-muted-foreground">
-          Intereses pagados: <strong className="text-deudas">{d.frases.intereses_texto}</strong>
+          Intereses pagados: <strong className="text-pasivos">{d.frases.intereses_texto}</strong>
         </div>
       )}
     </Item>
   )
 }
 
-export function Terminada({ d }: { d: Deuda }) {
+export function Terminada({ d }: { d: Pasivo }) {
   const { cop } = useMoneda()
   const frases = d.frases
   return (
@@ -155,7 +155,7 @@ export function Terminada({ d }: { d: Deuda }) {
     >
       <div className="text-xl font-semibold leading-none tracking-tight">{cop(d.monto_inicial)}</div>
       <div className="mt-1 text-small text-muted-foreground">{frases.capital_pagado_texto}</div>
-      {frases.intereses_saldada_texto && <div className="mt-1 text-small text-deudas">{frases.intereses_saldada_texto}</div>}
+      {frases.intereses_saldada_texto && <div className="mt-1 text-small text-pasivos">{frases.intereses_saldada_texto}</div>}
     </Item>
   )
 }

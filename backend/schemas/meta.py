@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from ..core.afectadas import TODAS
-from .deuda import ClaseDeuda, Franquicia, ModoPago
+from .pasivo import ClasePasivo, Franquicia, ModoPago
 from .inversion import PagoInversion, TipoInversion, TipoRetiro
 from .meta_textos import TextosMeta
 from .recurrente import Frecuencia
@@ -69,8 +69,8 @@ class OpcionRetiro(OpcionConTono):
     prellena_monto: bool
 
 
-class OpcionClaseDeuda(Opcion):
-    value: ClaseDeuda
+class OpcionClasePasivo(Opcion):
+    value: ClasePasivo
     es_tarjeta: bool
 
 
@@ -107,7 +107,7 @@ class DefaultsMeta(BaseModel):
     tipo_inversion: TipoInversion
     pago_inversion: PagoInversion
     tipo_tasa: TasaTipo
-    clase_deuda: ClaseDeuda
+    clase_pasivo: ClasePasivo
     franquicia: Franquicia
     tipo_retiro: TipoRetiro
     tipo_tx: TipoRec
@@ -146,7 +146,7 @@ class MetaOut(BaseModel):
     tipos_inversion: list[OpcionTipoInversion]
     tipos_tasa: list[OpcionTipoTasa]
     pagos_inversion: list[OpcionPagoInversion]
-    clases_deuda: list[OpcionClaseDeuda]
+    clases_pasivo: list[OpcionClasePasivo]
     modos_pago: list[OpcionModoPago]
     tipos_retiro: list[OpcionRetiro]
     destinos_rendimiento: list[OpcionConAyuda]

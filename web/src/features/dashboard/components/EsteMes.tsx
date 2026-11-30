@@ -12,7 +12,7 @@ export function EsteMes() {
   const { data: r, error } = useVista('este-mes', cargarEsteMes, DEPENDENCIAS_DE_VISTA.esteMes)
   const config = {
     entro: { label: r?.etiqueta_ingresos ?? '', color: 'var(--cartera)' },
-    salio: { label: r?.etiqueta_gastos ?? '', color: 'var(--deudas)' },
+    salio: { label: r?.etiqueta_gastos ?? '', color: 'var(--pasivos)' },
   } satisfies ChartConfig
   return (
     <Panel id="dash-mes" error={error} titulo={r?.titulo ?? ''} frase={r ? <span id="stat-ahorro"><FraseTexto frase={r.frase} /></span> : ' '}>

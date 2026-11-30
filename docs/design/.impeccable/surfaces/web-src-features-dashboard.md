@@ -19,7 +19,7 @@ Constraints: all current figures stay reachable; próximas operaciones keep thei
 
 THESIS: A compact card dashboard where every card opens with one plain sentence that says what the numbers mean ("Subiste +$20,1M desde junio", "Arriendo se lleva el 39%"), then the chart or list that proves it. It refuses the empty, decorative or statement-like layouts the owner rejected.
 
-OWN-WORLD: shadcn neutral cards with thin borders and 10px corners; light ground #fafafa with white cards, dark ground #131518 with #1b1e21 cards. Archivo for every word and number, tabular figures. Four fixed domain colors: activos ochre, inversiones green, cartera blue, deudas red; spending bars in foreground. Segmented controls for periods, pill navigation.
+OWN-WORLD: shadcn neutral cards with thin borders and 10px corners; light ground #fafafa with white cards, dark ground #131518 with #1b1e21 cards. Archivo for every word and number, tabular figures. Four fixed domain colors: activos ochre, inversiones green, cartera blue, pasivos red; spending bars in foreground. Segmented controls for periods, pill navigation.
 
 STORY: The owner opens Moni, reads patrimonio and its composition bar in one strip, reads "Cómo vas" with an area chart, sees which category takes the most money, checks this month's sum (entró − salió = te quedó) with six months of bars, and confirms or skips what is coming.
 
