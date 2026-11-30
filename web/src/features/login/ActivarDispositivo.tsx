@@ -87,7 +87,7 @@ export function ActivarDispositivo() {
           {faltan.map((cual) => {
             const { titulo, detalle, boton, Icono } = TEXTOS[cual]
             return (
-              <div key={cual} className="space-y-3 rounded-2xl border p-4">
+              <div key={cual} className="flex flex-col gap-3 rounded-2xl border p-4">
                 <div className="flex items-center gap-3">
                   <Icono className="size-10 shrink-0" aria-hidden="true" />
                   <div>
