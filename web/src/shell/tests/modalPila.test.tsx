@@ -7,18 +7,7 @@ import { mockFetch } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { ConfirmModal } from '@/shell/hooks/acciones/ConfirmModal'
 import { useModal, useModalStatus } from '@/shell/providers/ModalProvider'
-
-function Abridor({ contenido, pila }: { contenido: React.ReactNode; pila?: React.ReactNode }) {
-  const { openModal, pushModal } = useModal()
-  return (
-    <>
-      <button onClick={() => openModal('Titulo', contenido)}>abrir</button>
-      <button onClick={() => pushModal('Encima', pila)}>apilar</button>
-    </>
-  )
-}
-
-const abierto = () => document.getElementById('modal-overlay')?.classList.contains('open')
+import { Abridor, abierto } from '@/test/Abridor'
 
 beforeEach(() => localStorage.clear())
 afterEach(() => vi.unstubAllGlobals())

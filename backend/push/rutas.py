@@ -5,7 +5,8 @@ from typing import Optional
 from fastapi import APIRouter, HTTPException, Request
 from pydantic import BaseModel, Field, field_validator
 
-from ..schemas.respuestas.seguridad import PushEnviado, PushProbado
+from ..schemas.respuestas.comun import Ok
+from ..schemas.respuestas.seguridad import PushEnviado
 from ..seguridad import client_ip
 from ..seguridad.limite import limitar, nuevo_registro
 from . import envio
@@ -57,7 +58,8 @@ def push_enviar(body: PushEnviar, request: Request):
     return resultado
 
 
-@router.post("/api/push/test", response_model=PushProbado)
+@router.post("/api/push/test", response_model=Ok)
 def push_test(request: Request):
     _limitar(request)
-    return {"enviadas": envio.enviar_a_todos("Moni", "Las notificaciones funcionan.", tag="test")["enviadas"]}
+    envio.enviar_a_todos("Moni", "Las notificaciones funcionan.", tag="test")
+    return {"ok": True}

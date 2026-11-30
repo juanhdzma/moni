@@ -3,13 +3,14 @@ import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { usePreview } from '@/shell/hooks/datos/usePreview'
 import { NumeroField } from '@/controls/inputs/Campo'
 import { TipoToggle } from '@/controls/inputs/TipoToggle'
+import type { TasaTipo } from '@/types'
 
 interface Props {
   label: string
   value: string
   onChange: (value: string) => void
-  tipo: string
-  onTipo: (tipo: string) => void
+  tipo: TasaTipo | ''
+  onTipo: (tipo: TasaTipo) => void
   placeholder?: string
 }
 

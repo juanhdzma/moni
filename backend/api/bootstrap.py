@@ -1,7 +1,6 @@
 from fastapi import APIRouter
 
 from ..calculos.operaciones.listados import alertas
-from ..calculos.catalogo.constantes import TEXTO_DESACTUALIZADO
 from ..calculos.base.fechas import ahora_bogota_iso, hoy_bogota
 from ..core import estado as store
 from ..core.db import conexion
@@ -20,5 +19,4 @@ def bootstrap():
             "categorias": store.categorias(conn),
             "ajustes": store.ajustes(conn),
             "alertas": alertas(store.filas(conn, "activos"), store.filas(conn, "inversiones"), hoy),
-            "desactualizado": {"texto": TEXTO_DESACTUALIZADO},
         }

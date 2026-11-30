@@ -5,21 +5,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { mockFetch } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { enfocables, useAtrapaFoco } from '@/controls/forms/useAtrapaFoco'
-import { useModal } from '@/shell/providers/ModalProvider'
-
-function Abridor({ contenido, pila }: { contenido: React.ReactNode; pila?: React.ReactNode }) {
-  const { openModal, pushModal, closeModal } = useModal()
-  return (
-    <>
-      <button onClick={() => openModal('Titulo', contenido)}>abrir</button>
-      <button onClick={() => pushModal('Encima', pila)}>apilar</button>
-      <button onClick={closeModal}>cerrar-api</button>
-      <input aria-label="afuera" />
-    </>
-  )
-}
-
-const abierto = () => document.getElementById('modal-overlay')?.classList.contains('open')
+import { Abridor, abierto } from '@/test/Abridor'
 
 afterEach(() => vi.unstubAllGlobals())
 

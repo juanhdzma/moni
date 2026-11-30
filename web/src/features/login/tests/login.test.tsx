@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as webauthn from '@simplewebauthn/browser'
 import App from '@/app/App'
 import { failure, json, mockFetch } from '@/test/mockFetch'
+import { ESTADO_AUTENTICADO } from '@/test/render'
 
 vi.mock('@simplewebauthn/browser', () => ({
   browserSupportsWebAuthn: vi.fn(() => true),
@@ -13,7 +14,6 @@ vi.mock('@simplewebauthn/browser', () => ({
 }))
 
 const ESTADO_LOGIN = { configurado: true, autenticado: false, tiene_passkeys: false }
-const ESTADO_OK = { configurado: true, autenticado: true, tiene_passkeys: false }
 
 beforeEach(() => {
   localStorage.clear()
@@ -39,7 +39,7 @@ describe('gating', () => {
   })
 
   it('autenticado monta la app y carga los datos', async () => {
-    const m = mockFetch({ 'GET /api/auth/estado': ESTADO_OK })
+    const m = mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO })
     render(<App />)
     await waitFor(() => expect(m.callsTo('GET', '/api/bootstrap')).toHaveLength(1))
     expect(screen.queryByLabelText('Clave')).toBeNull()
@@ -125,7 +125,7 @@ describe('login con clave', () => {
 
 describe('sesion vencida', () => {
   it('un 401 en un fetch de datos vuelve al login sin reintentar en bucle', async () => {
-    const m = mockFetch({ 'GET /api/auth/estado': ESTADO_OK, 'GET /api/bootstrap': failure(401, 'No autenticado') })
+    const m = mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO, 'GET /api/bootstrap': failure(401, 'No autenticado') })
     render(<App />)
     expect(await screen.findByLabelText('Clave')).toBeInTheDocument()
     await new Promise((r) => setTimeout(r, 50))
@@ -134,7 +134,7 @@ describe('sesion vencida', () => {
   })
 
   it('un 403 de bloqueo en un fetch de datos vuelve al login bloqueado', async () => {
-    mockFetch({ 'GET /api/auth/estado': ESTADO_OK, 'GET /api/bootstrap': bloqueo('Demasiados intentos. Probá de nuevo en 10 min.', 600) })
+    mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO, 'GET /api/bootstrap': bloqueo('Demasiados intentos. Probá de nuevo en 10 min.', 600) })
     render(<App />)
     expect(await screen.findByText('Demasiados intentos. Probá de nuevo en 10 min.')).toBeInTheDocument()
   })

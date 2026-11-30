@@ -50,7 +50,6 @@ def test_meta_defaults_y_push(client):
         "etiqueta_efectivo": "Efectivo / Débito",
     }
     assert body["push"] == {
-        "hora": "8:00",
         "frase": "Aviso diario a las 8:00 de las cuotas, rendimientos y recurrentes que vencen hoy o mañana.",
     }
     assert body["categoria_largo_max"] == 25

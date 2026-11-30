@@ -1,9 +1,10 @@
-from .constantes import PALABRA_TRUNCATE
+from .constantes import PALABRA_TRUNCATE, TEXTO_DESACTUALIZADO
 
 MONEDA_CODIGO = "COP"
 
 TEXTOS_UI = {
     "moneda_codigo": MONEDA_CODIGO,
+    "desactualizado": TEXTO_DESACTUALIZADO,
     "retiro": {
         "label_tipo": "Tipo de retiro",
         "label_monto_total": "Monto que recibís",

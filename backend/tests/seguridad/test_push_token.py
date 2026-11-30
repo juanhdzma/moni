@@ -54,7 +54,7 @@ def test_token_corto_cuenta_como_fallo_de_push_token(anon_client, monkeypatch):
     assert _intentos() == [("198.51.100.7", "push_token")]
 
 
-def test_tres_bearer_fallidos_bloquean_la_ip_con_retry_after(anon_client, monkeypatch):
+def test_tres_bearer_fallidos_bloquean_la_ip_con_retry_after(anon_client, monkeypatch, reloj):
     monkeypatch.setenv("MONI_PUSH_TOKEN", "t" * 40)
     codigos = [anon_client.post(ENVIAR, json=CUERPO, headers=_bearer("x" * 40)).status_code for _ in range(3)]
     assert codigos == [401, 401, 401]

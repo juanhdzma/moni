@@ -66,7 +66,7 @@ export function Periodos<T extends string>({
   id: string
   label: string
   options: readonly { value: T; label: string }[]
-  value: T
+  value: NoInfer<T> | ''
   onChange: (p: T) => void
 }) {
   return (

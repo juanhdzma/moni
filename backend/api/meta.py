@@ -9,6 +9,7 @@ from ..calculos.catalogo.constantes import (
     DESTINOS_RENDIMIENTO,
     ETIQUETAS_TIPO_CATEGORIA,
     FRANQUICIAS,
+    HORA_AVISO,
     LIMITES,
     MODOS_PAGO,
     MONEDAS,
@@ -22,7 +23,6 @@ from ..calculos.catalogo.constantes import (
 )
 from ..calculos.operaciones.listados import EFECTIVO_DEBITO, columnas_transaccion
 from ..calculos.operaciones.frecuencias import opciones_frecuencia
-from ..push.job_diario import HORA_AVISO
 from ..core.afectadas import DEL_BOOTSTRAP, TODAS
 from ..core.backup import aviso_truncate
 from ..schemas.meta import MetaOut
@@ -54,7 +54,7 @@ def meta(request: Request):
             "evolucion": dinero.opciones_periodo(dinero.PERIODOS_EVOLUCION_VISIBLES),
         },
         "defaults": {**DEFAULTS_FORMULARIOS, "etiqueta_efectivo": EFECTIVO_DEBITO},
-        "push": {"hora": f"{HORA_AVISO}:00", "frase": frase_aviso_diario(f"{HORA_AVISO}:00")},
+        "push": {"frase": frase_aviso_diario(f"{HORA_AVISO}:00")},
         "categoria_largo_max": CATEGORIA_LARGO_MAX,
         "limites": LIMITES,
         "truncate": truncate,

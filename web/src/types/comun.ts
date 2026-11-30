@@ -3,6 +3,7 @@ import type { ActivoIn, ColTx, DeudaIn, InvIn, RecIn, TxIn } from './entidades'
 
 export type TipoTx = Schemas['Tx']['tipo']
 export type TipoRec = Schemas['Recurrente']['tipo']
+export type TasaTipo = Schemas['DefaultsMeta']['tipo_tasa']
 
 export type Opcion<T extends string = string> = Refinar<Schemas['Opcion'], { value: T }>
 export type OpcionConTono<T extends string = string> = Refinar<Schemas['OpcionConTono'], { value: T }>
@@ -49,4 +50,4 @@ type ColumnaBase = Refinar<Schemas['ColumnaTx'], { dir_defecto: 1 | -1 }>
 export type ColumnaOrdenable = Refinar<ColumnaBase, { col: ColTx; ordenable: true }>
 export type ColumnaTransaccion = ColumnaOrdenable | Refinar<ColumnaBase, { ordenable: false }>
 
-export type Meta = Refinar<Schemas['MetaOut'], { columnas_transaccion: ColumnaTransaccion[]; periodos: { gastos: Opcion<PeriodoGastos>[]; evolucion: Opcion<PeriodoEvolucion>[] } }>
+export type Meta = Refinar<Schemas['MetaOut'], { columnas_transaccion: ColumnaTransaccion[] }>

@@ -32,7 +32,7 @@ export function Transacciones({ active }: TabProps) {
   const columnas = meta?.columnas_transaccion ?? []
   const textos = meta?.textos.transacciones
   const [sortElegido, setSort] = useState<Orden | null>(null)
-  const ordenInicial = meta ? ({ col: meta.defaults.orden_tx.col, dir: meta.defaults.orden_tx.dir } as Orden) : null
+  const ordenInicial = meta ? { col: meta.defaults.orden_tx.col, dir: meta.defaults.orden_tx.dir } : null
   const sort = sortElegido ?? ordenInicial
   const [panelOpen, setPanelOpen] = useState(false)
   const [mesSel, setMesSel] = useState('')

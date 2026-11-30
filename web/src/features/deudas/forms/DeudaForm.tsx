@@ -12,7 +12,7 @@ import { entero, parseMoney, soloFecha } from '@/lib/format'
 import { useGuardarEntidad } from '@/shell/hooks/acciones/useGuardarEntidad'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useEtiquetaMoneda } from '@/shell/hooks/datos/useMonedaCodigo'
-import type { Deuda, DeudaIn } from '@/types'
+import type { Deuda, DeudaIn, TasaTipo } from '@/types'
 import { FormModal } from '@/controls/forms/FormModal'
 
 export function DeudaForm({ d }: { d: Deuda | null }) {
@@ -24,7 +24,7 @@ export function DeudaForm({ d }: { d: Deuda | null }) {
     mensajeEliminar: d?.frases.confirmar_eliminar,
     conNuevo: (data) => ({ ...data, crear_tx: esNueva }),
   })
-  const [claseSel, setClaseSel] = useState<string | null>(null)
+  const [claseSel, setClaseSel] = useState<NonNullable<DeudaIn['clase_deuda']> | null>(null)
   const clase = claseSel ?? d?.clase_deuda ?? meta?.defaults.clase_deuda ?? ''
   const esTarjeta = meta?.clases_deuda.find((c) => c.value === clase)?.es_tarjeta ?? false
   const [nombre, setNombre] = useState(d?.nombre || '')
@@ -33,7 +33,7 @@ export function DeudaForm({ d }: { d: Deuda | null }) {
   const [franquicia, setFranquicia] = useState<string | null>(d?.franquicia || null)
   const [saldo, setSaldo] = useState(d ? entero(d.saldo_actual) : '')
   const [tasa, setTasa] = useState(d?.tasa_ea ? String(d.tasa_ea) : '')
-  const [tipoTasa, setTipoTasa] = useState(meta?.defaults.tipo_tasa ?? '')
+  const [tipoTasa, setTipoTasa] = useState<TasaTipo | ''>(meta?.defaults.tipo_tasa ?? '')
   const [cuota, setCuota] = useState(d ? entero(d.cuota_mensual) : '')
   const [fechaIni, setFechaIni] = useState(soloFecha(d?.fecha_inicio))
   const [proxima, setProxima] = useState(soloFecha(d?.proxima_cuota))
@@ -52,10 +52,10 @@ export function DeudaForm({ d }: { d: Deuda | null }) {
       cuota_mensual: parseMoney(cuota),
       fecha_inicio: fechaIni,
       proxima_cuota: proxima,
-      clase_deuda: clase as DeudaIn['clase_deuda'],
+      clase_deuda: clase || undefined,
       cupo: parseMoney(cupo),
       franquicia: franquiciaActual as DeudaIn['franquicia'],
-      ...(tasaNoDefault && { tasa_tipo: tipoTasa as DeudaIn['tasa_tipo'] }),
+      ...(tasaNoDefault && tipoTasa && { tasa_tipo: tipoTasa }),
     }
     await guardar(data)
   }

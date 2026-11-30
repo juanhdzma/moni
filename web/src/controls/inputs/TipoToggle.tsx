@@ -5,8 +5,8 @@ import { Hint } from '@/controls/forms/FormStatus'
 
 interface Props<T extends string> {
   label?: string
-  value: T
-  opciones: OpcionConTono[]
+  value: NoInfer<T> | ''
+  opciones: OpcionConTono<T>[]
   onChange: (value: T) => void
   idPrefix?: string
   ids?: Record<string, string>
@@ -26,7 +26,7 @@ export function TipoToggle<T extends string>({ label = 'Tipo', value, opciones, 
           id={ids?.[o.value] ?? (idPrefix ? `${idPrefix}-${o.value}` : undefined)}
           className={cn('tipo-btn', o.tono ?? o.value, o.value === value && 'sel')}
           aria-pressed={o.value === value}
-          onClick={() => onChange(o.value as T)}
+          onClick={() => onChange(o.value)}
         >
           {o.label}
         </button>

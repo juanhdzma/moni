@@ -2,6 +2,7 @@ import type { Meta } from '@/types'
 
 export const TEXTOS: Meta['textos'] = {
   moneda_codigo: "COP",
+  desactualizado: 'Valor sin actualizar hace más de 1 mes',
   retiro: {
     label_tipo: "Tipo de retiro",
     label_monto_total: "Monto que recibís",
@@ -251,7 +252,7 @@ export const META: Meta = {
   textos: TEXTOS,
   entidades: ['transacciones', 'deudas', 'inversiones', 'activos', 'recurrentes', 'categorias', 'ajustes', 'opsOcultas'],
   entidades_del_bootstrap: ['activos', 'inversiones', 'ajustes', 'categorias'],
-  push: { hora: '8:00', frase: 'Aviso diario a las 8:00 de las cuotas, rendimientos y recurrentes que vencen hoy o mañana.' },
+  push: { frase: 'Aviso diario a las 8:00 de las cuotas, rendimientos y recurrentes que vencen hoy o mañana.' },
   periodos: {
     gastos: [
       { value: '1W', label: '1S' },

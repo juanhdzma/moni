@@ -22,7 +22,7 @@ function TxFormCampos({ tx, opciones }: { tx: Transaccion | null; opciones: Opci
   const { tarjetas, inicial } = opciones
   const etiquetaPago = meta?.textos.transacciones.label_pagado_con ?? ''
 
-  const [tipo, setTipo] = useState<TipoRec>(inicial.tipo as TipoRec)
+  const [tipo, setTipo] = useState<TipoRec>(inicial.tipo)
   const permiteTarjeta = meta?.tipos_manuales.find((t) => t.value === tipo)?.permite_tarjeta ?? false
   const [tarjeta, setTarjeta] = useState(inicial.tarjeta_id != null ? String(inicial.tarjeta_id) : '')
   const [valores, setValores] = useState<ValoresTx>({

@@ -15,7 +15,7 @@ export function Gastos() {
   const { cop, copShort } = useMoneda()
   const meta = useMeta()
   const [periodoElegido, setPeriod] = useState<PeriodoGastos | null>(null)
-  const period = periodoElegido ?? (meta?.defaults.periodo_gastos as PeriodoGastos | undefined)
+  const period = periodoElegido ?? (meta?.defaults.periodo_gastos)
   const [abierta, setAbierta] = useState<string | null>(null)
   const { data: g, error } = useVista(period ?? null, () => cargarGastos(period as PeriodoGastos), DEPENDENCIAS_DE_VISTA.gastos)
   const entries = g?.categorias ?? []
@@ -33,7 +33,7 @@ export function Gastos() {
           options={(meta?.periodos.gastos ?? [])}
           value={period ?? ''}
           onChange={(p) => {
-            setPeriod(p as PeriodoGastos)
+            setPeriod(p)
             setAbierta(null)
           }}
         />

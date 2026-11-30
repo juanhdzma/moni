@@ -55,11 +55,11 @@ test('el error con detail string usa ese texto', async () => {
   await expect(apiFetch('/x')).rejects.toThrow('Falta el header')
 })
 
-test('sin cuerpo JSON el error es "Error <status>"', async () => {
+test('sin cuerpo JSON el error es un mensaje claro con el status', async () => {
   mockFetch({ ok: false, status: 500, json: () => Promise.reject(new Error('no json')) })
-  await expect(apiFetch('/x')).rejects.toThrow('Error 500')
+  await expect(apiFetch('/x')).rejects.toThrow('No se pudo completar la solicitud (error 500)')
   mockFetch({ ok: false, status: 502, json: () => Promise.resolve(null) })
-  await expect(apiFetch('/x')).rejects.toThrow('Error 502')
+  await expect(apiFetch('/x')).rejects.toThrow('No se pudo completar la solicitud (error 502)')
 })
 
 test('cargarBootstrap pide /api/bootstrap y devuelve el cuerpo tal cual', async () => {

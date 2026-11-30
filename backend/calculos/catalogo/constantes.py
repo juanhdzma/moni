@@ -1,6 +1,11 @@
 SALDO_MINIMO = 1
 DIAS_DESACTUALIZADO = 30
-TEXTO_DESACTUALIZADO = "Valor sin actualizar hace más de 1 mes"
+_MESES_DESACTUALIZADO = DIAS_DESACTUALIZADO // 30
+TEXTO_DESACTUALIZADO = (
+    f"Valor sin actualizar hace más de {_MESES_DESACTUALIZADO} {'mes' if _MESES_DESACTUALIZADO == 1 else 'meses'}"
+)
+HORA_AVISO = 8
+DIAS_AVISO = 1
 
 TIPOS_TX = [
     {"value": "ingreso", "label": "Ingreso", "editable": True, "permite_tarjeta": False},
@@ -21,17 +26,14 @@ CLASES_DEUDA = [
     {"value": "tarjeta", "label": "Tarjeta", "es_tarjeta": True},
 ]
 FRANQUICIAS = [
-    {"value": "Visa", "label": "Visa"},
-    {"value": "Mastercard", "label": "Mastercard"},
-    {"value": "Amex", "label": "Amex"},
-    {"value": "Otra", "label": "Otra"},
+    {"value": "Visa", "label": "Visa", "icono": "visa"},
+    {"value": "Mastercard", "label": "Mastercard", "icono": "mastercard"},
+    {"value": "Amex", "label": "Amex", "icono": "americanexpress"},
+    {"value": "Otra", "label": "Otra", "icono": "otra"},
     {"value": "", "label": "Ninguna"},
 ]
 ICONOS_METODO = {
-    "Visa": "/assets/franquicias/visa.svg",
-    "Mastercard": "/assets/franquicias/mastercard.svg",
-    "Amex": "/assets/franquicias/americanexpress.svg",
-    "Otra": "/assets/franquicias/otra.svg",
+    **{f["value"]: f"/assets/franquicias/{f['icono']}.svg" for f in FRANQUICIAS if f["value"]},
     "efectivo": "/assets/icons/efectivo.svg",
 }
 
@@ -116,7 +118,7 @@ LIMITES = {
 }
 
 PALABRA_TRUNCATE = "BORRAR"
-TEXTO_VENTANA_AVISO = "hoy o mañana"
+TEXTO_VENTANA_AVISO = "hoy o mañana" if DIAS_AVISO == 1 else f"en los próximos {DIAS_AVISO} días"
 
 
 def frase_aviso_diario(hora: str) -> str:
@@ -129,6 +131,9 @@ def clase_deuda_de(es_tarjeta) -> str:
 
 def valores(opciones: list[dict]) -> tuple:
     return tuple(o["value"] for o in opciones)
+
+
+TIPOS_TX_EDITABLES = valores([o for o in TIPOS_TX if o["editable"]])
 
 
 CATEGORIA_LARGO_MAX = 25

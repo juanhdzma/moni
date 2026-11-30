@@ -31,5 +31,5 @@ export async function desactivarPush(): Promise<void> {
   await sub.unsubscribe()
 }
 
-export const probarPush = (): Promise<Schemas['PushProbado']> =>
-  apiFetch<Schemas['PushProbado']>('/api/push/test', { method: 'POST' })
+export const probarPush = (): Promise<Schemas['Ok']> =>
+  apiFetch<Schemas['Ok']>('/api/push/test', { method: 'POST' })

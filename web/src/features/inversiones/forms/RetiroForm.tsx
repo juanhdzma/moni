@@ -18,7 +18,7 @@ export function RetiroForm({ inv }: { inv: Inversion }) {
   const guardar = useGuardar()
   const meta = useMeta()
   const textos = meta?.textos
-  const [tipoElegido, setTipo] = useState<string | null>(null)
+  const [tipoElegido, setTipo] = useState<InvRetiro['tipo'] | null>(null)
   const tipo = tipoElegido ?? meta?.defaults.tipo_retiro ?? ''
   const opcion = meta?.tipos_retiro.find((t) => t.value === tipo)
   const pideSaldoQueda = opcion?.pide_saldo_queda ?? false

@@ -12,17 +12,12 @@ class Alertas(BaseModel):
     inversiones: bool
 
 
-class Desactualizado(BaseModel):
-    texto: str
-
-
 class Bootstrap(BaseModel):
     hoy: str
     ahora: str
     categorias: Categorias
     ajustes: Ajustes
     alertas: Alertas
-    desactualizado: Desactualizado
 
 
 class DeudaBackup(BaseModel):

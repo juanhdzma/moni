@@ -7,6 +7,7 @@ import { TabActivaProvider } from '@/shell/layout/TabActiva'
 import { failure, mockFetch } from '@/test/mockFetch'
 import { DataProvider, ESTADO_VACIO, useData } from '@/shell/providers/DataProvider'
 import { useVista } from '@/shell/hooks/datos/useVista'
+import { entregar } from '@/test/act'
 
 function Harness({ clave, conservarPrevio = false }: { clave: string | null; conservarPrevio?: boolean }) {
   const { data, loading, error } = useVista(clave, cargarMovimientos, ['transacciones'], conservarPrevio)
@@ -20,13 +21,6 @@ function Harness({ clave, conservarPrevio = false }: { clave: string | null; con
       <button onClick={() => void reload(['transacciones'])}>recargar</button>
     </>
   )
-}
-
-async function entregar(fn: () => void) {
-  await act(async () => {
-    fn()
-    await Promise.resolve()
-  })
 }
 
 afterEach(() => vi.unstubAllGlobals())

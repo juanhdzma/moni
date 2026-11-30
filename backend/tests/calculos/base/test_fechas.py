@@ -11,7 +11,7 @@ D = datetime.date
 
 
 @pytest.fixture
-def reloj(monkeypatch):
+def reloj_bogota(monkeypatch):
     class Falso(datetime.datetime):
         instante = datetime.datetime(2026, 1, 1, 3, 5, tzinfo=datetime.timezone.utc)
 
@@ -35,7 +35,7 @@ def test_ahora_bogota_es_gmt_menos_5_aunque_el_proceso_este_en_utc(monkeypatch):
         time.tzset()
 
 
-def test_hoy_y_ahora_siguen_a_bogota_cruzando_medianoche_utc(reloj):
+def test_hoy_y_ahora_siguen_a_bogota_cruzando_medianoche_utc(reloj_bogota):
     assert F.ahora_bogota().isoformat() == "2025-12-31T22:05:00-05:00"
     assert F.hoy_bogota() == D(2025, 12, 31)
     assert F.ahora_bogota_iso() == "2025-12-31T22:05"
@@ -90,12 +90,6 @@ def test_sumar_meses_ancla_y_recorta_el_dia():
     assert F.sumar_meses(D(2026, 1, 15), -1, 15) == D(2025, 12, 15)
     assert F.sumar_meses(D(2026, 8, 15), 0, 31) == D(2026, 8, 31)
     assert F.sumar_meses(D(2026, 8, 15), 12, 5) == D(2027, 8, 5)
-
-
-def test_restar_meses_conserva_la_hora_y_cruza_el_anio():
-    assert F.restar_meses(datetime.datetime(2026, 1, 31, 9, 30), 2) == datetime.datetime(2025, 11, 30, 9, 30)
-    assert F.restar_meses(datetime.datetime(2026, 3, 31, 23, 59), 1) == datetime.datetime(2026, 2, 28, 23, 59)
-    assert F.restar_meses(datetime.datetime(2026, 1, 1), 1) == datetime.datetime(2025, 12, 1)
 
 
 def test_nombres_de_mes():

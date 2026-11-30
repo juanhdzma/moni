@@ -37,7 +37,7 @@ const FRASE_SIN_INGRESOS = {
   partes: [{ texto: 'Todavía no entró plata este mes.', tono: null }],
 }
 
-const RESUMEN_DASHBOARD: ResumenDashboard = { patrimonio: 0, patrimonio_tono: 'neutro', patrimonio_signo: '', proy_delta: 0, proy_delta_tono: 'neutro', proy_delta_signo: '', texto_proyeccion: 'proyectados en 12 meses', partes: [], total_barra: 0 }
+const RESUMEN_DASHBOARD: ResumenDashboard = { patrimonio: 0, patrimonio_tono: 'neutro', patrimonio_signo: '', proy_delta: 0, proy_delta_tono: 'neutro', proy_delta_signo: '', texto_proyeccion: 'proyectados en 12 meses', partes: [] }
 
 const EVOLUCION: Evolucion = {
   serie: 'patrimonio',

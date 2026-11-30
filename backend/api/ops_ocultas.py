@@ -3,12 +3,13 @@ from typing import Optional
 from fastapi import APIRouter, Response
 
 from ..calculos import operaciones
-from ..calculos.base.errores import ErrorDeDominio
 from ..calculos.base.fechas import ahora_bogota_iso, hoy_bogota
 from ..core.afectadas import OPS_OCULTAS, afectar
 from ..core.db import conexion
 from ..core.estado import simbolo
-from ..core.ops_ocultas import TEXTO_VACIO_OCULTAS, candidatas_visibles, ocultar_op, ocultas_con_etiqueta
+from ..core.ops_ocultas import (
+    TEXTO_VACIO_OCULTAS, borrar_oculta, borrar_ocultas, candidatas_visibles, ocultar_op, ocultas_con_etiqueta,
+)
 from ..schemas.ajustes import OpOculta
 from ..schemas.respuestas.operaciones import OpOcultaCreada, OpsOcultas, ProximasOperaciones
 
@@ -41,8 +42,8 @@ def crear_op_oculta(body: OpOculta, response: Response):
 def borrar_ops_ocultas(response: Response, clave: Optional[str] = None):
     with conexion() as conn:
         if clave is None:
-            conn.execute("DELETE FROM ops_ocultas")
-        elif conn.execute("DELETE FROM ops_ocultas WHERE clave = ?", (clave,)).rowcount == 0:
-            raise ErrorDeDominio("Operación oculta no encontrada", 404)
+            borrar_ocultas(conn)
+        else:
+            borrar_oculta(conn, clave)
         conn.commit()
         afectar(response, OPS_OCULTAS)

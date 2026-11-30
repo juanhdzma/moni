@@ -45,7 +45,7 @@ describe('op_clave solo en los endpoints que lo aceptan', () => {
     await aportarInversion(1, { monto: 1, notas: '', registrar_tx: true }, { opClave: 'k' })
     await retirarInversion(1, { tipo: 'total', monto: 1, notas: '', registrar_tx: true }, { opClave: 'k' })
     await venderActivo(1, { precio: 1, notas: '', registrar_tx: true }, { opClave: 'k' })
-    await crearEntidad('deuda', { nombre: 'D' } as never, { opClave: 'k' })
+    await crearEntidad('deuda', { nombre: 'D' }, { opClave: 'k' })
     await ocultarOperacion('deuda:1:2026-01-01', { opClave: 'k' })
     for (const [, init] of fn.mock.calls as [string, { body?: string }][]) expect(init.body ?? '').not.toContain('op_clave')
   })

@@ -6,7 +6,7 @@ from .helpers_api import HOY_ISO, sembrar, tx
 def test_dashboard_resumen(client):
     sembrar(client)
     r = client.get("/api/dashboard/resumen").json()
-    assert set(r) == {"patrimonio", "patrimonio_tono", "patrimonio_signo", "proy_delta", "proy_delta_tono", "proy_delta_signo", "texto_proyeccion", "total_barra", "partes"}
+    assert set(r) == {"patrimonio", "patrimonio_tono", "patrimonio_signo", "proy_delta", "proy_delta_tono", "proy_delta_signo", "texto_proyeccion", "partes"}
     assert r["texto_proyeccion"] == "proyectados en 12 meses"
     assert r["patrimonio"] == 3_000_000 + 1_500_000 + 3_500_000 - 500_000
     assert [p["id"] for p in r["partes"]] == ["activos", "inversiones", "balance", "deudas"]
@@ -68,14 +68,12 @@ def test_dashboard_movimientos(client):
         tx(client, descripcion=f"t{i}", fecha=f"2026-01-0{i + 1}")
     r = client.get("/api/dashboard/movimientos").json()
     assert set(r) == {"items", "texto_vacio"} and len(r["items"]) == 5
-    assert r["texto_vacio"] == {"titulo": "Sin transacciones", "texto": "Registrá un ingreso o gasto y aparece acá."}
-    assert set(r["items"][0]) == {"id", "fecha", "tipo", "categoria", "descripcion", "monto", "monto_firmado", "monto_signo", "editable", "tono", "icono_metodo", "icono_url"}
-    assert (r["items"][0]["editable"], r["items"][0]["tono"], r["items"][0]["icono_metodo"]) == (True, "gasto", "efectivo")
+    assert r["texto_vacio"] == {"titulo": "Sin movimientos", "texto": "Registrá un ingreso o gasto y aparece acá."}
+    assert set(r["items"][0]) == {"id", "fecha", "tipo", "categoria", "descripcion", "monto", "monto_firmado", "monto_signo", "tono"}
+    assert r["items"][0]["tono"] == "gasto"
     assert r["items"][0]["descripcion"] == "t6"
     assert r["items"][0]["monto_firmado"] == -r["items"][0]["monto"]
     assert r["items"][0]["monto_signo"] == "−"
-    assert len(client.get("/api/dashboard/movimientos", params={"n": 2}).json()["items"]) == 2
-    assert client.get("/api/dashboard/movimientos", params={"n": 51}).status_code == 422
 
 
 def test_dashboard_frases_usan_el_simbolo_de_moneda(client):

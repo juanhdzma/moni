@@ -21,8 +21,6 @@ def retiro_parcial(
 ) -> RetiroParcial:
     if saldo_queda is None:
         raise ErrorDeDominio("saldo_queda requerido para retiro parcial")
-    if saldo_queda > valor_actual:
-        raise ErrorDeDominio("El saldo que queda no puede superar el valor actual")
     pct_retiro = (monto / valor_actual) if valor_actual > 0 else 0
     return RetiroParcial(
         valor_actual=saldo_queda,

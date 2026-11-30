@@ -6,8 +6,10 @@ interface ApiFetchOptions {
   onAfectadas?: AlAfectar
 }
 
+const sinDetalle = (status: number): string => `No se pudo completar la solicitud (error ${status})`
+
 function mensajeDeError(j: unknown, status: number): string {
-  const msg = `Error ${status}`
+  const msg = sinDetalle(status)
   if (typeof j !== 'object' || j === null || !('detail' in j)) return msg
   const detail = j.detail
   if (Array.isArray(detail)) {
@@ -78,7 +80,7 @@ export async function apiFetch<T = unknown>(path: string, opts: ApiFetchOptions 
       msg = mensajeDeError(j, res.status)
       bloqueo = res.status === 403 ? datosDeBloqueo(j, msg) : null
     } catch {
-      msg = `Error ${res.status}`
+      msg = sinDetalle(res.status)
     }
     if (bloqueo !== null) authEvents?.bloqueada(bloqueo.texto)
     else if (res.status === 401 && !esRutaDeLogin(path)) authEvents?.noAutenticado()

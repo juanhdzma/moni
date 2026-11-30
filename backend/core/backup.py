@@ -198,3 +198,18 @@ def aviso_truncate() -> dict:
         "Se conservan los ajustes y las suscripciones push."
     )
     return {"palabra": PALABRA_TRUNCATE, "texto": texto, "entidades": entidades}
+
+
+def exportar_filas(conn) -> dict:
+    filas = {
+        table: [dict(r) for r in conn.execute(f"SELECT * FROM {table} ORDER BY rowid")]
+        for table, *_ in IMPORT_TABLES
+    }
+    filas["ajustes"] = [dict(r) for r in conn.execute("SELECT clave, valor FROM ajustes ORDER BY clave")]
+    return filas
+
+
+def vaciar_tablas(conn) -> None:
+    for table, *_ in IMPORT_TABLES:
+        conn.execute(f"DELETE FROM {table}")
+        conn.execute("DELETE FROM sqlite_sequence WHERE name = ?", (table,))

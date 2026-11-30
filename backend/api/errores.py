@@ -6,6 +6,10 @@ from fastapi.exceptions import RequestValidationError
 from ..calculos.base.errores import ErrorDeDominio
 from ..core.mensajes import mensaje_en_espanol
 
+async def errores_inesperados(request: Request, exc: Exception):
+    return JSONResponse({"detail": "Error interno del servidor"}, status_code=500)
+
+
 async def errores_de_dominio(request: Request, exc: ErrorDeDominio):
     return JSONResponse({"detail": exc.mensaje}, status_code=exc.status)
 

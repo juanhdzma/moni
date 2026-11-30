@@ -1,3 +1,5 @@
+import pytest
+
 from .helpers_api import editable, fila_guardada, txs_guardadas
 
 
@@ -126,7 +128,7 @@ def test_el_preview_no_usa_modo(client, prestamo):
 def test_pago_deriva_intereses_y_arma_la_descripcion(client, prestamo):
     r = client.post(f"/api/deuda/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 920_000, "total_pagado": 100_000})
     assert r.status_code == 200
-    assert (r.json()["saldo_actual"], r.json()["total_intereses"]) == (920_000, 20_000)
+    assert r.json()["saldo_actual"] == 920_000
     assert _deuda(client, prestamo["id"])["total_intereses"] == 20_000
     tx = txs_guardadas(client)[0]
     assert tx["descripcion"] == "Cuota · Credito (capital $80.000, intereses $20.000)"
@@ -196,3 +198,13 @@ def test_adelanto_por_disponible_exige_cupo(client):
 def test_adelanto_a_un_prestamo_se_rechaza(client, prestamo):
     r = client.post(f"/api/deuda/{prestamo['id']}/adelanto", json={"monto": 100, "nuevo_saldo": 2_000_000})
     assert r.status_code == 400 and "tarjetas" in r.json()["detail"]
+
+
+@pytest.mark.parametrize("extra", [{}, {"nuevo_saldo": None}])
+def test_pago_sin_saldo_nuevo_responde_un_mensaje_claro_y_no_mueve_nada(client, prestamo, extra):
+    body = {"modo": "abono", "total_pagado": 100_000, **extra}
+    r = client.post(f"/api/deuda/{prestamo['id']}/pago", json=body)
+    assert r.status_code == 422
+    assert r.json()["detail"][0]["msg"] == "Ingresá el saldo capital que queda después del pago"
+    assert client.get(f"/api/deuda/{prestamo['id']}").json()["saldo_actual"] == prestamo["saldo_actual"]
+    assert txs_guardadas(client) == []

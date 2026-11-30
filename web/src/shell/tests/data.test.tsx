@@ -1,4 +1,4 @@
-import { act, render, screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
@@ -7,6 +7,7 @@ import { conAfectadas, ESTADO_INICIAL, failure, json, mockFetch } from '@/test/m
 import { estado as estadoFactory } from '@/test/factories'
 import { cargarMetaUnaVez } from '@/shell/hooks/datos/useMeta'
 import { DataProvider, ESTADO_VACIO, useData } from '@/shell/providers/DataProvider'
+import { entregar } from '@/test/act'
 
 function Harness() {
   const { estado, reload, banner } = useData()
@@ -26,13 +27,6 @@ function pendientes() {
     vi.fn(() => new Promise<Response>((res) => resolvers.push(res))),
   )
   return resolvers
-}
-
-async function entregar(fn: () => void) {
-  await act(async () => {
-    fn()
-    await Promise.resolve()
-  })
 }
 
 const conAhora = (n: number) => json({ ...ESTADO_INICIAL, ahora: String(n) })

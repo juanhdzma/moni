@@ -5,10 +5,9 @@ from types import SimpleNamespace
 
 import pytest
 
-from backend.core import db
 from backend.seguridad import bloqueo, tiempo
 from backend.tests.conftest import IP_TEST
-from backend.tests.seguridad.helpers_seguridad import login
+from backend.tests.seguridad.helpers_seguridad import login, sql
 
 
 def _req(ip=IP_TEST[0]):
@@ -17,23 +16,13 @@ def _req(ip=IP_TEST[0]):
     )
 
 
-def _sql(consulta, *params):
-    conn = db.get_conn()
-    try:
-        filas = conn.execute(consulta, params).fetchall()
-        conn.commit()
-        return [dict(f) for f in filas]
-    finally:
-        conn.close()
-
-
 def _bloquear_hasta(reloj, segundos, ip=IP_TEST[0]):
     desde = tiempo.iso(reloj())
     hasta = tiempo.iso(reloj() + datetime.timedelta(seconds=segundos))
-    _sql("INSERT INTO ips_bloqueadas (ip, desde, hasta, motivo) VALUES (?, ?, ?, 'x')", ip, desde, hasta)
+    sql("INSERT INTO ips_bloqueadas (ip, desde, hasta, motivo) VALUES (?, ?, ?, 'x')", ip, desde, hasta)
 
 
-@pytest.mark.parametrize("valor", ["0", "-1", "-0.5", "abc", "", "nan"])
+@pytest.mark.parametrize("valor", ["0", "-1", "-0.5", "abc", "", "nan", "inf", "-inf", "1e308", "8761"])
 def test_horas_de_bloqueo_invalidas_o_no_positivas_caen_a_24(monkeypatch, valor):
     monkeypatch.setenv("MONI_BLOCK_HOURS", valor)
     horas = bloqueo._horas_bloqueo()
@@ -45,14 +34,14 @@ def test_horas_de_bloqueo_ausente_es_24(monkeypatch):
     assert bloqueo._horas_bloqueo() == 24.0
 
 
-@pytest.mark.parametrize("valor,esperado", [("1", 1.0), ("0.5", 0.5), ("48", 48.0)])
+@pytest.mark.parametrize("valor,esperado", [("1", 1.0), ("0.5", 0.5), ("48", 48.0), ("8760", 8760.0)])
 def test_horas_de_bloqueo_validas_se_respetan(monkeypatch, valor, esperado):
     monkeypatch.setenv("MONI_BLOCK_HOURS", valor)
     assert bloqueo._horas_bloqueo() == esperado
 
 
-@pytest.mark.parametrize("valor", ["0", "-1", "abc"])
-def test_el_bloqueo_real_dura_24_horas_con_la_variable_invalida(anon_client, monkeypatch, valor):
+@pytest.mark.parametrize("valor", ["0", "-1", "abc", "inf", "1e12"])
+def test_el_bloqueo_real_dura_24_horas_con_la_variable_invalida(anon_client, reloj, monkeypatch, valor):
     monkeypatch.setenv("MONI_BLOCK_HOURS", valor)
     for _ in range(3):
         login(anon_client, "x")
@@ -62,15 +51,15 @@ def test_el_bloqueo_real_dura_24_horas_con_la_variable_invalida(anon_client, mon
 def test_registrar_fallo_guarda_la_fila_de_bloqueo_completa(entorno, reloj, monkeypatch):
     monkeypatch.setenv("MONI_BLOCK_HOURS", "2")
     assert [bloqueo.registrar_fallo(_req(), "clave") for _ in range(3)] == [False, False, True]
-    assert _sql("SELECT * FROM ips_bloqueadas") == [
+    assert sql("SELECT * FROM ips_bloqueadas") == [
         {"ip": IP_TEST[0], "desde": "2026-01-01T12:00:00", "hasta": "2026-01-01T14:00:00", "motivo": "clave"}
     ]
-    assert _sql("SELECT COUNT(*) AS n FROM intentos_fallidos") == [{"n": 0}]
+    assert sql("SELECT COUNT(*) AS n FROM intentos_fallidos") == [{"n": 0}]
 
 
 def test_fallo_registra_ip_motivo_y_marca_de_tiempo(entorno, reloj):
     bloqueo.registrar_fallo(_req(), "passkey")
-    assert _sql("SELECT ip, ts, motivo FROM intentos_fallidos") == [
+    assert sql("SELECT ip, ts, motivo FROM intentos_fallidos") == [
         {"ip": IP_TEST[0], "ts": "2026-01-01T12:00:00", "motivo": "passkey"}
     ]
 
@@ -85,26 +74,26 @@ def test_intentos_de_otra_ip_no_cuentan(entorno):
 def test_ventana_de_fallos_borde_exacto_de_una_hora(entorno, reloj, antiguedad_s, bloquea):
     viejo = tiempo.iso(reloj() - datetime.timedelta(seconds=antiguedad_s))
     for _ in range(2):
-        _sql("INSERT INTO intentos_fallidos (ip, ts, motivo) VALUES (?, ?, 'clave')", IP_TEST[0], viejo)
+        sql("INSERT INTO intentos_fallidos (ip, ts, motivo) VALUES (?, ?, 'clave')", IP_TEST[0], viejo)
     assert bloqueo.registrar_fallo(_req(), "clave") is bloquea
 
 
 def test_registrar_fallo_poda_bloqueos_que_vencen_justo_ahora(entorno, reloj):
     _bloquear_hasta(reloj, 0, "203.0.113.9")
     bloqueo.registrar_fallo(_req(), "clave")
-    assert _sql("SELECT COUNT(*) AS n FROM ips_bloqueadas") == [{"n": 0}]
+    assert sql("SELECT COUNT(*) AS n FROM ips_bloqueadas") == [{"n": 0}]
 
 
 def test_ip_bloqueada_con_restante_exactamente_cero_se_libera_y_borra_la_fila(entorno, reloj):
     _bloquear_hasta(reloj, 0)
     assert bloqueo.ip_bloqueada(IP_TEST[0]) == 0
-    assert _sql("SELECT COUNT(*) AS n FROM ips_bloqueadas") == [{"n": 0}]
+    assert sql("SELECT COUNT(*) AS n FROM ips_bloqueadas") == [{"n": 0}]
 
 
 def test_ip_bloqueada_un_segundo_restante_devuelve_uno_y_conserva_la_fila(entorno, reloj):
     _bloquear_hasta(reloj, 1)
     assert bloqueo.ip_bloqueada(IP_TEST[0]) == 1
-    assert _sql("SELECT COUNT(*) AS n FROM ips_bloqueadas") == [{"n": 1}]
+    assert sql("SELECT COUNT(*) AS n FROM ips_bloqueadas") == [{"n": 1}]
 
 
 def test_ip_sin_bloqueo_devuelve_cero_y_respuesta_none(entorno):
@@ -163,7 +152,7 @@ def test_fallo_generico_con_status_y_detalle_propios_y_sin_espera(entorno, monke
     monkeypatch.setattr(bloqueo.asyncio, "sleep", dormir)
     r = asyncio.run(bloqueo.fallo_generico(_req(), "step_up", 403, "otro detalle"))
     assert r.status_code == 403 and json.loads(r.body) == {"detail": "otro detalle"}
-    assert _sql("SELECT motivo FROM intentos_fallidos") == [{"motivo": "step_up"}]
+    assert sql("SELECT motivo FROM intentos_fallidos") == [{"motivo": "step_up"}]
 
 
 def test_lock_ip_es_uno_por_ip():

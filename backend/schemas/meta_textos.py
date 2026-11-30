@@ -163,6 +163,7 @@ class TextosSeguridad(BaseModel):
 
 class TextosMeta(BaseModel):
     moneda_codigo: str
+    desactualizado: str
     retiro: TextosRetiro
     adelanto: TextosAdelanto
     pago: TextosPago

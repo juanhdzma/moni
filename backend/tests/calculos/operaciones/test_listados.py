@@ -141,13 +141,13 @@ def test_alertas():
 def test_atributos_visuales_tx():
     deudas = {7: {"nombre": "Visa", "franquicia": "Mastercard"}}
     gasto_tarjeta = L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=7), deudas)
-    assert (gasto_tarjeta["editable"], gasto_tarjeta["tono"], gasto_tarjeta["icono_metodo"]) == (True, "gasto", "Mastercard")
+    assert (gasto_tarjeta["editable"], gasto_tarjeta["tono"]) == (True, "gasto")
     ingreso = L.derivar_tx(tx("ingreso", "A", 5), deudas)
-    assert (ingreso["editable"], ingreso["tono"], ingreso["icono_metodo"]) == (True, "ingreso", "efectivo")
+    assert (ingreso["editable"], ingreso["tono"]) == (True, "ingreso")
     transfer = L.derivar_tx(tx("transfer", "Pago deuda", 5), deudas)
     assert (transfer["editable"], transfer["tono"]) == (False, "neutro")
     huerfano = L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=99), deudas)
-    assert huerfano["icono_metodo"] == "efectivo"
+    assert huerfano["icono_url"] == "/assets/icons/efectivo.svg"
     assert gasto_tarjeta["icono_url"] == "/assets/franquicias/mastercard.svg" and ingreso["icono_url"] == "/assets/icons/efectivo.svg"
 
 
@@ -242,10 +242,6 @@ def test_columnas_transaccion_completas():
     ]
 
 
-def test_texto_vacio_movimientos():
-    assert L.texto_vacio_movimientos() == {"titulo": "Sin transacciones", "texto": "Registrá un ingreso o gasto y aparece acá."}
-
-
 def test_listar_devuelve_la_estructura_completa():
     txs = [tx("gasto", "Comida", 30, fecha="2026-08-20", id=1), tx("ingreso", "Salario", 100, fecha="2026-07-01", id=2)]
     r = L.listar_transacciones(txs, hoy=HOY)
@@ -259,7 +255,7 @@ def test_listar_devuelve_la_estructura_completa():
         "categorias": ["Comida", "Salario"],
         "tipos": [{"value": "ingreso", "label": "Ingresos"}, {"value": "gasto", "label": "Gastos"}],
     }
-    assert r["texto_vacio"] == {"titulo": "Sin movimientos", "texto": "Agregá un ingreso o gasto con el botón de arriba."}
+    assert r["texto_vacio"] == {"titulo": "Sin movimientos", "texto": "Registrá un ingreso o gasto y aparece acá."}
     assert r["resumen"]["titulo"] == "Te quedó" and r["resumen"]["dato"]["texto"] == "entró $100 · salió $30"
 
 
@@ -288,7 +284,7 @@ def test_derivar_tx_firma_el_monto_y_trunca_el_metodo_de_pago_en_el_borde():
     deudas = {7: {"nombre": "x" * 20, "franquicia": "Visa"}, 8: {"nombre": "y" * 21, "franquicia": None}}
     assert L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=7), deudas)["metodo_pago"] == "x" * 20
     assert L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=8), deudas)["metodo_pago"] == "y" * 20 + "…"
-    assert L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=8), deudas)["icono_metodo"] == "Otra"
+    assert L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=8), deudas)["icono_url"] == "/assets/franquicias/otra.svg"
     assert L.derivar_tx(tx("gasto", "A", 5), deudas)["monto_firmado"] == -5
     assert L.derivar_tx(tx("ingreso", "A", 5), deudas)["monto_firmado"] == 5
     assert L.derivar_tx(tx("transfer", "A", 5), deudas)["monto_firmado"] == -5

@@ -151,9 +151,9 @@ describe('filtros obsoletos', () => {
 })
 
 describe('fila y columnas desde el backend', () => {
-  const transfer = { ...mercado, id: 3, tipo: 'transfer' as const, categoria: 'Pago deuda', descripcion: '', editable: false, tono: 'neutro' as const, icono_metodo: 'efectivo', icono_url: '/assets/icons/efectivo.svg', monto_signo: '−' as const, tarjeta_id: null, grupo: 'Marzo - 2026' }
+  const transfer = { ...mercado, id: 3, tipo: 'transfer' as const, categoria: 'Pago deuda', descripcion: '', editable: false, tono: 'neutro' as const, icono_url: '/assets/icons/efectivo.svg', monto_signo: '−' as const, tarjeta_id: null, grupo: 'Marzo - 2026' }
 
-  it('editable decide si la fila es un botón; tono pinta el monto; icono_metodo elige el asset', async () => {
+  it('editable decide si la fila es un botón; tono pinta el monto; icono_url elige el asset', async () => {
     mockFetch({ 'GET /api/tx': listado({ items: [salario, mercado, transfer] }) })
     ui()
     await screen.findByText('Abril - 2026'.replace('Abril', 'Marzo'))
@@ -166,7 +166,7 @@ describe('fila y columnas desde el backend', () => {
   })
 
   it('el icono sale tal cual de icono_url, sin tabla de franquicias en el front', async () => {
-    mockFetch({ 'GET /api/tx': listado({ items: [{ ...mercado, icono_metodo: 'Diners', icono_url: '/assets/franquicias/otra.svg' }] }) })
+    mockFetch({ 'GET /api/tx': listado({ items: [{ ...mercado, icono_url: '/assets/franquicias/otra.svg' }] }) })
     ui()
     await screen.findByText('Mercado')
     expect(document.querySelector('td[data-label="Método de pago"] img')).toHaveAttribute('src', '/assets/franquicias/otra.svg')

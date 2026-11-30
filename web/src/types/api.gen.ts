@@ -456,29 +456,13 @@ export interface paths {
             path?: never;
             cookie?: never;
         };
-        get?: never;
-        put?: never;
+        /** Get Deuda */
+        get: operations["get_deuda_api_deuda__row_id__get"];
+        /** Update Deuda */
+        put: operations["update_deuda_api_deuda__row_id__put"];
         post?: never;
         /** Delete Deuda */
         delete: operations["delete_deuda_api_deuda__row_id__delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/deuda/{deuda_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        /** Get Deuda */
-        get: operations["get_deuda_api_deuda__deuda_id__get"];
-        /** Update Deuda */
-        put: operations["update_deuda_api_deuda__deuda_id__put"];
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -501,7 +485,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/deuda/{deuda_id}/pago": {
+    "/api/deuda/{row_id}/pago": {
         parameters: {
             query?: never;
             header?: never;
@@ -511,14 +495,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Pagar Deuda */
-        post: operations["pagar_deuda_api_deuda__deuda_id__pago_post"];
+        post: operations["pagar_deuda_api_deuda__row_id__pago_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/deuda/{deuda_id}/adelanto": {
+    "/api/deuda/{row_id}/adelanto": {
         parameters: {
             query?: never;
             header?: never;
@@ -528,14 +512,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Pedir Adelanto */
-        post: operations["pedir_adelanto_api_deuda__deuda_id__adelanto_post"];
+        post: operations["pedir_adelanto_api_deuda__row_id__adelanto_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/deuda/{deuda_id}/pago/preview": {
+    "/api/deuda/{row_id}/pago/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -545,14 +529,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Pago Preview */
-        post: operations["pago_preview_api_deuda__deuda_id__pago_preview_post"];
+        post: operations["pago_preview_api_deuda__row_id__pago_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/deuda/{deuda_id}/adelanto/preview": {
+    "/api/deuda/{row_id}/adelanto/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -562,7 +546,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Adelanto Preview */
-        post: operations["adelanto_preview_api_deuda__deuda_id__adelanto_preview_post"];
+        post: operations["adelanto_preview_api_deuda__row_id__adelanto_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -622,7 +606,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/inv/{inv_id}/rendimiento": {
+    "/api/inv/{row_id}/rendimiento": {
         parameters: {
             query?: never;
             header?: never;
@@ -635,14 +619,14 @@ export interface paths {
          * Registrar Rendimiento
          * @description Un rendimiento cuenta de un solo lado: si capitaliza sube valor_actual sin transacción; si se paga, es un ingreso y el valor no cambia.
          */
-        post: operations["registrar_rendimiento_api_inv__inv_id__rendimiento_post"];
+        post: operations["registrar_rendimiento_api_inv__row_id__rendimiento_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/inv/{inv_id}/aporte": {
+    "/api/inv/{row_id}/aporte": {
         parameters: {
             query?: never;
             header?: never;
@@ -652,14 +636,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Aportar Inv */
-        post: operations["aportar_inv_api_inv__inv_id__aporte_post"];
+        post: operations["aportar_inv_api_inv__row_id__aporte_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/inv/{inv_id}/retiro": {
+    "/api/inv/{row_id}/retiro": {
         parameters: {
             query?: never;
             header?: never;
@@ -669,14 +653,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Retirar Inv */
-        post: operations["retirar_inv_api_inv__inv_id__retiro_post"];
+        post: operations["retirar_inv_api_inv__row_id__retiro_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/inv/{inv_id}/valor": {
+    "/api/inv/{row_id}/valor": {
         parameters: {
             query?: never;
             header?: never;
@@ -686,14 +670,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Actualizar Valor Inv */
-        post: operations["actualizar_valor_inv_api_inv__inv_id__valor_post"];
+        post: operations["actualizar_valor_inv_api_inv__row_id__valor_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/inv/{inv_id}/valor/preview": {
+    "/api/inv/{row_id}/valor/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -703,14 +687,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Inv Valor Preview */
-        post: operations["inv_valor_preview_api_inv__inv_id__valor_preview_post"];
+        post: operations["inv_valor_preview_api_inv__row_id__valor_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/inv/{inv_id}/aporte/preview": {
+    "/api/inv/{row_id}/aporte/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -720,7 +704,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Inv Aporte Preview */
-        post: operations["inv_aporte_preview_api_inv__inv_id__aporte_preview_post"];
+        post: operations["inv_aporte_preview_api_inv__row_id__aporte_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -753,7 +737,8 @@ export interface paths {
         };
         /** Get Activo */
         get: operations["get_activo_api_activo__row_id__get"];
-        put?: never;
+        /** Update Activo */
+        put: operations["update_activo_api_activo__row_id__put"];
         post?: never;
         /** Delete Activo */
         delete: operations["delete_activo_api_activo__row_id__delete"];
@@ -779,24 +764,7 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
-    "/api/activo/{activo_id}": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Update Activo */
-        put: operations["update_activo_api_activo__activo_id__put"];
-        post?: never;
-        delete?: never;
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/activo/{activo_id}/valor": {
+    "/api/activo/{row_id}/valor": {
         parameters: {
             query?: never;
             header?: never;
@@ -806,14 +774,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Actualizar Valor */
-        post: operations["actualizar_valor_api_activo__activo_id__valor_post"];
+        post: operations["actualizar_valor_api_activo__row_id__valor_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/activo/{activo_id}/venta": {
+    "/api/activo/{row_id}/venta": {
         parameters: {
             query?: never;
             header?: never;
@@ -823,14 +791,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Vender Activo */
-        post: operations["vender_activo_api_activo__activo_id__venta_post"];
+        post: operations["vender_activo_api_activo__row_id__venta_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/activo/{activo_id}/valor/preview": {
+    "/api/activo/{row_id}/valor/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -840,14 +808,14 @@ export interface paths {
         get?: never;
         put?: never;
         /** Activo Valor Preview */
-        post: operations["activo_valor_preview_api_activo__activo_id__valor_preview_post"];
+        post: operations["activo_valor_preview_api_activo__row_id__valor_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
         patch?: never;
         trace?: never;
     };
-    "/api/activo/{activo_id}/venta/preview": {
+    "/api/activo/{row_id}/venta/preview": {
         parameters: {
             query?: never;
             header?: never;
@@ -857,7 +825,7 @@ export interface paths {
         get?: never;
         put?: never;
         /** Activo Venta Preview */
-        post: operations["activo_venta_preview_api_activo__activo_id__venta_preview_post"];
+        post: operations["activo_venta_preview_api_activo__row_id__venta_preview_post"];
         delete?: never;
         options?: never;
         head?: never;
@@ -1164,17 +1132,17 @@ export interface components {
              * Fecha Adquisicion
              * @default
              */
-            fecha_adquisicion: string;
+            fecha_adquisicion?: string;
             /**
              * Valor Actualizado En
              * @default
              */
-            valor_actualizado_en: string;
+            valor_actualizado_en?: string;
             /**
              * Crear Tx
              * @default false
              */
-            crear_tx: boolean;
+            crear_tx?: boolean;
         };
         /** ActivoValor */
         ActivoValor: {
@@ -1184,7 +1152,7 @@ export interface components {
              * Fecha
              * @default
              */
-            fecha: string;
+            fecha?: string;
         };
         /** ActivoVenta */
         ActivoVenta: {
@@ -1194,17 +1162,17 @@ export interface components {
              * Fecha
              * @default
              */
-            fecha: string;
+            fecha?: string;
             /**
              * Notas
              * @default
              */
-            notas: string;
+            notas?: string;
             /**
              * Registrar Tx
              * @default true
              */
-            registrar_tx: boolean;
+            registrar_tx?: boolean;
         };
         /** AdelantoPreview */
         AdelantoPreview: {
@@ -1267,7 +1235,6 @@ export interface components {
             categorias: components["schemas"]["Categorias"];
             ajustes: components["schemas"]["Ajustes"];
             alertas: components["schemas"]["Alertas"];
-            desactualizado: components["schemas"]["Desactualizado"];
         };
         /** CategoriaBackup */
         CategoriaBackup: {
@@ -1397,36 +1364,64 @@ export interface components {
         };
         /** DefaultsMeta */
         DefaultsMeta: {
-            /** Frecuencia Recurrente */
-            frecuencia_recurrente: string;
-            /** Tipo Inversion */
-            tipo_inversion: string;
-            /** Pago Inversion */
-            pago_inversion: string;
-            /** Tipo Tasa */
-            tipo_tasa: string;
-            /** Clase Deuda */
-            clase_deuda: string;
-            /** Franquicia */
-            franquicia: string;
-            /** Tipo Retiro */
-            tipo_retiro: string;
-            /** Tipo Tx */
-            tipo_tx: string;
-            /** Periodo Gastos */
-            periodo_gastos: string;
-            /** Periodo Evolucion */
-            periodo_evolucion: string;
-            /** Serie Evolucion */
-            serie_evolucion: string;
+            /**
+             * Frecuencia Recurrente
+             * @enum {string}
+             */
+            frecuencia_recurrente: "semanal" | "quincenal" | "mensual" | "bimestral" | "trimestral" | "semestral" | "anual";
+            /**
+             * Tipo Inversion
+             * @enum {string}
+             */
+            tipo_inversion: "fija" | "variable";
+            /**
+             * Pago Inversion
+             * @enum {string}
+             */
+            pago_inversion: "mensual" | "vencimiento";
+            /**
+             * Tipo Tasa
+             * @enum {string}
+             */
+            tipo_tasa: "ea" | "mv";
+            /**
+             * Clase Deuda
+             * @enum {string}
+             */
+            clase_deuda: "prestamo" | "tarjeta";
+            /**
+             * Franquicia
+             * @enum {string}
+             */
+            franquicia: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
+            /**
+             * Tipo Retiro
+             * @enum {string}
+             */
+            tipo_retiro: "total" | "parcial";
+            /**
+             * Tipo Tx
+             * @enum {string}
+             */
+            tipo_tx: "ingreso" | "gasto";
+            /**
+             * Periodo Gastos
+             * @enum {string}
+             */
+            periodo_gastos: "1W" | "1M" | "3M" | "6M" | "1Y" | "ALL";
+            /**
+             * Periodo Evolucion
+             * @enum {string}
+             */
+            periodo_evolucion: "3M" | "6M" | "1Y" | "ALL";
+            /**
+             * Serie Evolucion
+             * @enum {string}
+             */
+            serie_evolucion: "patrimonio" | "inversiones";
             orden_tx: components["schemas"]["OrdenTx"];
             /** Etiqueta Efectivo */
             etiqueta_efectivo: string;
-        };
-        /** Desactualizado */
-        Desactualizado: {
-            /** Texto */
-            texto: string;
         };
         /** DescriptorCredencial */
         DescriptorCredencial: {
@@ -1475,8 +1470,6 @@ export interface components {
              * @enum {string}
              */
             franquicia: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
-            /** Total Intereses */
-            total_intereses: number;
             /**
              * Clase Deuda
              * @enum {string}
@@ -1511,7 +1504,7 @@ export interface components {
             icono_url: string;
             pago: components["schemas"]["PagoSugerido"];
             /** Modos Disponibles */
-            modos_disponibles: string[];
+            modos_disponibles: ("cuota" | "abono" | "liquidar")[];
             frases: components["schemas"]["FrasesDeuda"];
         };
         /** DeudaAdelanto */
@@ -1526,22 +1519,22 @@ export interface components {
              * Fecha
              * @default
              */
-            fecha: string;
+            fecha?: string;
             /**
              * Descripcion
              * @default
              */
-            descripcion: string;
+            descripcion?: string;
             /**
              * Notas
              * @default
              */
-            notas: string;
+            notas?: string;
             /**
              * Registrar Tx
              * @default true
              */
-            registrar_tx: boolean;
+            registrar_tx?: boolean;
         };
         /** DeudaBackup */
         DeudaBackup: {
@@ -1578,60 +1571,60 @@ export interface components {
              * Monto Inicial
              * @default 0
              */
-            monto_inicial: number;
+            monto_inicial?: number;
             /**
              * Saldo Actual
              * @default 0
              */
-            saldo_actual: number;
+            saldo_actual?: number;
             /**
              * Tasa Ea
              * @default 0
              */
-            tasa_ea: number;
+            tasa_ea?: number;
             /**
              * Tasa Tipo
              * @default ea
              * @enum {string}
              */
-            tasa_tipo: "ea" | "mv";
+            tasa_tipo?: "ea" | "mv";
             /**
              * Cuota Mensual
              * @default 0
              */
-            cuota_mensual: number;
+            cuota_mensual?: number;
             /**
              * Fecha Inicio
              * @default
              */
-            fecha_inicio: string;
+            fecha_inicio?: string;
             /**
              * Proxima Cuota
              * @default
              */
-            proxima_cuota: string;
+            proxima_cuota?: string;
             /**
              * Clase Deuda
              * @default prestamo
              * @enum {string}
              */
-            clase_deuda: "prestamo" | "tarjeta";
+            clase_deuda?: "prestamo" | "tarjeta";
             /**
              * Cupo
              * @default 0
              */
-            cupo: number;
+            cupo?: number;
             /**
              * Franquicia
              * @default
              * @enum {string}
              */
-            franquicia: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
+            franquicia?: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
             /**
              * Crear Tx
              * @default false
              */
-            crear_tx: boolean;
+            crear_tx?: boolean;
         };
         /** DeudaCruda */
         DeudaCruda: {
@@ -1658,8 +1651,6 @@ export interface components {
              * @enum {string}
              */
             franquicia: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
-            /** Total Intereses */
-            total_intereses: number;
             /**
              * Clase Deuda
              * @enum {string}
@@ -1674,55 +1665,55 @@ export interface components {
              * Monto Inicial
              * @default 0
              */
-            monto_inicial: number;
+            monto_inicial?: number;
             /**
              * Saldo Actual
              * @default 0
              */
-            saldo_actual: number;
+            saldo_actual?: number;
             /**
              * Tasa Ea
              * @default 0
              */
-            tasa_ea: number;
+            tasa_ea?: number;
             /**
              * Tasa Tipo
              * @default ea
              * @enum {string}
              */
-            tasa_tipo: "ea" | "mv";
+            tasa_tipo?: "ea" | "mv";
             /**
              * Cuota Mensual
              * @default 0
              */
-            cuota_mensual: number;
+            cuota_mensual?: number;
             /**
              * Fecha Inicio
              * @default
              */
-            fecha_inicio: string;
+            fecha_inicio?: string;
             /**
              * Proxima Cuota
              * @default
              */
-            proxima_cuota: string;
+            proxima_cuota?: string;
             /**
              * Clase Deuda
              * @default prestamo
              * @enum {string}
              */
-            clase_deuda: "prestamo" | "tarjeta";
+            clase_deuda?: "prestamo" | "tarjeta";
             /**
              * Cupo
              * @default 0
              */
-            cupo: number;
+            cupo?: number;
             /**
              * Franquicia
              * @default
              * @enum {string}
              */
-            franquicia: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
+            franquicia?: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
         };
         /** DeudaPago */
         DeudaPago: {
@@ -1734,7 +1725,7 @@ export interface components {
              */
             modo: "cuota" | "abono" | "liquidar";
             /** Nuevo Saldo */
-            nuevo_saldo: number;
+            nuevo_saldo?: number | null;
             /** Total Pagado */
             total_pagado: number;
             /** Intereses */
@@ -1743,29 +1734,25 @@ export interface components {
              * Fecha
              * @default
              */
-            fecha: string;
+            fecha?: string;
             /**
              * Descripcion
              * @default
              */
-            descripcion: string;
+            descripcion?: string;
             /**
              * Notas
              * @default
              */
-            notas: string;
+            notas?: string;
             /**
              * Registrar Tx
              * @default true
              */
-            registrar_tx: boolean;
+            registrar_tx?: boolean;
         };
         /** EquivalenciaTasa */
         EquivalenciaTasa: {
-            /** Ea */
-            ea: number | null;
-            /** Mv */
-            mv: number | null;
             /** Texto */
             texto: string | null;
         };
@@ -1905,8 +1892,6 @@ export interface components {
              * @enum {string}
              */
             tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
-            /** Icono Metodo */
-            icono_metodo: string;
             /** Icono Url */
             icono_url: string;
             /** Tipo Label */
@@ -2036,63 +2021,66 @@ export interface components {
              * Transacciones
              * @default []
              */
-            transacciones: {
+            transacciones?: {
                 [key: string]: unknown;
             }[];
             /**
              * Deudas
              * @default []
              */
-            deudas: {
+            deudas?: {
                 [key: string]: unknown;
             }[];
             /**
              * Inversiones
              * @default []
              */
-            inversiones: {
+            inversiones?: {
                 [key: string]: unknown;
             }[];
             /**
              * Activos
              * @default []
              */
-            activos: {
+            activos?: {
                 [key: string]: unknown;
             }[];
             /**
              * Recurrentes
              * @default []
              */
-            recurrentes: {
+            recurrentes?: {
                 [key: string]: unknown;
             }[];
             /**
              * Categorias
              * @default []
              */
-            categorias: {
+            categorias?: {
                 [key: string]: unknown;
             }[];
             /**
              * Ops Ocultas
              * @default []
              */
-            ops_ocultas: {
+            ops_ocultas?: {
                 [key: string]: unknown;
             }[];
             /**
              * Ajustes
              * @default []
              */
-            ajustes: {
+            ajustes?: {
                 [key: string]: unknown;
             }[];
         };
         /** InicialTx */
         InicialTx: {
-            /** Tipo */
-            tipo: string;
+            /**
+             * Tipo
+             * @enum {string}
+             */
+            tipo: "ingreso" | "gasto";
             /** Categoria */
             categoria: string;
             /** Tarjeta Id */
@@ -2110,17 +2098,17 @@ export interface components {
              * Fecha
              * @default
              */
-            fecha: string;
+            fecha?: string;
             /**
              * Notas
              * @default
              */
-            notas: string;
+            notas?: string;
             /**
              * Registrar Tx
              * @default true
              */
-            registrar_tx: boolean;
+            registrar_tx?: boolean;
         };
         /** InvCruda */
         InvCruda: {
@@ -2166,12 +2154,12 @@ export interface components {
              * @default ea
              * @enum {string}
              */
-            tasa_tipo: "ea" | "mv";
+            tasa_tipo?: "ea" | "mv";
             /**
              * Fecha Inicio
              * @default
              */
-            fecha_inicio: string;
+            fecha_inicio?: string;
             /** Pago */
             pago?: ("mensual" | "vencimiento") | null;
             /** Dia Pago */
@@ -2180,12 +2168,12 @@ export interface components {
              * Valor Actualizado En
              * @default
              */
-            valor_actualizado_en: string;
+            valor_actualizado_en?: string;
             /**
              * Crear Tx
              * @default false
              */
-            crear_tx: boolean;
+            crear_tx?: boolean;
         };
         /** InvRendimiento */
         InvRendimiento: {
@@ -2197,22 +2185,22 @@ export interface components {
              * Fecha
              * @default
              */
-            fecha: string;
+            fecha?: string;
             /**
              * Notas
              * @default
              */
-            notas: string;
+            notas?: string;
             /**
              * Registrar Tx
              * @default true
              */
-            registrar_tx: boolean;
+            registrar_tx?: boolean;
             /**
              * Capitaliza
              * @default false
              */
-            capitaliza: boolean;
+            capitaliza?: boolean;
         };
         /** InvRetiro */
         InvRetiro: {
@@ -2229,17 +2217,17 @@ export interface components {
              * Fecha
              * @default
              */
-            fecha: string;
+            fecha?: string;
             /**
              * Notas
              * @default
              */
-            notas: string;
+            notas?: string;
             /**
              * Registrar Tx
              * @default true
              */
-            registrar_tx: boolean;
+            registrar_tx?: boolean;
         };
         /** InvValor */
         InvValor: {
@@ -2249,7 +2237,7 @@ export interface components {
              * Fecha
              * @default
              */
-            fecha: string;
+            fecha?: string;
         };
         /** Inversion */
         Inversion: {
@@ -2374,9 +2362,9 @@ export interface components {
         /** MetaOut */
         MetaOut: {
             /** Frecuencias */
-            frecuencias: components["schemas"]["Opcion"][];
+            frecuencias: components["schemas"]["OpcionFrecuencia"][];
             /** Franquicias */
-            franquicias: components["schemas"]["Opcion"][];
+            franquicias: components["schemas"]["OpcionFranquicia"][];
             /** Tipos Manuales */
             tipos_manuales: components["schemas"]["OpcionTipoTx"][];
             /** Tipos Categoria */
@@ -2384,7 +2372,7 @@ export interface components {
             /** Tipos Inversion */
             tipos_inversion: components["schemas"]["OpcionTipoInversion"][];
             /** Tipos Tasa */
-            tipos_tasa: components["schemas"]["Opcion"][];
+            tipos_tasa: components["schemas"]["OpcionTipoTasa"][];
             /** Pagos Inversion */
             pagos_inversion: components["schemas"]["OpcionPagoInversion"][];
             /** Clases Deuda */
@@ -2398,7 +2386,7 @@ export interface components {
             /** Monedas */
             monedas: components["schemas"]["Opcion"][];
             /** Series Evolucion */
-            series_evolucion: components["schemas"]["OpcionConTono"][];
+            series_evolucion: components["schemas"]["OpcionSerie"][];
             /** Columnas Transaccion */
             columnas_transaccion: components["schemas"]["ColumnaTx"][];
             periodos: components["schemas"]["PeriodosMeta"];
@@ -2445,17 +2433,11 @@ export interface components {
              * @enum {string}
              */
             monto_signo: "" | "+" | "−";
-            /** Editable */
-            editable: boolean;
             /**
              * Tono
              * @enum {string}
              */
             tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
-            /** Icono Metodo */
-            icono_metodo: string;
-            /** Icono Url */
-            icono_url: string;
         };
         /** Movimientos */
         Movimientos: {
@@ -2520,8 +2502,11 @@ export interface components {
         };
         /** OpcionClaseDeuda */
         OpcionClaseDeuda: {
-            /** Value */
-            value: string;
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "prestamo" | "tarjeta";
             /** Label */
             label: string;
             /** Es Tarjeta */
@@ -2549,10 +2534,33 @@ export interface components {
             /** Tono */
             tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas") | null;
         };
+        /** OpcionFranquicia */
+        OpcionFranquicia: {
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "Visa" | "Mastercard" | "Amex" | "Otra" | "";
+            /** Label */
+            label: string;
+        };
+        /** OpcionFrecuencia */
+        OpcionFrecuencia: {
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "semanal" | "quincenal" | "mensual" | "bimestral" | "trimestral" | "semestral" | "anual";
+            /** Label */
+            label: string;
+        };
         /** OpcionModoPago */
         OpcionModoPago: {
-            /** Value */
-            value: string;
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "cuota" | "abono" | "liquidar";
             /** Label */
             label: string;
             /** Placeholder Notas */
@@ -2560,8 +2568,11 @@ export interface components {
         };
         /** OpcionPagoInversion */
         OpcionPagoInversion: {
-            /** Value */
-            value: string;
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "mensual" | "vencimiento";
             /** Label */
             label: string;
             /** Tono */
@@ -2569,10 +2580,33 @@ export interface components {
             /** Requiere Dia */
             requiere_dia: boolean;
         };
+        /** OpcionPeriodoEvolucion */
+        OpcionPeriodoEvolucion: {
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "3M" | "6M" | "1Y" | "ALL";
+            /** Label */
+            label: string;
+        };
+        /** OpcionPeriodoGastos */
+        OpcionPeriodoGastos: {
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "1W" | "1M" | "3M" | "6M" | "1Y" | "ALL";
+            /** Label */
+            label: string;
+        };
         /** OpcionRetiro */
         OpcionRetiro: {
-            /** Value */
-            value: string;
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "total" | "parcial";
             /** Label */
             label: string;
             /** Tono */
@@ -2582,10 +2616,25 @@ export interface components {
             /** Prellena Monto */
             prellena_monto: boolean;
         };
+        /** OpcionSerie */
+        OpcionSerie: {
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "patrimonio" | "inversiones";
+            /** Label */
+            label: string;
+            /** Tono */
+            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas") | null;
+        };
         /** OpcionTipoInversion */
         OpcionTipoInversion: {
-            /** Value */
-            value: string;
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "fija" | "variable";
             /** Label */
             label: string;
             /** Tono */
@@ -2593,10 +2642,23 @@ export interface components {
             /** Campos */
             campos: string[];
         };
+        /** OpcionTipoTasa */
+        OpcionTipoTasa: {
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "ea" | "mv";
+            /** Label */
+            label: string;
+        };
         /** OpcionTipoTx */
         OpcionTipoTx: {
-            /** Value */
-            value: string;
+            /**
+             * Value
+             * @enum {string}
+             */
+            value: "ingreso" | "gasto";
             /** Label */
             label: string;
             /** Editable */
@@ -2703,10 +2765,16 @@ export interface components {
         };
         /** OrdenTx */
         OrdenTx: {
-            /** Col */
-            col: string;
-            /** Dir */
-            dir: number;
+            /**
+             * Col
+             * @enum {string}
+             */
+            col: "fecha" | "tipo" | "categoria" | "descripcion" | "monto";
+            /**
+             * Dir
+             * @enum {integer}
+             */
+            dir: 1 | -1;
         };
         /** PagoPreview */
         PagoPreview: {
@@ -2778,12 +2846,6 @@ export interface components {
             id: number;
             /** Nombre */
             nombre: string;
-            /** Creada */
-            creada: string;
-            /** Ultimo Uso */
-            ultimo_uso: string;
-            /** Creada Texto */
-            creada_texto: string;
             /** Ultimo Uso Texto */
             ultimo_uso_texto: string;
             /** Detalle */
@@ -2801,9 +2863,9 @@ export interface components {
         /** PeriodosMeta */
         PeriodosMeta: {
             /** Gastos */
-            gastos: components["schemas"]["Opcion"][];
+            gastos: components["schemas"]["OpcionPeriodoGastos"][];
             /** Evolucion */
-            evolucion: components["schemas"]["Opcion"][];
+            evolucion: components["schemas"]["OpcionPeriodoEvolucion"][];
         };
         /** PillTx */
         PillTx: {
@@ -2937,7 +2999,7 @@ export interface components {
              * Body
              * @default
              */
-            body: string;
+            body?: string;
             /** Url */
             url?: string | null;
             /** Tag */
@@ -2952,15 +3014,8 @@ export interface components {
         };
         /** PushMeta */
         PushMeta: {
-            /** Hora */
-            hora: string;
             /** Frase */
             frase: string;
-        };
-        /** PushProbado */
-        PushProbado: {
-            /** Enviadas */
-            enviadas: number;
         };
         /** PushSub */
         PushSub: {
@@ -3015,17 +3070,17 @@ export interface components {
              * Activo
              * @default true
              */
-            activo: boolean;
+            activo?: boolean;
             /**
              * Fecha Inicio
              * @default
              */
-            fecha_inicio: string;
+            fecha_inicio?: string;
             /**
              * Notas
              * @default
              */
-            notas: string;
+            notas?: string;
         };
         /** Recurrente */
         Recurrente: {
@@ -3143,8 +3198,6 @@ export interface components {
             proy_delta_signo: "" | "+" | "−";
             /** Texto Proyeccion */
             texto_proyeccion: string;
-            /** Total Barra */
-            total_barra: number;
             /** Partes */
             partes: components["schemas"]["ParteResumen"][];
         };
@@ -3280,18 +3333,12 @@ export interface components {
         Sesion: {
             /** Id */
             id: number;
-            /** Creada */
-            creada: string;
-            /** Ultimo Uso */
-            ultimo_uso: string;
             /** Ip */
             ip: string;
             /** User Agent */
             user_agent: string;
             /** Metodo */
             metodo: string;
-            /** Creada Texto */
-            creada_texto: string;
             /** Ultimo Uso Texto */
             ultimo_uso_texto: string;
             /** Actual */
@@ -3504,6 +3551,8 @@ export interface components {
         TextosMeta: {
             /** Moneda Codigo */
             moneda_codigo: string;
+            /** Desactualizado */
+            desactualizado: string;
             retiro: components["schemas"]["TextosRetiro"];
             adelanto: components["schemas"]["TextosAdelanto"];
             pago: components["schemas"]["TextosPago"];
@@ -3736,8 +3785,6 @@ export interface components {
              * @enum {string}
              */
             tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "deudas";
-            /** Icono Metodo */
-            icono_metodo: string;
             /** Icono Url */
             icono_url: string;
         };
@@ -3778,14 +3825,14 @@ export interface components {
              * Descripcion
              * @default
              */
-            descripcion: string;
+            descripcion?: string;
             /** Monto */
             monto: number;
             /**
              * Notas
              * @default
              */
-            notas: string;
+            notas?: string;
             /** Tarjeta Id */
             tarjeta_id?: number | null;
             /** Op Clave */
@@ -4254,7 +4301,7 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content: {
-                    "application/json": components["schemas"]["PushProbado"];
+                    "application/json": components["schemas"]["Ok"];
                 };
             };
         };
@@ -4416,9 +4463,7 @@ export interface operations {
     };
     dashboard_movimientos_api_dashboard_movimientos_get: {
         parameters: {
-            query?: {
-                n?: number;
-            };
+            query?: never;
             header?: never;
             path?: never;
             cookie?: never;
@@ -4432,15 +4477,6 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Movimientos"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
                 };
             };
         };
@@ -4639,41 +4675,12 @@ export interface operations {
             };
         };
     };
-    delete_deuda_api_deuda__row_id__delete: {
+    get_deuda_api_deuda__row_id__get: {
         parameters: {
             query?: never;
             header?: never;
             path: {
                 row_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody?: never;
-        responses: {
-            /** @description Successful Response */
-            204: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    get_deuda_api_deuda__deuda_id__get: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                deuda_id: number;
             };
             cookie?: never;
         };
@@ -4699,12 +4706,12 @@ export interface operations {
             };
         };
     };
-    update_deuda_api_deuda__deuda_id__put: {
+    update_deuda_api_deuda__row_id__put: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                deuda_id: number;
+                row_id: number;
             };
             cookie?: never;
         };
@@ -4722,6 +4729,35 @@ export interface operations {
                 content: {
                     "application/json": components["schemas"]["DeudaCruda"];
                 };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_deuda_api_deuda__row_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                row_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
             };
             /** @description Validation Error */
             422: {
@@ -4767,12 +4803,12 @@ export interface operations {
             };
         };
     };
-    pagar_deuda_api_deuda__deuda_id__pago_post: {
+    pagar_deuda_api_deuda__row_id__pago_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                deuda_id: number;
+                row_id: number;
             };
             cookie?: never;
         };
@@ -4802,12 +4838,12 @@ export interface operations {
             };
         };
     };
-    pedir_adelanto_api_deuda__deuda_id__adelanto_post: {
+    pedir_adelanto_api_deuda__row_id__adelanto_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                deuda_id: number;
+                row_id: number;
             };
             cookie?: never;
         };
@@ -4837,12 +4873,12 @@ export interface operations {
             };
         };
     };
-    pago_preview_api_deuda__deuda_id__pago_preview_post: {
+    pago_preview_api_deuda__row_id__pago_preview_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                deuda_id: number;
+                row_id: number;
             };
             cookie?: never;
         };
@@ -4872,12 +4908,12 @@ export interface operations {
             };
         };
     };
-    adelanto_preview_api_deuda__deuda_id__adelanto_preview_post: {
+    adelanto_preview_api_deuda__row_id__adelanto_preview_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                deuda_id: number;
+                row_id: number;
             };
             cookie?: never;
         };
@@ -5055,12 +5091,12 @@ export interface operations {
             };
         };
     };
-    registrar_rendimiento_api_inv__inv_id__rendimiento_post: {
+    registrar_rendimiento_api_inv__row_id__rendimiento_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                inv_id: number;
+                row_id: number;
             };
             cookie?: never;
         };
@@ -5090,12 +5126,12 @@ export interface operations {
             };
         };
     };
-    aportar_inv_api_inv__inv_id__aporte_post: {
+    aportar_inv_api_inv__row_id__aporte_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                inv_id: number;
+                row_id: number;
             };
             cookie?: never;
         };
@@ -5125,12 +5161,12 @@ export interface operations {
             };
         };
     };
-    retirar_inv_api_inv__inv_id__retiro_post: {
+    retirar_inv_api_inv__row_id__retiro_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                inv_id: number;
+                row_id: number;
             };
             cookie?: never;
         };
@@ -5160,12 +5196,12 @@ export interface operations {
             };
         };
     };
-    actualizar_valor_inv_api_inv__inv_id__valor_post: {
+    actualizar_valor_inv_api_inv__row_id__valor_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                inv_id: number;
+                row_id: number;
             };
             cookie?: never;
         };
@@ -5195,12 +5231,12 @@ export interface operations {
             };
         };
     };
-    inv_valor_preview_api_inv__inv_id__valor_preview_post: {
+    inv_valor_preview_api_inv__row_id__valor_preview_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                inv_id: number;
+                row_id: number;
             };
             cookie?: never;
         };
@@ -5230,12 +5266,12 @@ export interface operations {
             };
         };
     };
-    inv_aporte_preview_api_inv__inv_id__aporte_preview_post: {
+    inv_aporte_preview_api_inv__row_id__aporte_preview_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                inv_id: number;
+                row_id: number;
             };
             cookie?: never;
         };
@@ -5316,6 +5352,41 @@ export interface operations {
             };
         };
     };
+    update_activo_api_activo__row_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                row_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["ActivoIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ActivoCrudo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
     delete_activo_api_activo__row_id__delete: {
         parameters: {
             query?: never;
@@ -5378,47 +5449,12 @@ export interface operations {
             };
         };
     };
-    update_activo_api_activo__activo_id__put: {
+    actualizar_valor_api_activo__row_id__valor_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                activo_id: number;
-            };
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["ActivoIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["ActivoCrudo"];
-                };
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    actualizar_valor_api_activo__activo_id__valor_post: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path: {
-                activo_id: number;
+                row_id: number;
             };
             cookie?: never;
         };
@@ -5448,12 +5484,12 @@ export interface operations {
             };
         };
     };
-    vender_activo_api_activo__activo_id__venta_post: {
+    vender_activo_api_activo__row_id__venta_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                activo_id: number;
+                row_id: number;
             };
             cookie?: never;
         };
@@ -5483,12 +5519,12 @@ export interface operations {
             };
         };
     };
-    activo_valor_preview_api_activo__activo_id__valor_preview_post: {
+    activo_valor_preview_api_activo__row_id__valor_preview_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                activo_id: number;
+                row_id: number;
             };
             cookie?: never;
         };
@@ -5518,12 +5554,12 @@ export interface operations {
             };
         };
     };
-    activo_venta_preview_api_activo__activo_id__venta_preview_post: {
+    activo_venta_preview_api_activo__row_id__venta_preview_post: {
         parameters: {
             query?: never;
             header?: never;
             path: {
-                activo_id: number;
+                row_id: number;
             };
             cookie?: never;
         };

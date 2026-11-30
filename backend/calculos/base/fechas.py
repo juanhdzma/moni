@@ -87,11 +87,6 @@ def sumar_meses(base: datetime.date, n: int, dia: int) -> datetime.date:
     return datetime.date(y, m, min(dia, calendar.monthrange(y, m)[1]))
 
 
-def restar_meses(d: datetime.datetime, n: int) -> datetime.datetime:
-    f = sumar_meses(d.date(), -n, d.day)
-    return datetime.datetime.combine(f, d.time())
-
-
 def fecha_dma(s: Optional[str]) -> str:
     d = parse_fecha(s)
     return d.strftime("%d/%m/%Y") if d else s or ""

@@ -15,13 +15,12 @@ def test_texto_bogota_nunca():
     assert tiempo.texto_bogota(None) == "nunca"
 
 
-def test_sesiones_traen_texto_bogota(anon_client):
+def test_sesiones_traen_texto_bogota(anon_client, reloj):
     from backend.tests.seguridad.helpers_seguridad import login
 
     login(anon_client)
     fila = anon_client.get("/api/auth/sesiones").json()[0]
-    esperado = tiempo.desde_iso(fila["creada"]).astimezone(datetime.timezone(datetime.timedelta(hours=-5)))
-    assert fila["creada_texto"] == esperado.strftime("%Y-%m-%d %H:%M")
+    assert fila["ultimo_uso_texto"] == "2026-01-01 07:00"
 
 
 def test_passkeys_sin_uso_dicen_nunca(client):
@@ -37,7 +36,6 @@ def test_passkeys_sin_uso_dicen_nunca(client):
     finally:
         conn.close()
     fila = client.get("/api/auth/passkeys").json()[0]
-    assert fila["creada_texto"] == "2026-03-10 10:30"
     assert fila["ultimo_uso_texto"] == "nunca"
 
 

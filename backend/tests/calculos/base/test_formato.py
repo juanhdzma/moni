@@ -8,6 +8,7 @@ from backend.calculos.base.formato import (
     pct_barra,
     plural,
     porcentaje_texto,
+    signo_de,
     top_segmentos,
     tono_de_valor,
 )
@@ -132,3 +133,13 @@ def test_cop_corto_miles_de_millones_redondea_a_un_decimal():
 
 def test_pct_barra_con_maximo_de_un_peso():
     assert pct_barra(1, 1) == 100 and pct_barra(0.5, 1) == 50
+
+
+@pytest.mark.parametrize("valor,signo,tono", [(0.5, "+", "positivo"), (0, "", "neutro"), (-0.5, "−", "negativo")])
+def test_signo_y_tono_alrededor_de_cero(valor, signo, tono):
+    assert (signo_de(valor), tono_de_valor(valor)) == (signo, tono)
+
+
+def test_top_segmentos_incluye_los_positivos_menores_a_un_peso_y_excluye_cero():
+    items = [{"key": k, "label": k, "valor": v} for k, v in (("a", 0.5), ("b", 0), ("c", -1))]
+    assert [s["key"] for s in top_segmentos(items)] == ["a"]

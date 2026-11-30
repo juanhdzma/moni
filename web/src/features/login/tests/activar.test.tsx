@@ -4,6 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as webauthn from '@simplewebauthn/browser'
 import App from '@/app/App'
 import { failure, mockFetch } from '@/test/mockFetch'
+import { ESTADO_AUTENTICADO } from '@/test/render'
 
 vi.mock('@simplewebauthn/browser', () => ({
   browserSupportsWebAuthn: vi.fn(() => true),
@@ -11,8 +12,6 @@ vi.mock('@simplewebauthn/browser', () => ({
   startAuthentication: vi.fn(),
   startRegistration: vi.fn(),
 }))
-
-const ESTADO_OK = { configurado: true, autenticado: true, tiene_passkeys: false }
 
 beforeEach(() => {
   localStorage.clear()
@@ -29,7 +28,7 @@ describe('activar en el dispositivo', () => {
     const credencial = { id: 'nuevo', rawId: 'nuevo', type: 'public-key', response: {}, clientExtensionResults: {} }
     vi.mocked(webauthn.startRegistration).mockResolvedValue(credencial as unknown as Awaited<ReturnType<typeof webauthn.startRegistration>>)
     const m = mockFetch({
-      'GET /api/auth/estado': ESTADO_OK,
+      'GET /api/auth/estado': ESTADO_AUTENTICADO,
       'POST /api/auth/passkey/registro/opciones': opciones,
       'POST /api/auth/passkey/registro/verificar': { ok: true, id: 7 },
     })
@@ -50,7 +49,7 @@ describe('activar en el dispositivo', () => {
 
   it('cancelar el prompt no muestra error y deja el aviso, con el foco en el campo de clave', async () => {
     vi.mocked(webauthn.startRegistration).mockRejectedValue(Object.assign(new Error('x'), { name: 'NotAllowedError' }))
-    mockFetch({ 'GET /api/auth/estado': ESTADO_OK, 'POST /api/auth/passkey/registro/opciones': { challenge: 'r', user: { id: 'u' } } })
+    mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO, 'POST /api/auth/passkey/registro/opciones': { challenge: 'r', user: { id: 'u' } } })
     const user = userEvent.setup()
     render(<App />)
     const activar = await screen.findByRole('button', { name: 'Activar passkey' })
@@ -65,7 +64,7 @@ describe('activar en el dispositivo', () => {
   })
 
   it('una clave incorrecta (403) muestra el mensaje del backend y deja el aviso', async () => {
-    mockFetch({ 'GET /api/auth/estado': ESTADO_OK, 'POST /api/auth/passkey/registro/opciones': failure(403, 'Ingresá tu clave para confirmar esta acción') })
+    mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO, 'POST /api/auth/passkey/registro/opciones': failure(403, 'Ingresá tu clave para confirmar esta acción') })
     const user = userEvent.setup()
     render(<App />)
     await user.type(await screen.findByLabelText('Clave para confirmar'), 'mala')
@@ -75,7 +74,7 @@ describe('activar en el dispositivo', () => {
   })
 
   it('Tab no sale del diálogo y Escape lo cierra aunque el foco esté fuera', async () => {
-    mockFetch({ 'GET /api/auth/estado': ESTADO_OK })
+    mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO })
     const user = userEvent.setup()
     render(<App />)
     const clave = await screen.findByLabelText('Clave para confirmar')
@@ -91,7 +90,7 @@ describe('activar en el dispositivo', () => {
   })
 
   it('Ahora no lo cierra sin pedir nada', async () => {
-    const m = mockFetch({ 'GET /api/auth/estado': ESTADO_OK })
+    const m = mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO })
     const user = userEvent.setup()
     render(<App />)
     await user.click(await screen.findByRole('button', { name: 'Ahora no' }))
@@ -101,7 +100,7 @@ describe('activar en el dispositivo', () => {
 
   it('no vuelve a aparecer si ya se le pregunto antes', async () => {
     localStorage.setItem('moni_faceid_oferta', '1')
-    const m = mockFetch({ 'GET /api/auth/estado': ESTADO_OK })
+    const m = mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO })
     render(<App />)
     await waitFor(() => expect(m.callsTo('GET', '/api/bootstrap')).toHaveLength(1))
     await new Promise((r) => setTimeout(r, 20))
@@ -110,7 +109,7 @@ describe('activar en el dispositivo', () => {
 
   it('no aparece si el dispositivo ya tiene passkey', async () => {
     localStorage.setItem('moni_faceid_dispositivo', '1')
-    const m = mockFetch({ 'GET /api/auth/estado': ESTADO_OK })
+    const m = mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO })
     render(<App />)
     await waitFor(() => expect(m.callsTo('GET', '/api/bootstrap')).toHaveLength(1))
     await new Promise((r) => setTimeout(r, 20))

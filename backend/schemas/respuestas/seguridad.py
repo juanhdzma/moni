@@ -11,12 +11,9 @@ class EstadoAuth(BaseModel):
 
 class Sesion(BaseModel):
     id: int
-    creada: str
-    ultimo_uso: str
     ip: str
     user_agent: str
     metodo: str
-    creada_texto: str
     ultimo_uso_texto: str
     actual: bool
     titulo: str
@@ -26,9 +23,6 @@ class Sesion(BaseModel):
 class PasskeyFila(BaseModel):
     id: int
     nombre: str
-    creada: str
-    ultimo_uso: str
-    creada_texto: str
     ultimo_uso_texto: str
     detalle: str
     confirmar_eliminar: str
@@ -93,7 +87,3 @@ class ClavePush(BaseModel):
 class PushEnviado(BaseModel):
     enviadas: int
     eliminadas: int
-
-
-class PushProbado(BaseModel):
-    enviadas: int

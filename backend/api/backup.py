@@ -3,7 +3,7 @@ from fastapi.concurrency import run_in_threadpool
 
 from ..calculos.base.fechas import ahora_bogota_iso, hoy_bogota
 from ..core.afectadas import TODAS, afectar
-from ..core.backup import IMPORT_TABLES, insertar_import, validar_import
+from ..core.backup import exportar_filas, insertar_import, vaciar_tablas, validar_import
 from ..core.db import conexion
 from ..core.sql import iniciar_lectura
 from ..schemas.backup import ImportPayload
@@ -22,12 +22,7 @@ class ImportConClave(ImportPayload, ConClave):
 def exportar():
     with conexion() as conn:
         iniciar_lectura(conn)
-        filas = {
-            table: [dict(r) for r in conn.execute(f"SELECT * FROM {table} ORDER BY rowid")]
-            for table, *_ in IMPORT_TABLES
-        }
-        filas["ajustes"] = [dict(r) for r in conn.execute("SELECT clave, valor FROM ajustes ORDER BY clave")]
-        return filas
+        return exportar_filas(conn)
 
 
 def _importar(datos: dict) -> dict:
@@ -38,9 +33,7 @@ def _importar(datos: dict) -> dict:
 
 def _vaciar() -> None:
     with conexion() as conn:
-        for table, *_ in IMPORT_TABLES:
-            conn.execute(f"DELETE FROM {table}")
-            conn.execute("DELETE FROM sqlite_sequence WHERE name = ?", (table,))
+        vaciar_tablas(conn)
         conn.commit()
 
 

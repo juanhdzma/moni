@@ -15,7 +15,7 @@ describe('manifest.webmanifest', () => {
   it('trae los PNG 192 y 512 y uno maskable para instalar como PWA', () => {
     const png = manifest.icons.filter((i) => i.src.endsWith('.png'))
     expect(png.map((i) => i.sizes)).toEqual(expect.arrayContaining(['192x192', '512x512']))
-    expect(manifest.icons.some((i) => i.purpose === 'maskable' && i.sizes === '512x512')).toBe(true)
+    expect(manifest.icons.some((i) => i.purpose?.split(' ').includes('maskable') && i.sizes === '512x512')).toBe(true)
   })
 
   it('todos los iconos existen en public', () => {

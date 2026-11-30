@@ -1,7 +1,7 @@
 from pydantic import BaseModel
 
 from ..meta import Opcion
-from ..validadores import TipoTx
+from ..validadores import TipoRec, TipoTx
 from .comun import Frase, Segmento, Signo, TextoVacio, Tono
 
 
@@ -23,7 +23,6 @@ class Tx(TxCruda):
     metodo_pago: str
     editable: bool
     tono: Tono
-    icono_metodo: str
     icono_url: str
 
 
@@ -87,7 +86,7 @@ class CategoriaPorDefecto(BaseModel):
 
 
 class InicialTx(BaseModel):
-    tipo: str
+    tipo: TipoRec
     categoria: str
     tarjeta_id: int | None
     fecha: str

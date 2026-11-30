@@ -28,13 +28,13 @@ function InversionCampos({ inv, meta }: { inv: Inversion | null; meta: Meta }) {
     conNuevo: (data) => ({ ...data, crear_tx: esNueva }),
   })
   const [nombre, setNombre] = useState(inv?.nombre ?? '')
-  const [tipoElegido, setTipo] = useState<string | null>(null)
+  const [tipoElegido, setTipo] = useState<InvIn['tipo'] | null>(null)
   const tipo = tipoElegido ?? inv?.tipo ?? meta.defaults.tipo_inversion
   const [invertido, setInvertido] = useState(inv ? entero(inv.monto_invertido) : '')
   const [actual, setActual] = useState(inv ? entero(inv.valor_actual) : '')
   const [tasa, setTasa] = useState(inv?.tasa_ea ? String(inv.tasa_ea) : '')
   const [tipoTasa, setTipoTasa] = useState(meta.defaults.tipo_tasa)
-  const [pagoElegido, setPago] = useState<string | null>(null)
+  const [pagoElegido, setPago] = useState<NonNullable<InvIn['pago']> | null>(null)
   const pago = pagoElegido ?? inv?.pago ?? meta.defaults.pago_inversion
   const [diaPago, setDiaPago] = useState(inv?.dia_pago ? String(inv.dia_pago) : '')
   const [fecha, setFecha] = useState(soloFecha(inv?.fecha_inicio) || estado.hoy)
@@ -51,14 +51,14 @@ function InversionCampos({ inv, meta }: { inv: Inversion | null; meta: Meta }) {
 
     const data: InvIn = {
       nombre: nombre.trim(),
-      tipo: tipo as InvIn['tipo'],
+      tipo,
       monto_invertido: parseMoney(invertido),
       ...(valorIngresado ? { valor_actual: valorIngresado } : {}),
       tasa_ea,
       fecha_inicio: fecha,
-      pago: pago as InvIn['pago'],
+      pago,
       dia_pago: parseInt(diaPago) || null,
-      ...(tasa_ea !== null ? { tasa_tipo: tipoTasa as InvIn['tasa_tipo'] } : {}),
+      ...(tasa_ea !== null ? { tasa_tipo: tipoTasa } : {}),
     }
 
     await guardar(data)

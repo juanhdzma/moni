@@ -70,7 +70,6 @@ def resumen_dashboard(estado, hoy: datetime.date) -> dict:
         "total_invertido": total_invertido,
         "ganancia_inv": ganancia,
         "ganancia_inv_pct": porcentaje(ganancia, total_invertido),
-        "total_barra": abs(total_activos) + abs(total_inv) + abs(efectivo) + abs(total_deuda),
     }, "patrimonio", "proy_delta")
 
 

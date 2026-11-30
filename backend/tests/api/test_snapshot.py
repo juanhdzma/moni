@@ -1,5 +1,4 @@
-from backend.api import backup
-from backend.core import estado
+from backend.core import backup, estado
 from backend.core.db import conexion
 
 from .helpers_api import HOY

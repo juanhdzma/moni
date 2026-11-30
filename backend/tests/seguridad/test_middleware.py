@@ -4,29 +4,18 @@ from fastapi.testclient import TestClient
 from backend import main
 from backend.core import db
 from backend.seguridad import bloqueo, middleware, sesiones
+from backend.tests.api.helpers_api import rutas_api
 from backend.tests.conftest import IP_TEST
 PUBLICAS = {("GET", "/api/auth/estado"), ("POST", "/api/auth/login"),
             ("POST", "/api/auth/passkey/login/opciones"), ("POST", "/api/auth/passkey/login/verificar")}
 
 
-def _rutas_api():
-    for path, metodos in main.app.openapi()["paths"].items():
-        for m in metodos:
-            yield m.upper(), path
-
-
-def _ejemplo(path):
-    import re
-
-    return re.sub(r"\{[^}]+\}", "1", path)
-
-
 def test_todas_las_rutas_protegidas_sin_sesion(anon_client):
     vistas = 0
-    for metodo, path in _rutas_api():
+    for metodo, path in rutas_api():
         if (metodo, path) in PUBLICAS:
             continue
-        r = anon_client.request(metodo, _ejemplo(path), json={} if metodo in ("POST", "PUT", "PATCH") else None)
+        r = anon_client.request(metodo, path, json={} if metodo in ("POST", "PUT", "PATCH") else None)
         assert r.status_code == 401, (metodo, path, r.status_code)
         vistas += 1
     assert vistas > 30
@@ -34,22 +23,22 @@ def test_todas_las_rutas_protegidas_sin_sesion(anon_client):
 
 def test_todas_las_rutas_protegidas_con_cookie_invalida(anon_client):
     anon_client.cookies.set(sesiones.COOKIE, "nope")
-    for metodo, path in _rutas_api():
+    for metodo, path in rutas_api():
         if (metodo, path) in PUBLICAS:
             continue
-        assert anon_client.request(metodo, _ejemplo(path), json={}).status_code == 401, (metodo, path)
+        assert anon_client.request(metodo, path, json={}).status_code == 401, (metodo, path)
 
 
 def test_todas_las_rutas_protegidas_sin_hash_aun_con_cookie(client, monkeypatch):
     monkeypatch.delenv("MONI_PASSWORD_HASH")
-    for metodo, path in _rutas_api():
+    for metodo, path in rutas_api():
         if (metodo, path) in PUBLICAS:
             continue
-        assert client.request(metodo, _ejemplo(path), json={}).status_code == 401, (metodo, path)
+        assert client.request(metodo, path, json={}).status_code == 401, (metodo, path)
 
 
 def test_solo_las_publicas_declaradas_estan_abiertas():
-    rutas = {(m, p) for m, p in _rutas_api() if p.startswith("/api/auth/") or "passkey" in p}
+    rutas = {(m, p) for m, p in rutas_api() if p.startswith("/api/auth/") or "passkey" in p}
     assert PUBLICAS >= {(m, p) for m, p in rutas if (m, p) in PUBLICAS}
     abiertas = middleware.PUBLICAS
     assert abiertas == PUBLICAS

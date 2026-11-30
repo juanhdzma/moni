@@ -1,10 +1,9 @@
 import pytest
 
-from backend.core import db
 from backend.seguridad import __main__ as cli, password
 from backend.seguridad.password import MIN_CLAVE
 from backend.tests.conftest import IP_TEST
-from backend.tests.seguridad.helpers_seguridad import login
+from backend.tests.seguridad.helpers_seguridad import login, sql
 
 
 def test_cli_blocked_y_unblock(anon_client, capsys):
@@ -61,16 +60,6 @@ def _claves(monkeypatch, *valores):
     return pedidos
 
 
-def _sql(consulta, *params):
-    conn = db.get_conn()
-    try:
-        filas = [tuple(f) for f in conn.execute(consulta, params).fetchall()]
-        conn.commit()
-        return filas
-    finally:
-        conn.close()
-
-
 def test_hash_clave_corta_mensaje_exacto_en_stderr(monkeypatch, capsys):
     pedidos = _claves(monkeypatch, "x" * (MIN_CLAVE - 1))
     assert cli.main(["hash"]) == 1
@@ -109,7 +98,7 @@ def test_unblock_ip_que_no_estaba_bloqueada_mensaje_exacto(entorno, capsys):
 
 
 def test_unblock_normaliza_ipv6_al_64_y_ipv4_mapeada(entorno, capsys):
-    _sql("INSERT INTO ips_bloqueadas (ip, desde, hasta, motivo) VALUES ('2001:db8:1:2::/64', 'a', 'b', 'clave')")
+    sql("INSERT INTO ips_bloqueadas (ip, desde, hasta, motivo) VALUES ('2001:db8:1:2::/64', 'a', 'b', 'clave')")
     assert cli.main(["unblock", "2001:db8:1:2::77"]) == 0
     assert capsys.readouterr().out == "2001:db8:1:2::/64: desbloqueada\n"
     assert cli.main(["unblock", " ::ffff:203.0.113.9 "]) == 0
@@ -117,9 +106,9 @@ def test_unblock_normaliza_ipv6_al_64_y_ipv4_mapeada(entorno, capsys):
 
 
 def test_unblock_limpia_intentos_solo_de_esa_ip(entorno, capsys):
-    _sql("INSERT INTO intentos_fallidos (ip, ts, motivo) VALUES ('203.0.113.5', 't', 'clave'), ('203.0.113.6', 't', 'clave')")
+    sql("INSERT INTO intentos_fallidos (ip, ts, motivo) VALUES ('203.0.113.5', 't', 'clave'), ('203.0.113.6', 't', 'clave')")
     cli.main(["unblock", "203.0.113.5"])
-    assert _sql("SELECT ip FROM intentos_fallidos") == [("203.0.113.6",)]
+    assert sql("SELECT ip FROM intentos_fallidos") == [{"ip": "203.0.113.6"}]
 
 
 def test_blocked_sin_filas_mensaje_exacto(entorno, capsys):
@@ -128,8 +117,8 @@ def test_blocked_sin_filas_mensaje_exacto(entorno, capsys):
 
 
 def test_blocked_formato_exacto_y_orden_por_desde(entorno, capsys):
-    _sql("INSERT INTO ips_bloqueadas (ip, desde, hasta, motivo) VALUES ('2.2.2.2', '2026-01-02T00:00:00', '2026-01-03T00:00:00', 'passkey')")
-    _sql("INSERT INTO ips_bloqueadas (ip, desde, hasta, motivo) VALUES ('1.1.1.1', '2026-01-01T00:00:00', '2026-01-02T00:00:00', 'clave')")
+    sql("INSERT INTO ips_bloqueadas (ip, desde, hasta, motivo) VALUES ('2.2.2.2', '2026-01-02T00:00:00', '2026-01-03T00:00:00', 'passkey')")
+    sql("INSERT INTO ips_bloqueadas (ip, desde, hasta, motivo) VALUES ('1.1.1.1', '2026-01-01T00:00:00', '2026-01-02T00:00:00', 'clave')")
     assert cli.main(["blocked"]) == 0
     assert capsys.readouterr().out == (
         "1.1.1.1\tdesde=2026-01-01T00:00:00\thasta=2026-01-02T00:00:00\tmotivo=clave\n"

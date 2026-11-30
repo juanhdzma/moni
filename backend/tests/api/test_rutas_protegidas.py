@@ -1,11 +1,9 @@
-import re
-
 import pytest
 
-from backend.main import app
 from backend.seguridad.middleware import PUBLICAS
 
-METODOS = {"get", "post", "put", "delete", "patch"}
+from .helpers_api import rutas_api
+
 PUBLICAS_ESPERADAS = {
     ("GET", "/api/auth/estado"),
     ("POST", "/api/auth/login"),
@@ -14,21 +12,13 @@ PUBLICAS_ESPERADAS = {
 }
 
 
-def _rutas_api():
-    for path, metodos in app.openapi()["paths"].items():
-        if path.startswith("/api"):
-            for metodo in metodos:
-                if metodo in METODOS:
-                    yield metodo.upper(), re.sub(r"\{[^}]+\}", "1", path)
-
-
 def _protegidas():
-    return sorted(r for r in _rutas_api() if r not in PUBLICAS_ESPERADAS)
+    return sorted(r for r in rutas_api() if r not in PUBLICAS_ESPERADAS)
 
 
 def test_la_lista_blanca_publica_es_la_esperada():
     assert PUBLICAS == PUBLICAS_ESPERADAS
-    assert PUBLICAS_ESPERADAS <= set(_rutas_api())
+    assert PUBLICAS_ESPERADAS <= set(rutas_api())
 
 
 @pytest.mark.parametrize("metodo,path", _protegidas())

@@ -44,11 +44,16 @@ def update_row(conn, table, cols, row_id, values):
         raise _no_encontrado(table, row_id)
 
 
-def get_row(conn, table, row_id):
+def buscar_row(conn, table, row_id):
     row = conn.execute(f"SELECT * FROM {table} WHERE id = ?", (row_id,)).fetchone()
+    return None if row is None else dict(row)
+
+
+def get_row(conn, table, row_id):
+    row = buscar_row(conn, table, row_id)
     if row is None:
         raise _no_encontrado(table, row_id)
-    return dict(row)
+    return row
 
 
 def guardar_y_leer(conn, table, row_id):

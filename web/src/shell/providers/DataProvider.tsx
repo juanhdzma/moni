@@ -11,7 +11,6 @@ export const ESTADO_VACIO: Estado = {
   ajustes: { moneda_simbolo: '$' },
   categorias: { ingreso: [], gasto: [], transfer: [] },
   alertas: { activos: false, inversiones: false },
-  desactualizado: { texto: '' },
 }
 
 interface DataApi {

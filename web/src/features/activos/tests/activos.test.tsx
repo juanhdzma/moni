@@ -6,6 +6,7 @@ import { failure, mockFetch, previewConMonto } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { expectLabels, modalBody } from '@/test/labels'
 import { Activos } from '@/features/activos'
+import { META } from '@/test/meta'
 
 const H = { 'X-Moni-Request': '1' }
 
@@ -47,13 +48,11 @@ async function setup(activos = [a1]) {
 }
 
 describe('Activos render', () => {
-  it('el aviso de desactualizado usa el texto del bootstrap', async () => {
+  it('el aviso de desactualizado usa el texto de meta', async () => {
     const viejo = { ...a1, desactualizado: true }
     mockFetch({ 'GET /api/activos/resumen': resumenDe([viejo]) })
-    renderWithProviders(<Activos active />, {
-      estado: estado({ desactualizado: { texto: 'Sin actualizar hace más de 45 días' } }),
-    })
-    expect(await screen.findByRole('tooltip')).toHaveTextContent('Sin actualizar hace más de 45 días')
+    renderWithProviders(<Activos active />, { estado: estado() })
+    await waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent(META.textos.desactualizado))
   })
 
   it('shows empty state and totals', async () => {

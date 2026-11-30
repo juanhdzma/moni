@@ -57,64 +57,64 @@ def _persistir(conn, inv_id: int, cambio: CambioInversion) -> tuple[str, ...]:
     return con_movimiento(INVERSIONES, cambio.tx is not None)
 
 
-@router.post("/api/inv/{inv_id:int}/rendimiento", description=textos.DESCRIPCION_RENDIMIENTO, response_model=InvCruda)
-def registrar_rendimiento(inv_id: int, body: InvRendimiento, response: Response):
+@router.post("/api/inv/{row_id:int}/rendimiento", description=textos.DESCRIPCION_RENDIMIENTO, response_model=InvCruda)
+def registrar_rendimiento(row_id: int, body: InvRendimiento, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
-        inv = get_row(conn, "inversiones", inv_id)
-        afectadas = _persistir(conn, inv_id, movimientos.aplicar_rendimiento(
+        inv = get_row(conn, "inversiones", row_id)
+        afectadas = _persistir(conn, row_id, movimientos.aplicar_rendimiento(
             inv, body.monto, fecha_o_ahora(body.fecha), body.notas, body.capitaliza, body.registrar_tx
         ))
         ocultar_op(conn, body.op_clave, ahora_bogota_iso())
         afectar(response, *con_op_oculta(afectadas, body.op_clave))
-        return guardar_y_leer(conn, "inversiones", inv_id)
+        return guardar_y_leer(conn, "inversiones", row_id)
 
 
-@router.post("/api/inv/{inv_id:int}/aporte", response_model=InvCruda)
-def aportar_inv(inv_id: int, body: InvAporte, response: Response):
+@router.post("/api/inv/{row_id:int}/aporte", response_model=InvCruda)
+def aportar_inv(row_id: int, body: InvAporte, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
-        inv = get_row(conn, "inversiones", inv_id)
-        afectar(response, *_persistir(conn, inv_id, movimientos.aplicar_aporte(
+        inv = get_row(conn, "inversiones", row_id)
+        afectar(response, *_persistir(conn, row_id, movimientos.aplicar_aporte(
             inv, body.monto, body.nuevo_valor, fecha_o_ahora(body.fecha), body.notas, body.registrar_tx
         )))
-        return guardar_y_leer(conn, "inversiones", inv_id)
+        return guardar_y_leer(conn, "inversiones", row_id)
 
 
-@router.post("/api/inv/{inv_id:int}/retiro", response_model=Ok)
-def retirar_inv(inv_id: int, body: InvRetiro, response: Response):
+@router.post("/api/inv/{row_id:int}/retiro", response_model=Ok)
+def retirar_inv(row_id: int, body: InvRetiro, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
-        inv = get_row(conn, "inversiones", inv_id)
-        afectar(response, *_persistir(conn, inv_id, movimientos.aplicar_retiro(
+        inv = get_row(conn, "inversiones", row_id)
+        afectar(response, *_persistir(conn, row_id, movimientos.aplicar_retiro(
             inv, body.tipo, body.monto, body.saldo_queda, fecha_o_ahora(body.fecha), body.notas, body.registrar_tx
         )))
         conn.commit()
         return {"ok": True}
 
 
-@router.post("/api/inv/{inv_id:int}/valor", response_model=InvCruda)
-def actualizar_valor_inv(inv_id: int, body: InvValor, response: Response):
+@router.post("/api/inv/{row_id:int}/valor", response_model=InvCruda)
+def actualizar_valor_inv(row_id: int, body: InvValor, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
-        get_row(conn, "inversiones", inv_id)
+        get_row(conn, "inversiones", row_id)
         cambios = movimientos.aplicar_valor(body.nuevo_valor, fecha_o_ahora(body.fecha))
-        actualizar_columnas(conn, "inversiones", inv_id, cambios)
+        actualizar_columnas(conn, "inversiones", row_id, cambios)
         afectar(response, INVERSIONES)
-        return guardar_y_leer(conn, "inversiones", inv_id)
+        return guardar_y_leer(conn, "inversiones", row_id)
 
 
-@router.post("/api/inv/{inv_id:int}/valor/preview", response_model=PreviewValor | None)
-def inv_valor_preview(inv_id: int, body: NuevoValor):
+@router.post("/api/inv/{row_id:int}/valor/preview", response_model=PreviewValor | None)
+def inv_valor_preview(row_id: int, body: NuevoValor):
     with conexion() as conn:
-        inv = get_row(conn, "inversiones", inv_id)
+        inv = get_row(conn, "inversiones", row_id)
         return operaciones.preview_cambio_valor(body.nuevo_valor, inv["valor_actual"], inv["monto_invertido"])
 
 
-@router.post("/api/inv/{inv_id:int}/aporte/preview", response_model=PreviewAporte | None)
-def inv_aporte_preview(inv_id: int, body: MontoPreview):
+@router.post("/api/inv/{row_id:int}/aporte/preview", response_model=PreviewAporte | None)
+def inv_aporte_preview(row_id: int, body: MontoPreview):
     with conexion() as conn:
-        inv = get_row(conn, "inversiones", inv_id)
+        inv = get_row(conn, "inversiones", row_id)
         return movimientos.preview_aporte(inv["valor_actual"], body.monto, simbolo(conn))
 
 

@@ -11,6 +11,7 @@ from ..calculos.catalogo.constantes import (
     TASA_MAX,
     TIPOS_TASA,
     TIPOS_TX,
+    TIPOS_TX_EDITABLES,
     valores,
 )
 from ..calculos.dinero import PERIODOS_EVOLUCION_VISIBLES, PERIODOS_GASTOS
@@ -20,6 +21,7 @@ from ..calculos.base.numeros import pesos
 from ..calculos.operaciones.proximas import parse_clave
 
 TipoTx = Literal[valores(TIPOS_TX)]
+TipoRec = Literal[TIPOS_TX_EDITABLES]
 ColumnaTx = Literal[COLUMNAS_ORDEN]
 TasaTipo = Literal[valores(TIPOS_TASA)]
 SerieEvolucion = Literal[valores(SERIES_EVOLUCION)]

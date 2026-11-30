@@ -3,7 +3,12 @@ from typing import Literal
 from pydantic import BaseModel
 
 from ..core.afectadas import TODAS
+from .deuda import ClaseDeuda, Franquicia, ModoPago
+from .inversion import PagoInversion, TipoInversion, TipoRetiro
 from .meta_textos import TextosMeta
+from .recurrente import Frecuencia
+from .validadores import ColumnaTx as ColumnaOrden
+from .validadores import PeriodoEvolucion, PeriodoGastos, SerieEvolucion, TasaTipo, TipoRec
 from .respuestas.comun import Tono
 
 Entidad = Literal[*TODAS]
@@ -18,29 +23,59 @@ class OpcionConTono(Opcion):
     tono: Tono | None = None
 
 
+class OpcionFrecuencia(Opcion):
+    value: Frecuencia
+
+
+class OpcionFranquicia(Opcion):
+    value: Franquicia
+
+
+class OpcionTipoTasa(Opcion):
+    value: TasaTipo
+
+
+class OpcionPeriodoGastos(Opcion):
+    value: PeriodoGastos
+
+
+class OpcionPeriodoEvolucion(Opcion):
+    value: PeriodoEvolucion
+
+
+class OpcionSerie(OpcionConTono):
+    value: SerieEvolucion
+
+
 class OpcionTipoInversion(OpcionConTono):
+    value: TipoInversion
     campos: list[str]
 
 
 class OpcionPagoInversion(OpcionConTono):
+    value: PagoInversion
     requiere_dia: bool
 
 
 class OpcionTipoTx(Opcion):
+    value: TipoRec
     editable: bool
     permite_tarjeta: bool
 
 
 class OpcionRetiro(OpcionConTono):
+    value: TipoRetiro
     pide_saldo_queda: bool
     prellena_monto: bool
 
 
 class OpcionClaseDeuda(Opcion):
+    value: ClaseDeuda
     es_tarjeta: bool
 
 
 class OpcionModoPago(Opcion):
+    value: ModoPago
     placeholder_notas: str
 
 
@@ -50,8 +85,8 @@ class OpcionConAyuda(OpcionConTono):
 
 
 class PeriodosMeta(BaseModel):
-    gastos: list[Opcion]
-    evolucion: list[Opcion]
+    gastos: list[OpcionPeriodoGastos]
+    evolucion: list[OpcionPeriodoEvolucion]
 
 
 class ColumnaTx(BaseModel):
@@ -63,22 +98,22 @@ class ColumnaTx(BaseModel):
 
 
 class OrdenTx(BaseModel):
-    col: str
-    dir: int
+    col: ColumnaOrden
+    dir: Literal[1, -1]
 
 
 class DefaultsMeta(BaseModel):
-    frecuencia_recurrente: str
-    tipo_inversion: str
-    pago_inversion: str
-    tipo_tasa: str
-    clase_deuda: str
-    franquicia: str
-    tipo_retiro: str
-    tipo_tx: str
-    periodo_gastos: str
-    periodo_evolucion: str
-    serie_evolucion: str
+    frecuencia_recurrente: Frecuencia
+    tipo_inversion: TipoInversion
+    pago_inversion: PagoInversion
+    tipo_tasa: TasaTipo
+    clase_deuda: ClaseDeuda
+    franquicia: Franquicia
+    tipo_retiro: TipoRetiro
+    tipo_tx: TipoRec
+    periodo_gastos: PeriodoGastos
+    periodo_evolucion: PeriodoEvolucion
+    serie_evolucion: SerieEvolucion
     orden_tx: OrdenTx
     etiqueta_efectivo: str
 
@@ -100,24 +135,23 @@ class TruncateMeta(BaseModel):
 
 
 class PushMeta(BaseModel):
-    hora: str
     frase: str
 
 
 class MetaOut(BaseModel):
-    frecuencias: list[Opcion]
-    franquicias: list[Opcion]
+    frecuencias: list[OpcionFrecuencia]
+    franquicias: list[OpcionFranquicia]
     tipos_manuales: list[OpcionTipoTx]
     tipos_categoria: list[OpcionConTono]
     tipos_inversion: list[OpcionTipoInversion]
-    tipos_tasa: list[Opcion]
+    tipos_tasa: list[OpcionTipoTasa]
     pagos_inversion: list[OpcionPagoInversion]
     clases_deuda: list[OpcionClaseDeuda]
     modos_pago: list[OpcionModoPago]
     tipos_retiro: list[OpcionRetiro]
     destinos_rendimiento: list[OpcionConAyuda]
     monedas: list[Opcion]
-    series_evolucion: list[OpcionConTono]
+    series_evolucion: list[OpcionSerie]
     columnas_transaccion: list[ColumnaTx]
     periodos: PeriodosMeta
     defaults: DefaultsMeta

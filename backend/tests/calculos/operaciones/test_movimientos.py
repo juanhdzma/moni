@@ -16,6 +16,8 @@ from backend.calculos.operaciones.movimientos import (
     valor_estimado_tras_aporte,
 )
 
+from ..helpers_operaciones import mensaje_de_error
+
 
 def test_retiro_parcial_prorratea_invertido():
     r = retiro_parcial(1000, 800, 250, 750)
@@ -41,11 +43,6 @@ def test_retiro_parcial_sin_saldo_queda():
         retiro_parcial(1000, 800, 250, None)
     assert e.value.mensaje == "saldo_queda requerido para retiro parcial"
     assert e.value.status == 400
-
-
-def test_retiro_parcial_saldo_queda_supera_valor():
-    with pytest.raises(ErrorDeDominio, match="no puede superar el valor actual"):
-        retiro_parcial(1000, 800, 250, 1001)
 
 
 def test_retiro_parcial_admite_dejar_exactamente_el_saldo_minimo():
@@ -172,21 +169,14 @@ def test_parse_clave_invalida_es_error_de_dominio():
         parse_clave("mal")
 
 
-def _mensaje(fn, *args, **kw):
-    with pytest.raises(ErrorDeDominio) as e:
-        fn(*args, **kw)
-    return e.value.mensaje, e.value.status
-
-
 def test_mensajes_exactos_de_validaciones():
-    assert _mensaje(retiro_parcial, 1000, 800, 250, 1001) == ("El saldo que queda no puede superar el valor actual", 400)
-    assert _mensaje(validar_pago, 100, 101) == ("El saldo después del pago no puede superar el saldo actual", 400)
-    assert _mensaje(validar_pago, 100, 5, True) == ("Para liquidar, el saldo después del pago debe ser 0", 400)
-    assert _mensaje(validar_adelanto, False, 1, 2) == ("Solo las tarjetas admiten adelantos", 400)
-    assert _mensaje(validar_adelanto, True, 100, 99) == ("El saldo después del adelanto no puede ser menor al saldo actual", 400)
-    assert _mensaje(sumar_un_mes, "nope") == ("Fecha inválida: nope", 400)
-    assert _mensaje(saldo_tras_adelanto, None, None, 5) == ("La tarjeta no tiene cupo definido", 400)
-    assert _mensaje(validar_cambio_de_tipo, True, False, True) == (
+    assert mensaje_de_error(validar_pago, 100, 101) == ("El saldo después del pago no puede superar el saldo actual", 400)
+    assert mensaje_de_error(validar_pago, 100, 5, True) == ("Para liquidar, el saldo después del pago debe ser 0", 400)
+    assert mensaje_de_error(validar_adelanto, False, 1, 2) == ("Solo las tarjetas admiten adelantos", 400)
+    assert mensaje_de_error(validar_adelanto, True, 100, 99) == ("El saldo después del adelanto no puede ser menor al saldo actual", 400)
+    assert mensaje_de_error(sumar_un_mes, "nope") == ("Fecha inválida: nope", 400)
+    assert mensaje_de_error(saldo_tras_adelanto, None, None, 5) == ("La tarjeta no tiene cupo definido", 400)
+    assert mensaje_de_error(validar_cambio_de_tipo, True, False, True) == (
         "No se puede cambiar el tipo de una deuda que tiene movimientos ligados", 400,
     )
 
@@ -196,7 +186,7 @@ def test_validar_cambio_de_tipo_solo_falla_si_cambia_y_hay_tx():
     validar_cambio_de_tipo(False, False, True)
     validar_cambio_de_tipo(True, False, False)
     validar_cambio_de_tipo(False, True, False)
-    assert _mensaje(validar_cambio_de_tipo, False, True, True)[1] == 400
+    assert mensaje_de_error(validar_cambio_de_tipo, False, True, True)[1] == 400
 
 
 def test_retiro_parcial_prorratea_con_valor_actual_de_un_peso():
@@ -235,5 +225,5 @@ def test_tx_credito_recibido_completa():
 
 def test_aplicar_pago_propaga_la_bandera_liquidar():
     assert _pago(_deuda(), total_pagado=1_000_000, nuevo_saldo=0, liquidar=True).saldo_actual == 0
-    assert _mensaje(_pago, _deuda(), nuevo_saldo=5, liquidar=True)[0] == "Para liquidar, el saldo después del pago debe ser 0"
+    assert mensaje_de_error(_pago, _deuda(), nuevo_saldo=5, liquidar=True)[0] == "Para liquidar, el saldo después del pago debe ser 0"
     assert _pago(_deuda(), nuevo_saldo=5).saldo_actual == 5

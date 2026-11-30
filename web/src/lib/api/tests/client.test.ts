@@ -136,11 +136,11 @@ describe('mensaje de error', () => {
   })
 
   it('un detail vacío, numérico u objeto cae al genérico; una lista vacía queda vacía', async () => {
-    expect(await mensaje({ detail: '' }, 500)).toBe('Error 500')
-    expect(await mensaje({ detail: 7 }, 500)).toBe('Error 500')
-    expect(await mensaje({ detail: { a: 1 } }, 418)).toBe('Error 418')
-    expect(await mensaje({ otro: 'x' }, 409)).toBe('Error 409')
-    expect(await mensaje('texto plano', 502)).toBe('Error 502')
+    expect(await mensaje({ detail: '' }, 500)).toBe('No se pudo completar la solicitud (error 500)')
+    expect(await mensaje({ detail: 7 }, 500)).toBe('No se pudo completar la solicitud (error 500)')
+    expect(await mensaje({ detail: { a: 1 } }, 418)).toBe('No se pudo completar la solicitud (error 418)')
+    expect(await mensaje({ otro: 'x' }, 409)).toBe('No se pudo completar la solicitud (error 409)')
+    expect(await mensaje('texto plano', 502)).toBe('No se pudo completar la solicitud (error 502)')
     expect(await mensaje({ detail: [] })).toBe('')
   })
 })

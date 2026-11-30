@@ -35,7 +35,7 @@ The defaults below are the ones in `docker-compose.yml` and `.env.example`. `mon
 | `MONI_RP_ID` | `moni.nufi.com.co` | WebAuthn relying party id: the domain users see, without scheme or port. Use `localhost` locally. |
 | `MONI_ORIGIN` | `https://moni.nufi.com.co` | WebAuthn origin. Must match the URL in the browser exactly. |
 | `MONI_TRUSTED_PROXIES` | `127.0.0.0/8,::1/128` | CIDRs allowed to set `X-Forwarded-For` and `X-Forwarded-Proto`. Set the exact reverse proxy address (for example `172.18.0.5/32`), never a whole private range: any LAN host could then fake its IP and dodge the lockout. |
-| `MONI_BLOCK_HOURS` | `24` | Hours an IP stays blocked after 3 failed attempts within an hour. |
+| `MONI_BLOCK_HOURS` | `24` | Hours an IP stays blocked after 3 failed attempts within an hour. Values that are not a number above 0 and up to 8760 fall back to 24. |
 | `MONI_PUSH_TOKEN` | empty | Bearer token (32+ characters) for `POST /api/push/enviar` from scripts without a session. Generate with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. |
 | `VAPID_SUBJECT` | `https://moni.nufi.com.co` | Contact (`https:` or `mailto:`) sent to push services in the VAPID claim. |
 

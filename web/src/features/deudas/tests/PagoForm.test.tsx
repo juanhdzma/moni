@@ -124,15 +124,15 @@ describe('pago', () => {
     expect(acc(f)[0]?.body).not.toHaveProperty('avanzar_cuota')
   })
 
-  it('sin saldo nuevo no valida en el cliente: omite nuevo_saldo y muestra el 422 del backend', async () => {
+  it('sin saldo nuevo no valida en el cliente: omite nuevo_saldo y muestra el mensaje en español del backend', async () => {
     const user = userEvent.setup()
     const f = conResumen(resumenCompleto, {
-      'POST /api/deuda/1/pago': failure(422, [{ loc: ['body', 'nuevo_saldo'], msg: 'Campo requerido', type: 'missing' }]),
+      'POST /api/deuda/1/pago': failure(422, [{ loc: ['body'], msg: 'Ingresá el saldo capital que queda después del pago', type: 'value_error' }]),
     })
     renderWithProviders(<Deudas active />, { estado: full() })
     await user.click(await pagar('Pagar cuota'))
     await user.click(within(dialog()).getByRole('button', { name: 'Pagar cuota' }))
-    await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Campo requerido'))
+    await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Ingresá el saldo capital que queda después del pago'))
     const m = f.mutations().filter((c) => c.url === '/api/deuda/1/pago')
     expect(m).toHaveLength(1)
     expect(m[0]?.body).not.toHaveProperty('nuevo_saldo')

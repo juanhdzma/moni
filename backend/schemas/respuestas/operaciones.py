@@ -2,12 +2,13 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from ...calculos.operaciones.proximas import FUENTES_OPS
 from .comun import Frase, Signo, Tono
 
 
 class OperacionProxima(BaseModel):
     clave: str
-    tipo: Literal["deuda", "inversion", "recurrente"]
+    tipo: Literal[tuple(FUENTES_OPS)]
     fuente_id: int
     fecha: str
     dia: int

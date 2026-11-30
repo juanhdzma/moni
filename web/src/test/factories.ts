@@ -21,7 +21,6 @@ export const tx = (
   metodo_pago: 'Efectivo / Débito',
   editable: true,
   tono: tipo === 'ingreso' ? 'ingreso' : tipo === 'gasto' ? 'gasto' : 'neutro',
-  icono_metodo: 'efectivo',
   icono_url: '/assets/icons/efectivo.svg',
   ...extra,
 })
@@ -61,7 +60,6 @@ export const deuda = (extra: Partial<Deuda> = {}): Deuda => ({
   tono_uso: 'positivo',
   icono_url: '/assets/franquicias/otra.svg',
   modos_disponibles: ['cuota', 'abono', 'liquidar'],
-  total_intereses: 0,
   frases: {
     detalle: '',
     meses_restantes_texto: null,
@@ -172,7 +170,6 @@ export const estado = (extra: Partial<Estado> & Filas = {}): Estado => {
     ajustes: { moneda_simbolo: '$' },
     categorias: categoriasBase(),
     alertas: { activos: false, inversiones: false },
-    desactualizado: { texto: 'Valor sin actualizar hace más de 1 mes' },
     ...bootstrap,
   }
 }

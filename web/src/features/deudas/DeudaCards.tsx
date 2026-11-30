@@ -6,7 +6,7 @@ import { cn } from '@/lib/utils'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
-import type { Deuda, ModoPago } from '@/types'
+import type { Deuda } from '@/types'
 import { openDeudaAdelantoFormById, openDeudaFormById, openDeudaPayFormById } from './forms/openers'
 
 const miniLabel = 'text-xs text-muted-foreground'
@@ -41,7 +41,7 @@ function BotonesPago({ d }: { d: Deuda }) {
   return (
     <>
       {modos.map((m, i) => (
-        <button type="button" key={m.value} className={cn('btn btn-sm', i === 0 ? 'btn-accent flex-1' : 'btn-dim')} onClick={() => openDeudaPayFormById(ctx, d.id, m.value as ModoPago)}>
+        <button type="button" key={m.value} className={cn('btn btn-sm', i === 0 ? 'btn-accent flex-1' : 'btn-dim')} onClick={() => openDeudaPayFormById(ctx, d.id, m.value)}>
           {m.label}
         </button>
       ))}

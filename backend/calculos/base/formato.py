@@ -33,7 +33,7 @@ def tono_de_valor(valor: float) -> str:
 
 
 def signo_de(valor: float) -> str:
-    return "" if valor == 0 else "+" if valor > 0 else "−"
+    return "+" if valor > 0 else "−" if valor < 0 else ""
 
 
 def con_variacion(datos: dict, *campos: str) -> dict:

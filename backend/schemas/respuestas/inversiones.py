@@ -2,18 +2,19 @@ from typing import Literal
 
 from pydantic import BaseModel
 
+from ..inversion import PagoInversion, TipoInversion
 from .comun import ProximoPago, Segmento, Signo, TextoVacio, Tono
 
 
 class InvCruda(BaseModel):
     id: int
     nombre: str
-    tipo: Literal["fija", "variable"]
+    tipo: TipoInversion
     monto_invertido: float
     valor_actual: float
     tasa_ea: float | None
     fecha_inicio: str
-    pago: Literal["mensual", "vencimiento"] | None
+    pago: PagoInversion | None
     dia_pago: int | None
 
 

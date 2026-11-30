@@ -42,7 +42,7 @@ describe('notificaciones', () => {
 
   it('probar manda el test', async () => {
     stubPush(subscription)
-    const api = mockFetch({ 'POST /api/push/test': { enviadas: 1 } })
+    const api = mockFetch({ 'POST /api/push/test': { ok: true } })
     renderWithProviders(<Notificaciones />)
     await userEvent.click(await screen.findByRole('button', { name: 'Enviar prueba' }))
     await waitFor(() => expect(api.callsTo('POST', '/api/push/test')).toHaveLength(1))

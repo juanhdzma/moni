@@ -77,7 +77,7 @@ def test_delete_simultaneo_de_la_misma_tx_devuelve_el_saldo_una_sola_vez(client,
 @pytest.mark.parametrize(
     "modulo, lectura, metodo, ruta, cuerpo",
     [
-        (transacciones, "_leer_tarjeta", "post", "/api/tx", {"tipo": "gasto", "categoria": "A", "monto": 1, "tarjeta_id": "TARJETA"}),
+        (transacciones, "buscar_row", "post", "/api/tx", {"tipo": "gasto", "categoria": "A", "monto": 1, "tarjeta_id": "TARJETA"}),
         (deudas, "get_row", "put", "/api/deuda/PRESTAMO", {"nombre": "X", "saldo_actual": 1}),
         (inversiones, "get_row", "put", "/api/inv/1", {"nombre": "X", "tipo": "fija", "monto_invertido": 1}),
         (activos, "get_row", "put", "/api/activo/1", {"nombre": "X", "valor_inicial": 1}),

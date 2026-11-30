@@ -1,5 +1,7 @@
 import datetime
+import re
 
+from backend.main import app
 from backend.schemas.deuda import DeudaIn
 
 HOY = datetime.date(2026, 7, 15)
@@ -8,7 +10,7 @@ HOY_ISO = HOY.isoformat()
 MES = HOY_ISO[:7]
 
 TX_KEYS = {"id", "fecha", "tipo", "categoria", "descripcion", "monto", "notas", "tarjeta_id"}
-TX_DERIVADOS = {"monto_firmado", "monto_signo", "tarjeta_nombre", "metodo_pago", "editable", "tono", "icono_metodo", "icono_url"}
+TX_DERIVADOS = {"monto_firmado", "monto_signo", "tarjeta_nombre", "metodo_pago", "editable", "tono", "icono_url"}
 DEUDA_DERIVADOS = {
     "progreso_pct", "capital_pagado", "nivel_progreso",
     "disponible", "uso_pct", "modos_disponibles", "icono_url", "tono_progreso", "tono_uso",
@@ -16,6 +18,14 @@ DEUDA_DERIVADOS = {
 INV_DERIVADOS = {"ganancia", "ganancia_pct", "proximo_pago", "rendimiento_esperado", "desactualizado", "texto_tasa", "capitaliza_default"}
 ACTIVO_DERIVADOS = {"cambio", "cambio_pct", "desactualizado"}
 REC_DERIVADOS = {"frecuencia_label", "mensual", "proximo_pago"}
+
+
+def rutas_api():
+    for path, metodos in app.openapi()["paths"].items():
+        if path.startswith("/api"):
+            for metodo in metodos:
+                if metodo in {"get", "post", "put", "delete", "patch"}:
+                    yield metodo.upper(), re.sub(r"\{[^}]+\}", "1", path)
 
 
 def fila_guardada(client, coleccion, row_id):

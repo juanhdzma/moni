@@ -39,7 +39,6 @@ export const RESUMEN: ResumenDashboard = {
     { id: 'balance', nombre: 'Cartera', valor: 670000, negativo: false, valor_firmado: 670000, valor_signo: '+', proporcion: 41.358024691358025, detalle: 'Efectivo y cuentas', tono: 'cartera' },
     { id: 'deudas', nombre: 'Deudas', valor: 150000, negativo: true, valor_firmado: -150000, valor_signo: '−', proporcion: 9.25925925925926, detalle: '$20.000/mes · 1 deuda', tono: 'deudas' },
   ],
-  total_barra: 1620000,
 }
 
 export const EVOLUCION: Evolucion = {
@@ -92,9 +91,9 @@ export const GASTOS: GastosPeriodo = {
 
 export const MOVIMIENTOS: Movimientos = {
   items: [
-    { id: 4, fecha: '2026-08-07', tipo: 'transfer', categoria: 'Pago deuda', descripcion: '', monto: 100000, monto_firmado: -100000, monto_signo: '−', editable: false, tono: 'neutro', icono_metodo: 'efectivo', icono_url: '/assets/icons/efectivo.svg' },
-    { id: 3, fecha: '2026-08-06', tipo: 'gasto', categoria: 'Mercado', descripcion: '', monto: 50000, monto_firmado: -50000, monto_signo: '−', editable: true, tono: 'gasto', icono_metodo: 'efectivo', icono_url: '/assets/icons/efectivo.svg' },
-    { id: 1, fecha: '2026-08-01', tipo: 'ingreso', categoria: 'Salario', descripcion: '', monto: 1000000, monto_firmado: 1000000, monto_signo: '+', editable: true, tono: 'ingreso', icono_metodo: 'efectivo', icono_url: '/assets/icons/efectivo.svg' },
+    { id: 4, fecha: '2026-08-07', tipo: 'transfer', categoria: 'Pago deuda', descripcion: '', monto: 100000, monto_firmado: -100000, monto_signo: '−', tono: 'neutro' },
+    { id: 3, fecha: '2026-08-06', tipo: 'gasto', categoria: 'Mercado', descripcion: '', monto: 50000, monto_firmado: -50000, monto_signo: '−', tono: 'gasto' },
+    { id: 1, fecha: '2026-08-01', tipo: 'ingreso', categoria: 'Salario', descripcion: '', monto: 1000000, monto_firmado: 1000000, monto_signo: '+', tono: 'ingreso' },
   ],
   texto_vacio: { titulo: 'Sin transacciones', texto: 'Registrá un ingreso o gasto y aparece acá.' },
 }

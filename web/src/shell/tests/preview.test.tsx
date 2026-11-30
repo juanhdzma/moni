@@ -4,6 +4,7 @@ import { usePreview } from '@/shell/hooks/datos/usePreview'
 import { FormStatus } from '@/controls/forms/FormStatus'
 import { useModal } from '@/shell/providers/ModalProvider'
 import { Providers } from '@/test/render'
+import { entregar } from '@/test/act'
 
 function Harness({ clave, cargar }: { clave: string | null; cargar: () => Promise<string> }) {
   return <output data-testid="p">{usePreview(clave, cargar) ?? '-'}</output>
@@ -12,13 +13,6 @@ function Harness({ clave, cargar }: { clave: string | null; cargar: () => Promis
 function pendientes() {
   const cola: { resolver: (v: string) => void; rechazar: (e: Error) => void }[] = []
   return { cola, cargar: () => new Promise<string>((resolver, rechazar) => cola.push({ resolver, rechazar })) }
-}
-
-async function entregar(fn: () => void) {
-  await act(async () => {
-    fn()
-    await Promise.resolve()
-  })
 }
 
 afterEach(() => vi.useRealTimers())

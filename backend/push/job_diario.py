@@ -5,6 +5,7 @@ from typing import Optional
 
 from ..calculos.base.fechas import ahora_bogota, hoy_bogota, texto_dias
 from ..calculos.base.formato import cop
+from ..calculos.catalogo.constantes import DIAS_AVISO, HORA_AVISO
 from ..calculos.operaciones.proximas import en_ventana
 from ..core import db
 from ..core.estado import ajustes
@@ -13,10 +14,8 @@ from . import envio
 
 logger = logging.getLogger("moni")
 
-HORA_AVISO = 8
 
-
-def operaciones_del_dia(conn, hoy: datetime.date, dias: int = 1) -> list[tuple[datetime.date, str, float]]:
+def operaciones_del_dia(conn, hoy: datetime.date, dias: int = DIAS_AVISO) -> list[tuple[datetime.date, str, float]]:
     return [(c["fecha"], c["etiqueta"], c["monto"]) for c in en_ventana(candidatas_visibles(conn, hoy), hoy, dias)]
 
 

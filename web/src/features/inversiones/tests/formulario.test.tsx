@@ -16,7 +16,7 @@ describe('crear / editar / eliminar', () => {
     const f = mockInv({
       'POST /api/inv': {},
       'GET /api/calc/tasa': (c: { url: string }) =>
-        c.url.includes('tipo=mv') ? { ea: 289.6, mv: 12, texto: 'Equivale a 289,60% EA' } : { ea: 12, mv: 0.9489, texto: 'Equivale a 0,9489% MV' },
+        c.url.includes('tipo=mv') ? { texto: 'Equivale a 289,60% EA' } : { texto: 'Equivale a 0,9489% MV' },
     })
     await setup([])
     await user.click(screen.getByRole('button', { name: 'Nueva inversión' }))

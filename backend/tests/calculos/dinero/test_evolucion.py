@@ -1,20 +1,6 @@
 from backend.calculos.dinero.resumen import evolucion
 
-from ..helpers_calculos import HOY, activo, deuda, estado, inversion, tx
-
-
-def _estado_completo():
-    return estado(
-        transacciones=[
-            tx("ingreso", "Salario", 5_000_000, fecha="2026-07-10", id=1),
-            tx("gasto", "Mercado", 300_000, fecha="2026-08-02", id=2),
-            tx("gasto", "Ropa", 100_000, fecha="2026-08-04", tarjeta_id=1, id=3),
-            tx("transfer", "Pago deuda", 50_000, fecha="2026-08-05", id=4),
-        ],
-        deudas=[deuda(500_000, 50_000), deuda(0.2, 9), deuda(0, 70_000, es_tarjeta=True)],
-        inversiones=[inversion(1_100_000, 1_000_000, "2026-05-01")],
-        activos=[activo(2_000_000)],
-    )
+from ..helpers_calculos import HOY, estado, estado_completo, inversion, tx
 
 
 def test_evolucion_cierra_en_el_patrimonio_y_arma_la_frase():
@@ -41,7 +27,7 @@ def test_evolucion_trae_tono_de_serie():
     assert evolucion(estado(), "inversiones", "3M", HOY)["tono"] == "inversiones"
 
 def test_evolucion_patrimonio_3_meses_objeto_completo():
-    assert evolucion(_estado_completo(), "patrimonio", "3M", HOY) == {
+    assert evolucion(estado_completo(), "patrimonio", "3M", HOY) == {
         "serie": "patrimonio", "periodo": "3M", "meses": 3, "desde": 2_650_000, "cambio": 4_600_000,
         "nombre_serie": "Patrimonio", "tono": "cartera", "descripcion_grafico": "Evolución mensual de patrimonio",
         "puntos": [{"mes": "jun.", "valor": 2_650_000}, {"mes": "jul.", "valor": 7_650_000}, {"mes": "ago.", "valor": 7_250_000}],
@@ -54,13 +40,13 @@ def test_evolucion_patrimonio_3_meses_objeto_completo():
     }
 
 def test_evolucion_que_baja_usa_signo_menos_y_tono_negativo():
-    r = evolucion(_estado_completo(), "patrimonio", "ALL", HOY)
+    r = evolucion(estado_completo(), "patrimonio", "ALL", HOY)
     assert r["meses"] == 2 and r["desde"] == 7_650_000 and r["cambio"] == -400_000
     assert r["frase"]["texto"] == "Bajaste −$400k desde fin de jul.: de $7,7M a $7,2M."
     assert [p["tono"] for p in r["frase"]["partes"]] == [None, None, "negativo", None, "fuerte", None]
 
 def test_evolucion_con_simbolo_y_periodos_fijos():
-    assert "US$" in evolucion(_estado_completo(), "patrimonio", "3M", HOY, "US$")["frase"]["texto"]
+    assert "US$" in evolucion(estado_completo(), "patrimonio", "3M", HOY, "US$")["frase"]["texto"]
     assert [evolucion(estado(), "patrimonio", p, HOY)["meses"] for p in ("3M", "6M", "1Y")] == [3, 6, 12]
     assert evolucion(estado(), "patrimonio", "ALL", HOY)["meses"] == 6
 
@@ -98,5 +84,5 @@ def test_evolucion_con_cambio_menor_a_un_peso_sigue_siendo_una_subida():
 
 
 def test_evolucion_baja_con_simbolo_en_cambio_inicio_y_fin():
-    r = evolucion(_estado_completo(), "patrimonio", "ALL", HOY, "£")
+    r = evolucion(estado_completo(), "patrimonio", "ALL", HOY, "£")
     assert r["frase"]["texto"] == "Bajaste −£400k desde fin de jul.: de £7,7M a £7,2M."

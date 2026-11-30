@@ -33,7 +33,6 @@ export const mercado: ListadoTx['items'][number] = {
   aria_editar: 'Editar Mercado',
   editable: true,
   tono: 'gasto',
-  icono_metodo: 'Visa',
 }
 export const salario: ListadoTx['items'][number] = {
   id: 2,
@@ -54,7 +53,6 @@ export const salario: ListadoTx['items'][number] = {
   aria_editar: 'Editar Salario',
   editable: true,
   tono: 'ingreso',
-  icono_metodo: 'efectivo',
 }
 export const opciones = {
   meses: [
@@ -97,5 +95,5 @@ export const mockFetch = (routes: Record<string, unknown> = {}) =>
   base({ 'GET /api/tx': listado(), 'GET /api/tx/opciones': opcionesTx(), ...routes })
 export const URL_BASE = '/api/tx?col=fecha&dir=-1&tipo=&mes=&cat='
 
-export const filaDe = (t: ReturnType<typeof tx>): ListadoTx['items'][number] => ({ ...mercado, ...t, icono_metodo: 'efectivo', grupo: null })
+export const filaDe = (t: ReturnType<typeof tx>): ListadoTx['items'][number] => ({ ...mercado, ...t, grupo: null })
 export const ui = (e = datos()) => renderWithProviders(<Transacciones active />, { estado: e })

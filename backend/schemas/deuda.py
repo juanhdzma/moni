@@ -95,7 +95,7 @@ ModoPago = Literal[valores(MODOS_PAGO)]
 
 class DeudaPago(ConOpClave):
     modo: ModoPago
-    nuevo_saldo: MontoCero
+    nuevo_saldo: Optional[MontoCero] = None
     total_pagado: MontoPesos
     intereses: Optional[MontoCero] = None
     fecha: str = ""
@@ -104,3 +104,9 @@ class DeudaPago(ConOpClave):
     registrar_tx: bool = True
 
     _v_fecha = fecha_opcional("fecha")
+
+    @model_validator(mode="after")
+    def exigir_saldo_tras_el_pago(self):
+        if self.nuevo_saldo is None:
+            raise ValueError("Ingresá el saldo capital que queda después del pago")
+        return self

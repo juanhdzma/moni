@@ -1,14 +1,13 @@
-from typing import Literal
-
 from pydantic import BaseModel
 
+from ..validadores import TipoRec
 from .comun import Frase, ProximoPago, Segmento, Signo, TextoVacio, Tono
 
 
 class RecCruda(BaseModel):
     id: int
     nombre: str
-    tipo: Literal["ingreso", "gasto"]
+    tipo: TipoRec
     monto: float
     frecuencia: str
     activo: int

@@ -203,7 +203,6 @@ def test_sin_xff_no_hay_aviso(monkeypatch, caplog):
 def _servir_con_uvicorn(proxy_headers):
     import socket
     import threading
-    import time
 
     import uvicorn
     from fastapi import FastAPI
@@ -217,11 +216,17 @@ def _servir_con_uvicorn(proxy_headers):
     with socket.socket() as s:
         s.bind(("127.0.0.1", 0))
         puerto = s.getsockname()[1]
-    server = uvicorn.Server(uvicorn.Config(app, host="127.0.0.1", port=puerto, proxy_headers=proxy_headers, log_level="error"))
+    listo = threading.Event()
+
+    class Servidor(uvicorn.Server):
+        async def startup(self, sockets=None):
+            await super().startup(sockets)
+            listo.set()
+
+    server = Servidor(uvicorn.Config(app, host="127.0.0.1", port=puerto, proxy_headers=proxy_headers, log_level="error"))
     hilo = threading.Thread(target=server.run, daemon=True)
     hilo.start()
-    while not server.started:
-        time.sleep(0.01)
+    assert listo.wait(5)
     return server, hilo, puerto
 
 

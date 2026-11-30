@@ -8,6 +8,7 @@ import {
 } from '@simplewebauthn/browser'
 import { apiFetch } from '@/lib/api'
 import { escribirStorage, leerStorage } from '@/lib/storage'
+import type { Schemas } from '@/types/gen'
 
 const CLAVE_DISPOSITIVO = 'moni_faceid_dispositivo'
 const CLAVE_OFERTA = 'moni_faceid_oferta'
@@ -34,7 +35,7 @@ export async function passkeysDisponibles(): Promise<boolean> {
 export async function loginConPasskey(): Promise<void> {
   const optionsJSON = await apiFetch<PublicKeyCredentialRequestOptionsJSON>('/api/auth/passkey/login/opciones', { method: 'POST' })
   const credencial = await startAuthentication({ optionsJSON })
-  await apiFetch<{ ok: boolean }>('/api/auth/passkey/login/verificar', { method: 'POST', body: credencial })
+  await apiFetch<Schemas['Ok']>('/api/auth/passkey/login/verificar', { method: 'POST', body: credencial })
 }
 
 export async function registrarPasskey(nombre: string, clave: string): Promise<number> {
@@ -43,7 +44,7 @@ export async function registrarPasskey(nombre: string, clave: string): Promise<n
     body: { clave },
   })
   const credencial = await startRegistration({ optionsJSON })
-  const { id } = await apiFetch<{ ok: boolean; id: number }>('/api/auth/passkey/registro/verificar', {
+  const { id } = await apiFetch<Schemas['PasskeyCreado']>('/api/auth/passkey/registro/verificar', {
     method: 'POST',
     body: { ...credencial, nombre },
   })

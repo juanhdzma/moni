@@ -1,6 +1,7 @@
 import pytest
 
 from backend.core import db
+from backend.seguridad import tiempo
 from backend.tests.conftest import CLAVE_TEST
 
 TRUNCATE = "/api/truncate"
@@ -33,7 +34,9 @@ def test_clave_correcta_pasa_y_no_cuenta_fallo(client):
     assert _motivos() == []
 
 
-def test_ip_bloqueada_responde_403_ip_bloqueada_sin_evaluar_la_clave(client):
+def test_ip_bloqueada_responde_403_ip_bloqueada_sin_evaluar_la_clave(client, monkeypatch):
+    ahora = tiempo.ahora()
+    monkeypatch.setattr(tiempo, "ahora", lambda: ahora)
     for _ in range(3):
         client.post(TRUNCATE, json={"clave": "mala"})
     r = client.post(TRUNCATE, json={"clave": CLAVE_TEST})

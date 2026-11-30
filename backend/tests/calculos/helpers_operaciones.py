@@ -1,5 +1,9 @@
 import datetime
 
+import pytest
+
+from backend.calculos.base.errores import ErrorDeDominio
+
 D = datetime.date
 
 
@@ -20,3 +24,9 @@ def inversion(id=1, nombre="Inv", **kw):
 def recurrente(id=1, nombre="Rec", **kw):
     return {"id": id, "nombre": nombre, "tipo": "gasto", "monto": 100, "frecuencia": "mensual",
             "fecha_inicio": "2026-01-18", "activo": 1, **kw}
+
+
+def mensaje_de_error(fn, *args, **kw):
+    with pytest.raises(ErrorDeDominio) as e:
+        fn(*args, **kw)
+    return e.value.mensaje, e.value.status

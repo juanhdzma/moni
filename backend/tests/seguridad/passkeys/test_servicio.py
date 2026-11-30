@@ -64,7 +64,6 @@ def test_login_persiste_sign_count_y_ultimo_uso(client, reloj):
     assert fila["ultimo_uso"] == "2026-01-01T14:00:00"
     lista = client.get("/api/auth/passkeys").json()
     assert lista[0]["ultimo_uso_texto"] == "2026-01-01 09:00"
-    assert lista[0]["creada_texto"] == "2026-01-01 07:00"
 
 
 def test_login_rechazado_por_contador_decreciente_no_cambia_la_fila(client, reloj):

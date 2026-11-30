@@ -36,32 +36,32 @@ def crear_activo(body: ActivoIn, response: Response):
         return guardar_y_leer(conn, "activos", activo_id)
 
 
-@router.put("/api/activo/{activo_id:int}", name="update_activo", response_model=ActivoCrudo)
-def actualizar_activo(activo_id: int, body: ActivoIn, response: Response):
+@router.put("/api/activo/{row_id:int}", name="update_activo", response_model=ActivoCrudo)
+def actualizar_activo(row_id: int, body: ActivoIn, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
-        datos = _datos_activo(body, get_row(conn, "activos", activo_id))
-        update_row(conn, "activos", ACTIVO_COLS, activo_id, datos)
+        datos = _datos_activo(body, get_row(conn, "activos", row_id))
+        update_row(conn, "activos", ACTIVO_COLS, row_id, datos)
         afectar(response, ACTIVOS)
-        return guardar_y_leer(conn, "activos", activo_id)
+        return guardar_y_leer(conn, "activos", row_id)
 
 
-@router.post("/api/activo/{activo_id:int}/valor", response_model=ActivoCrudo)
-def actualizar_valor(activo_id: int, body: ActivoValor, response: Response):
+@router.post("/api/activo/{row_id:int}/valor", response_model=ActivoCrudo)
+def actualizar_valor(row_id: int, body: ActivoValor, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
-        get_row(conn, "activos", activo_id)
-        actualizar_columnas(conn, "activos", activo_id, movimientos.aplicar_valor(body.nuevo_valor, fecha_o_ahora(body.fecha)))
+        get_row(conn, "activos", row_id)
+        actualizar_columnas(conn, "activos", row_id, movimientos.aplicar_valor(body.nuevo_valor, fecha_o_ahora(body.fecha)))
         afectar(response, ACTIVOS)
-        return guardar_y_leer(conn, "activos", activo_id)
+        return guardar_y_leer(conn, "activos", row_id)
 
 
-@router.post("/api/activo/{activo_id:int}/venta", response_model=Ok)
-def vender_activo(activo_id: int, body: ActivoVenta, response: Response):
+@router.post("/api/activo/{row_id:int}/venta", response_model=Ok)
+def vender_activo(row_id: int, body: ActivoVenta, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
-        activo = get_row(conn, "activos", activo_id)
-        delete_row(conn, "activos", activo_id)
+        activo = get_row(conn, "activos", row_id)
+        delete_row(conn, "activos", row_id)
         if body.registrar_tx:
             insert_tx(conn, **asientos.tx_venta_activo(activo["nombre"], body.precio, fecha_o_ahora(body.fecha), body.notas))
         conn.commit()
@@ -69,17 +69,17 @@ def vender_activo(activo_id: int, body: ActivoVenta, response: Response):
         return {"ok": True}
 
 
-@router.post("/api/activo/{activo_id:int}/valor/preview", response_model=PreviewValor | None)
-def activo_valor_preview(activo_id: int, body: NuevoValor):
+@router.post("/api/activo/{row_id:int}/valor/preview", response_model=PreviewValor | None)
+def activo_valor_preview(row_id: int, body: NuevoValor):
     with conexion() as conn:
-        activo = get_row(conn, "activos", activo_id)
+        activo = get_row(conn, "activos", row_id)
         return operaciones.preview_cambio_valor(body.nuevo_valor, activo["valor_actual"], activo["valor_inicial"])
 
 
-@router.post("/api/activo/{activo_id:int}/venta/preview", response_model=PreviewVenta | None)
-def activo_venta_preview(activo_id: int, body: PrecioPreview):
+@router.post("/api/activo/{row_id:int}/venta/preview", response_model=PreviewVenta | None)
+def activo_venta_preview(row_id: int, body: PrecioPreview):
     with conexion() as conn:
-        activo = get_row(conn, "activos", activo_id)
+        activo = get_row(conn, "activos", row_id)
         return operaciones.preview_venta_activo(activo, body.precio)
 
 

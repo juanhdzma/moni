@@ -10,11 +10,7 @@ from backend.calculos.operaciones.movimientos import (
     aplicar_valor,
 )
 
-
-def _mensaje(fn, *args, **kw):
-    with pytest.raises(ErrorDeDominio) as e:
-        fn(*args, **kw)
-    return e.value.mensaje, e.value.status
+from ..helpers_operaciones import mensaje_de_error
 
 
 INV = {"nombre": "CDT", "valor_actual": 1000.0, "monto_invertido": 800.0}
@@ -72,8 +68,16 @@ def test_aplicar_retiro_sin_registrar_tx_devuelve_none():
 
 
 def test_aplicar_retiro_parcial_exige_saldo_queda():
-    assert _mensaje(aplicar_retiro, INV, "parcial", 250, None, "2026-03-03", "", True)[0] == "saldo_queda requerido para retiro parcial"
+    assert mensaje_de_error(aplicar_retiro, INV, "parcial", 250, None, "2026-03-03", "", True)[0] == "saldo_queda requerido para retiro parcial"
 
 
 def test_alternar_activo_invierte():
     assert alternar_activo({"activo": True}) is False and alternar_activo({"activo": False}) is True
+
+
+def test_retiro_total_admite_el_valor_actual_exacto_y_rechaza_un_peso_mas():
+    inv = {"nombre": "CDT", "valor_actual": 1000, "monto_invertido": 800}
+    assert aplicar_retiro(inv, "total", 1000, None, "2026-08-15", "", False).borrar is True
+    with pytest.raises(ErrorDeDominio) as e:
+        aplicar_retiro(inv, "total", 1001, None, "2026-08-15", "", False)
+    assert (e.value.mensaje, e.value.status) == ("El monto retirado no puede superar el valor actual", 422)

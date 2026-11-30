@@ -8,12 +8,12 @@ from .helpers_api import HOY, sembrar
 def test_bootstrap_lleva_solo_el_contexto_de_la_sesion(client):
     sembrar(client)
     body = client.get("/api/bootstrap").json()
-    assert set(body) == {"hoy", "ahora", "categorias", "ajustes", "alertas", "desactualizado"}
+    assert set(body) == {"hoy", "ahora", "categorias", "ajustes", "alertas"}
     assert body["hoy"] == HOY.isoformat()
     assert body["ahora"].startswith(body["hoy"]) and len(body["ahora"]) == 16
     assert body["ajustes"] == {"moneda_simbolo": "$"}
     assert body["alertas"] == {"activos": False, "inversiones": True}
-    assert body["desactualizado"] == {"texto": TEXTO_DESACTUALIZADO}
+    assert client.get("/api/meta").json()["textos"]["desactualizado"] == TEXTO_DESACTUALIZADO
     assert body["categorias"]["ingreso"][0] == {"nombre": "Crédito recibido", "sistema": True}
 
 

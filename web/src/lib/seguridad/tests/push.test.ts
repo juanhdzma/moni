@@ -145,15 +145,15 @@ describe('suscripcionActual y desactivarPush', () => {
   it('si el backend falla no cancela la suscripción del navegador', async () => {
     const { sub } = sw()
     mockFetch({ 'POST /api/push/unsubscribe': new Response('{}', { status: 500 }) })
-    await expect(desactivarPush()).rejects.toThrow('Error 500')
+    await expect(desactivarPush()).rejects.toThrow('No se pudo completar la solicitud (error 500)')
     expect(sub.unsubscribe).not.toHaveBeenCalled()
   })
 })
 
 describe('probarPush', () => {
   it('hace POST a /api/push/test y devuelve el conteo', async () => {
-    const f = mockFetch({ 'POST /api/push/test': { enviadas: 2 } })
-    expect(await probarPush()).toEqual({ enviadas: 2 })
+    const f = mockFetch({ 'POST /api/push/test': { ok: true } })
+    expect(await probarPush()).toEqual({ ok: true })
     expect(f.callsTo('POST', '/api/push/test')[0]).toMatchObject({ headers: { 'X-Moni-Request': '1' }, body: undefined })
   })
 })

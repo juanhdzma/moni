@@ -15,7 +15,6 @@ class DeudaCruda(BaseModel):
     proxima_cuota: str
     cupo: float
     franquicia: Franquicia
-    total_intereses: float
     clase_deuda: ClaseDeuda
 
 
@@ -65,7 +64,7 @@ class Deuda(DeudaCruda):
     tono_uso: Tono
     icono_url: str
     pago: PagoSugerido
-    modos_disponibles: list[str]
+    modos_disponibles: list[ModoPago]
     frases: FrasesDeuda
 
 

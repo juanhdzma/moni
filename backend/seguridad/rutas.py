@@ -64,13 +64,12 @@ def listar_sesiones(request: Request):
     actual = sesiones.sesion_obligatoria(request)
     with conexion() as conn:
         filas = conn.execute(
-            f"SELECT id, creada, ultimo_uso, ip, user_agent, metodo FROM sesiones WHERE {sesiones.VIGENTE_SQL} ORDER BY ultimo_uso DESC",
+            f"SELECT id, ultimo_uso, ip, user_agent, metodo FROM sesiones WHERE {sesiones.VIGENTE_SQL} ORDER BY ultimo_uso DESC",
             sesiones.limites_vigencia(tiempo.ahora()),
         ).fetchall()
     sesiones_con_hora = [
         {
             **dict(f),
-            "creada_texto": tiempo.texto_bogota(f["creada"]),
             "ultimo_uso_texto": tiempo.texto_bogota(f["ultimo_uso"]),
             "actual": f["id"] == actual["id"],
         }

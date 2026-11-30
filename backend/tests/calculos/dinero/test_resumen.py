@@ -2,7 +2,7 @@ import pytest
 
 from backend.calculos.dinero.resumen import este_mes, frase_mes, partes_patrimonio, resumen_dashboard
 
-from ..helpers_calculos import HOY, activo, deuda, estado, inversion, tx
+from ..helpers_calculos import HOY, activo, deuda, estado, estado_completo, inversion, tx
 
 
 def test_resumen_dashboard_kpis_del_mes_y_ahorro_acotado_al_mes():
@@ -106,20 +106,6 @@ def test_partes_patrimonio_traen_tono_de_dominio():
     assert neg["balance"] == "deudas"
 
 
-def _estado_completo():
-    return estado(
-        transacciones=[
-            tx("ingreso", "Salario", 5_000_000, fecha="2026-07-10", id=1),
-            tx("gasto", "Mercado", 300_000, fecha="2026-08-02", id=2),
-            tx("gasto", "Ropa", 100_000, fecha="2026-08-04", tarjeta_id=1, id=3),
-            tx("transfer", "Pago deuda", 50_000, fecha="2026-08-05", id=4),
-        ],
-        deudas=[deuda(500_000, 50_000), deuda(0.2, 9), deuda(0, 70_000, es_tarjeta=True)],
-        inversiones=[inversion(1_100_000, 1_000_000, "2026-05-01")],
-        activos=[activo(2_000_000)],
-    )
-
-
 def test_frase_mes_cubre_los_tres_casos_y_sus_bordes():
     assert frase_mes(0, 0) == {"tipo": "sin_ingresos", "texto": "Todavía no entró plata este mes.",
                                "partes": [{"texto": "Todavía no entró plata este mes.", "tono": None}]}
@@ -151,26 +137,32 @@ def test_este_mes_cuando_se_gasto_mas_de_lo_que_entro():
 
 
 def test_resumen_dashboard_objeto_completo():
-    assert resumen_dashboard(_estado_completo(), HOY) == {
+    assert resumen_dashboard(estado_completo(), HOY) == {
         "patrimonio": 7_250_000, "patrimonio_tono": "positivo", "patrimonio_signo": "+", "efectivo": 4_650_000, "total_deuda": 500_000, "total_inv": 1_100_000,
         "total_activos": 2_000_000, "proy_delta": 4_600_000.0, "proy_delta_tono": "positivo", "proy_delta_signo": "+", "texto_proyeccion": "proyectados en 12 meses",
         "cuota_total": 120_000, "deudas_activas": 2, "total_invertido": 1_000_000, "ganancia_inv": 100_000,
-        "ganancia_inv_pct": 10.0, "total_barra": 2_000_000 + 1_100_000 + 4_650_000 + 500_000,
+        "ganancia_inv_pct": 10.0,
     }
 
 
-def test_total_barra_suma_valores_absolutos_con_efectivo_y_ganancia_negativos():
+def test_resumen_con_efectivo_y_ganancia_negativos():
     e = estado(
         transacciones=[tx("gasto", "Mercado", 300, fecha="2026-08-02")],
         deudas=[deuda(500, 10)], inversiones=[inversion(40, 100)], activos=[activo(7)],
     )
     r = resumen_dashboard(e, HOY)
     assert r["efectivo"] == -300 and r["ganancia_inv"] == -60 and r["ganancia_inv_pct"] == -60
-    assert r["total_barra"] == 7 + 40 + 300 + 500
+
+
+@pytest.mark.parametrize("valor,proporcion", [(0, 0), (1, 100)])
+def test_partes_patrimonio_proporcion_en_el_borde_del_total(valor, proporcion):
+    r = resumen_dashboard(estado(activos=[activo(valor)]), HOY)
+    partes = partes_patrimonio(r, {"activos": 1, "inversiones": 0})
+    assert [p["proporcion"] for p in partes] == [proporcion, 0, 0, 0]
 
 
 def test_partes_patrimonio_lista_completa():
-    partes = partes_patrimonio(resumen_dashboard(_estado_completo(), HOY), {"activos": 1, "inversiones": 1})
+    partes = partes_patrimonio(resumen_dashboard(estado_completo(), HOY), {"activos": 1, "inversiones": 1})
     assert partes == [
         {"id": "activos", "nombre": "Activos", "valor": 2_000_000, "valor_firmado": 2_000_000, "valor_signo": "+", "proporcion": pytest.approx(2_000_000 / 8_250_000 * 100), "negativo": False,
          "detalle": "1 activo", "tono": "activos"},

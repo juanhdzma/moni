@@ -78,8 +78,8 @@ def test_movimientos_dashboard_trae_atributos_y_texto_vacio():
     from backend.calculos.dinero.gastos import movimientos_dashboard
 
     r = movimientos_dashboard([{"id": 1, "fecha": "2026-08-01", "tipo": "transfer", "categoria": "Pago deuda", "descripcion": "", "monto": 5}])
-    assert (r["items"][0]["editable"], r["items"][0]["tono"], r["items"][0]["icono_metodo"]) == (False, "neutro", "efectivo")
-    assert movimientos_dashboard([])["texto_vacio"]["titulo"] == "Sin transacciones"
+    assert r["items"][0]["tono"] == "neutro"
+    assert movimientos_dashboard([])["texto_vacio"]== {"titulo": "Sin movimientos", "texto": "Registrá un ingreso o gasto y aparece acá."}
 
 
 def test_gastos_periodo_respeta_la_ventana_del_periodo():
@@ -127,6 +127,10 @@ def test_gastos_periodo_con_total_cero_no_divide():
     assert r["top"] == {"categoria": "A", "valor": 0, "pct": 0} and r["total"] == 0
 
 
+def test_gastos_periodo_vacio_tiene_maximo_cero():
+    assert gastos_periodo([], "1M", HOY)["max"] == 0
+
+
 def test_opciones_periodo():
     assert opciones_periodo(PERIODOS_GASTOS) == [
         {"value": "1W", "label": "1S"}, {"value": "1M", "label": "1M"}, {"value": "3M", "label": "3M"},
@@ -140,7 +144,7 @@ def test_opciones_periodo():
 def test_movimientos_recientes_por_defecto_son_cinco_y_firman_el_monto():
     txs = [tx("gasto", "a", 1, fecha=f"2026-08-0{d}", id=d) for d in range(1, 7)]
     assert [m["id"] for m in movimientos_recientes(txs)] == [6, 5, 4, 3, 2]
-    assert len(movimientos_dashboard(txs)["items"]) == 5 and len(movimientos_dashboard(txs, 3)["items"]) == 3
+    assert len(movimientos_dashboard(txs)["items"]) == 5
     assert len(movimientos_recientes(txs, 6)) == 6
     assert movimientos_recientes([tx("ingreso", "s", 50)])[0]["monto_firmado"] == 50
     assert movimientos_recientes([tx("gasto", "s", 50)])[0]["monto_firmado"] == -50
@@ -150,7 +154,7 @@ def test_movimiento_reciente_completo():
     t = tx("gasto", "Mercado", 80, fecha="2026-08-10T09:00", id=4, descripcion="Exito")
     assert movimientos_recientes([t]) == [{
         "id": 4, "fecha": "2026-08-10T09:00", "tipo": "gasto", "categoria": "Mercado", "descripcion": "Exito", "monto": 80,
-        "monto_firmado": -80, "monto_signo": "−", "editable": True, "tono": "gasto", "icono_metodo": "efectivo", "icono_url": "/assets/icons/efectivo.svg",
+        "monto_firmado": -80, "monto_signo": "−", "tono": "gasto",
     }]
 
 

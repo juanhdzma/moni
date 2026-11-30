@@ -2,7 +2,7 @@ import datetime
 
 from ..base.fechas import parse_fecha_hora, sumar_meses
 from ..base.formato import frase, pct_barra, porcentaje_texto, signo_de
-from ..operaciones.listados import atributos_visuales_tx, texto_vacio_movimientos
+from ..operaciones.listados import TEXTO_VACIO_TX, TONO_TX
 from ..base.numeros import monto_firmado
 from .periodos import MESES_POR_PERIODO
 
@@ -61,9 +61,8 @@ def agrupar_gastos(txs) -> list[dict]:
             }
         )
     filas.sort(key=lambda f: f["valor"], reverse=True)
-    maximo = max((f["valor"] for f in filas), default=0)
     for f in filas:
-        f["pct"] = pct_barra(f["valor"], maximo)
+        f["pct"] = pct_barra(f["valor"], filas[0]["valor"])
     return filas
 
 
@@ -86,7 +85,7 @@ def gastos_periodo(txs, periodo: str, hoy: datetime.date) -> dict:
     return {
         "periodo": periodo,
         "total": total,
-        "max": max((c["valor"] for c in categorias), default=0),
+        "max": top["valor"] if top else 0,
         "top": top,
         "texto_vacio": "Sin gastos para este período",
         "texto_total": "Total gastado, con tarjetas",
@@ -102,11 +101,11 @@ def movimientos_recientes(txs, n: int = 5) -> list[dict]:
             **{k: t[k] for k in ("id", "fecha", "tipo", "categoria", "descripcion", "monto")},
             "monto_firmado": monto_firmado(t["tipo"], t["monto"]),
             "monto_signo": signo_de(monto_firmado(t["tipo"], t["monto"])),
-            **atributos_visuales_tx(t),
+            "tono": TONO_TX[t["tipo"]],
         }
         for t in orden
     ]
 
 
-def movimientos_dashboard(txs, n: int = 5) -> dict:
-    return {"items": movimientos_recientes(txs, n), "texto_vacio": texto_vacio_movimientos()}
+def movimientos_dashboard(txs) -> dict:
+    return {"items": movimientos_recientes(txs), "texto_vacio": TEXTO_VACIO_TX}

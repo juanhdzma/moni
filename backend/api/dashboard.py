@@ -1,6 +1,4 @@
-from typing import Annotated
-
-from fastapi import APIRouter, Query
+from fastapi import APIRouter
 
 from ..calculos import dinero
 from ..calculos.base.fechas import hoy_bogota
@@ -13,7 +11,7 @@ from ..schemas.validadores import PeriodoEvolucion, PeriodoGastos, SerieEvolucio
 
 router = APIRouter()
 
-CAMPOS_RESUMEN = ("patrimonio", "patrimonio_tono", "patrimonio_signo", "proy_delta", "proy_delta_tono", "proy_delta_signo", "texto_proyeccion", "total_barra")
+CAMPOS_RESUMEN = ("patrimonio", "patrimonio_tono", "patrimonio_signo", "proy_delta", "proy_delta_tono", "proy_delta_signo", "texto_proyeccion")
 
 
 def _estado_de_hoy(conn, *nombres):
@@ -57,7 +55,7 @@ def dashboard_gastos(periodo: PeriodoGastos = "1M"):
 
 
 @router.get("/api/dashboard/movimientos", response_model=Movimientos)
-def dashboard_movimientos(n: Annotated[int, Query(ge=1, le=50)] = 5):
+def dashboard_movimientos():
     with conexion() as conn:
         transacciones = store.coleccion(conn, "transacciones", hoy_bogota())
-        return dinero.movimientos_dashboard(transacciones, n)
+        return dinero.movimientos_dashboard(transacciones)

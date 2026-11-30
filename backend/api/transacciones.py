@@ -10,7 +10,7 @@ from ..core.db import conexion
 from ..core import estado as store
 from ..core.estado import coleccion
 from ..core.ops_ocultas import ocultar_op
-from ..core.sql import delete_row, get_row, guardar_y_leer, insert_row, iniciar_escritura, sumar_al_saldo, update_row
+from ..core.sql import buscar_row, delete_row, get_row, guardar_y_leer, insert_row, iniciar_escritura, sumar_al_saldo, update_row
 from ..core.sql import TX_COLS
 from ..schemas.respuestas.transacciones import ListadoTx, OpcionesTx, Tx, TxCruda
 from ..schemas.transaccion import TxIn
@@ -26,7 +26,7 @@ def ajustar_saldo_tarjeta(conn, tarjeta_id, delta):
     if tarjeta_id is None or delta == 0:
         return
     iniciar_escritura(conn)
-    tarjeta = _leer_tarjeta(conn, tarjeta_id)
+    tarjeta = buscar_row(conn, "deudas", tarjeta_id)
     if tarjeta is None:
         logger.warning("tx apunta a tarjeta %s inexistente; se ignora el ajuste de saldo", tarjeta_id)
         return
@@ -38,14 +38,9 @@ def ajustar_saldo_tarjeta(conn, tarjeta_id, delta):
     )
 
 
-def _leer_tarjeta(conn, tarjeta_id):
-    fila = conn.execute("SELECT * FROM deudas WHERE id = ?", (tarjeta_id,)).fetchone()
-    return None if fila is None else dict(fila)
-
-
 def _exigir_tarjeta(conn, tarjeta_id):
     if tarjeta_id is not None:
-        tarjetas.validar_tarjeta(_leer_tarjeta(conn, tarjeta_id))
+        tarjetas.validar_tarjeta(buscar_row(conn, "deudas", tarjeta_id))
 
 
 def _deshacer_efecto_en_tarjeta(conn, tx):

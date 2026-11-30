@@ -44,7 +44,7 @@ export function AdelantoForm({ d }: { d: Deuda }) {
         ...(saldoEscrito.trim() && saldoBody()),
         ...campos.cuerpo(),
       }
-      await accion((o) => adelantarDeuda(d.id, body as DeudaAdelanto, o))
+      await accion((o) => adelantarDeuda(d.id, body, o))
     })
   }
 

@@ -1,4 +1,5 @@
 from ..calculos import operaciones
+from ..calculos.base.errores import ErrorDeDominio
 from ..calculos.base.fechas import mes_corto, parse_fecha
 from ..calculos.operaciones.proximas import FUENTES_OPS, parse_clave, sin_ocultas
 from .estado import filas
@@ -12,6 +13,15 @@ def ocultar_op(conn, clave, ahora):
         "INSERT OR IGNORE INTO ops_ocultas (clave, tipo, fuente_id, fecha, creada_en) VALUES (?, ?, ?, ?, ?)",
         (clave, tipo, fuente_id, fecha, ahora),
     )
+
+
+def borrar_oculta(conn, clave):
+    if conn.execute("DELETE FROM ops_ocultas WHERE clave = ?", (clave,)).rowcount == 0:
+        raise ErrorDeDominio("Operación oculta no encontrada", 404)
+
+
+def borrar_ocultas(conn):
+    conn.execute("DELETE FROM ops_ocultas")
 
 
 def candidatas(conn, hoy):
@@ -31,7 +41,7 @@ def claves_ocultas(conn) -> set[str]:
 def podar_ocultas(conn, hoy):
     vigentes = list(operaciones.claves_vigentes(candidatas(conn, hoy)))
     if not vigentes:
-        conn.execute("DELETE FROM ops_ocultas")
+        borrar_ocultas(conn)
         return
     conn.execute(f"DELETE FROM ops_ocultas WHERE clave NOT IN ({', '.join('?' * len(vigentes))})", vigentes)
 

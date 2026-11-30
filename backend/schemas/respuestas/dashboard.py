@@ -26,7 +26,6 @@ class ResumenDashboard(BaseModel):
     proy_delta_tono: Tono
     proy_delta_signo: Signo
     texto_proyeccion: str
-    total_barra: float
     partes: list[ParteResumen]
 
 
@@ -135,10 +134,7 @@ class Movimiento(BaseModel):
     monto: float
     monto_firmado: float
     monto_signo: Signo
-    editable: bool
     tono: Tono
-    icono_metodo: str
-    icono_url: str
 
 
 class Movimientos(BaseModel):
@@ -147,7 +143,5 @@ class Movimientos(BaseModel):
 
 
 class EquivalenciaTasa(BaseModel):
-    ea: float | None
-    mv: float | None
     texto: str | None
 
