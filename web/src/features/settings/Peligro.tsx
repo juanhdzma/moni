@@ -1,6 +1,5 @@
 import { useState } from 'react'
-import { TriangleAlert } from 'lucide-react'
-import { Panel } from '@/components/Panel'
+import { Trash2 } from 'lucide-react'
 import { Campo } from '@/controls/inputs/Campo'
 import { vaciarDatos } from '@/lib/api'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
@@ -8,6 +7,7 @@ import { useData } from '@/shell/providers/DataProvider'
 import { useModal } from '@/shell/providers/ModalProvider'
 import type { Meta } from '@/types'
 import { ConfirmarClave } from './ConfirmarClave'
+import { FilaAccion, Grupo } from './Filas'
 
 function TruncateConfirm({ meta }: { meta: Meta }) {
   const { mutar } = useData()
@@ -45,21 +45,15 @@ export function Peligro() {
   const t = meta?.textos.peligro
 
   return (
-    <Panel
-      id="settings-danger-card"
-      titulo={t?.titulo ?? ''}
-      className="border-pasivos/40"
-      extra={<TriangleAlert className="size-4 text-pasivos" aria-hidden="true" />}
-    >
-      <div className="mb-3 text-sm text-muted-foreground">{t?.nota}</div>
-      <button
-        type="button"
-        className="btn btn-danger btn-sm"
+    <Grupo id="settings-danger-card" titulo={t?.titulo} nota={t?.nota}>
+      <FilaAccion
+        icono={Trash2}
+        peligro
         disabled={!meta}
         onClick={() => meta && openModal(meta.textos.peligro.titulo_modal, <TruncateConfirm meta={meta} />)}
       >
         {t?.boton}
-      </button>
-    </Panel>
+      </FilaAccion>
+    </Grupo>
   )
 }

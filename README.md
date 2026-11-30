@@ -88,7 +88,7 @@ Activos, "Nuevo", "Plata que me deben". "Registrar cobro" lowers what is owed an
 Ajustes, Notificaciones, activate. At 8:00 (Bogota) Moni sends what is due today and tomorrow. Needs HTTPS and, on iOS, the PWA installed to the home screen.
 
 ### Back up or move your data
-Ajustes, Backup, "Exportar JSON". Import adds the file's rows to the existing data and asks for your password. For the whole database use the volume backup in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
+Ajustes, Datos, "Exportar JSON". Import adds the file's rows to the existing data and asks for your password. For the whole database use the volume backup in [docs/DEPLOYMENT.md](docs/DEPLOYMENT.md).
 
 ## Running
 

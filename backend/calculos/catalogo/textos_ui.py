@@ -112,7 +112,6 @@ TEXTOS_UI = {
         "no_soportado": "Este navegador no soporta notificaciones. En iPhone agregá Moni a la pantalla de inicio (Compartir, Agregar a inicio) y abrila desde ahí.",
         "como_funciona": "Cómo funciona: al activarlo, este dispositivo se suscribe al servidor de Moni y recibe los avisos aunque la app esté cerrada. Al tocar un aviso se abre Moni en la sección correspondiente. Podés desactivarlo cuando quieras y cada dispositivo se activa por separado.",
         "activar": "Activar en este dispositivo",
-        "desactivar": "Desactivar",
         "enviar_prueba": "Enviar prueba",
         "activadas": "Notificaciones activadas",
         "desactivadas": "Notificaciones desactivadas",

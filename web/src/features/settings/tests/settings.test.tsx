@@ -31,7 +31,7 @@ describe('categorias', () => {
     const nuevas = { ...base.categorias, gasto }
     const f = mockFetch({ 'POST /api/categorias': conAfectadas(nuevas, 'categorias'), 'GET /api/bootstrap': { ...base, categorias: nuevas } })
     renderWithProviders(<Settings active />)
-    await waitFor(() => expect(document.getElementById('settings-new-cat-gasto')).not.toBeNull())
+    await userEvent.click(await screen.findByRole('radio', { name: 'Gastos' }))
     await userEvent.type(document.getElementById('settings-new-cat-gasto') as HTMLInputElement, 'Mascotas{Enter}')
     expect(await screen.findByText('Mascotas')).toBeInTheDocument()
     expect(f.callsTo('GET', '/api/bootstrap')).toHaveLength(1)
@@ -44,16 +44,29 @@ describe('categorias', () => {
     const estado = { ...base, categorias: { ...base.categorias, gasto: [...base.categorias.gasto, { nombre: 'Mascotas', sistema: false }] } }
     const f = mockFetch({ 'DELETE /api/categorias': conAfectadas(base.categorias, 'categorias'), 'GET /api/bootstrap': base })
     renderWithProviders(<Settings active />, { estado })
+    await userEvent.click(await screen.findByRole('radio', { name: 'Gastos' }))
     await userEvent.click(screen.getByRole('button', { name: 'Eliminar Mascotas' }))
     await waitFor(() => expect(screen.queryByText('Mascotas')).toBeNull())
     expect(f.mutations()[0]).toMatchObject({ method: 'DELETE', url: '/api/categorias?tipo=gasto&nombre=Mascotas', headers: { 'X-Moni-Request': '1' } })
   })
 
-  it('las categorias de sistema no tienen boton de eliminar', () => {
+  it('las categorias de sistema no tienen boton de eliminar', async () => {
     renderWithProviders(<Settings active />)
-    expect(screen.getByText('Intereses')).toBeInTheDocument()
+    expect(await screen.findByText('Intereses')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Eliminar Intereses' })).toBeNull()
     expect(screen.queryByRole('button', { name: 'Eliminar Pago pasivo' })).toBeNull()
+  })
+})
+
+describe('indice', () => {
+  it('lleva a la seccion al tocar su chip', async () => {
+    mockFetch({})
+    const scroll = vi.fn()
+    Element.prototype.scrollIntoView = scroll
+    renderWithProviders(<Settings active />)
+    await userEvent.click(screen.getByRole('button', { name: 'Seguridad' }))
+    expect(scroll.mock.contexts[0]).toBe(document.getElementById('settings-seguridad-card'))
+    Reflect.deleteProperty(Element.prototype, 'scrollIntoView')
   })
 })
 

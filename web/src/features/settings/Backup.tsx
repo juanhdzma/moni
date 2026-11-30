@@ -1,12 +1,14 @@
 import type { ChangeEvent } from 'react'
-import { Panel } from '@/components/Panel'
-import { Hint, StatusMessage } from '@/controls/forms/FormStatus'
+import { Download, Upload } from 'lucide-react'
+import { StatusMessage } from '@/controls/forms/FormStatus'
 import { cargarBackup, importarBackup } from '@/lib/api'
+import { cn } from '@/lib/utils'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useStatus } from '@/shell/hooks/formulario/useStatus'
 import { useData } from '@/shell/providers/DataProvider'
 import { useModal } from '@/shell/providers/ModalProvider'
 import { ConfirmarClave } from './ConfirmarClave'
+import { CLASE_ACCION, ContenidoAccion, FilaAccion, Grupo } from './Filas'
 
 type Backup = Record<string, unknown>
 
@@ -68,18 +70,17 @@ export function BackupPanel() {
   }
 
   return (
-    <Panel id="settings-backup-card" titulo={t?.titulo ?? ''}>
-      <div className="flex flex-wrap items-center gap-2">
-        <button type="button" className="btn btn-accent btn-sm" onClick={() => void exportar()}>
+    <div>
+      <Grupo id="settings-backup-card" titulo={t?.titulo} nota={t?.hint}>
+        <FilaAccion icono={Download} onClick={() => void exportar()}>
           {t?.exportar}
-        </button>
-        <label className="btn btn-dim btn-sm m-0 cursor-pointer has-focus-visible:outline-2 has-focus-visible:outline-offset-2 has-focus-visible:outline-ring">
-          {t?.importar}
+        </FilaAccion>
+        <label className={cn(CLASE_ACCION, 'm-0 has-focus-visible:outline-2 has-focus-visible:-outline-offset-2 has-focus-visible:outline-ring')}>
+          <ContenidoAccion icono={Upload}>{t?.importar}</ContenidoAccion>
           <input type="file" accept="application/json" className="sr-only" onChange={(e) => void importar(e)} />
         </label>
-      </div>
-      <Hint className="mt-2">{t?.hint}</Hint>
-      <StatusMessage cls={status.cls} msg={status.msg} id="settings-backup-status" />
-    </Panel>
+      </Grupo>
+      <StatusMessage cls={status.cls} msg={status.msg} id="settings-backup-status" className="mx-1 min-h-0 not-empty:mt-2" />
+    </div>
   )
 }

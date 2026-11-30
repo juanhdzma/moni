@@ -3839,8 +3839,6 @@ export interface components {
             como_funciona: string;
             /** Activar */
             activar: string;
-            /** Desactivar */
-            desactivar: string;
             /** Enviar Prueba */
             enviar_prueba: string;
             /** Activadas */

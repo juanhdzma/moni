@@ -1,9 +1,10 @@
+import { RotateCcw } from 'lucide-react'
 import { Cargando } from '@/components/Skeleton'
-import { Panel } from '@/components/Panel'
 import { cargarOpsOcultas, restaurarOp } from '@/lib/api'
 import { useData } from '@/shell/providers/DataProvider'
 import { useVista } from '@/shell/hooks/datos/useVista'
 import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
+import { Fila, FilaAccion, Grupo } from './Filas'
 
 export function OpsOcultas() {
   const { mutar, conBanner } = useData()
@@ -13,27 +14,30 @@ export function OpsOcultas() {
     await conBanner(() => mutar((onAfectadas) => restaurarOp(clave, onAfectadas)), { recargar: true })
   }
 
+  if (error) {
+    return (
+      <p role="alert" className="mx-1 text-sm text-pasivos">
+        {error}
+      </p>
+    )
+  }
+
   return (
-    <Panel id="settings-skipped-card" titulo="Próximas operaciones ocultas" error={error}>
-      {!data && <Cargando className="py-0 text-left" />}
-      {data && !data.items.length && <p className="text-sm text-muted-foreground">{data.texto_vacio}</p>}
-      {data && data.items.length > 0 && (
-        <>
-          <ul className="divide-y">
-            {data.items.map((op) => (
-              <li className="flex items-center justify-between gap-3 py-2" key={op.clave}>
-                <span className="text-xs text-muted-foreground">{op.texto}</span>
-                <button type="button" className="btn btn-dim btn-sm" onClick={() => void restaurar(op.clave)}>
-                  Restaurar
-                </button>
-              </li>
-            ))}
-          </ul>
-          <button type="button" className="btn btn-dim btn-sm mt-3" onClick={() => void restaurar()}>
-            Restaurar todas
+    <Grupo>
+      {!data && <Cargando className="px-4 text-left" />}
+      {data && !data.items.length && <p className="p-4 text-sm text-muted-foreground">{data.texto_vacio}</p>}
+      {data?.items.map((op) => (
+        <Fila key={op.clave} titulo={op.texto}>
+          <button type="button" className="btn btn-dim btn-sm" onClick={() => void restaurar(op.clave)}>
+            Restaurar
           </button>
-        </>
+        </Fila>
+      ))}
+      {data && data.items.length > 0 && (
+        <FilaAccion icono={RotateCcw} onClick={() => void restaurar()}>
+          Restaurar todas
+        </FilaAccion>
       )}
-    </Panel>
+    </Grupo>
   )
 }

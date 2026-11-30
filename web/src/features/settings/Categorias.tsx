@@ -1,24 +1,21 @@
+import { useState } from 'react'
 import { X } from 'lucide-react'
-import { Panel } from '@/components/Panel'
-import { claseDeTono } from '@/components/tono'
+import { Periodos } from '@/components/Panel'
 import { IconButton } from '@/controls/forms/IconButton'
 import { useCategorias } from '@/shell/hooks/datos/useCategorias'
 import { CategoriaInput } from '@/features/transacciones'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
-import type { TipoTx, Tono } from '@/types'
+import type { TipoTx } from '@/types'
+import { Grupo } from './Filas'
 
-function CategoriaGroup({ tipo, label, tono }: { tipo: TipoTx; label: string; tono: Tono }) {
+function CategoriaGroup({ tipo }: { tipo: TipoTx }) {
   const { categorias, addCategoria, removeCategoria } = useCategorias()
   const cats = categorias[tipo]
   const vacio = useMeta()?.textos.transacciones.sin_categorias
 
   return (
-    <div>
-      <div className="mb-2 flex items-center gap-2 text-sm font-medium">
-        <span className={`size-2 rounded-full ${claseDeTono(tono).fondo}`} aria-hidden="true"></span>
-        {label}
-      </div>
-      <div className="mb-3 flex flex-wrap gap-1.5">
+    <Grupo>
+      <div className="flex flex-wrap gap-1.5 p-4">
         {cats.map((c) => (
           <span className="inline-flex items-center gap-1 rounded-full border bg-muted px-2.5 py-0.5 text-xs" key={c.nombre}>
             {c.nombre}
@@ -31,8 +28,10 @@ function CategoriaGroup({ tipo, label, tono }: { tipo: TipoTx; label: string; to
         ))}
         {!cats.length && <span className="text-xs text-muted-foreground">{vacio}</span>}
       </div>
-      <CategoriaInput id={`settings-new-cat-${tipo}`} etiqueta="Agregar" onAgregar={(nombre) => void addCategoria(tipo, nombre)} />
-    </div>
+      <div className="p-3">
+        <CategoriaInput key={tipo} id={`settings-new-cat-${tipo}`} etiqueta="Agregar" onAgregar={(nombre) => void addCategoria(tipo, nombre)} />
+      </div>
+    </Grupo>
   )
 }
 
@@ -40,13 +39,18 @@ export function Categorias() {
   const meta = useMeta()
   const { categorias } = useCategorias()
   const esTipo = (valor: string): valor is TipoTx => valor in categorias
+  const tipos = (meta?.tipos_categoria ?? []).flatMap(({ value, label }) => (esTipo(value) ? [{ value, label }] : []))
+  const [elegido, setElegido] = useState<TipoTx>()
+  const tipo = elegido ?? tipos[0]?.value
+
   return (
-    <Panel id="settings-categorias-card" titulo="Categorías">
-      <div id="settings-categorias" className="grid gap-5 md:grid-cols-3">
-        {meta?.tipos_categoria.map(({ value, label, tono }) =>
-          esTipo(value) ? <CategoriaGroup key={value} tipo={value} label={label} tono={tono ?? 'neutro'} /> : null,
-        )}
-      </div>
-    </Panel>
+    <div id="settings-categorias" className="space-y-3">
+      {tipo && (
+        <>
+          <Periodos id="settings-categorias-tipo" label="Tipo de categoría" options={tipos} value={tipo} onChange={setElegido} />
+          <CategoriaGroup tipo={tipo} />
+        </>
+      )}
+    </div>
   )
 }

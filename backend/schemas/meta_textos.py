@@ -120,7 +120,6 @@ class TextosNotificaciones(BaseModel):
     no_soportado: str
     como_funciona: str
     activar: str
-    desactivar: str
     enviar_prueba: str
     activadas: str
     desactivadas: str

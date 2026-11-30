@@ -1,8 +1,11 @@
 import { useEffect, useState } from 'react'
+import { Send, Bell } from 'lucide-react'
 import { Hint, StatusMessage } from '@/controls/forms/FormStatus'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useStatus } from '@/shell/hooks/formulario/useStatus'
+import { cn } from '@/lib/utils'
 import { activarPush, desactivarPush, probarPush, pushSoportado, suscripcionActual } from '@/lib/seguridad/push'
+import { Fila, FilaAccion, Grupo } from './Filas'
 
 export function Notificaciones() {
   const soportado = pushSoportado()
@@ -28,37 +31,35 @@ export function Notificaciones() {
 
   if (!soportado) {
     return (
-      <Hint className="mt-2">
-        {t?.no_soportado}
-      </Hint>
+      <Hint className="mx-1">{t?.no_soportado}</Hint>
     )
   }
 
+  const alternar = () =>
+    void (activas ? correr(desactivarPush, t?.desactivadas, false) : correr(activarPush, t?.activadas, true))
+
   return (
-    <>
-      <div className="mb-3 text-sm text-muted-foreground">
-        {meta?.push.frase}
-      </div>
-      <div className="mb-3 text-xs text-muted-foreground">
-        {t?.como_funciona}
-      </div>
-      <div className="flex flex-wrap items-center gap-2">
-        {activas ? (
-          <>
-            <button type="button" className="btn btn-dim btn-sm" onClick={() => void correr(desactivarPush, t?.desactivadas, false)}>
-              {t?.desactivar}
-            </button>
-            <button type="button" className="btn btn-dim btn-sm" onClick={() => void correr(probarPush, t?.prueba_enviada)}>
-              {t?.enviar_prueba}
-            </button>
-          </>
-        ) : (
-          <button type="button" className="btn btn-accent btn-sm" onClick={() => void correr(activarPush, t?.activadas, true)}>
-            {t?.activar}
+    <div>
+      <Grupo nota={t?.como_funciona}>
+        <Fila icono={Bell} titulo={<span id="settings-push-titulo">{t?.activar}</span>} detalle={meta?.push.frase}>
+          <button
+            type="button"
+            role="switch"
+            aria-checked={activas}
+            aria-labelledby="settings-push-titulo"
+            onClick={alternar}
+            className="relative h-6 w-10 shrink-0 cursor-pointer rounded-full bg-muted-foreground/40 transition-colors after:absolute after:-inset-2.5 aria-checked:bg-inversiones"
+          >
+            <span aria-hidden="true" className={cn('absolute top-0.5 left-0.5 size-5 rounded-full bg-white shadow-sm transition-transform', activas && 'translate-x-4')} />
           </button>
+        </Fila>
+        {activas && (
+          <FilaAccion icono={Send} onClick={() => void correr(probarPush, t?.prueba_enviada)}>
+            {t?.enviar_prueba}
+          </FilaAccion>
         )}
-      </div>
-      <StatusMessage cls={status.cls} msg={status.msg} id="settings-notificaciones-status" />
-    </>
+      </Grupo>
+      <StatusMessage cls={status.cls} msg={status.msg} id="settings-notificaciones-status" className="mx-1 min-h-0 not-empty:mt-2" />
+    </div>
   )
 }
