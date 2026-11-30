@@ -38,6 +38,13 @@ export type ActivoValor = Schemas['ActivoValor']
 export type ResumenActivos = Schemas['ResumenActivos']
 export type PreviewVenta = Schemas['PreviewVenta']
 
+export type PorCobrar = Schemas['PorCobrar']
+export type CobrarIn = Schemas['CobrarIn'] & { crear_tx?: boolean }
+export type Cobro = Schemas['Cobro']
+export type Prestamo = Schemas['Prestamo']
+export type ResumenPorCobrar = Schemas['ResumenPorCobrar']
+export type ResumenMisActivos = Schemas['ResumenMisActivos']
+
 export type Recurrente = Schemas['Recurrente']
 export type RecIn = Schemas['RecIn']
 export type ResumenRecurrentes = Schemas['ResumenRecurrentes']

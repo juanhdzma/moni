@@ -41,7 +41,7 @@ def test_fecha_o_ahora():
 
 def test_resumenes_incluyen_textos():
     assert resumen_inversiones([])["texto_posiciones"] == "0 posiciones"
-    assert resumen_activos([])["texto_conteo"] == "0 activos"
+    assert resumen_activos([])["texto_conteo"] == "0 bienes"
     cats = {"gasto": [{"nombre": "Z"}]}
     assert con_categoria_sugerida({"tipo": "gasto", "nombre": "Q"}, cats)["categoria_sugerida"] == "Z"
 

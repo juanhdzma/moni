@@ -1,4 +1,4 @@
-import { cleanup, screen, waitFor, within } from '@testing-library/react'
+import { cleanup, fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { activo, estado } from '@/test/factories'
@@ -35,6 +35,19 @@ const resumenDe = (activos: typeof a1[]) => ({
   texto_vacio: { titulo: 'Sin activos aún', texto: 'Registrá un bien con el botón Nuevo activo.' },
 })
 
+const heroDe = (total: number) => ({
+  total, ganancia: 50000, ganancia_tono: 'positivo', ganancia_signo: '+', mostrar_ganancia: true,
+  texto_ganancia: '$50k (50,0%) ganado en inversiones y bienes', texto_posiciones: '1 posición',
+  segmentos: [{ key: 'activos', label: 'Bienes', valor: total, opacidad: 1, tono: 'activos' }],
+})
+
+const abrirAcciones = () => screen.queryAllByRole('button', { name: 'Más acciones' }).forEach((b) => fireEvent.click(b))
+
+async function nuevoBien(user: ReturnType<typeof userEvent.setup>) {
+  await user.click(screen.getByRole('button', { name: 'Nuevo' }))
+  await user.click(await screen.findByRole('button', { name: 'Bien' }))
+}
+
 async function setup(activos = [a1]) {
   const f = mockFetch({
     'GET /api/activos/resumen': resumenDe(activos),
@@ -42,7 +55,8 @@ async function setup(activos = [a1]) {
     'POST /api/activo/4/venta/preview': previewConMonto('precio', { vs_inicial: 50000, vs_inicial_tono: 'positivo', vs_inicial_signo: '+', vs_actual: 0, vs_actual_tono: 'neutro', vs_actual_signo: '' }),
   })
   renderWithProviders(<Activos active />, { estado: estado({ hoy: '2026-06-15', activos }) })
-  await waitFor(() => expect(document.getElementById('activos-total')).toHaveTextContent(`${activos.length} activo`))
+  await waitFor(() => expect(document.querySelectorAll('#activos-grid > *')).not.toHaveLength(0))
+  abrirAcciones()
   const guardados = () => f.mutations().filter((c) => !c.url.endsWith('/preview'))
   return { f, guardados, user: userEvent.setup({ advanceTimers: vi.advanceTimersByTime }) }
 }
@@ -60,24 +74,21 @@ describe('Activos render', () => {
     await waitFor(() => expect(f.calls.some((c) => c.url === '/api/activos/resumen')).toBe(true))
     expect(screen.getByText('Sin activos aún')).toBeInTheDocument()
     expect(screen.getByText('Registrá un bien con el botón Nuevo activo.')).toBeInTheDocument()
-    expect(document.getElementById('activos-total')).toHaveTextContent('0 activos')
   })
 
   it('renders card figures from backend data', async () => {
     await setup()
-    await waitFor(() => expect(document.getElementById('activos-total')).toHaveTextContent(/150\.000.*50,0% sobre lo pagado/))
-    expect(document.getElementById('activos-total')).toHaveTextContent('1 activo')
+    expect(document.getElementById('seccion-bienes')).toHaveTextContent('150.000')
     expect(screen.getByText('Casa', { selector: 'h3' })).toBeInTheDocument()
     expect(screen.getAllByText('+50,0%').length).toBeGreaterThan(0)
     expect(screen.getByText(/Adquirido/)).toBeInTheDocument()
     expect(screen.queryByText(/sin actualizar/)).toBeNull()
   })
 
-  it('hides the variation text when the backend says not to show it', async () => {
-    mockFetch({ 'GET /api/activos/resumen': { ...resumenDe([a1]), mostrar_variacion: false } })
-    renderWithProviders(<Activos active />, { estado: estado({ hoy: '2026-06-15' }) })
-    await waitFor(() => expect(document.getElementById('activos-total')).toHaveTextContent('1 activo'))
-    expect(document.getElementById('activos-total')).not.toHaveTextContent('sobre lo pagado')
+  it('el resumen pinta el total y la ganancia de las tres secciones', async () => {
+    mockFetch({ 'GET /api/mis-activos/resumen': heroDe(150000) })
+    renderWithProviders(<Activos active />, { estado: estado() })
+    await waitFor(() => expect(document.getElementById('activos-total')).toHaveTextContent(/150\.000.*en inversiones y bienes.*1 posición/))
   })
 
   it('shows stale warning', async () => {
@@ -87,9 +98,11 @@ describe('Activos render', () => {
 
   it('buttons are keyboard reachable', async () => {
     const { user } = await setup()
-    screen.getByRole('button', { name: 'Nuevo activo' }).focus()
+    screen.getByRole('button', { name: 'Nuevo' }).focus()
     await user.keyboard('{Enter}')
-    expect(await screen.findByText('Nuevo activo', { selector: '#modal-title' })).toBeInTheDocument()
+    ;(await screen.findByRole('button', { name: 'Bien' })).focus()
+    await user.keyboard('{Enter}')
+    expect(await screen.findByText('Nuevo bien', { selector: '#modal-title' })).toBeInTheDocument()
     await user.keyboard('{Escape}')
     screen.getByRole('button', { name: 'Vender' }).focus()
     await user.keyboard('{Enter}')
@@ -100,10 +113,10 @@ describe('Activos render', () => {
 describe('Activos forms', () => {
   it('creates with crear_tx true', async () => {
     const { guardados, user } = await setup()
-    await user.click(screen.getByRole('button', { name: 'Nuevo activo' }))
+    await nuevoBien(user)
     await user.type(await screen.findByPlaceholderText('Ej. Apartamento Bogotá'), '  Moto ')
     await user.type(document.getElementById('m-val-ini') as HTMLInputElement, '5000000')
-    await user.click(screen.getByRole('button', { name: 'Agregar activo' }))
+    await user.click(screen.getByRole('button', { name: 'Agregar bien' }))
     await waitFor(() => expect(guardados()).toHaveLength(1))
     expect(guardados()[0]?.body).not.toHaveProperty('valor_actual')
     expect(guardados()[0]?.body).not.toHaveProperty('valor_actualizado_en')
@@ -115,12 +128,12 @@ describe('Activos forms', () => {
 
   it('creates with crear_tx false', async () => {
     const { guardados, user } = await setup()
-    await user.click(screen.getByRole('button', { name: 'Nuevo activo' }))
+    await nuevoBien(user)
     await user.type(await screen.findByPlaceholderText('Ej. Apartamento Bogotá'), 'Moto')
     await user.type(document.getElementById('m-val-ini') as HTMLInputElement, '1000')
     await user.type(document.getElementById('m-val-act') as HTMLInputElement, '2000')
     await user.click(document.getElementById('m-es-nueva') as HTMLInputElement)
-    await user.click(screen.getByRole('button', { name: 'Agregar activo' }))
+    await user.click(screen.getByRole('button', { name: 'Agregar bien' }))
     await waitFor(() => expect(guardados()).toHaveLength(1))
     expect(guardados()[0]?.body).toMatchObject({ valor_inicial: 1000, valor_actual: 2000, crear_tx: false })
   })
@@ -128,8 +141,8 @@ describe('Activos forms', () => {
   it('shows the backend 422 instead of validating locally', async () => {
     const { f, guardados, user } = await setup()
     f.set('POST /api/activo', failure(422, 'Input should be greater than 0'))
-    await user.click(screen.getByRole('button', { name: 'Nuevo activo' }))
-    await user.click(await screen.findByRole('button', { name: 'Agregar activo' }))
+    await nuevoBien(user)
+    await user.click(await screen.findByRole('button', { name: 'Agregar bien' }))
     await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Input should be greater than 0'))
     expect(guardados()[0]).toMatchObject({ method: 'POST', url: '/api/activo', body: { nombre: '', valor_inicial: 0 } })
   })
@@ -227,8 +240,8 @@ describe('Activos forms', () => {
   it('update form can jump to edit form', async () => {
     const { user } = await setup()
     await user.click(screen.getByRole('button', { name: 'Actualizar valor' }))
-    await user.click(await screen.findByRole('button', { name: 'Editar activo' }))
-    expect(await screen.findByText('Editar activo', { selector: '#modal-title, h2, div' })).toBeInTheDocument()
+    await user.click(await screen.findByRole('button', { name: 'Editar bien' }))
+    expect(await screen.findByText('Editar bien', { selector: '#modal-title, h2, div' })).toBeInTheDocument()
     expect(screen.getByRole('button', { name: 'Guardar cambios' })).toBeInTheDocument()
   })
 
@@ -269,7 +282,7 @@ void within
 describe('labels', () => {
   it('el form de activo se encuentra por sus labels', async () => {
     const { user } = await setup([])
-    await user.click(screen.getByRole('button', { name: 'Nuevo activo' }))
+    await nuevoBien(user)
     expectLabels(modalBody(), {
       Nombre: 'm-nombre',
       'Precio de compra (COP)': 'm-val-ini',

@@ -42,7 +42,7 @@ export function Patrimonio({ r, loading, error }: { r: ResumenDashboard | null; 
           partes.map((p) => <span key={p.id} className={claseDeTono(p.tono).fondo} style={{ flexGrow: p.proporcion, flexBasis: 0, minWidth: p.proporcion ? 3 : 0 }} />)}
       </div>
 
-      <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-cols-4" aria-label="De qué está hecho">
+      <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none" aria-label="De qué está hecho">
         {!r &&
           ESQUELETO.map((i) => (
             <li key={i} aria-hidden="true">

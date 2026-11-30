@@ -12,7 +12,6 @@ from ..calculos.catalogo.constantes import (
     HORA_AVISO,
     LIMITES,
     MODOS_PAGO,
-    MONEDAS,
     PAGOS_INVERSION,
     SERIES_EVOLUCION,
     TIPOS_INVERSION,
@@ -46,7 +45,6 @@ def meta(request: Request):
         "modos_pago": MODOS_PAGO,
         "tipos_retiro": TIPOS_RETIRO,
         "destinos_rendimiento": DESTINOS_RENDIMIENTO,
-        "monedas": MONEDAS,
         "series_evolucion": SERIES_EVOLUCION,
         "columnas_transaccion": columnas_transaccion(),
         "periodos": {

@@ -3,10 +3,6 @@ from pydantic import BaseModel
 from .comun import Categorias
 
 
-class Ajustes(BaseModel):
-    moneda_simbolo: str
-
-
 class Alertas(BaseModel):
     activos: bool
     inversiones: bool
@@ -16,7 +12,6 @@ class Bootstrap(BaseModel):
     hoy: str
     ahora: str
     categorias: Categorias
-    ajustes: Ajustes
     alertas: Alertas
 
 
@@ -68,6 +63,16 @@ class RecurrenteBackup(BaseModel):
     notas: str
 
 
+class CobrarBackup(BaseModel):
+    id: int
+    nombre: str
+    monto_prestado: float
+    saldo_actual: float
+    fecha: str
+    fecha_cobro: str
+    notas: str
+
+
 class TransaccionBackup(BaseModel):
     id: int
     fecha: str
@@ -92,20 +97,15 @@ class OpOcultaBackup(BaseModel):
     creada_en: str
 
 
-class AjusteBackup(BaseModel):
-    clave: str
-    valor: str
-
-
 class Backup(BaseModel):
     pasivos: list[PasivoBackup]
     inversiones: list[InversionBackup]
     activos: list[ActivoBackup]
     recurrentes: list[RecurrenteBackup]
+    por_cobrar: list[CobrarBackup]
     transacciones: list[TransaccionBackup]
     categorias: list[CategoriaBackup]
     ops_ocultas: list[OpOcultaBackup]
-    ajustes: list[AjusteBackup]
 
 
 class ConteosImport(BaseModel):
@@ -113,10 +113,10 @@ class ConteosImport(BaseModel):
     inversiones: int
     activos: int
     recurrentes: int
+    por_cobrar: int
     transacciones: int
     categorias: int
     ops_ocultas: int
-    ajustes: int
 
 
 class ResultadoImport(BaseModel):

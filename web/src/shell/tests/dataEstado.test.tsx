@@ -39,11 +39,10 @@ afterEach(() => {
 })
 
 describe('DataProvider arranque', () => {
-  it('ESTADO_VACIO no tiene alertas y usa $ por defecto', () => {
+  it('ESTADO_VACIO no tiene alertas', () => {
     expect(ESTADO_VACIO).toEqual({
       hoy: '',
       ahora: '',
-      ajustes: { moneda_simbolo: '$' },
       categorias: { ingreso: [], gasto: [], transfer: [] },
       alertas: { activos: false, inversiones: false },
     })

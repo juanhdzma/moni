@@ -2,6 +2,7 @@ import logging
 from typing import Literal, Optional
 from fastapi import APIRouter, Response
 
+from ..calculos.catalogo.constantes import SIMBOLO
 from ..calculos.operaciones import listados
 from ..calculos.base.fechas import ahora_bogota_iso, fecha_o_ahora, hoy_bogota
 from ..calculos.operaciones import tarjetas
@@ -118,5 +119,5 @@ def listar_tx(
     with conexion() as conn:
         hoy = hoy_bogota()
         return listados.listar_transacciones(
-            coleccion(conn, "transacciones", hoy), col, int(dir), tipo, mes, cat, hoy, store.simbolo(conn)
+            coleccion(conn, "transacciones", hoy), col, int(dir), tipo, mes, cat, hoy, SIMBOLO
         )

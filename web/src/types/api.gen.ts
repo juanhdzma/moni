@@ -919,6 +919,110 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cobrar/{row_id}": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Get Cobrar */
+        get: operations["get_cobrar_api_cobrar__row_id__get"];
+        /** Update Cobrar */
+        put: operations["update_cobrar_api_cobrar__row_id__put"];
+        post?: never;
+        /** Delete Cobrar */
+        delete: operations["delete_cobrar_api_cobrar__row_id__delete"];
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cobrar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Create Cobrar */
+        post: operations["create_cobrar_api_cobrar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cobrar/{row_id}/cobro": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Registrar Cobro */
+        post: operations["registrar_cobro_api_cobrar__row_id__cobro_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/cobrar/{row_id}/prestar": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        get?: never;
+        put?: never;
+        /** Prestar Mas */
+        post: operations["prestar_mas_api_cobrar__row_id__prestar_post"];
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/por-cobrar/resumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Por Cobrar Resumen */
+        get: operations["por_cobrar_resumen_api_por_cobrar_resumen_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
+    "/api/mis-activos/resumen": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Mis Activos Resumen */
+        get: operations["mis_activos_resumen_api_mis_activos_resumen_get"];
+        put?: never;
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/proximas-operaciones": {
         parameters: {
             query?: never;
@@ -968,23 +1072,6 @@ export interface paths {
         post: operations["crear_categoria_api_categorias_post"];
         /** Borrar Categoria */
         delete: operations["borrar_categoria_api_categorias_delete"];
-        options?: never;
-        head?: never;
-        patch?: never;
-        trace?: never;
-    };
-    "/api/ajustes": {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        get?: never;
-        /** Put Ajustes */
-        put: operations["put_ajustes_api_ajustes_put"];
-        post?: never;
-        delete?: never;
         options?: never;
         head?: never;
         patch?: never;
@@ -1183,23 +1270,6 @@ export interface components {
             /** Monto */
             monto: number;
         };
-        /** AjusteBackup */
-        AjusteBackup: {
-            /** Clave */
-            clave: string;
-            /** Valor */
-            valor: string;
-        };
-        /** Ajustes */
-        Ajustes: {
-            /** Moneda Simbolo */
-            moneda_simbolo: string;
-        };
-        /** AjustesIn */
-        AjustesIn: {
-            /** Moneda Simbolo */
-            moneda_simbolo: string;
-        };
         /** Alertas */
         Alertas: {
             /** Activos */
@@ -1217,14 +1287,14 @@ export interface components {
             activos: components["schemas"]["ActivoBackup"][];
             /** Recurrentes */
             recurrentes: components["schemas"]["RecurrenteBackup"][];
+            /** Por Cobrar */
+            por_cobrar: components["schemas"]["CobrarBackup"][];
             /** Transacciones */
             transacciones: components["schemas"]["TransaccionBackup"][];
             /** Categorias */
             categorias: components["schemas"]["CategoriaBackup"][];
             /** Ops Ocultas */
             ops_ocultas: components["schemas"]["OpOcultaBackup"][];
-            /** Ajustes */
-            ajustes: components["schemas"]["AjusteBackup"][];
         };
         /** Bootstrap */
         Bootstrap: {
@@ -1233,7 +1303,6 @@ export interface components {
             /** Ahora */
             ahora: string;
             categorias: components["schemas"]["Categorias"];
-            ajustes: components["schemas"]["Ajustes"];
             alertas: components["schemas"]["Alertas"];
         };
         /** CategoriaBackup */
@@ -1303,6 +1372,115 @@ export interface components {
             /** Key */
             key: string;
         };
+        /** CobrarBackup */
+        CobrarBackup: {
+            /** Id */
+            id: number;
+            /** Nombre */
+            nombre: string;
+            /** Monto Prestado */
+            monto_prestado: number;
+            /** Saldo Actual */
+            saldo_actual: number;
+            /** Fecha */
+            fecha: string;
+            /** Fecha Cobro */
+            fecha_cobro: string;
+            /** Notas */
+            notas: string;
+        };
+        /** CobrarCrear */
+        CobrarCrear: {
+            /** Nombre */
+            nombre: string;
+            /** Monto Prestado */
+            monto_prestado: number;
+            /** Saldo Actual */
+            saldo_actual?: number | null;
+            /**
+             * Fecha
+             * @default
+             */
+            fecha?: string;
+            /**
+             * Fecha Cobro
+             * @default
+             */
+            fecha_cobro?: string;
+            /**
+             * Notas
+             * @default
+             */
+            notas?: string;
+            /**
+             * Crear Tx
+             * @default false
+             */
+            crear_tx?: boolean;
+        };
+        /** CobrarCrudo */
+        CobrarCrudo: {
+            /** Id */
+            id: number;
+            /** Nombre */
+            nombre: string;
+            /** Monto Prestado */
+            monto_prestado: number;
+            /** Saldo Actual */
+            saldo_actual: number;
+            /** Fecha */
+            fecha: string;
+            /** Fecha Cobro */
+            fecha_cobro: string;
+            /** Notas */
+            notas: string;
+        };
+        /** CobrarIn */
+        CobrarIn: {
+            /** Nombre */
+            nombre: string;
+            /** Monto Prestado */
+            monto_prestado: number;
+            /** Saldo Actual */
+            saldo_actual?: number | null;
+            /**
+             * Fecha
+             * @default
+             */
+            fecha?: string;
+            /**
+             * Fecha Cobro
+             * @default
+             */
+            fecha_cobro?: string;
+            /**
+             * Notas
+             * @default
+             */
+            notas?: string;
+        };
+        /** Cobro */
+        Cobro: {
+            /** Op Clave */
+            op_clave?: string | null;
+            /** Monto */
+            monto: number;
+            /**
+             * Fecha
+             * @default
+             */
+            fecha?: string;
+            /**
+             * Notas
+             * @default
+             */
+            notas?: string;
+            /**
+             * Registrar Tx
+             * @default true
+             */
+            registrar_tx?: boolean;
+        };
         /** ColumnaPasivo */
         ColumnaPasivo: {
             /** Etiqueta */
@@ -1342,14 +1520,14 @@ export interface components {
             activos: number;
             /** Recurrentes */
             recurrentes: number;
+            /** Por Cobrar */
+            por_cobrar: number;
             /** Transacciones */
             transacciones: number;
             /** Categorias */
             categorias: number;
             /** Ops Ocultas */
             ops_ocultas: number;
-            /** Ajustes */
-            ajustes: number;
         };
         /** DatoResumenPasivos */
         DatoResumenPasivos: {
@@ -1747,6 +1925,13 @@ export interface components {
                 [key: string]: unknown;
             }[];
             /**
+             * Por Cobrar
+             * @default []
+             */
+            por_cobrar?: {
+                [key: string]: unknown;
+            }[];
+            /**
              * Categorias
              * @default []
              */
@@ -2077,8 +2262,6 @@ export interface components {
             tipos_retiro: components["schemas"]["OpcionRetiro"][];
             /** Destinos Rendimiento */
             destinos_rendimiento: components["schemas"]["OpcionConAyuda"][];
-            /** Monedas */
-            monedas: components["schemas"]["Opcion"][];
             /** Series Evolucion */
             series_evolucion: components["schemas"]["OpcionSerie"][];
             /** Columnas Transaccion */
@@ -2094,9 +2277,9 @@ export interface components {
             /** Dispositivo */
             dispositivo: string;
             /** Entidades */
-            entidades: ("transacciones" | "pasivos" | "inversiones" | "activos" | "recurrentes" | "categorias" | "ajustes" | "opsOcultas")[];
+            entidades: ("transacciones" | "pasivos" | "inversiones" | "activos" | "recurrentes" | "porCobrar" | "categorias" | "opsOcultas")[];
             /** Entidades Del Bootstrap */
-            entidades_del_bootstrap: ("transacciones" | "pasivos" | "inversiones" | "activos" | "recurrentes" | "categorias" | "ajustes" | "opsOcultas")[];
+            entidades_del_bootstrap: ("transacciones" | "pasivos" | "inversiones" | "activos" | "recurrentes" | "porCobrar" | "categorias" | "opsOcultas")[];
         };
         /** MontoPreview */
         MontoPreview: {
@@ -2414,7 +2597,7 @@ export interface components {
              * Tipo
              * @enum {string}
              */
-            tipo: "pasivo" | "inversion" | "recurrente";
+            tipo: "pasivo" | "inversion" | "recurrente" | "cobro";
             /** Fuente Id */
             fuente_id: number;
             /** Fecha */
@@ -2503,7 +2686,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "activos" | "inversiones" | "balance" | "pasivos";
+            id: "activos" | "inversiones" | "porCobrar" | "balance" | "pasivos";
             /** Nombre */
             nombre: string;
             /** Valor */
@@ -2874,10 +3057,50 @@ export interface components {
             /** Label */
             label: string;
         };
+        /** PorCobrar */
+        PorCobrar: {
+            /** Id */
+            id: number;
+            /** Nombre */
+            nombre: string;
+            /** Monto Prestado */
+            monto_prestado: number;
+            /** Saldo Actual */
+            saldo_actual: number;
+            /** Fecha */
+            fecha: string;
+            /** Fecha Cobro */
+            fecha_cobro: string;
+            /** Notas */
+            notas: string;
+            /** Activa */
+            activa: boolean;
+            textos: components["schemas"]["TextosFilaCobrar"];
+        };
         /** PrecioPreview */
         PrecioPreview: {
             /** Precio */
             precio: number;
+        };
+        /** Prestamo */
+        Prestamo: {
+            /** Monto */
+            monto: number;
+            /**
+             * Fecha
+             * @default
+             */
+            fecha?: string;
+            /**
+             * Notas
+             * @default
+             */
+            notas?: string;
+            /**
+             * Registrar Tx
+             * @default true
+             */
+            registrar_tx?: boolean;
         };
         /** PreviewAdelanto */
         PreviewAdelanto: {
@@ -3234,6 +3457,31 @@ export interface components {
             texto_vacio_fijas: components["schemas"]["TextoVacio"];
             texto_vacio_variables: components["schemas"]["TextoVacio"];
         };
+        /** ResumenMisActivos */
+        ResumenMisActivos: {
+            /** Total */
+            total: number;
+            /** Ganancia */
+            ganancia: number;
+            /**
+             * Ganancia Tono
+             * @enum {string}
+             */
+            ganancia_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+            /**
+             * Ganancia Signo
+             * @enum {string}
+             */
+            ganancia_signo: "" | "+" | "−";
+            /** Mostrar Ganancia */
+            mostrar_ganancia: boolean;
+            /** Texto Ganancia */
+            texto_ganancia: string;
+            /** Texto Posiciones */
+            texto_posiciones: string;
+            /** Segmentos */
+            segmentos: components["schemas"]["SegmentoTono"][];
+        };
         /** ResumenPasivos */
         ResumenPasivos: {
             /** Total */
@@ -3249,6 +3497,16 @@ export interface components {
             texto_vacio_creditos: components["schemas"]["TextoVacio"];
             texto_vacio_tarjetas: components["schemas"]["TextoVacio"];
             dato: components["schemas"]["DatoResumenPasivos"];
+        };
+        /** ResumenPorCobrar */
+        ResumenPorCobrar: {
+            /** Total Actual */
+            total_actual: number;
+            /** Items */
+            items: components["schemas"]["PorCobrar"][];
+            /** Terminados */
+            terminados: components["schemas"]["PorCobrar"][];
+            texto_vacio: components["schemas"]["TextoVacio"];
         };
         /** ResumenRecurrentes */
         ResumenRecurrentes: {
@@ -3317,6 +3575,22 @@ export interface components {
             valor: number;
             /** Opacidad */
             opacidad: number;
+        };
+        /** SegmentoTono */
+        SegmentoTono: {
+            /** Key */
+            key: string;
+            /** Label */
+            label: string;
+            /** Valor */
+            valor: number;
+            /** Opacidad */
+            opacidad: number;
+            /**
+             * Tono
+             * @enum {string}
+             */
+            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
         };
         /** SeleccionAutenticador */
         SeleccionAutenticador: {
@@ -3456,6 +3730,23 @@ export interface components {
             /** Confirmar Eliminar */
             confirmar_eliminar: string;
         };
+        /** TextosFilaCobrar */
+        TextosFilaCobrar: {
+            /** Detalle */
+            detalle: string;
+            /** Cobrado */
+            cobrado: string;
+            /** Progreso */
+            progreso: string;
+            /** Fecha Cobro */
+            fecha_cobro: string | null;
+            /** Titulo Cobro */
+            titulo_cobro: string;
+            /** Titulo Prestar */
+            titulo_prestar: string;
+            /** Confirmar Eliminar */
+            confirmar_eliminar: string;
+        };
         /** TextosFilaInversion */
         TextosFilaInversion: {
             /** Invertido */
@@ -3531,23 +3822,14 @@ export interface components {
             activo: components["schemas"]["TextosActivo"];
             registro: components["schemas"]["TextosRegistro"];
             campos: components["schemas"]["TextosCampos"];
+            por_cobrar: components["schemas"]["TextosPorCobrar"];
             pasivo: components["schemas"]["TextosPasivo"];
             inversion: components["schemas"]["TextosInversion"];
             notificaciones: components["schemas"]["TextosNotificaciones"];
             transacciones: components["schemas"]["TextosTransacciones"];
-            moneda: components["schemas"]["TextosMoneda"];
             backup: components["schemas"]["TextosBackup"];
             peligro: components["schemas"]["TextosPeligro"];
             seguridad: components["schemas"]["TextosSeguridad"];
-        };
-        /** TextosMoneda */
-        TextosMoneda: {
-            /** Titulo */
-            titulo: string;
-            /** Label */
-            label: string;
-            /** Hint */
-            hint: string;
         };
         /** TextosNotificaciones */
         TextosNotificaciones: {
@@ -3636,6 +3918,35 @@ export interface components {
             label_palabra: string;
             /** Error Palabra */
             error_palabra: string;
+        };
+        /** TextosPorCobrar */
+        TextosPorCobrar: {
+            /** Placeholder Nombre */
+            placeholder_nombre: string;
+            /** Label Monto Prestado */
+            label_monto_prestado: string;
+            /** Label Saldo */
+            label_saldo: string;
+            /** Hint Saldo */
+            hint_saldo: string;
+            /** Label Fecha */
+            label_fecha: string;
+            /** Label Fecha Cobro */
+            label_fecha_cobro: string;
+            /** Label Notas */
+            label_notas: string;
+            /** Label Monto Cobro */
+            label_monto_cobro: string;
+            /** Label Monto Prestar */
+            label_monto_prestar: string;
+            /** Label Fecha Movimiento */
+            label_fecha_movimiento: string;
+            /** Guardar */
+            guardar: string;
+            /** Guardar Cobro */
+            guardar_cobro: string;
+            /** Guardar Prestar */
+            guardar_prestar: string;
         };
         /** TextosRegistro */
         TextosRegistro: {
@@ -5788,6 +6099,244 @@ export interface operations {
             };
         };
     };
+    get_cobrar_api_cobrar__row_id__get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                row_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["PorCobrar"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    update_cobrar_api_cobrar__row_id__put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                row_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CobrarIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CobrarCrudo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    delete_cobrar_api_cobrar__row_id__delete: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                row_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            204: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content?: never;
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    create_cobrar_api_cobrar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CobrarCrear"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CobrarCrudo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    registrar_cobro_api_cobrar__row_id__cobro_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                row_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Cobro"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CobrarCrudo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    prestar_mas_api_cobrar__row_id__prestar_post: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path: {
+                row_id: number;
+            };
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["Prestamo"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["CobrarCrudo"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    por_cobrar_resumen_api_por_cobrar_resumen_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumenPorCobrar"];
+                };
+            };
+        };
+    };
+    mis_activos_resumen_api_mis_activos_resumen_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["ResumenMisActivos"];
+                };
+            };
+        };
+    };
     proximas_operaciones_api_proximas_operaciones_get: {
         parameters: {
             query?: never;
@@ -5941,39 +6490,6 @@ export interface operations {
                     [name: string]: unknown;
                 };
                 content?: never;
-            };
-            /** @description Validation Error */
-            422: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["HTTPValidationError"];
-                };
-            };
-        };
-    };
-    put_ajustes_api_ajustes_put: {
-        parameters: {
-            query?: never;
-            header?: never;
-            path?: never;
-            cookie?: never;
-        };
-        requestBody: {
-            content: {
-                "application/json": components["schemas"]["AjustesIn"];
-            };
-        };
-        responses: {
-            /** @description Successful Response */
-            200: {
-                headers: {
-                    [name: string]: unknown;
-                };
-                content: {
-                    "application/json": components["schemas"]["Ajustes"];
-                };
             };
             /** @description Validation Error */
             422: {

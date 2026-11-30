@@ -70,6 +70,11 @@ def payload(hoy: datetime.date) -> dict:
             {"id": 2, "nombre": "Moto", "valor_inicial": 9_000_000, "valor_actual": 7_400_000,
              "fecha_adquisicion": _dia(hoy, 20, 1)},
         ],
+        "por_cobrar": [
+            {"id": 1, "nombre": "Préstamo a un amigo", "monto_prestado": 2_000_000, "saldo_actual": 1_200_000,
+             "fecha": _dia(hoy, 3, 10), "fecha_cobro": _dia(hoy, 0, hoy.day)},
+            {"id": 2, "nombre": "Préstamo familiar", "monto_prestado": 500_000, "fecha": _dia(hoy, 1, 2)},
+        ],
         "recurrentes": [
             {"id": 1, "nombre": "Nómina", "tipo": "ingreso", "monto": 6_800_000, "frecuencia": "mensual",
              "fecha_inicio": _dia(hoy, 12, 1)},

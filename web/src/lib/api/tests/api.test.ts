@@ -7,7 +7,6 @@ import {
   cargarResumenPasivos,
   cargarBootstrap,
   cargarPasivo,
-  guardarAjustes,
   importarBackup,
   vaciarDatos,
   previewPago,
@@ -63,7 +62,7 @@ test('sin cuerpo JSON el error es un mensaje claro con el status', async () => {
 })
 
 test('cargarBootstrap pide /api/bootstrap y devuelve el cuerpo tal cual', async () => {
-  const cuerpo = estado({ hoy: '2026-11-22', ajustes: { moneda_simbolo: 'US$' } })
+  const cuerpo = estado({ hoy: '2026-11-22' })
   const fn = mockFetch({ json: () => Promise.resolve(cuerpo) })
   expect(await cargarBootstrap()).toEqual(cuerpo)
   expect(fn).toHaveBeenCalledWith('/api/bootstrap', { method: 'GET', headers: {}, body: undefined })
@@ -109,8 +108,6 @@ test('previews y mutaciones nuevas mandan método, ruta, header y body', async (
     headers: { 'X-Moni-Request': '1' },
     body: undefined,
   })
-  await guardarAjustes({ moneda_simbolo: '€' })
-  expect(fn).toHaveBeenLastCalledWith('/api/ajustes', { method: 'PUT', headers: mut, body: '{"moneda_simbolo":"€"}' })
   await restaurarOp('pasivo:1:2026-01-01')
   expect(fn).toHaveBeenLastCalledWith('/api/ops-ocultas?clave=pasivo%3A1%3A2026-01-01', {
     method: 'DELETE',
@@ -158,9 +155,8 @@ test('las mutaciones de configuración exponen X-Moni-Afectadas: presente, vací
   con('')
   await quitarCategoria('gasto', 'A', visto)
   con(null)
-  await guardarAjustes({ moneda_simbolo: '€' }, visto)
   await restaurarOp(undefined, visto)
-  expect(visto.mock.calls).toEqual([['categorias'], [''], [null], [null]])
+  expect(visto.mock.calls).toEqual([['categorias'], [''], [null]])
 })
 
 test('importar y vaciar mandan la clave del dueño y exponen las afectadas', async () => {

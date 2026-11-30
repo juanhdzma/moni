@@ -76,14 +76,6 @@ def test_dashboard_movimientos(client):
     assert r["items"][0]["monto_signo"] == "−"
 
 
-def test_dashboard_frases_usan_el_simbolo_de_moneda(client):
-    sembrar(client)
-    client.put("/api/ajustes", json={"moneda_simbolo": "US$"})
-    r = client.get("/api/dashboard/resumen").json()
-    assert r["partes"][3]["detalle"] == "US$100.000/mes · 1 pasivo"
-    assert "US$" in client.get("/api/dashboard/evolucion").json()["frase"]["texto"]
-
-
 def test_dashboard_gastos_restantes_texto(client):
     for i in range(8):
         tx(client, categoria="Comida", monto=10 + i)

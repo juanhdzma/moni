@@ -41,6 +41,14 @@ def tx_venta_activo(nombre: str, precio: float, fecha: str, notas: str) -> dict:
     return _tx(fecha, "ingreso", _INGRESO["venta_activos"], "venta", nombre, precio, notas)
 
 
+def tx_prestamo(nombre: str, monto: float, fecha: str, notas: str) -> dict:
+    return _tx(fecha, "gasto", _GASTO["prestamo_otorgado"], "prestamo", nombre, monto, notas)
+
+
+def tx_cobro(nombre: str, monto: float, fecha: str, notas: str) -> dict:
+    return _tx(fecha, "ingreso", _INGRESO["cobro_prestamo"], "cobro", nombre, monto, notas)
+
+
 def tx_adelanto_tarjeta(nombre: str, monto: float, fecha: str, descripcion: str | None, notas: str) -> dict:
     return {
         "fecha": fecha,

@@ -1,46 +1,33 @@
 import { TrendingUp } from 'lucide-react'
-import { BotonNuevo } from '@/components/BotonNuevo'
-import { EmptyCard } from '@/components/EmptyCard'
-import { Monto, Tendencia } from '@/components/Monto'
+import { AccionesTarjeta } from '@/components/AccionesTarjeta'
 import { CabeceraTarjeta } from '@/components/CabeceraTarjeta'
-import { Panel, Resumen } from '@/components/Panel'
+import { EmptyCard } from '@/components/EmptyCard'
+import { Monto } from '@/components/Monto'
+import { CLASE_GRILLA, CLASE_MINI_TARJETA, Seccion } from '@/components/Seccion'
 import { cargarResumenInversiones } from '@/lib/api'
 import { pct } from '@/lib/format'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
-import { useData } from '@/shell/providers/DataProvider'
 import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
 import { useVista } from '@/shell/hooks/datos/useVista'
 import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
-import { TabContent, type TabProps } from '@/shell/layout/TabContent'
 import type { Inversion, TextoVacio } from '@/types'
 import {
   openInvAddMoreFormById,
-  openInvForm,
   openInvFormById,
   openInvRetirarFormById,
   openInvUpdateValueFormById,
   openInvYieldFormById,
 } from './forms/openers'
 
-function SinInversiones({ vacio }: { vacio: TextoVacio }) {
-  return (
-    <EmptyCard
-      como="li"
-      titulo={vacio.titulo}
-      texto={vacio.texto}
-      icono={<TrendingUp className="size-5" aria-hidden="true" />}
-    />
-  )
-}
-
 function InvCard({ inv }: { inv: Inversion }) {
   const { cop } = useMoneda()
   const ctx = useOpenerCtx()
   const nextPago = inv.proximo_pago?.texto ?? null
+  const rendimiento = inv.accion_principal === 'rendimiento'
 
   return (
-    <li className="inv-card py-4 first:pt-0 last:pb-0">
-      <CabeceraTarjeta nombre={inv.nombre} desactualizado={inv.desactualizado}>
+    <li className={`inv-card ${CLASE_MINI_TARJETA}`}>
+      <CabeceraTarjeta nombre={inv.nombre} desactualizado={inv.desactualizado} como="h3">
         <Monto valor={inv.ganancia_pct} tono={inv.ganancia_tono} signo={inv.ganancia_signo} formato={pct} sufijo="%" className="text-sm font-semibold" />
       </CabeceraTarjeta>
       {inv.texto_tasa && (
@@ -60,78 +47,48 @@ function InvCard({ inv }: { inv: Inversion }) {
         <Monto valor={inv.ganancia} tono={inv.ganancia_tono} signo={inv.ganancia_signo} className="font-semibold" />
       </div>
       {inv.textos.desde && <div className="mt-0.5 text-xs text-muted-foreground">{inv.textos.desde}</div>}
-      <div className="card-actions mt-4 flex flex-wrap gap-2">
-        {inv.accion_principal === 'rendimiento' ? (
-          <button type="button" className="btn btn-accent btn-sm flex-1" onClick={() => openInvYieldFormById(ctx, inv.id)}>
-            Rendimiento
+      <AccionesTarjeta
+        principal={
+          <button type="button" className="btn btn-accent btn-sm flex-1" onClick={() => (rendimiento ? openInvYieldFormById : openInvUpdateValueFormById)(ctx, inv.id)}>
+            {rendimiento ? 'Rendimiento' : 'Actualizar'}
           </button>
-        ) : (
-          <button type="button" className="btn btn-accent btn-sm flex-1" onClick={() => openInvUpdateValueFormById(ctx, inv.id)}>
-            Actualizar
-          </button>
-        )}
-        <button type="button" className="btn btn-dim btn-sm" onClick={() => openInvAddMoreFormById(ctx, inv.id)}>
-          + Más
-        </button>
-        <button type="button" className="btn btn-dim btn-sm text-pasivos" onClick={() => openInvRetirarFormById(ctx, inv.id)}>
-          Retirar
-        </button>
-        <button type="button" className="btn btn-dim btn-sm" onClick={() => openInvFormById(ctx, inv.id)}>
-          Editar
-        </button>
-      </div>
+        }
+        otras={[
+          { label: '+ Más', onClick: () => openInvAddMoreFormById(ctx, inv.id) },
+          { label: 'Retirar', onClick: () => openInvRetirarFormById(ctx, inv.id), peligro: true },
+          { label: 'Editar', onClick: () => openInvFormById(ctx, inv.id) },
+        ]}
+      />
     </li>
   )
 }
 
-export function Inversiones({ active }: TabProps) {
-  const { cop } = useMoneda()
-  const ctx = useOpenerCtx()
-  const { loaded: cargado } = useData()
+function Grupo({ id, titulo, filas, vacio }: { id: string; titulo: string; filas: Inversion[]; vacio: TextoVacio }) {
+  return (
+    <div>
+      <h3 className="mb-1.5 px-1 text-xs font-semibold text-muted-foreground">{titulo}</h3>
+      <ul id={id} className={`card-list ${CLASE_GRILLA}`}>
+        {filas.length ? (
+          filas.map((i) => <InvCard key={i.id} inv={i} />)
+        ) : (
+          <EmptyCard como="li" className="col-span-full" titulo={vacio.titulo} texto={vacio.texto} icono={<TrendingUp className="size-5" aria-hidden="true" />} />
+        )}
+      </ul>
+    </div>
+  )
+}
+
+export function Inversiones() {
   const { data, error } = useVista('inv-resumen', cargarResumenInversiones, DEPENDENCIAS_DE_VISTA.resumenInversiones)
-  const loaded = cargado && data !== null
-  const totalActual = data?.total_actual ?? 0
-  const fijas = data?.fijas ?? []
-  const variables = data?.variables ?? []
 
   return (
-    <TabContent id="inversiones" active={active}>
-      <div className="space-y-4">
-        <Resumen
-          id="inv-total"
-          titulo="Tus inversiones"
-          loaded={loaded}
-          error={error}
-          valor={cop(totalActual)}
-          valorClassName="text-inversiones-text"
-          color="bg-inversiones"
-          segmentos={data?.segmentos ?? []}
-          dato={
-            <>
-              {data?.mostrar_ganancia && <Tendencia tono={data.ganancia_tono} signo={data.ganancia_signo}>{data.texto_ganancia}</Tendencia>}
-              <span className="text-muted-foreground">
-                {data?.mostrar_ganancia && ' · '}
-                {data?.texto_posiciones}
-              </span>
-            </>
-          }
-          extra={
-            <BotonNuevo label="Nueva inversión" onClick={() => openInvForm(ctx)} />
-          }
-        />
-        <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-          <Panel id="inv-fijas" titulo="Fijas">
-            <ul id="inv-grid-fija" className="card-list divide-y">
-              {loaded && (fijas.length ? fijas.map((i) => <InvCard key={i.id} inv={i} />) : data && <SinInversiones vacio={data.texto_vacio_fijas} />)}
-            </ul>
-          </Panel>
-          <Panel id="inv-variables" titulo="Variables">
-            <ul id="inv-grid-variable" className="card-list divide-y">
-              {loaded && (variables.length ? variables.map((i) => <InvCard key={i.id} inv={i} />) : data && <SinInversiones vacio={data.texto_vacio_variables} />)}
-            </ul>
-          </Panel>
-        </div>
-      </div>
-    </TabContent>
+    <Seccion id="seccion-inversiones" titulo="Inversiones" tono="inversiones" total={data?.total_actual} error={error}>
+      {data && (
+        <>
+          <Grupo id="inv-grid-fija" titulo="Fijas" filas={data.fijas} vacio={data.texto_vacio_fijas} />
+          <Grupo id="inv-grid-variable" titulo="Variables" filas={data.variables} vacio={data.texto_vacio_variables} />
+        </>
+      )}
+    </Seccion>
   )
 }

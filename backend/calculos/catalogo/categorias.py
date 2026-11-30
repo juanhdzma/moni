@@ -1,4 +1,4 @@
-from .constantes import CATEGORIA_LARGO_MAX, CATEGORIAS_SISTEMA, MONEDAS, valores
+from .constantes import CATEGORIA_LARGO_MAX, CATEGORIAS_SISTEMA
 from ..base.errores import ErrorDeDominio
 
 TIPOS = tuple(CATEGORIAS_SISTEMA)
@@ -39,11 +39,4 @@ def validar_categoria(tipo, nombre, existentes):
         raise CategoriaInvalida(f"Nombre demasiado largo (máximo {CATEGORIA_LARGO_MAX} caracteres)")
     if limpio in NOMBRES_SISTEMA or limpio in existentes:
         raise CategoriaDuplicada("Categoría repetida")
-    return limpio
-
-
-def validar_simbolo(simbolo):
-    limpio = (simbolo or "").strip()
-    if limpio not in valores(MONEDAS):
-        raise ErrorDeDominio("símbolo inválido")
     return limpio

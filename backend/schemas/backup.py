@@ -13,6 +13,7 @@ class ImportPayload(BaseModel):
     inversiones: Filas = []
     activos: Filas = []
     recurrentes: Filas = []
+    por_cobrar: Filas = []
     categorias: Filas = []
     ops_ocultas: Filas = []
-    ajustes: Filas = []
+    ajustes: Filas = []  # backups viejos traen el símbolo de moneda; se acepta y se ignora

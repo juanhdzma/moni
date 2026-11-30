@@ -3,7 +3,7 @@ import { TriangleAlert } from 'lucide-react'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { cn } from '@/lib/utils'
-import type { Frase, Segmento } from '@/types'
+import type { Frase, Segmento, Tono } from '@/types'
 import { Skeleton } from '@/components/Skeleton'
 import { claseDeTono } from '@/components/tono'
 
@@ -106,6 +106,8 @@ export function Total({ label, valor, className }: { label: ReactNode; valor: Re
   )
 }
 
+const claseDeSegmento = (s: { tono?: Tono }, color?: string) => (s.tono ? claseDeTono(s.tono).fondo : color)
+
 export function Resumen({
   id,
   titulo,
@@ -123,8 +125,8 @@ export function Resumen({
   valor: ReactNode
   valorClassName?: string
   dato?: ReactNode
-  segmentos: Segmento[]
-  color: string
+  segmentos: (Segmento & { tono?: Tono })[]
+  color?: string
   extra?: ReactNode
   loaded: boolean
   error?: string | null
@@ -156,13 +158,13 @@ export function Resumen({
         <>
           <div aria-hidden="true" className="mt-5 flex h-3 gap-1 overflow-hidden rounded-full">
             {segmentos.map((s) => (
-              <span key={s.key} className={color} style={{ flexGrow: s.valor, flexBasis: 0, minWidth: 4, opacity: s.opacidad }} />
+              <span key={s.key} className={claseDeSegmento(s, color)} style={{ flexGrow: s.valor, flexBasis: 0, minWidth: 4, opacity: s.opacidad }} />
             ))}
           </div>
           <ul aria-label="De qué está hecho" className="mt-2.5 flex flex-wrap gap-x-6 gap-y-1 text-sm">
             {segmentos.map((s) => (
               <li key={s.key} className="flex min-w-0 items-center gap-2">
-                <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', color)} style={{ opacity: s.opacidad }} />
+                <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', claseDeSegmento(s, color))} style={{ opacity: s.opacidad }} />
                 <span className="max-w-etiqueta truncate">{s.label}</span>
                 <span className="text-muted-foreground">{copShort(s.valor)}</span>
               </li>

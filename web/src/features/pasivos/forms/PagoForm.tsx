@@ -61,7 +61,7 @@ export function PagoForm({ d, modo }: { d: Pasivo; modo: ModoPago }) {
       <MoneyField id="m-saldo-nuevo" label={t?.label_saldo_nuevo ?? ''} value={saldoNuevo} onChange={setSaldoNuevo} placeholder={t?.placeholder_saldo_nuevo} />
       <Breakdown id="pay-breakdown" visible={preview !== null}>
         <BreakdownRow id="pay-capital" label={t?.label_capital ?? ''}>
-          <span className="text-cartera">{preview ? cop(preview.capital) : '—'}</span>
+          <span className="text-inversiones-text">{preview ? cop(preview.capital) : '—'}</span>
         </BreakdownRow>
         <BreakdownRow id="pay-intereses" label={t?.label_intereses ?? ''}>
           <span className="text-pasivos">{preview ? cop(preview.intereses) : '—'}</span>

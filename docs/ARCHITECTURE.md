@@ -61,7 +61,7 @@ docs/
 One SQLite file, `backend/data/moni.db`, in WAL mode with `synchronous=NORMAL` (set per connection in `get_conn`), with raw SQL through `sqlite3.Row` (no ORM).
 
 - **Data tables:** `transacciones`, `pasivos` (loans and credit cards, told apart by `es_tarjeta`), `inversiones`, `activos`, `recurrentes`.
-- **App state:** `categorias` (custom ones; system ones are constants), `ops_ocultas` (hidden upcoming operations, keyed by `tipo:fuente_id:fecha`), `ajustes` (key/value, today the currency symbol).
+- **App state:** `categorias` (custom ones; system ones are constants), `ops_ocultas` (hidden upcoming operations, keyed by `tipo:fuente_id:fecha`).
 - **Security and push:** `sesiones`, `intentos_fallidos`, `ips_bloqueadas`, `passkeys`, `challenges`, `push_subs`. `vapid_private.pem` sits next to the database file.
 - **Migrations:** `SCHEMA` is a `CREATE TABLE IF NOT EXISTS` script; changes to existing tables are `ALTER TABLE` statements in `MIGRATIONS`, and `PRAGMA user_version` stores how many have been applied, so each runs once.
 - **Money** is stored as plain COP numbers in `REAL` columns, rounded half-up to whole pesos (`pesos()`) before every write.
@@ -84,7 +84,8 @@ Code and UI use Spanish domain terms; this doc uses the English ones.
 | `transaccion` / `tx` | transaction | A ledger row: `ingreso`, `gasto` or `transfer` |
 | `pasivo` | debt | A loan or, with `es_tarjeta`, a credit card |
 | `inversion` | investment | Fixed-rate (CDT style) or variable (funds, crypto) |
-| `activo` | asset | Real estate, vehicles and other holdings |
+| `activo` | good | Real estate, vehicles and other holdings, shown as "Bienes" inside the Activos tab |
+| `por_cobrar` | receivable | An interest-free loan you gave, shown as "Me deben" |
 | `recurrente` | recurring item | A repeating income or expense |
 | `cuota` | installment | The monthly payment of a loan |
 | `abono` | extra payment | A payment beyond the cuota; does not move the due date |

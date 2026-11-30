@@ -1,11 +1,12 @@
-import { waitFor, within } from '@testing-library/react'
+import { fireEvent, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, expect, vi } from 'vitest'
 import { estado, inversion } from '@/test/factories'
 import { mockFetch } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import type { Inversion, ResumenInversiones } from '@/types'
-import { Inversiones } from '@/features/inversiones/index'
+import { Inversiones, openInvForm } from '@/features/inversiones/index'
+import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
 
 export const CDT = inversion({
   id: 5,
@@ -86,11 +87,24 @@ export const mockInv = (routes: Record<string, unknown> = {}) =>
     ...routes,
   })
 
+export function Seccion() {
+  const ctx = useOpenerCtx()
+  return (
+    <>
+      <button type="button" onClick={() => openInvForm(ctx)}>Nueva inversión</button>
+      <Inversiones />
+    </>
+  )
+}
+
+export const abrirAcciones = () => screen.queryAllByRole('button', { name: 'Más acciones' }).forEach((b) => fireEvent.click(b))
+
 export async function setup(invs = DEFAULT) {
   actual = invs
   if (!vi.isMockFunction(globalThis.fetch)) mockInv()
-  const r = renderWithProviders(<Inversiones active />, { estado: estado({ inversiones: invs }) })
+  const r = renderWithProviders(<Seccion />, { estado: estado({ inversiones: invs }) })
   await waitFor(() => expect(document.querySelectorAll('.inv-card, .empty')).not.toHaveLength(0))
+  abrirAcciones()
   return r
 }
 

@@ -24,29 +24,13 @@ def borrar_categoria(conn, tipo, nombre):
     return conn.execute("DELETE FROM categorias WHERE tipo = ? AND nombre = ?", (tipo, nombre)).rowcount
 
 
-def ajustes(conn):
-    pares = {r["clave"]: r["valor"] for r in conn.execute("SELECT clave, valor FROM ajustes")}
-    return {"moneda_simbolo": pares.get("moneda_simbolo", "$")}
-
-
-def guardar_moneda_simbolo(conn, valor):
-    conn.execute(
-        "INSERT INTO ajustes (clave, valor) VALUES ('moneda_simbolo', ?) "
-        "ON CONFLICT(clave) DO UPDATE SET valor = excluded.valor",
-        (valor,),
-    )
-
-
-def simbolo(conn):
-    return ajustes(conn)["moneda_simbolo"]
-
-
 DERIVADORES = {
     "transacciones": lambda t, hoy, por_id: listados.derivar_tx(t, por_id),
     "pasivos": lambda d, hoy, por_id: operaciones.derivar_pasivo(d),
     "inversiones": lambda i, hoy, por_id: operaciones.derivar_inversion(i, hoy),
     "activos": lambda a, hoy, por_id: operaciones.derivar_activo(a, hoy),
     "recurrentes": lambda r, hoy, por_id: operaciones.derivar_recurrente(r, hoy),
+    "por_cobrar": lambda c, hoy, por_id: operaciones.derivar_cobrar(c),
 }
 
 

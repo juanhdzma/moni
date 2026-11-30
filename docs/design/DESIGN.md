@@ -9,11 +9,10 @@ colors:
   muted-foreground: "#5b6b80"
   border: "#e2e8f0"
   ring: "#94a3b8"
-  cartera: "#2563eb"
-  inversiones: "#16a34a"
+  cartera: "#2faa62"
+  inversiones: "#1a7a41"
   inversiones-text: "#15803d"
-  activos: "#d4961c"
-  activos-text: "#a16207"
+  activos: "#14532d"
   pasivos: "#dc2626"
   alerta: "#d97706"
   background-dark: "#0f141c"
@@ -23,10 +22,10 @@ colors:
   muted-foreground-dark: "#94a3b8"
   border-dark: "#243042"
   ring-dark: "#475569"
-  cartera-dark: "#6c9be8"
+  cartera-dark: "#9bdcaa"
   inversiones-dark: "#46b25e"
   inversiones-text-dark: "#5cc272"
-  activos-dark: "#e2b04f"
+  activos-dark: "#2c7a41"
   pasivos-dark: "#ef5c53"
   alerta-dark: "#f0a020"
 typography:
@@ -142,29 +141,28 @@ components:
 
 Moni is a compact card dashboard. Each card states its finding in one plain Spanish sentence ("Subiste +$20,1M desde fin de jun.", "Arriendo se lleva el 39% de lo que gastaste en el último mes"), then shows the chart, list or sum that backs it up. The cards sit on slate neutrals: white panels on a faintly blue-gray ground with hairline borders, or blue-black panels on a night-slate ground in dark mode. The theme follows the system preference and the app has no theme toggle.
 
-The density is set by the owner. The dashboard replaced an Isotype layout that was rejected for being empty and wasting space, so every block takes only the room its content needs. Color carries meaning, not decoration. Four fixed domain colors (activos ochre, inversiones green, cartera blue, pasivos red) are the only hues allowed, and they show up wherever those domains appear. Everything else is neutral. Sums are shown the way an adding machine would: entró, salió, a rule, then te quedó.
+The density is set by the owner. The dashboard replaced an Isotype layout that was rejected for being empty and wasting space, so every block takes only the room its content needs. Color carries meaning, not decoration. Two hues carry it: green for what you have (activos, inversiones, cartera, each its own shade) and red for what you owe. Everything else is neutral. Sums are shown the way an adding machine would: entró, salió, a rule, then te quedó.
 
 Archivo sets every word and every number, with tabular figures across the whole document so amounts line up in columns. The app has no display face, no monospace and no decorative type.
 
 **Key Characteristics:**
 - One plain-language sentence at the top of every card, before any chart or list.
 - Compact cards: 16px padding (20px from 640px), 12 to 16px gaps between cards.
-- Four domain colors with fixed meanings; the rest is neutral.
+- Green for what you have, red for what you owe; the rest is neutral.
 - Archivo only, with tabular figures everywhere.
 - Flat surfaces with hairline borders; shadows only on floating or selected elements.
 - Light and dark themes follow `prefers-color-scheme`.
 
 ## Colors
 
-Neutral zinc-family surfaces carry the structure, and four domain colors carry the meaning.
+Neutral zinc-family surfaces carry the structure, and two hues carry the meaning.
 
 ### Primary
 - **Ink** (foreground; dark mode foreground-dark): text, the active nav pill, the confirm button, the FAB, and the 2px rule above a sum. In this system the shadcn `primary` is Ink, not a brand hue.
 
 ### Domain colors
-- **Cartera Blue** (cartera / cartera-dark): available cash, money that came in, the patrimonio line on the evolution chart, the "entró" bars, and the selection highlight (mixed at 30%).
-- **Inversiones Green** (inversiones / inversiones-dark): fills only, meaning composition bar segments, chips and chart series. When it is used on text, switch to **Inversiones Text** (inversiones-text / inversiones-text-dark), which is darker in light mode so small figures pass AA. That covers gains, positive projections and savings rates.
-- **Activos Ochre** (activos / activos-dark): fills for assets. Text uses **Activos Text** (activos-text), a deeper ochre that stays legible on white.
+- **Have** (activos, inversiones, cartera and their `-dark` values): three shades of one green, darkest to lightest. Fills only: composition bar segments, section dots, chips and chart series. Cartera is the lightest and also draws the patrimonio line, the "entró" bars and the selection highlight (mixed at 30%).
+- **Inversiones Text** (inversiones-text / inversiones-text-dark): the one green for text, whatever the domain: balances, gains, positive projections and savings rates.
 - **Pasivos Red** (pasivos / pasivos-dark): debts, money that went out, overdue dates, negative balances and errors. `destructive` is an alias of it.
 - **Alerta Amber** (alerta / alerta-dark): stale prices only: the 6px dot on a nav item and the "Valor sin actualizar" warning (icon + text) on investment and asset cards.
 
@@ -177,9 +175,9 @@ Neutral zinc-family surfaces carry the structure, and four domain colors carry t
 - **Ring** (ring / ring-dark): the 2px focus outline.
 
 ### Named Rules
-**The Four Meanings Rule.** Activos is ochre, inversiones is green, cartera is blue, pasivos is red, on every surface and in every chart. No fifth hue is ever introduced, and none of these colors is borrowed for decoration or for an unrelated meaning.
+**The Two Meanings Rule.** Green is what you have, red is what you owe or what went out, on every surface and in every chart. Blue and ochre are not used, and neither color is borrowed for decoration.
 
-**The Text Variant Rule.** Green and ochre each have a fill value and a text value. Any figure or word set in those colors uses the `-text` token. Blue and red are AA on both grounds as they are.
+**The One Text Green Rule.** The three green fills never color text; any figure or word in green uses `inversiones-text`, which passes AA on both grounds.
 
 **The Neutral Spending Rule.** Spending-by-category bars are drawn in Ink at 75%, not in a domain color. A category is not a domain, and red is kept for debt and outflow.
 
@@ -256,7 +254,7 @@ A period or series picker, restyled from shadcn toggle-group.
 
 ### Bars
 - **Category bar:** an 8px full-round track in Wash, with a fill in Ink at 75% and a minimum visible width of 2%. When a row is expanded, the other rows drop to 30% opacity.
-- **Composition bar:** a 12px full-round strip with 2px gaps between segments in the four domain fills, each segment proportional to its absolute value. A legend sits underneath: square chip, label, Headline value, Label detail.
+- **Composition bar:** a 12px full-round strip with 2px gaps between segments in the domain fills, each segment proportional to its absolute value. A legend sits underneath: square chip, label, Headline value, Label detail.
 
 ### Sum line (Total)
 The adding-machine total under a list or under entró/salió: a 2px rule in Ink at 80%, an 8px top padding, then a 15px semibold label and value on the baseline. When a value is negative it turns Pasivos Red and gets a real minus sign (U+2212).
@@ -287,12 +285,12 @@ Modal forms on every tab use the classes in `web/src/styles/ui.css` (inputs, lab
 - **Do** open every card with one plain-language sentence that interprets its numbers, with the key figure semibold and colored by its sign.
 - **Do** keep layouts compact: 16 to 20px card padding, 12 to 16px gaps, height set by content.
 - **Do** show sums as an adding machine would: the items, a 2px Ink rule, then the total.
-- **Do** use the `-text` variants for green and ochre whenever they color text.
+- **Do** use `inversiones-text` whenever green colors text.
 - **Do** use a real minus sign (U+2212) and an explicit plus sign on signed amounts.
-- **Do** keep the four domain colors bound to activos, inversiones, cartera and pasivos everywhere.
+- **Do** keep each green shade bound to its domain (activos, inversiones, cartera) and red to pasivos.
 
 ### Don't:
-- **Don't** add a fifth accent hue or use a domain color for decoration.
+- **Don't** add another accent hue or use a domain color for decoration.
 - **Don't** put shadows on cards; shadows are for floating and selected elements only.
 - **Don't** introduce a second typeface, a monospace for amounts, or proportional figures.
 - **Don't** add decorative empty space, hero bands or fixed-height cards that leave room unused.

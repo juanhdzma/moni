@@ -6,7 +6,6 @@ def test_valores_extrae_el_value_de_cada_opcion():
     assert C.valores(C.TIPOS_INVERSION) == ("fija", "variable")
     assert C.valores(C.PAGOS_INVERSION) == ("mensual", "vencimiento")
     assert C.valores(C.CLASES_PASIVO) == ("prestamo", "tarjeta")
-    assert C.valores(C.MONEDAS) == ("$", "US$", "€", "MX$", "£")
     assert C.valores([]) == ()
     assert isinstance(C.valores([{"value": 1}]), tuple)
 
@@ -25,7 +24,7 @@ def test_clase_pasivo_de():
 
 
 def test_frase_aviso_diario():
-    assert C.frase_aviso_diario("08:00") == "Aviso diario a las 08:00 de las cuotas, rendimientos y recurrentes que vencen hoy o mañana."
+    assert C.frase_aviso_diario("08:00") == "Aviso diario a las 08:00 de las cuotas, rendimientos, cobros y recurrentes que vencen hoy o mañana."
 
 
 def test_limites_y_textos_de_contrato():

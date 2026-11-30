@@ -73,7 +73,7 @@ describe('afectaAlBootstrap', () => {
 describe('versiones', () => {
   it('subir suma uno a las afectadas y la firma lee 0 en las que nunca se tocaron', () => {
     const v = subirVersiones(subirVersiones({}, ['pasivos']), ['pasivos', 'activos'])
-    expect(firmaDeVersiones(v, ['pasivos', 'activos', 'ajustes'])).toBe('2.1.0')
+    expect(firmaDeVersiones(v, ['pasivos', 'activos'])).toBe('2.1')
   })
 
   it('subir no muta el objeto anterior y sin afectadas devuelve una copia igual', () => {
@@ -100,19 +100,21 @@ describe('versiones', () => {
 describe('DEPENDENCIAS_DE_VISTA', () => {
   it('el mapa completo de qué entidades refrescan cada vista', () => {
     expect(DEPENDENCIAS_DE_VISTA).toEqual({
-      resumenDashboard: ['transacciones', 'pasivos', 'inversiones', 'activos', 'ajustes'],
-      evolucion: ['transacciones', 'pasivos', 'inversiones', 'activos', 'ajustes'],
+      resumenDashboard: ['transacciones', 'pasivos', 'inversiones', 'activos', 'porCobrar'],
+      evolucion: ['transacciones', 'pasivos', 'inversiones', 'activos', 'porCobrar'],
       esteMes: ['transacciones'],
       gastos: ['transacciones'],
       movimientos: ['transacciones'],
-      proximasOperaciones: ['pasivos', 'inversiones', 'recurrentes', 'opsOcultas', 'ajustes'],
-      opsOcultas: ['opsOcultas', 'pasivos', 'inversiones', 'recurrentes'],
-      listadoTransacciones: ['transacciones', 'pasivos', 'categorias', 'ajustes'],
+      proximasOperaciones: ['pasivos', 'inversiones', 'recurrentes', 'porCobrar', 'opsOcultas'],
+      opsOcultas: ['opsOcultas', 'pasivos', 'inversiones', 'recurrentes', 'porCobrar'],
+      listadoTransacciones: ['transacciones', 'pasivos', 'categorias'],
       opcionesTransaccion: ['pasivos', 'categorias'],
-      resumenPasivos: ['pasivos', 'ajustes'],
-      resumenInversiones: ['inversiones', 'ajustes'],
-      resumenActivos: ['activos', 'ajustes'],
-      resumenRecurrentes: ['recurrentes', 'categorias', 'ajustes'],
+      resumenPasivos: ['pasivos'],
+      resumenInversiones: ['inversiones'],
+      resumenActivos: ['activos'],
+      resumenPorCobrar: ['porCobrar'],
+      resumenMisActivos: ['inversiones', 'activos', 'porCobrar'],
+      resumenRecurrentes: ['recurrentes', 'categorias'],
     })
   })
 

@@ -7,12 +7,15 @@ INV_COLS = ["nombre", "tipo", "monto_invertido", "valor_actual", "tasa_ea", "fec
 ACTIVO_COLS = ["nombre", "valor_inicial", "valor_actual", "fecha_adquisicion", "valor_actualizado_en"]
 REC_COLS = ["nombre", "tipo", "monto", "frecuencia", "activo", "fecha_inicio", "notas"]
 
+COBRAR_COLS = ["nombre", "monto_prestado", "saldo_actual", "fecha", "fecha_cobro", "notas"]
+
 ENTIDADES = {
     "transacciones": "Movimiento",
     "pasivos": "Pasivo",
     "inversiones": "Inversión",
-    "activos": "Activo",
+    "activos": "Bien",
     "recurrentes": "Recurrente",
+    "por_cobrar": "Préstamo por cobrar",
 }
 
 

@@ -41,7 +41,7 @@ def test_activo_con_valor_cero_explicito_lo_conserva():
 
 def test_textos():
     assert operaciones.textos.texto_posiciones({"fijas": [1], "variables": []}) == "1 posición"
-    assert operaciones.textos.texto_activos({"variacion": 0, "mostrar_variacion": False}, 0, 2) == {"texto_variacion": "", "texto_conteo": "2 activos"}
+    assert operaciones.textos.texto_activos({"variacion": 0, "mostrar_variacion": False}, 0, 2) == {"texto_variacion": "", "texto_conteo": "2 bienes"}
     cats = {"gasto": [{"nombre": "A"}, {"nombre": "Z"}]}
     assert operaciones.textos.categoria_sugerida({"tipo": "gasto", "nombre": "A"}, cats) == "A"
     assert operaciones.textos.categoria_sugerida({"tipo": "gasto", "nombre": "Q"}, cats) == "Z"

@@ -17,6 +17,6 @@ describe('textos y tono del backend', () => {
     })
     renderWithProviders(<Recurrentes active />)
     expect(await screen.findByRole('button', { name: 'Frenar Netflix' })).toHaveAttribute('title', 'Frenar')
-    expect(document.querySelector('[data-rec-amount]')).toHaveClass('text-cartera')
+    expect(document.querySelector('[data-rec-amount]')).toHaveClass('text-inversiones-text')
   })
 })

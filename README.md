@@ -29,7 +29,7 @@
 
 - Net worth with its composition (assets, investments, cash, debts) and how it moved over time
 - Spending by category for a chosen period, and this month's cash as in minus out
-- Upcoming debt installments, investment yields and recurring charges to confirm or skip
+- Upcoming debt installments, investment yields, collections and recurring charges to confirm or skip
 
 <table><tr>
 <td width="74%"><img src="docs/img/dashboard.png" alt="Dashboard, desktop"></td>
@@ -52,18 +52,12 @@
 
 ![Pasivos](docs/img/pasivos.png)
 
-**Inversiones**
-
-- Fixed-rate (CDT style, EA and MV conversion) and variable investments
-- Contributions, withdrawals and manual revaluations
-- A yield either capitalizes or is paid out, never both
-
-![Inversiones](docs/img/inversiones.png)
-
 **Activos**
 
-- Real estate, vehicles and other assets with cost versus current value
-- Value updates and sales, with an optional ledger entry
+- One tab with three sections: investments, goods (bienes) and money owed to you
+- Fixed-rate (CDT style, EA and MV conversion) and variable investments, with contributions, withdrawals and revaluations; a yield either capitalizes or is paid out, never both
+- Real estate, vehicles and other goods with cost versus current value, value updates and sales
+- Interest-free loans you gave: collections, lending more, and an optional collection date that shows up in upcoming operations
 
 ![Activos](docs/img/activos.png)
 
@@ -85,7 +79,10 @@ Pasivos, then the payment action on the loan, with mode `cuota`. The balance dro
 On the dashboard, "próximas operaciones": the check opens the matching form already filled in and hides the operation once you save; the X hides it without registering anything. Hidden ones are listed in Ajustes.
 
 ### Record a yield on an investment
-Inversiones, the yield action. Choose whether it capitalizes (raises the investment's value, no ledger entry) or is paid out (an `Intereses` income in the ledger).
+Activos, the yield action on an investment. Choose whether it capitalizes (raises the investment's value, no ledger entry) or is paid out (an `Intereses` income in the ledger).
+
+### Lend money and collect it
+Activos, "Nuevo", "Plata que me deben". "Registrar cobro" lowers what is owed and can log the income. Lending and collecting move cash without changing net worth; to forgive a loan, edit it and set what is owed to 0.
 
 ### Get notified before something is due
 Ajustes, Notificaciones, activate. At 8:00 (Bogota) Moni sends what is due today and tomorrow. Needs HTTPS and, on iOS, the PWA installed to the home screen.

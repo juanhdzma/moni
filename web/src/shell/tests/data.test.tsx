@@ -2,8 +2,7 @@ import { render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
-import { guardarAjustes } from '@/lib/api'
-import { conAfectadas, ESTADO_INICIAL, failure, json, mockFetch } from '@/test/mockFetch'
+import { ESTADO_INICIAL, failure, json, mockFetch } from '@/test/mockFetch'
 import { estado as estadoFactory } from '@/test/factories'
 import { cargarMetaUnaVez } from '@/shell/hooks/datos/useMeta'
 import { DataProvider, ESTADO_VACIO, useData } from '@/shell/providers/DataProvider'
@@ -92,9 +91,9 @@ describe('DataProvider estado del backend', () => {
     vi.unstubAllGlobals()
   })
 
-  it('carga hoy, alertas y ajustes de /api/bootstrap y aplica el símbolo de moneda', async () => {
+  it('carga hoy y alertas de /api/bootstrap y muestra los montos en pesos', async () => {
     const f = mockFetch({
-      'GET /api/bootstrap': estadoFactory({ hoy: '2026-11-22', alertas: { activos: true, inversiones: false }, ajustes: { moneda_simbolo: 'US$' } }),
+      'GET /api/bootstrap': estadoFactory({ hoy: '2026-11-22', alertas: { activos: true, inversiones: false } }),
     })
     render(
       <DataProvider>
@@ -103,53 +102,10 @@ describe('DataProvider estado del backend', () => {
     )
     await waitFor(() => expect(screen.getByTestId('hoy')).toHaveTextContent('2026-11-22'))
     expect(screen.getByTestId('alerta')).toHaveTextContent('true')
-    expect(screen.getByTestId('monto')).toHaveTextContent('US$1.500')
+    expect(screen.getByTestId('monto')).toHaveTextContent('$1.500')
     expect(screen.getByTestId('gen')).toHaveTextContent('0')
     expect(f.callsTo('GET', '/api/bootstrap')).toHaveLength(1)
     expect(f.mutations()).toHaveLength(0)
-  })
-
-  it('useMoneda usa el símbolo del backend tal cual y se actualiza al guardar ajustes por el header de afectadas', async () => {
-    const f = mockFetch({
-      'GET /api/bootstrap': estadoFactory({ ajustes: { moneda_simbolo: '$' } }),
-      'PUT /api/ajustes': conAfectadas({ moneda_simbolo: '€' }, 'ajustes'),
-    })
-    function Cambiar() {
-      const { mutar } = useData()
-      const { simbolo, copShort } = useMoneda()
-      return (
-        <>
-          <output data-testid="simbolo">{simbolo}</output>
-          <output data-testid="corto">{copShort(2500000)}</output>
-          <button onClick={() => void mutar((o) => guardarAjustes({ moneda_simbolo: '€' }, o))}>cambiar</button>
-        </>
-      )
-    }
-    const user = userEvent.setup()
-    render(
-      <DataProvider>
-        <Cambiar />
-      </DataProvider>,
-    )
-    await waitFor(() => expect(screen.getByTestId('simbolo')).toHaveTextContent('$'))
-    expect(screen.getByTestId('corto')).toHaveTextContent('$2,5M')
-    f.set('GET /api/bootstrap', estadoFactory({ ajustes: { moneda_simbolo: '€' } }))
-    await user.click(screen.getByText('cambiar'))
-    await waitFor(() => expect(screen.getByTestId('simbolo')).toHaveTextContent('€'))
-    expect(screen.getByTestId('corto')).toHaveTextContent('€2,5M')
-  })
-
-  it('useMoneda no inventa un símbolo si el backend manda vacío', async () => {
-    mockFetch({ 'GET /api/bootstrap': estadoFactory({ ajustes: { moneda_simbolo: '' } }) })
-    function Simbolo() {
-      return <output data-testid="simbolo">{useMoneda().simbolo}</output>
-    }
-    render(
-      <DataProvider>
-        <Simbolo />
-      </DataProvider>,
-    )
-    await waitFor(() => expect(screen.getByTestId('simbolo')).toBeEmptyDOMElement())
   })
 
   it('reload sube la versión de las entidades afectadas y pide /api/bootstrap solo si alguna lo afecta', async () => {

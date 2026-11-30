@@ -2,13 +2,14 @@ import logging
 
 from fastapi import APIRouter, Response
 
+from ..calculos.catalogo.constantes import SIMBOLO
 from ..calculos import operaciones
 from ..calculos.catalogo.constantes import clase_pasivo_de
 from ..calculos.base.fechas import ahora_bogota_iso, fecha_o_ahora, hoy_bogota
 from ..calculos.operaciones import asientos, frases_pasivo as frases, movimientos
 from ..core.afectadas import PASIVOS, TRANSACCIONES, afectar, con_movimiento, con_op_oculta
 from ..core.db import conexion
-from ..core.estado import coleccion, detalle, simbolo
+from ..core.estado import coleccion, detalle
 from ..core.ops_ocultas import ocultar_op
 from ..core.sql import (
     iniciar_escritura,
@@ -35,7 +36,7 @@ def _guardar_y_leer_pasivo(conn, pasivo_id: int) -> dict:
 def leer_pasivo(row_id: int):
     with conexion() as conn:
         pasivo = detalle(conn, "pasivos", row_id, hoy_bogota())
-        return {**pasivo, "frases": frases.frases_pasivo(pasivo, simbolo(conn))}
+        return {**pasivo, "frases": frases.frases_pasivo(pasivo, SIMBOLO)}
 
 
 @router.post("/api/pasivo", name="create_pasivo", response_model=PasivoCruda)
@@ -69,7 +70,7 @@ def pagar_pasivo(row_id: int, body: PasivoPago, response: Response):
         pago = movimientos.aplicar_pago(
             pasivo, total_pagado=body.total_pagado, nuevo_saldo=body.nuevo_saldo, intereses=body.intereses,
             avanzar_cuota=body.modo == "cuota", liquidar=body.modo == "liquidar", fecha=fecha_o_ahora(body.fecha), descripcion=body.descripcion,
-            notas=body.notas, simbolo=simbolo(conn),
+            notas=body.notas, simbolo=SIMBOLO,
         )
         aplicar_pago_pasivo(conn, row_id, pago.saldo_actual, pago.intereses, pago.proxima_cuota)
         if body.registrar_tx:
@@ -122,4 +123,4 @@ def adelanto_preview(row_id: int, body: AdelantoPreview):
 def pasivos_resumen():
     with conexion() as conn:
         resumen = operaciones.resumen_pasivos(coleccion(conn, "pasivos", hoy_bogota()))
-        return frases.con_frases(resumen, simbolo(conn))
+        return frases.con_frases(resumen, SIMBOLO)

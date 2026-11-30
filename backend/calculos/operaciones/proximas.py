@@ -15,7 +15,7 @@ PROX_OP_MAX_ITEMS = 20
 PROX_OP_VISIBLES = 5
 
 
-FUENTES_OPS = {"pasivo": "pasivos", "inversion": "inversiones", "recurrente": "recurrentes"}
+FUENTES_OPS = {"pasivo": "pasivos", "inversion": "inversiones", "recurrente": "recurrentes", "cobro": "por_cobrar"}
 _CLAVE_OP_RE = re.compile(rf"^({'|'.join(FUENTES_OPS)}):(\d+):(\d{{4}}-\d{{2}}-\d{{2}})$")
 
 
@@ -44,7 +44,7 @@ def _candidato(fecha: datetime.date, etiqueta: str, sub: str, monto: float, tipo
     }
 
 
-def calcular_proximas_operaciones(pasivos: list, inversiones: list, recurrentes: list, hoy: datetime.date) -> list[dict]:
+def calcular_proximas_operaciones(pasivos: list, inversiones: list, recurrentes: list, hoy: datetime.date, por_cobrar: list = ()) -> list[dict]:
     pasado = hoy - datetime.timedelta(days=PROX_OP_PASIVO_VENCIDA_DIAS)
     limite = hoy + datetime.timedelta(days=PROX_OP_ADELANTE_DIAS)
     ops = []
@@ -69,6 +69,13 @@ def calcular_proximas_operaciones(pasivos: list, inversiones: list, recurrentes:
         if f and f <= limite:
             monto = r["monto"] if r["tipo"] == "ingreso" else -r["monto"]
             ops.append(_candidato(f, r["nombre"], frecuencia_label(r["frecuencia"]), monto, "recurrente", r["id"]))
+
+    for c in por_cobrar:
+        if not (tiene_saldo(c) and c.get("fecha_cobro")):
+            continue
+        f = parse_fecha(c["fecha_cobro"])
+        if f and pasado <= f <= limite:
+            ops.append(_candidato(f, c["nombre"], "Cobro pendiente", c["saldo_actual"], "cobro", c["id"]))
 
     return sorted(ops, key=lambda o: o["fecha"])
 
@@ -113,7 +120,7 @@ def armar_proximas(candidatas: list[dict], hoy: datetime.date, simbolo: str = "$
                 "vencida": dias < 0,
             }
         )
-    vencidas = sum(1 for i in items if i["vencida"])
+    vencidas = sum(1 for i in items if i["vencida"] and i["monto"] <= 0)
     salen_total = sum(-i["monto"] for i in items if i["monto"] < 0)
     restantes = items[PROX_OP_VISIBLES:PROX_OP_MAX_ITEMS]
     return {

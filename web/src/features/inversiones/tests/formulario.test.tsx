@@ -5,8 +5,7 @@ import { failure } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { estado } from '@/test/factories'
 import { expectLabels, modalBody } from '@/test/labels'
-import { Inversiones } from '@/features/inversiones/index'
-import { H, clickInGrid, mockInv, modal, setup, typeMoney, installFakeClock } from './fixtures'
+import { H, Seccion, clickInGrid, mockInv, modal, setup, typeMoney, installFakeClock } from './fixtures'
 
 installFakeClock()
 
@@ -190,7 +189,7 @@ describe('labels', () => {
   it('el form de inversión se encuentra por sus labels', async () => {
     mockInv()
     const user = userEvent.setup()
-    renderWithProviders(<Inversiones active />, { estado: estado() })
+    renderWithProviders(<Seccion />, { estado: estado() })
     await user.click(screen.getByRole('button', { name: 'Nueva inversión' }))
     expectLabels(modalBody(), {
       Nombre: 'm-nombre',

@@ -130,7 +130,7 @@
     @apply bg-card text-foreground shadow-sm;
   }
   .tipo-btn.ingreso.sel {
-    @apply text-cartera;
+    @apply text-inversiones-text;
   }
   .tipo-btn.gasto.sel {
     @apply text-pasivos;
@@ -243,7 +243,7 @@
     @apply text-muted-foreground opacity-50;
   }
   .cdp-day.today {
-    @apply font-bold text-cartera;
+    @apply font-bold text-inversiones-text;
   }
   .cdp-day.sel {
     @apply bg-primary font-bold text-primary-foreground hover:bg-primary;

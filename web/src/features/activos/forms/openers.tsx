@@ -4,9 +4,14 @@ import type { Activo } from '@/types'
 import { ActivoForm } from './ActivoForm'
 import { ActivoValorForm } from './ActivoValorForm'
 import { ActivoVentaForm } from './ActivoVentaForm'
+import { ElegirNuevo } from './ElegirNuevo'
+
+export function openNuevo(ctx: OpenerCtx): void {
+  ctx.openModal('Nuevo', <ElegirNuevo />)
+}
 
 export function openActivoForm(ctx: OpenerCtx, activo: Activo | null = null): void {
-  ctx.openModal(activo ? 'Editar activo' : 'Nuevo activo', <ActivoForm activo={activo} />)
+  ctx.openModal(activo ? 'Editar bien' : 'Nuevo bien', <ActivoForm activo={activo} />)
 }
 
 export function openActivoFormById(ctx: OpenerCtx, id: number): void {

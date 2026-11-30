@@ -73,14 +73,6 @@ def test_op_clave_no_oculta_si_la_mutacion_falla(client, prestamo):
     assert client.get("/api/ops-ocultas").json() == {"items": [], "texto_vacio": "Ninguna operación oculta."}
 
 
-def test_proximas_usa_el_simbolo_de_moneda(client):
-    client.put("/api/ajustes", json={"moneda_simbolo": "US$"})
-    client.post("/api/pasivo", json={
-        "nombre": "C", "saldo_actual": 500, "cuota_mensual": 100, "proxima_cuota": (HOY + datetime.timedelta(days=2)).isoformat(),
-    })
-    assert "US$" in client.get("/api/proximas-operaciones").json()["frase"]["texto"]
-
-
 def test_arranque_poda_ocultas_obsoletas(client):
 
     conn = db.get_conn()

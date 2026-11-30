@@ -1,5 +1,5 @@
 import type { Refinar, Schemas } from './gen'
-import type { ActivoIn, ColTx, PasivoIn, InvIn, RecIn, TxIn } from './entidades'
+import type { ActivoIn, CobrarIn, ColTx, PasivoIn, InvIn, RecIn, TxIn } from './entidades'
 
 export type TipoTx = Schemas['Tx']['tipo']
 export type TipoRec = Schemas['Recurrente']['tipo']
@@ -17,10 +17,9 @@ export type Categorias = Schemas['Categorias']
 
 export type Entidad = Schemas['MetaOut']['entidades'][number]
 
-export type Ajustes = Schemas['Ajustes']
 export type Estado = Schemas['Bootstrap']
 
-export type CrudEntity = 'tx' | 'pasivo' | 'inv' | 'activo' | 'rec'
+export type CrudEntity = 'tx' | 'pasivo' | 'inv' | 'activo' | 'rec' | 'cobrar'
 
 export interface CrudPayloads {
   tx: TxIn
@@ -28,6 +27,7 @@ export interface CrudPayloads {
   inv: InvIn
   activo: ActivoIn
   rec: RecIn
+  cobrar: CobrarIn
 }
 
 export type Frase = Schemas['Frase']

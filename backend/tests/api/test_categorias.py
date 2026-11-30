@@ -1,7 +1,7 @@
 def test_categorias_crud(client):
     base = client.get("/api/bootstrap").json()["categorias"]
     assert set(base) == {"ingreso", "gasto", "transfer"}
-    assert base["gasto"] == [{"nombre": "Inversión", "sistema": True}, {"nombre": "Compra activos", "sistema": True}]
+    assert base["gasto"] == [{"nombre": "Inversión", "sistema": True}, {"nombre": "Compra activos", "sistema": True}, {"nombre": "Préstamo otorgado", "sistema": True}]
     r = client.post("/api/categorias", json={"tipo": "gasto", "nombre": "  Mascotas "})
     assert r.status_code == 201
     assert r.json()["gasto"][-1] == {"nombre": "Mascotas", "sistema": False}

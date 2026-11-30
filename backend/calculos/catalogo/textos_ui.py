@@ -54,7 +54,7 @@ TEXTOS_UI = {
         "label_valor_actual": "Valor actual",
         "placeholder_valor_actual": "Igual al inicial si no cambia",
         "label_fecha": "Fecha de adquisición",
-        "guardar": "Agregar activo",
+        "guardar": "Agregar bien",
     },
     "registro": {
         "titulo": "Opciones de registro",
@@ -64,6 +64,21 @@ TEXTOS_UI = {
         "hint_registrar_tx": "Desactivá si ya lo registraste en otra parte.",
     },
     "campos": {"label_nombre": "Nombre"},
+    "por_cobrar": {
+        "placeholder_nombre": "Ej. Nombre de quien te debe",
+        "label_monto_prestado": "Monto prestado",
+        "label_saldo": "Lo que te deben hoy",
+        "hint_saldo": "Dejá 0 si lo perdonás o lo das por perdido: no entra plata a tu cartera.",
+        "label_fecha": "Fecha del préstamo",
+        "label_fecha_cobro": "Fecha de cobro (opcional)",
+        "label_notas": "Notas",
+        "label_monto_cobro": "Monto que te pagan",
+        "label_monto_prestar": "Monto que prestás",
+        "label_fecha_movimiento": "Fecha (ahora si se omite)",
+        "guardar": "Agregar préstamo",
+        "guardar_cobro": "Registrar cobro",
+        "guardar_prestar": "Prestar",
+    },
     "pasivo": {
         "placeholder_nombre_tarjeta": "Ej. Tarjeta Visa",
         "placeholder_nombre_prestamo": "Ej. Crédito de consumo",
@@ -115,11 +130,6 @@ TEXTOS_UI = {
         "todas_categorias": "Todas las categorías",
         "label_pagado_con": "Pagado con",
         "sin_categorias": "Sin categorías — agregá una con +",
-    },
-    "moneda": {
-        "titulo": "Moneda",
-        "label": "Símbolo mostrado junto a los montos",
-        "hint": f"Solo cambia el símbolo mostrado. Los montos se guardan y calculan igual, en {MONEDA_CODIGO}.",
     },
     "seguridad": {
         "sin_soporte": "Este dispositivo no soporta passkeys.",

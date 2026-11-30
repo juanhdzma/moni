@@ -16,7 +16,6 @@ def test_meta_listas_de_dominio(client):
     assert [t["value"] for t in body["tipos_retiro"]] == ["total", "parcial"]
     assert [d["value"] for d in body["destinos_rendimiento"]] == ["cuenta", "capitaliza"]
     assert all(d["hint"] for d in body["destinos_rendimiento"])
-    assert body["monedas"][0] == {"value": "$", "label": "Peso colombiano ($)"} and len(body["monedas"]) == 5
     assert [s["value"] for s in body["series_evolucion"]] == ["patrimonio", "inversiones"]
     assert body["columnas_transaccion"] == [
         {"col": "fecha", "label": "Fecha", "dir_defecto": -1, "ordenable": True, "oculta_en_movil": False},
@@ -50,7 +49,7 @@ def test_meta_defaults_y_push(client):
         "etiqueta_efectivo": "Efectivo / Débito",
     }
     assert body["push"] == {
-        "frase": "Aviso diario a las 8:00 de las cuotas, rendimientos y recurrentes que vencen hoy o mañana.",
+        "frase": "Aviso diario a las 8:00 de las cuotas, rendimientos, cobros y recurrentes que vencen hoy o mañana.",
     }
     assert body["categoria_largo_max"] == 25
 
@@ -108,10 +107,10 @@ def test_meta_series_con_tono_limites_y_truncate(client):
     assert body["limites"] == {"nombre": 40, "descripcion": 120, "notas": 200, "dia_pago_max": 31, "clave": 256, "monto_max": 1e12, "tasa_max": 1000.0}
     assert body["truncate"]["palabra"] == "BORRAR"
     assert set(body["truncate"]["entidades"]) == {
-        "pasivos", "inversiones", "activos", "recurrentes", "transacciones", "categorías", "operaciones ocultas",
+        "pasivos", "inversiones", "bienes", "recurrentes", "préstamos por cobrar", "transacciones", "categorías", "operaciones ocultas",
     }
     assert body["truncate"]["texto"].startswith("Esto borra permanentemente todos los pasivos, inversiones")
-    assert body["truncate"]["texto"].endswith("Se conservan los ajustes y las suscripciones push.")
+    assert body["truncate"]["texto"].endswith("Se conservan las suscripciones push.")
 
 
 def test_meta_franquicias_y_tipos_manuales_salen_de_constantes(client):
@@ -136,18 +135,17 @@ def test_meta_entidades_salen_de_core_afectadas(client):
 
     body = client.get("/api/meta").json()
     assert body["entidades"] == list(TODAS)
-    assert body["entidades_del_bootstrap"] == ["activos", "inversiones", "ajustes", "categorias"] == list(DEL_BOOTSTRAP)
+    assert body["entidades_del_bootstrap"] == ["activos", "inversiones", "categorias"] == list(DEL_BOOTSTRAP)
     assert set(DEL_BOOTSTRAP) <= set(TODAS)
 
 
-def test_meta_trae_los_textos_de_formularios_y_ajustes(client):
+def test_meta_trae_los_textos_de_formularios(client):
     textos = client.get("/api/meta").json()["textos"]
     assert textos["moneda_codigo"] == "COP"
     assert textos["retiro"]["hint_monto_total"].startswith("Pre-llenado con el valor actual")
     assert textos["peligro"]["error_palabra"] == "Escribí BORRAR (en mayúsculas) para confirmar"
     assert textos["peligro"]["nota"].endswith("No se puede deshacer.")
-    assert "Se conservan los ajustes" in textos["peligro"]["descripcion_confirmar"]
-    assert textos["moneda"]["hint"].endswith("en COP.")
+    assert "Se conservan las suscripciones" in textos["peligro"]["descripcion_confirmar"]
     assert textos["transacciones"]["todos_meses"] == "Todos los meses"
     assert textos["transacciones"]["sin_categorias"].startswith("Sin categorías")
     assert textos["campos"]["label_nombre"] == "Nombre"

@@ -67,13 +67,7 @@ DESTINOS_RENDIMIENTO = [
         "capitaliza": True,
     },
 ]
-MONEDAS = [
-    {"value": "$", "label": "Peso colombiano ($)"},
-    {"value": "US$", "label": "Dólar (US$)"},
-    {"value": "€", "label": "Euro (€)"},
-    {"value": "MX$", "label": "Peso mexicano (MX$)"},
-    {"value": "£", "label": "Libra esterlina (£)"},
-]
+SIMBOLO = "$"
 SERIES_EVOLUCION = [
     {"value": "patrimonio", "label": "Patrimonio", "tono": "cartera"},
     {"value": "inversiones", "label": "Inversiones", "tono": "inversiones"},
@@ -122,7 +116,7 @@ TEXTO_VENTANA_AVISO = "hoy o mañana" if DIAS_AVISO == 1 else f"en los próximos
 
 
 def frase_aviso_diario(hora: str) -> str:
-    return f"Aviso diario a las {hora} de las cuotas, rendimientos y recurrentes que vencen {TEXTO_VENTANA_AVISO}."
+    return f"Aviso diario a las {hora} de las cuotas, rendimientos, cobros y recurrentes que vencen {TEXTO_VENTANA_AVISO}."
 
 
 def clase_pasivo_de(es_tarjeta) -> str:
@@ -145,10 +139,12 @@ CATEGORIAS_SISTEMA = {
         "intereses": "Intereses",
         "dividendos": "Dividendos",
         "venta_activos": "Venta activos",
+        "cobro_prestamo": "Cobro préstamo",
     },
     "gasto": {
         "inversion": "Inversión",
         "compra_activos": "Compra activos",
+        "prestamo_otorgado": "Préstamo otorgado",
     },
     "transfer": {
         "pago_pasivo": "Pago pasivo",

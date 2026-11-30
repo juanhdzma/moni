@@ -150,7 +150,6 @@ class MetaOut(BaseModel):
     modos_pago: list[OpcionModoPago]
     tipos_retiro: list[OpcionRetiro]
     destinos_rendimiento: list[OpcionConAyuda]
-    monedas: list[Opcion]
     series_evolucion: list[OpcionSerie]
     columnas_transaccion: list[ColumnaTx]
     periodos: PeriodosMeta

@@ -37,7 +37,7 @@ describe('notificaciones', () => {
     mockFetch()
     renderWithProviders(<Notificaciones />)
     expect(screen.getByText(/Cómo funciona/)).toBeInTheDocument()
-    expect(await screen.findByText('Aviso diario a las 8:00 de las cuotas, rendimientos y recurrentes que vencen hoy o mañana.')).toBeInTheDocument()
+    expect(await screen.findByText('Aviso diario a las 8:00 de las cuotas, rendimientos, cobros y recurrentes que vencen hoy o mañana.')).toBeInTheDocument()
   })
 
   it('probar manda el test', async () => {

@@ -17,6 +17,5 @@ def bootstrap():
             "hoy": hoy.isoformat(),
             "ahora": ahora_bogota_iso(),
             "categorias": store.categorias(conn),
-            "ajustes": store.ajustes(conn),
             "alertas": alertas(store.filas(conn, "activos"), store.filas(conn, "inversiones"), hoy),
         }

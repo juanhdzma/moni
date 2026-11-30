@@ -8,7 +8,6 @@ import type { Estado } from '@/types'
 export const ESTADO_VACIO: Estado = {
   hoy: '',
   ahora: '',
-  ajustes: { moneda_simbolo: '$' },
   categorias: { ingreso: [], gasto: [], transfer: [] },
   alertas: { activos: false, inversiones: false },
 }

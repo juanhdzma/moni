@@ -1,58 +1,50 @@
 import { BotonNuevo } from '@/components/BotonNuevo'
-import { EmptyCard } from '@/components/EmptyCard'
 import { Tendencia } from '@/components/Monto'
-import { CLASE_TARJETA, Resumen } from '@/components/Panel'
-import { cn } from '@/lib/utils'
-import { cargarResumenActivos } from '@/lib/api'
+import { Resumen } from '@/components/Panel'
+import { PorCobrar } from '@/features/cobrar'
+import { Inversiones } from '@/features/inversiones'
+import { cargarResumenMisActivos } from '@/lib/api'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { useData } from '@/shell/providers/DataProvider'
 import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
 import { useVista } from '@/shell/hooks/datos/useVista'
 import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
 import { TabContent, type TabProps } from '@/shell/layout/TabContent'
-import { ActivoCard } from './ActivoCard'
-import { openActivoForm } from './forms/openers'
+import { Bienes } from './Bienes'
+import { openNuevo } from './forms/openers'
 
 export function Activos({ active }: TabProps) {
   const { cop } = useMoneda()
   const ctx = useOpenerCtx()
   const { loaded } = useData()
-  const { data: resumen, error } = useVista('activos-resumen', cargarResumenActivos, DEPENDENCIAS_DE_VISTA.resumenActivos)
-  const activos = resumen?.items ?? []
+  const { data, error } = useVista('mis-activos', cargarResumenMisActivos, DEPENDENCIAS_DE_VISTA.resumenMisActivos)
 
   return (
     <TabContent id="activos" active={active}>
-      <div className="space-y-4">
+      <div className="space-y-5">
         <Resumen
           id="activos-total"
           titulo="Tus activos"
-          loaded={loaded}
+          loaded={loaded && data !== null}
           error={error}
-          valor={cop(resumen?.total_actual ?? 0)}
-          valorClassName="text-activos-text"
-          color="bg-activos"
-          segmentos={resumen?.segmentos ?? []}
+          valor={cop(data?.total ?? 0)}
+          segmentos={data?.segmentos ?? []}
           dato={
-            <>
-              {resumen?.mostrar_variacion && <Tendencia tono={resumen.variacion_tono} signo={resumen.variacion_signo}>{resumen.texto_variacion}</Tendencia>}
-              <span className="text-muted-foreground">
-                {resumen?.mostrar_variacion && ' · '}
-                {resumen?.texto_conteo}
-              </span>
-            </>
+            data && (
+              <>
+                {data.mostrar_ganancia && <Tendencia tono={data.ganancia_tono} signo={data.ganancia_signo}>{data.texto_ganancia}</Tendencia>}
+                <span className="text-muted-foreground">
+                  {data.mostrar_ganancia && ' · '}
+                  {data.texto_posiciones}
+                </span>
+              </>
+            )
           }
-          extra={
-            <BotonNuevo label="Nuevo activo" onClick={() => openActivoForm(ctx)} />
-          }
+          extra={<BotonNuevo label="Nuevo" onClick={() => openNuevo(ctx)} />}
         />
-        <div id="activos-grid" className="grid gap-4 md:grid-cols-2 lg:grid-cols-3">
-          {loaded && resumen && !activos.length && (
-            <EmptyCard className={cn(CLASE_TARJETA, 'col-span-full')} titulo={resumen.texto_vacio.titulo} texto={resumen.texto_vacio.texto} />
-          )}
-          {activos.map((a) => (
-            <ActivoCard key={a.id} activo={a} />
-          ))}
-        </div>
+        <Inversiones />
+        <Bienes />
+        <PorCobrar />
       </div>
     </TabContent>
   )

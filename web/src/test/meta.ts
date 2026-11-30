@@ -52,7 +52,7 @@ export const TEXTOS: Meta['textos'] = {
     label_valor_actual: "Valor actual",
     placeholder_valor_actual: "Igual al inicial si no cambia",
     label_fecha: "Fecha de adquisición",
-    guardar: "Agregar activo",
+    guardar: "Agregar bien",
   },
   registro: {
     titulo: "Opciones de registro",
@@ -60,6 +60,21 @@ export const TEXTOS: Meta['textos'] = {
     hint_crear_tx: "Desactivá si ya lo tenías antes de usar Moni.",
     label_registrar_tx: "Registrar en transacciones",
     hint_registrar_tx: "Desactivá si ya lo registraste en otra parte.",
+  },
+  por_cobrar: {
+    placeholder_nombre: "Ej. Nombre de quien te debe",
+    label_monto_prestado: "Monto prestado",
+    label_saldo: "Lo que te deben hoy",
+    hint_saldo: "Dejá 0 si lo perdonás o lo das por perdido: no entra plata a tu cartera.",
+    label_fecha: "Fecha del préstamo",
+    label_fecha_cobro: "Fecha de cobro (opcional)",
+    label_notas: "Notas",
+    label_monto_cobro: "Monto que te pagan",
+    label_monto_prestar: "Monto que prestás",
+    label_fecha_movimiento: "Fecha (ahora si se omite)",
+    guardar: "Agregar préstamo",
+    guardar_cobro: "Registrar cobro",
+    guardar_prestar: "Prestar",
   },
   campos: {
     label_nombre: "Nombre",
@@ -116,11 +131,6 @@ export const TEXTOS: Meta['textos'] = {
     label_pagado_con: "Pagado con",
     sin_categorias: "Sin categorías — agregá una con +",
   },
-  moneda: {
-    titulo: "Moneda",
-    label: "Símbolo mostrado junto a los montos",
-    hint: "Solo cambia el símbolo mostrado. Los montos se guardan y calculan igual, en COP.",
-  },
   backup: {
     titulo: "Backup",
     exportar: "Exportar JSON",
@@ -141,10 +151,10 @@ export const TEXTOS: Meta['textos'] = {
   peligro: {
     titulo: "Zona de peligro",
     boton: "Borrar todos los datos",
-    nota: "Esto borra permanentemente todos los pasivos, inversiones, activos, recurrentes, transacciones, categorías y operaciones ocultas. Se conservan los ajustes y las suscripciones push. No se puede deshacer.",
+    nota: "Esto borra permanentemente todos los pasivos, inversiones, activos, recurrentes, transacciones, categorías y operaciones ocultas. Se conservan las suscripciones push. No se puede deshacer.",
     titulo_modal: "Borrar todos los datos",
     etiqueta_confirmar: "Borrar todo",
-    descripcion_confirmar: "Esto borra permanentemente todos los pasivos, inversiones, activos, recurrentes, transacciones, categorías y operaciones ocultas. Se conservan los ajustes y las suscripciones push. Esta acción no se puede deshacer. Exportá un backup antes si no estás seguro.",
+    descripcion_confirmar: "Esto borra permanentemente todos los pasivos, inversiones, activos, recurrentes, transacciones, categorías y operaciones ocultas. Se conservan las suscripciones push. Esta acción no se puede deshacer. Exportá un backup antes si no estás seguro.",
     label_palabra: "Escribí BORRAR para confirmar",
     error_palabra: "Escribí BORRAR (en mayúsculas) para confirmar",
   },
@@ -206,13 +216,6 @@ export const META: Meta = {
     { value: 'cuenta', label: 'Me lo pagan', tono: 'ingreso', hint: 'Entra como ingreso a tu cartera. El valor de la inversión no cambia.', capitaliza: false },
     { value: 'capitaliza', label: 'Capitaliza', hint: 'Sube el valor de la inversión. No entra plata a tu cartera.', capitaliza: true },
   ],
-  monedas: [
-    { value: '$', label: 'Peso colombiano ($)' },
-    { value: 'US$', label: 'Dólar (US$)' },
-    { value: '€', label: 'Euro (€)' },
-    { value: 'MX$', label: 'Peso mexicano (MX$)' },
-    { value: '£', label: 'Libra esterlina (£)' },
-  ],
   series_evolucion: [
     { value: 'patrimonio', label: 'Patrimonio', tono: 'cartera' },
     { value: 'inversiones', label: 'Inversiones', tono: 'inversiones' },
@@ -246,13 +249,13 @@ export const META: Meta = {
   truncate: {
     palabra: 'BORRAR',
     texto:
-      'Esto borra permanentemente todos los pasivos, inversiones, activos, recurrentes, transacciones, categorías y operaciones ocultas. Se conservan los ajustes y las suscripciones push.',
+      'Esto borra permanentemente todos los pasivos, inversiones, activos, recurrentes, transacciones, categorías y operaciones ocultas. Se conservan las suscripciones push.',
     entidades: ['pasivos', 'inversiones', 'activos', 'recurrentes', 'transacciones', 'categorías', 'operaciones ocultas'],
   },
   textos: TEXTOS,
-  entidades: ['transacciones', 'pasivos', 'inversiones', 'activos', 'recurrentes', 'categorias', 'ajustes', 'opsOcultas'],
-  entidades_del_bootstrap: ['activos', 'inversiones', 'ajustes', 'categorias'],
-  push: { frase: 'Aviso diario a las 8:00 de las cuotas, rendimientos y recurrentes que vencen hoy o mañana.' },
+  entidades: ['transacciones', 'pasivos', 'inversiones', 'activos', 'recurrentes', 'porCobrar', 'categorias', 'opsOcultas'],
+  entidades_del_bootstrap: ['activos', 'inversiones', 'categorias'],
+  push: { frase: 'Aviso diario a las 8:00 de las cuotas, rendimientos, cobros y recurrentes que vencen hoy o mañana.' },
   periodos: {
     gastos: [
       { value: '1W', label: '1S' },

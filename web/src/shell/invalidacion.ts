@@ -29,17 +29,19 @@ export const firmaDeVersiones = (versiones: Versiones, entidades: Entidad[]): st
   entidades.map((e) => versiones[e] ?? 0).join('.')
 
 export const DEPENDENCIAS_DE_VISTA = {
-  resumenDashboard: ['transacciones', 'pasivos', 'inversiones', 'activos', 'ajustes'],
-  evolucion: ['transacciones', 'pasivos', 'inversiones', 'activos', 'ajustes'],
+  resumenDashboard: ['transacciones', 'pasivos', 'inversiones', 'activos', 'porCobrar'],
+  evolucion: ['transacciones', 'pasivos', 'inversiones', 'activos', 'porCobrar'],
   esteMes: ['transacciones'],
   gastos: ['transacciones'],
   movimientos: ['transacciones'],
-  proximasOperaciones: ['pasivos', 'inversiones', 'recurrentes', 'opsOcultas', 'ajustes'],
-  opsOcultas: ['opsOcultas', 'pasivos', 'inversiones', 'recurrentes'],
-  listadoTransacciones: ['transacciones', 'pasivos', 'categorias', 'ajustes'],
+  proximasOperaciones: ['pasivos', 'inversiones', 'recurrentes', 'porCobrar', 'opsOcultas'],
+  opsOcultas: ['opsOcultas', 'pasivos', 'inversiones', 'recurrentes', 'porCobrar'],
+  listadoTransacciones: ['transacciones', 'pasivos', 'categorias'],
   opcionesTransaccion: ['pasivos', 'categorias'],
-  resumenPasivos: ['pasivos', 'ajustes'],
-  resumenInversiones: ['inversiones', 'ajustes'],
-  resumenActivos: ['activos', 'ajustes'],
-  resumenRecurrentes: ['recurrentes', 'categorias', 'ajustes'],
+  resumenPasivos: ['pasivos'],
+  resumenInversiones: ['inversiones'],
+  resumenActivos: ['activos'],
+  resumenPorCobrar: ['porCobrar'],
+  resumenMisActivos: ['inversiones', 'activos', 'porCobrar'],
+  resumenRecurrentes: ['recurrentes', 'categorias'],
 } satisfies Record<string, Entidad[]>

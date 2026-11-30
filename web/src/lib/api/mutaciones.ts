@@ -3,6 +3,8 @@ import type {
   ActivoVenta,
   CrudEntity,
   CrudPayloads,
+  Cobro,
+  Prestamo,
   PasivoAdelanto,
   PasivoPago,
   InvAporte,
@@ -44,6 +46,10 @@ export const valorarInversion = (id: number, body: InvValor, o: OpcionesMutacion
 
 export const valorarActivo = (id: number, body: ActivoValor, o: OpcionesMutacion = {}) => post(`/api/activo/${id}/valor`, body, o)
 export const venderActivo = (id: number, body: ActivoVenta, o: OpcionesMutacion = {}) => post(`/api/activo/${id}/venta`, body, o)
+
+export const registrarCobro = (id: number, body: Cobro, o: OpcionesMutacion = {}) =>
+  post(`/api/cobrar/${id}/cobro`, conOpClave(body, o.opClave), o)
+export const prestarMas = (id: number, body: Prestamo, o: OpcionesMutacion = {}) => post(`/api/cobrar/${id}/prestar`, body, o)
 
 export const pausarRecurrente = (id: number, o: OpcionesMutacion = {}) => post(`/api/rec/${id}/pausar`, undefined, o)
 export const ocultarOperacion = (clave: string, o: OpcionesMutacion = {}) => post('/api/ops-ocultas', { clave }, o)

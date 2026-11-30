@@ -13,7 +13,7 @@ def test_categorias_con_custom():
     assert list(cats) == ["ingreso", "gasto", "transfer"]
     assert cats["ingreso"][-1] == {"nombre": "Freelance", "sistema": False}
     assert [c["nombre"] for c in cats["ingreso"]].count("Intereses") == 1
-    assert cats["gasto"] == [{"nombre": "Inversión", "sistema": True}, {"nombre": "Compra activos", "sistema": True}, {"nombre": "Viajes", "sistema": False}]
+    assert cats["gasto"] == [{"nombre": "Inversión", "sistema": True}, {"nombre": "Compra activos", "sistema": True}, {"nombre": "Préstamo otorgado", "sistema": True}, {"nombre": "Viajes", "sistema": False}]
     assert C.categorias_con_custom([])["transfer"] == [{"nombre": "Pago pasivo", "sistema": True}]
 
 
@@ -37,13 +37,6 @@ def test_validar_categoria():
         C.validar_categoria("gasto", "Viajes", ["Viajes"])
 
 
-def test_validar_simbolo():
-    assert C.validar_simbolo(" US$ ") == "US$"
-    for malo in ["", "   ", "12345", "a\nb", None, "EUR", "COP"]:
-        with pytest.raises(ValueError):
-            C.validar_simbolo(malo)
-
-
 def test_validar_categoria_largo_maximo():
     assert C.validar_categoria("gasto", "x" * C.CATEGORIA_LARGO_MAX, []) == "x" * C.CATEGORIA_LARGO_MAX
     with pytest.raises(C.CategoriaInvalida):
@@ -65,7 +58,6 @@ def test_categorias_mensajes_y_status_exactos():
     )
     assert _mensaje(C.validar_categoria, "gasto", "Inversión", []) == (C.CategoriaDuplicada, "Categoría repetida", 409)
     assert _mensaje(C.validar_categoria, "gasto", " Viajes ", ["Viajes"]) == (C.CategoriaDuplicada, "Categoría repetida", 409)
-    assert _mensaje(C.validar_simbolo, "EUR") == (C.ErrorDeDominio, "símbolo inválido", 400)
 
 
 def test_validar_categoria_acepta_cada_tipo():
@@ -74,16 +66,11 @@ def test_validar_categoria_acepta_cada_tipo():
     assert C.TIPOS == ("ingreso", "gasto", "transfer")
 
 
-def test_validar_simbolo_acepta_las_monedas_y_recorta():
-    for m in ("$", "US$", "€", "MX$", "£"):
-        assert C.validar_simbolo(f" {m} ") == m
-
-
 def test_categorias_con_custom_ignora_tipos_desconocidos_y_no_muta_el_sistema():
     cats = C.categorias_con_custom([{"tipo": "otro", "nombre": "X"}, {"tipo": "gasto", "nombre": "Viajes"}])
     assert "otro" not in cats and cats["gasto"][-1] == {"nombre": "Viajes", "sistema": False}
-    assert C.categorias_con_custom([])["gasto"][-1] == {"nombre": "Compra activos", "sistema": True}
+    assert C.categorias_con_custom([])["gasto"][-1] == {"nombre": "Préstamo otorgado", "sistema": True}
     assert C.NOMBRES_SISTEMA == {
-        "Crédito recibido", "Avance de tarjeta", "Intereses", "Dividendos", "Venta activos",
+        "Crédito recibido", "Avance de tarjeta", "Intereses", "Dividendos", "Venta activos", "Cobro préstamo", "Préstamo otorgado",
         "Inversión", "Compra activos", "Pago pasivo",
     }

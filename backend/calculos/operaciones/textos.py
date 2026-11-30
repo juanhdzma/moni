@@ -11,6 +11,8 @@ PREFIJOS_TX = {
     "retiro_parcial": "Retiro parcial",
     "compra": "Compra",
     "venta": "Venta",
+    "prestamo": "Préstamo",
+    "cobro": "Cobro",
 }
 
 
@@ -32,11 +34,11 @@ def categoria_sugerida(rec: dict, nombres_por_tipo: dict) -> str:
 def texto_activos(resumen: dict, total_inicial: float, cantidad: int) -> dict:
     variacion_pct = porcentaje(resumen["variacion"], total_inicial)
     variacion = f"{porcentaje_texto(abs(variacion_pct))}% sobre lo pagado" if resumen["mostrar_variacion"] else ""
-    return {"texto_variacion": variacion, "texto_conteo": plural(cantidad, "activo", "activos")}
+    return {"texto_variacion": variacion, "texto_conteo": plural(cantidad, "bien", "bienes")}
 
 
 def texto_vacio_inversiones(nombre_plural: str) -> dict:
-    return {"titulo": f"Sin {nombre_plural}", "texto": "Agregá una con el botón + de arriba."}
+    return {"titulo": f"Sin {nombre_plural}", "texto": "Agregá una con el botón Nuevo."}
 
 
 def texto_posiciones(resumen: dict) -> str:
@@ -44,7 +46,7 @@ def texto_posiciones(resumen: dict) -> str:
 
 
 def texto_vacio_activos() -> dict:
-    return {"titulo": "Sin activos", "texto": "Registrá propiedades, vehículos u otros bienes con el botón Nuevo activo."}
+    return {"titulo": "Sin bienes", "texto": "Registrá propiedades, vehículos u otros bienes con el botón Nuevo."}
 
 
 def texto_vacio_recurrentes(nombre_plural: str) -> dict:

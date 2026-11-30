@@ -11,7 +11,7 @@ import type {
   ProximasOperaciones,
   ResumenActivos,
   ResumenDashboard,
-  ResumenPasivos,
+  ResumenMisActivos, ResumenPorCobrar, ResumenPasivos,
   ResumenInversiones,
   ResumenRecurrentes,
 } from '@/types'
@@ -134,6 +134,22 @@ const VISTAS_VACIAS: Record<string, Handler> = {
     texto_conteo: '0 activos',
     texto_vacio: { titulo: 'Sin activos', texto: 'Registrá propiedades, vehículos u otros bienes con el botón Nuevo activo.' },
   } satisfies ResumenActivos,
+  'GET /api/por-cobrar/resumen': {
+    total_actual: 0,
+    items: [],
+    terminados: [],
+    texto_vacio: { titulo: 'Nadie te debe plata', texto: 'Registrá un préstamo con el botón Nuevo.' },
+  } satisfies ResumenPorCobrar,
+  'GET /api/mis-activos/resumen': {
+    total: 0,
+    ganancia: 0,
+    ganancia_tono: 'neutro',
+    ganancia_signo: '',
+    mostrar_ganancia: false,
+    texto_ganancia: '',
+    texto_posiciones: '0 posiciones',
+    segmentos: [],
+  } satisfies ResumenMisActivos,
   'GET /api/rec/resumen': {
     neto_mensual: 0,
     neto_mensual_tono: 'neutro',

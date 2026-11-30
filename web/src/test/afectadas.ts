@@ -5,6 +5,7 @@ export const HEADER_AFECTADAS = 'X-Moni-Afectadas'
 const ENTIDAD_POR_RECURSO: Record<string, Entidad> = {
   tx: 'transacciones',
   pasivo: 'pasivos',
+  cobrar: 'porCobrar',
   inv: 'inversiones',
   activo: 'activos',
   rec: 'recurrentes',
@@ -19,7 +20,7 @@ export function afectadasPorDefecto(method: string, url: string, body: unknown):
   const cuerpo = cuerpoDe(body)
   const extra: Entidad[] = cuerpo.op_clave ? ['opsOcultas'] : []
   if (/^\/api\/ops-ocultas/.test(url)) return ['opsOcultas']
-  const m = /^\/api\/(tx|pasivo|inv|activo|rec)(?:\/\d+)?(?:\/([a-z]+))?$/.exec(url)
+  const m = /^\/api\/(tx|pasivo|inv|activo|rec|cobrar)(?:\/\d+)?(?:\/([a-z]+))?$/.exec(url)
   if (!m) return null
   const [, recurso = '', accion = ''] = m
   const propia = ENTIDAD_POR_RECURSO[recurso] as Entidad

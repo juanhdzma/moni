@@ -1,7 +1,7 @@
 from fastapi import APIRouter
 
-from . import activos, ajustes, backup, bootstrap, calc, dashboard, pasivos, inversiones, ops_ocultas, recurrentes, transacciones
+from . import activos, ajustes, backup, bootstrap, calc, dashboard, pasivos, inversiones, ops_ocultas, recurrentes, transacciones, cobrar
 
 router = APIRouter()
-for modulo in (bootstrap, calc, dashboard, transacciones, pasivos, inversiones, activos, recurrentes, ops_ocultas, ajustes, backup):
+for modulo in (bootstrap, calc, dashboard, transacciones, pasivos, inversiones, activos, recurrentes, cobrar, ops_ocultas, ajustes, backup):
     router.include_router(modulo.router)

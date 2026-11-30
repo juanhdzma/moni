@@ -2,11 +2,11 @@ from typing import Optional
 
 from fastapi import APIRouter, Response
 
+from ..calculos.catalogo.constantes import SIMBOLO
 from ..calculos import operaciones
 from ..calculos.base.fechas import ahora_bogota_iso, hoy_bogota
 from ..core.afectadas import OPS_OCULTAS, afectar
 from ..core.db import conexion
-from ..core.estado import simbolo
 from ..core.ops_ocultas import (
     TEXTO_VACIO_OCULTAS, borrar_oculta, borrar_ocultas, candidatas_visibles, ocultar_op, ocultas_con_etiqueta,
 )
@@ -20,7 +20,7 @@ router = APIRouter()
 def proximas_operaciones():
     with conexion() as conn:
         hoy = hoy_bogota()
-        return operaciones.armar_proximas(candidatas_visibles(conn, hoy), hoy, simbolo(conn))
+        return operaciones.armar_proximas(candidatas_visibles(conn, hoy), hoy, SIMBOLO)
 
 
 @router.get("/api/ops-ocultas", response_model=OpsOcultas)

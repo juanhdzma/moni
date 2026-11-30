@@ -45,7 +45,7 @@ def test_partes_patrimonio_textos_de_dominio():
     )
     partes = partes_patrimonio(resumen_dashboard(e, HOY), {"activos": 1, "inversiones": 1})
     por_id = {p["id"]: p for p in partes}
-    assert por_id["activos"]["detalle"] == "1 activo"
+    assert por_id["activos"]["detalle"] == "1 bien"
     assert por_id["inversiones"]["detalle"] == "+$100k (+10,0%)"
     assert por_id["pasivos"]["detalle"] == "$50.000/mes · 1 pasivo"
     assert por_id["pasivos"]["negativo"] is True
@@ -138,7 +138,7 @@ def test_este_mes_cuando_se_gasto_mas_de_lo_que_entro():
 
 def test_resumen_dashboard_objeto_completo():
     assert resumen_dashboard(estado_completo(), HOY) == {
-        "patrimonio": 7_250_000, "patrimonio_tono": "positivo", "patrimonio_signo": "+", "efectivo": 4_650_000, "total_pasivo": 500_000, "total_inv": 1_100_000,
+        "patrimonio": 7_250_000, "total_por_cobrar": 0, "deudores": 0, "patrimonio_tono": "positivo", "patrimonio_signo": "+", "efectivo": 4_650_000, "total_pasivo": 500_000, "total_inv": 1_100_000,
         "total_activos": 2_000_000, "proy_delta": 4_600_000.0, "proy_delta_tono": "positivo", "proy_delta_signo": "+", "texto_proyeccion": "proyectados en 12 meses",
         "cuota_total": 120_000, "pasivos_activos": 2, "total_invertido": 1_000_000, "ganancia_inv": 100_000,
         "ganancia_inv_pct": 10.0,
@@ -164,8 +164,8 @@ def test_partes_patrimonio_proporcion_en_el_borde_del_total(valor, proporcion):
 def test_partes_patrimonio_lista_completa():
     partes = partes_patrimonio(resumen_dashboard(estado_completo(), HOY), {"activos": 1, "inversiones": 1})
     assert partes == [
-        {"id": "activos", "nombre": "Activos", "valor": 2_000_000, "valor_firmado": 2_000_000, "valor_signo": "+", "proporcion": pytest.approx(2_000_000 / 8_250_000 * 100), "negativo": False,
-         "detalle": "1 activo", "tono": "activos"},
+        {"id": "activos", "nombre": "Bienes", "valor": 2_000_000, "valor_firmado": 2_000_000, "valor_signo": "+", "proporcion": pytest.approx(2_000_000 / 8_250_000 * 100), "negativo": False,
+         "detalle": "1 bien", "tono": "activos"},
         {"id": "inversiones", "nombre": "Inversiones", "valor": 1_100_000, "valor_firmado": 1_100_000, "valor_signo": "+", "proporcion": pytest.approx(1_100_000 / 8_250_000 * 100), "negativo": False,
          "detalle": "+$100k (+10,0%)", "tono": "inversiones"},
         {"id": "balance", "nombre": "Cartera", "valor": 4_650_000, "valor_firmado": 4_650_000, "valor_signo": "+", "proporcion": pytest.approx(4_650_000 / 8_250_000 * 100), "negativo": False,
@@ -207,7 +207,7 @@ def test_detalle_de_inversiones_segun_ganancia():
 
 def test_detalle_de_pasivos_y_activos_con_simbolo():
     partes = partes_patrimonio(_resumen(cuota_total=50_000, pasivos_activos=1), CONTEOS, "US$")
-    assert partes[3]["detalle"] == "US$50.000/mes · 1 pasivo" and partes[0]["detalle"] == "3 activos"
+    assert partes[3]["detalle"] == "US$50.000/mes · 1 pasivo" and partes[0]["detalle"] == "3 bienes"
     assert partes_patrimonio(_resumen(total_invertido=1000, total_inv=1100, ganancia_inv=100, ganancia_inv_pct=10), CONTEOS, "€")[1]["detalle"] == "+€100 (+10,0%)"
 
 

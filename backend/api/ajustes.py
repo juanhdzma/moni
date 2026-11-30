@@ -3,11 +3,10 @@ from fastapi import APIRouter, Response
 from ..calculos.catalogo.categorias import es_categoria_sistema, validar_categoria
 from ..calculos.base.errores import ErrorDeDominio
 from ..core import estado as store
-from ..core.afectadas import AJUSTES, CATEGORIAS, afectar
+from ..core.afectadas import CATEGORIAS, afectar
 from ..core.db import conexion
-from ..schemas.ajustes import AjustesIn, CategoriaIn
+from ..schemas.ajustes import CategoriaIn
 from ..schemas.respuestas.comun import Categorias
-from ..schemas.respuestas.sistema import Ajustes
 from ..schemas.validadores import TipoTx
 
 router = APIRouter()
@@ -32,12 +31,3 @@ def borrar_categoria(tipo: TipoTx, nombre: str, response: Response):
             raise ErrorDeDominio("Categoría no encontrada", 404)
         conn.commit()
         afectar(response, CATEGORIAS)
-
-
-@router.put("/api/ajustes", response_model=Ajustes)
-def put_ajustes(body: AjustesIn, response: Response):
-    with conexion() as conn:
-        store.guardar_moneda_simbolo(conn, body.moneda_simbolo)
-        conn.commit()
-        afectar(response, AJUSTES)
-        return store.ajustes(conn)

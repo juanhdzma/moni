@@ -150,10 +150,9 @@ def test_recurrente_crud(client):
     assert afectadas(client.put(f"/api/rec/{rec.json()['id']}", json=REC)) == ["recurrentes"]
 
 
-def test_categorias_ajustes_y_ops_ocultas(client):
+def test_categorias_y_ops_ocultas(client):
     assert afectadas(client.post("/api/categorias", json={"tipo": "gasto", "nombre": "Mascotas"})) == ["categorias"]
     assert afectadas(client.delete("/api/categorias", params={"tipo": "gasto", "nombre": "Mascotas"})) == ["categorias"]
-    assert afectadas(client.put("/api/ajustes", json={"moneda_simbolo": "€"})) == ["ajustes"]
     assert afectadas(client.post("/api/ops-ocultas", json={"clave": CLAVE})) == ["opsOcultas"]
     assert afectadas(client.delete("/api/ops-ocultas", params={"clave": CLAVE})) == ["opsOcultas"]
     assert afectadas(client.delete("/api/ops-ocultas")) == ["opsOcultas"]

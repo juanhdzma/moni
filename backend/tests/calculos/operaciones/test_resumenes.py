@@ -99,7 +99,7 @@ def test_resumen_activos():
         "total_actual": 1600, "variacion": 100, "mostrar_variacion": True,
         "variacion_tono": "positivo", "variacion_signo": "+",
         "segmentos": [{"key": "1", "label": "A1", "valor": 1200, "opacidad": 1}, {"key": "2", "label": "A2", "valor": 400, "opacidad": 0.65}],
-        "items": [con_textos_activo(a, "$"), con_textos_activo(b, "$")], "texto_variacion": "6,7% sobre lo pagado", "texto_conteo": "2 activos",
+        "items": [con_textos_activo(a, "$"), con_textos_activo(b, "$")], "texto_variacion": "6,7% sobre lo pagado", "texto_conteo": "2 bienes",
         "texto_vacio": texto_vacio_activos(),
     }
 
@@ -108,7 +108,7 @@ def test_resumen_activos_sin_valor_inicial_no_muestra_variacion():
     assert resumen_activos([fila_activo(1, 0, 0)])["mostrar_variacion"] is False
     assert resumen_activos([fila_activo(1, 1, 1)])["mostrar_variacion"] is True
     vacio = resumen_activos([])
-    assert vacio["texto_variacion"] == "" and vacio["texto_conteo"] == "0 activos"
+    assert vacio["texto_variacion"] == "" and vacio["texto_conteo"] == "0 bienes"
 
 
 def test_preview_venta_activo():

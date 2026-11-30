@@ -143,12 +143,6 @@ def test_pago_respeta_descripcion_y_fecha_enviadas(client, prestamo):
     assert (txs_guardadas(client)[0]["descripcion"], txs_guardadas(client)[0]["fecha"]) == ("Mia", "2026-07-01")
 
 
-def test_pago_usa_el_simbolo_de_moneda_de_ajustes(client, prestamo):
-    client.put("/api/ajustes", json={"moneda_simbolo": "US$"})
-    client.post(f"/api/pasivo/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100_000})
-    assert txs_guardadas(client)[0]["descripcion"] == "Cuota · Credito (capital US$100.000, intereses US$0)"
-
-
 def test_pago_que_sube_el_saldo_se_rechaza(client, prestamo):
     r = client.post(f"/api/pasivo/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 1_100_000, "total_pagado": 100})
     assert r.status_code == 400 and "no puede superar" in r.json()["detail"]

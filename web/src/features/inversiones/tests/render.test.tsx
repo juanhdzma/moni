@@ -9,9 +9,7 @@ describe('render', () => {
   it('resumen y tarjetas', async () => {
     mockInv()
     await setup()
-    const total = document.getElementById('inv-total') as HTMLElement
-    expect(total).toHaveTextContent('2 posiciones')
-    expect(total).toHaveTextContent(/ganado|perdido/)
+    expect(document.getElementById('seccion-inversiones')).toHaveTextContent('1.460.000')
     const fija = document.getElementById('inv-grid-fija') as HTMLElement
     expect(within(fija).getByText('CDT Uno')).toBeInTheDocument()
     expect(fija).toHaveTextContent('12,00% EA')
@@ -34,7 +32,6 @@ describe('render', () => {
     await setup([])
     expect(screen.getByText('Sin inversiones fijas')).toBeInTheDocument()
     expect(screen.getByText('Sin inversiones variables')).toBeInTheDocument()
-    expect(document.getElementById('inv-total')).toHaveTextContent('0 posiciones')
   })
 
   it('botones accesibles por teclado', async () => {

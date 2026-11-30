@@ -69,13 +69,13 @@ def test_venta_precio_invalido_422(client):
 
 
 def test_resumen_trae_frases(client):
-    assert client.get("/api/activos/resumen").json()["texto_conteo"] == "0 activos"
+    assert client.get("/api/activos/resumen").json()["texto_conteo"] == "0 bienes"
     assert client.get("/api/activos/resumen").json()["texto_variacion"] == ""
     _crear(client, valor_actual=7500)
     r = client.get("/api/activos/resumen").json()
-    assert (r["texto_conteo"], r["texto_variacion"]) == ("1 activo", "50,0% sobre lo pagado")
+    assert (r["texto_conteo"], r["texto_variacion"]) == ("1 bien", "50,0% sobre lo pagado")
     _crear(client, nombre="Otra")
-    assert client.get("/api/activos/resumen").json()["texto_conteo"] == "2 activos"
+    assert client.get("/api/activos/resumen").json()["texto_conteo"] == "2 bienes"
 
 
 def test_actualizar_valor_sella_ahora_o_usa_la_fecha(client):

@@ -47,6 +47,7 @@ def resumen_dashboard(estado, hoy: datetime.date) -> dict:
     pasivos = estado["pasivos"]
     inversiones = estado["inversiones"]
     activos = estado["activos"]
+    por_cobrar = estado.get("por_cobrar", [])
 
     vigentes = [d for d in pasivos if d["vigente"]]
     total_pasivo = sum(d["saldo_actual"] for d in vigentes)
@@ -58,7 +59,9 @@ def resumen_dashboard(estado, hoy: datetime.date) -> dict:
     efectivo = flujo_cartera(txs)
 
     return con_variacion({
-        "patrimonio": net_worth(txs, inversiones, activos, pasivos),
+        "patrimonio": net_worth(txs, inversiones, activos, pasivos, por_cobrar),
+        "total_por_cobrar": sum(c["saldo_actual"] for c in por_cobrar if c["activa"]),
+        "deudores": sum(1 for c in por_cobrar if c["activa"]),
         "efectivo": efectivo,
         "total_pasivo": total_pasivo,
         "total_inv": total_inv,
@@ -102,11 +105,14 @@ def partes_patrimonio(resumen: dict, conteos: dict, simbolo: str = "$") -> list[
     )
     detalle_pasivos = f"{cop(resumen['cuota_total'], simbolo)}/mes · {plural(resumen['pasivos_activos'], 'pasivo', 'pasivos')}"
     partes = [
-        _parte("activos", "Activos", resumen["total_activos"], False, plural(conteos["activos"], "activo", "activos"), "activos"),
+        _parte("activos", "Bienes", resumen["total_activos"], False, plural(conteos["activos"], "bien", "bienes"), "activos"),
         _parte("inversiones", "Inversiones", resumen["total_inv"], False, detalle_inversiones, "inversiones"),
         _parte("balance", "Cartera", resumen["efectivo"], resumen["efectivo"] < 0, "Efectivo y cuentas", "pasivos" if resumen["efectivo"] < 0 else "cartera"),
         _parte("pasivos", "Pasivos", resumen["total_pasivo"], True, detalle_pasivos, "pasivos"),
     ]
+    if resumen.get("total_por_cobrar"):
+        detalle_cobrar = plural(resumen["deudores"], "préstamo", "préstamos")
+        partes.insert(2, _parte("porCobrar", "Me deben", resumen["total_por_cobrar"], False, detalle_cobrar, "cartera"))
     total = sum(abs(p["valor"]) for p in partes)
     return [{**p, "proporcion": abs(p["valor"]) / total * 100 if total > 0 else 0} for p in partes]
 
@@ -133,7 +139,7 @@ def evolucion(estado, serie: str, periodo: str, hoy: datetime.date, simbolo: str
         final = sum(i["valor_actual"] for i in estado["inversiones"])
         deltas = monthly_inv_delta(txs, count, hoy)
     else:
-        final = net_worth(txs, estado["inversiones"], estado["activos"], estado["pasivos"])
+        final = net_worth(txs, estado["inversiones"], estado["activos"], estado["pasivos"], estado.get("por_cobrar", []))
         deltas = monthly_patrimonio(txs, count, hoy)
     niveles = serie_hacia_atras(final, deltas)
     etiquetas = etiquetas_meses(count, hoy)

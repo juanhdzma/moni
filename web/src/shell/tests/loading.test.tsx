@@ -4,7 +4,6 @@ import { mockFetch } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { Activos } from '@/features/activos'
 import { Pasivos } from '@/features/pasivos'
-import { Inversiones } from '@/features/inversiones'
 import { Recurrentes } from '@/features/recurrentes'
 
 beforeEach(() => {
@@ -17,7 +16,6 @@ afterEach(() => {
 
 const casos = [
   ['pasivos-total', Pasivos],
-  ['inv-total', Inversiones],
   ['activos-total', Activos],
   ['rec-total', Recurrentes],
 ] as const
@@ -34,8 +32,6 @@ describe('placeholders antes de la primera carga', () => {
 
 const contenedores = [
   ['pasivos', Pasivos, ['pasivos-grid-credito', 'pasivos-grid-tarjeta', 'pasivos-terminados']],
-  ['inversiones', Inversiones, ['inv-grid-fija', 'inv-grid-variable']],
-  ['activos', Activos, ['activos-grid']],
 ] as const
 
 describe('contenedores vacíos antes de la primera carga', () => {
@@ -45,6 +41,12 @@ describe('contenedores vacíos antes de la primera carga', () => {
     unmount()
     renderWithProviders(<Tab active />, { loaded: true })
     await waitFor(() => expect(ids.some((id) => document.getElementById(id)?.childElementCount)).toBe(true))
+  })
+
+  it('activos no muestra vacíos antes de que respondan sus secciones', async () => {
+    renderWithProviders(<Activos active />, { loaded: true })
+    expect(screen.queryByText('Sin activos')).toBeNull()
+    expect(await screen.findByText('Nadie te debe plata')).toBeInTheDocument()
   })
 
   it('recurrentes conserva los títulos de sección y no muestra vacíos hasta que carga', async () => {

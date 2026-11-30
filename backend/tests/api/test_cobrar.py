@@ -1,0 +1,66 @@
+from .helpers_api import HOY_ISO, txs_guardadas
+
+PRESTAMO = {"nombre": "Amigo", "monto_prestado": 1000, "fecha_cobro": "2026-07-20"}
+
+
+def _crear(client, **extra):
+    r = client.post("/api/cobrar", json={**PRESTAMO, **extra})
+    assert r.status_code == 200, r.text
+    return r.json()
+
+
+def _patrimonio(client):
+    return client.get("/api/dashboard/resumen").json()["patrimonio"]
+
+
+def test_prestar_y_cobrar_mueve_la_cartera_sin_cambiar_el_patrimonio(client):
+    antes = _patrimonio(client)
+    fila = _crear(client, crear_tx=True)
+    assert (fila["saldo_actual"], fila["fecha"]) == (1000, HOY_ISO)
+    assert _patrimonio(client) == antes
+
+    r = client.post(f"/api/cobrar/{fila['id']}/cobro", json={"monto": 400})
+    assert r.json()["saldo_actual"] == 600
+    r = client.post(f"/api/cobrar/{fila['id']}/prestar", json={"monto": 200})
+    assert (r.json()["saldo_actual"], r.json()["monto_prestado"]) == (800, 1200)
+    assert _patrimonio(client) == antes
+    assert [(t["tipo"], t["categoria"], t["monto"]) for t in txs_guardadas(client)] == [
+        ("gasto", "Préstamo otorgado", 1000),
+        ("ingreso", "Cobro préstamo", 400),
+        ("gasto", "Préstamo otorgado", 200),
+    ]
+
+
+def test_sin_registrar_tx_lo_que_deben_suma_al_patrimonio_y_perdonar_lo_baja(client):
+    fila = _crear(client)
+    assert _patrimonio(client) == 1000
+    assert txs_guardadas(client) == []
+    client.put(f"/api/cobrar/{fila['id']}", json={**PRESTAMO, "saldo_actual": 0})
+    assert _patrimonio(client) == 0
+    resumen = client.get("/api/por-cobrar/resumen").json()
+    assert resumen["items"] == [] and [f["id"] for f in resumen["terminados"]] == [fila["id"]]
+
+
+def test_cobro_mayor_al_saldo_y_saldo_mayor_a_lo_prestado_son_422(client):
+    fila = _crear(client)
+    r = client.post(f"/api/cobrar/{fila['id']}/cobro", json={"monto": 1001})
+    assert r.status_code == 422
+    assert client.post("/api/cobrar", json={**PRESTAMO, "saldo_actual": 2000}).status_code == 422
+    assert client.get(f"/api/cobrar/{fila['id']}").json()["saldo_actual"] == 1000
+    assert txs_guardadas(client) == []
+
+
+def test_fecha_de_cobro_sale_en_proximas_y_el_cobro_la_oculta(client):
+    fila = _crear(client)
+    op = client.get("/api/proximas-operaciones").json()["items"][0]
+    assert (op["tipo"], op["etiqueta"], op["monto"]) == ("cobro", "Amigo", 1000)
+    client.post(f"/api/cobrar/{fila['id']}/cobro", json={"monto": 100, "op_clave": op["clave"]})
+    assert client.get("/api/proximas-operaciones").json()["items"] == []
+
+
+def test_resumen_mis_activos_suma_las_tres_secciones(client):
+    client.post("/api/activo", json={"nombre": "Moto", "valor_inicial": 100, "valor_actual": 150})
+    _crear(client)
+    r = client.get("/api/mis-activos/resumen").json()
+    assert (r["total"], r["ganancia"], r["texto_posiciones"]) == (1150, 50, "2 posiciones")
+    assert [(s["label"], s["tono"]) for s in r["segmentos"]] == [("Me deben", "cartera"), ("Bienes", "activos")]

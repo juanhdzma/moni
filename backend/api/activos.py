@@ -1,12 +1,13 @@
 from fastapi import APIRouter, Response
 
+from ..calculos.catalogo.constantes import SIMBOLO
 from ..calculos import operaciones
 from ..calculos.operaciones import asientos, movimientos
 from ..calculos.operaciones.textos_filas import con_textos_activo
 from ..calculos.base.fechas import ahora_bogota_iso, fecha_o_ahora, hoy_bogota
 from ..core.afectadas import ACTIVOS, afectar, con_movimiento
 from ..core.db import conexion
-from ..core.estado import coleccion, simbolo
+from ..core.estado import coleccion
 from ..core.sql import actualizar_columnas, delete_row, get_row, guardar_y_leer, insert_row, insert_tx, update_row, iniciar_escritura
 from ..core.sql import ACTIVO_COLS
 from ..schemas.activo import ActivoIn, ActivoValor, ActivoVenta
@@ -86,4 +87,4 @@ def activo_venta_preview(row_id: int, body: PrecioPreview):
 @router.get("/api/activos/resumen", response_model=ResumenActivos)
 def activos_resumen():
     with conexion() as conn:
-        return operaciones.resumen_activos(coleccion(conn, "activos", hoy_bogota()), simbolo(conn))
+        return operaciones.resumen_activos(coleccion(conn, "activos", hoy_bogota()), SIMBOLO)

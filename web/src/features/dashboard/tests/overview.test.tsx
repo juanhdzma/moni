@@ -44,8 +44,8 @@ describe('Patrimonio', () => {
     expect(stat('stat-pasivos')).toHaveTextContent('−$150k')
     expect(stat('stat-pasivos')).toHaveTextContent('$20.000/mes · 1 pasivo')
     expect(stat('stat-pasivos').querySelector('.text-pasivos')).toBeInTheDocument()
-    expect(stat('stat-balance').querySelector('.text-cartera')).toBeInTheDocument()
-    expect(stat('stat-activos').querySelector('.text-activos-text')).toBeInTheDocument()
+    expect(stat('stat-balance').querySelector('.text-inversiones-text')).toBeInTheDocument()
+    expect(stat('stat-activos').querySelector('.text-inversiones-text')).toBeInTheDocument()
   })
 
   it('muestra placeholder antes de la primera carga', () => {

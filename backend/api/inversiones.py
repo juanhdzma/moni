@@ -1,5 +1,6 @@
 from fastapi import APIRouter, Response
 
+from ..calculos.catalogo.constantes import SIMBOLO
 from ..calculos import operaciones
 from ..calculos.base.fechas import ahora_bogota_iso, fecha_o_ahora, hoy_bogota
 from ..calculos.operaciones import asientos, movimientos, textos
@@ -7,7 +8,7 @@ from ..calculos.operaciones.movimientos import CambioInversion
 from ..calculos.operaciones.textos_filas import con_textos_inversion
 from ..core.afectadas import INVERSIONES, afectar, con_movimiento, con_op_oculta
 from ..core.db import conexion
-from ..core.estado import coleccion, simbolo
+from ..core.estado import coleccion
 from ..core.ops_ocultas import ocultar_op
 from ..core.sql import actualizar_columnas, delete_row, get_row, guardar_y_leer, insert_row, insert_tx, update_row, iniciar_escritura
 from ..core.sql import INV_COLS
@@ -115,10 +116,10 @@ def inv_valor_preview(row_id: int, body: NuevoValor):
 def inv_aporte_preview(row_id: int, body: MontoPreview):
     with conexion() as conn:
         inv = get_row(conn, "inversiones", row_id)
-        return movimientos.preview_aporte(inv["valor_actual"], body.monto, simbolo(conn))
+        return movimientos.preview_aporte(inv["valor_actual"], body.monto, SIMBOLO)
 
 
 @router.get("/api/inv/resumen", response_model=ResumenInversiones)
 def inv_resumen():
     with conexion() as conn:
-        return operaciones.resumen_inversiones(coleccion(conn, "inversiones", hoy_bogota()), simbolo(conn))
+        return operaciones.resumen_inversiones(coleccion(conn, "inversiones", hoy_bogota()), SIMBOLO)

@@ -4,8 +4,7 @@ import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from 
 import { Dashboard } from '@/features/dashboard'
 import { Transacciones, openTxForm } from '@/features/transacciones'
 import { Pasivos, openPasivoForm } from '@/features/pasivos'
-import { Inversiones, openInvForm } from '@/features/inversiones'
-import { Activos, openActivoForm } from '@/features/activos'
+import { Activos, openNuevo } from '@/features/activos'
 import { Recurrentes, openRecurrenteForm } from '@/features/recurrentes'
 import { Settings } from '@/features/settings'
 import { useData } from '@/shell/providers/DataProvider'
@@ -14,13 +13,12 @@ import { NavButton } from './NavButton'
 import { TabBoundary } from './TabBoundary'
 import type { TabProps } from '@/shell/layout/TabContent'
 
-type TabId = 'dashboard' | 'transacciones' | 'pasivos' | 'inversiones' | 'activos' | 'recurrentes' | 'settings'
+type TabId = 'dashboard' | 'transacciones' | 'pasivos' | 'activos' | 'recurrentes' | 'settings'
 
 const TABS: { id: TabId; nav: string; Tab: ComponentType<TabProps> }[] = [
   { id: 'dashboard', nav: 'Dashboard', Tab: Dashboard },
   { id: 'transacciones', nav: 'Transacciones', Tab: Transacciones },
   { id: 'pasivos', nav: 'Pasivos', Tab: Pasivos },
-  { id: 'inversiones', nav: 'Inversiones', Tab: Inversiones },
   { id: 'activos', nav: 'Activos', Tab: Activos },
   { id: 'recurrentes', nav: 'Recurrentes', Tab: Recurrentes },
   { id: 'settings', nav: 'Ajustes', Tab: Settings },
@@ -29,8 +27,7 @@ const TABS: { id: TabId; nav: string; Tab: ComponentType<TabProps> }[] = [
 const FAB_ACTIONS: Partial<Record<TabId, (ctx: OpenerCtx) => void>> = {
   transacciones: (ctx) => openTxForm(ctx),
   pasivos: (ctx) => openPasivoForm(ctx),
-  inversiones: (ctx) => openInvForm(ctx),
-  activos: (ctx) => openActivoForm(ctx),
+  activos: (ctx) => openNuevo(ctx),
   recurrentes: (ctx) => openRecurrenteForm(ctx),
 }
 
@@ -46,8 +43,7 @@ export function Shell() {
   }
 
   const warn: Partial<Record<TabId, boolean>> = {
-    activos: estado.alertas.activos,
-    inversiones: estado.alertas.inversiones,
+    activos: estado.alertas.activos || estado.alertas.inversiones,
   }
   const fab = FAB_ACTIONS[tab]
 

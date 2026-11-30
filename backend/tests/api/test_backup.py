@@ -19,22 +19,20 @@ def test_roundtrip_export_import(client, tarjeta):
     client.post("/api/rec", json={"nombre": "Netflix", "tipo": "gasto", "monto": 40, "frecuencia": "mensual"})
     client.post("/api/inv", json=INV_OK)
     client.post("/api/activo", json={"nombre": "Casa", "valor_inicial": 1000, "valor_actual": 1200})
+    client.post("/api/cobrar", json={"nombre": "Amigo", "monto_prestado": 500})
     client.post("/api/categorias", json={"tipo": "gasto", "nombre": "Extra"})
     client.post("/api/ops-ocultas", json={"clave": "pasivo:1:2026-01-01"})
-    client.put("/api/ajustes", json={"moneda_simbolo": "US$"})
     antes = client.get("/api/backup").json()
-    assert antes["ajustes"] == [{"clave": "moneda_simbolo", "valor": "US$"}]
-    assert set(antes) == {"transacciones", "pasivos", "inversiones", "activos", "recurrentes", "categorias", "ops_ocultas", "ajustes"}
-    assert all(len(filas) == 1 for tabla, filas in antes.items() if tabla not in ("pasivos", "ajustes"))
+    assert set(antes) == {"transacciones", "pasivos", "inversiones", "activos", "recurrentes", "por_cobrar", "categorias", "ops_ocultas"}
+    assert all(len(filas) == 1 for tabla, filas in antes.items() if tabla != "pasivos")
 
     truncar(client)
-    client.put("/api/ajustes", json={"moneda_simbolo": "$"})
     vacio = client.get("/api/backup").json()
-    assert all(filas == [] for tabla, filas in vacio.items() if tabla != "ajustes")
+    assert all(filas == [] for filas in vacio.values())
 
     r = importar(client, antes).json()
     assert r["counts"]["transacciones"] == 1 and r["counts"]["categorias"] == 1
-    assert r["texto"].startswith("Importado: 1 pasivo, 1 inversión, 1 activo")
+    assert r["texto"].startswith("Importado: 1 pasivo, 1 inversión, 1 bien")
     assert "1 operación oculta" in r["texto"]
     assert client.get("/api/backup").json() == antes
 
@@ -75,19 +73,18 @@ def test_import_ids_duplicados_se_reporta_como_tal(client):
     assert "ids duplicados" in r.json()["detail"]
 
 
-def test_truncate_reinicia_ids_y_vacia_categorias_y_ops_pero_no_ajustes(client):
+def test_truncate_reinicia_ids_y_vacia_categorias_y_ops(client):
     client.post("/api/tx", json=TX_OK)
     client.post("/api/categorias", json={"tipo": "gasto", "nombre": "Extra"})
     client.post("/api/ops-ocultas", json={"clave": "pasivo:1:2026-01-01"})
-    client.put("/api/ajustes", json={"moneda_simbolo": "US$"})
     r = truncar(client)
     assert (r.status_code, r.json()) == (200, {"ok": True})
     assert client.get("/api/bootstrap").json()["categorias"]["gasto"] == [
         {"nombre": "Inversión", "sistema": True},
         {"nombre": "Compra activos", "sistema": True},
+        {"nombre": "Préstamo otorgado", "sistema": True},
     ]
     assert client.get("/api/ops-ocultas").json() == {"items": [], "texto_vacio": "Ninguna operación oculta."}
-    assert client.get("/api/bootstrap").json()["ajustes"] == {"moneda_simbolo": "US$"}
     assert client.post("/api/tx", json=TX_OK).json()["id"] == 1
 
 
@@ -95,16 +92,14 @@ def test_lectura_no_necesita_header_csrf(client):
     client.headers.pop("x-moni-request")
     r = client.get("/api/backup")
     assert r.status_code == 200 and set(r.json()) == {
-        "transacciones", "pasivos", "inversiones", "activos", "recurrentes", "categorias", "ops_ocultas", "ajustes",
+        "transacciones", "pasivos", "inversiones", "activos", "recurrentes", "por_cobrar", "categorias", "ops_ocultas",
     }
 
 
-def test_import_restaura_ajustes_y_rechaza_simbolo_invalido(client):
-    assert importar(client, {"ajustes": [{"clave": "moneda_simbolo", "valor": "€"}]}).status_code == 200
-    assert client.get("/api/bootstrap").json()["ajustes"] == {"moneda_simbolo": "€"}
-    r = importar(client, {"ajustes": [{"clave": "moneda_simbolo", "valor": "EUR"}]})
-    assert r.status_code == 400 and r.json()["detail"].startswith("Fila ajustes[0] inválida")
-    assert importar(client, {"ajustes": [{"clave": "otra", "valor": "x"}]}).status_code == 400
+def test_import_ignora_el_simbolo_de_moneda_de_backups_viejos(client):
+    r = importar(client, {"ajustes": [{"clave": "moneda_simbolo", "valor": "€"}], "transacciones": [TX_OK]})
+    assert r.status_code == 200 and r.json()["counts"]["transacciones"] == 1
+    assert "ajustes" not in client.get("/api/backup").json()
 
 
 def test_import_op_oculta_invalida_es_error_de_dominio_en_espanol(client):
@@ -231,10 +226,10 @@ def test_el_aviso_de_truncate_nombra_todas_las_entidades_en_orden(client):
     assert truncate == {
         "palabra": "BORRAR",
         "texto": (
-            "Esto borra permanentemente todos los pasivos, inversiones, activos, recurrentes, transacciones, "
-            "categorías y operaciones ocultas. Se conservan los ajustes y las suscripciones push."
+            "Esto borra permanentemente todos los pasivos, inversiones, bienes, recurrentes, préstamos por cobrar, transacciones, "
+            "categorías y operaciones ocultas. Se conservan las suscripciones push."
         ),
-        "entidades": ["pasivos", "inversiones", "activos", "recurrentes", "transacciones", "categorías", "operaciones ocultas"],
+        "entidades": ["pasivos", "inversiones", "bienes", "recurrentes", "préstamos por cobrar", "transacciones", "categorías", "operaciones ocultas"],
     }
 
 

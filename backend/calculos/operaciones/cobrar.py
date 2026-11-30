@@ -1,0 +1,75 @@
+from ..base.errores import ErrorDeDominio
+from ..base.fechas import fecha_dma
+from ..base.formato import cop, cop_corto, con_variacion, porcentaje_texto, top_segmentos
+from ..base.numeros import pesos, porcentaje
+from ..catalogo.constantes import tiene_saldo
+from .textos_filas import confirmar_eliminar
+
+
+def derivar_cobrar(fila: dict) -> dict:
+    return {**fila, "activa": tiene_saldo(fila)}
+
+
+def aplicar_cobro(fila: dict, monto: float) -> dict:
+    if monto > pesos(fila["saldo_actual"]):
+        raise ErrorDeDominio("El cobro supera lo que te deben", 422)
+    return {"saldo_actual": pesos(fila["saldo_actual"] - monto)}
+
+
+def aplicar_prestamo(fila: dict, monto: float) -> dict:
+    return {
+        "saldo_actual": pesos(fila["saldo_actual"] + monto),
+        "monto_prestado": pesos(fila["monto_prestado"] + monto),
+    }
+
+
+def textos_cobrar(fila: dict, simbolo: str) -> dict:
+    cobrado = fila["monto_prestado"] - fila["saldo_actual"]
+    desde = f" · desde {fecha_dma(fila['fecha'])}" if fila.get("fecha") else ""
+    return {
+        "detalle": f"Prestado {cop(fila['monto_prestado'], simbolo)}{desde}",
+        "cobrado": f"Cobrado {cop(cobrado, simbolo)}" if cobrado > 0 else "Sin abonos",
+        "progreso": f"{porcentaje_texto(porcentaje(cobrado, fila['monto_prestado']))}% cobrado",
+        "fecha_cobro": f"Cobrar el {fecha_dma(fila['fecha_cobro'])}" if fila.get("fecha_cobro") else None,
+        "titulo_cobro": f"Registrar cobro · {fila['nombre']}",
+        "titulo_prestar": f"Prestar más · {fila['nombre']}",
+        "confirmar_eliminar": confirmar_eliminar(fila["nombre"]),
+    }
+
+
+def con_textos_cobrar(fila: dict, simbolo: str) -> dict:
+    return {**fila, "textos": textos_cobrar(fila, simbolo)}
+
+
+def resumen_por_cobrar(filas: list[dict], simbolo: str = "$") -> dict:
+    filas = [con_textos_cobrar(f, simbolo) for f in filas]
+    activas = [f for f in filas if f["activa"]]
+    return {
+        "total_actual": sum(f["saldo_actual"] for f in activas),
+        "items": activas,
+        "terminados": [f for f in filas if not f["activa"]],
+        "texto_vacio": {"titulo": "Nadie te debe plata", "texto": "Registrá un préstamo con el botón Nuevo."},
+    }
+
+
+def resumen_mis_activos(inversiones: list[dict], bienes: list[dict], por_cobrar: list[dict], simbolo: str = "$") -> dict:
+    deben = [f for f in por_cobrar if f["activa"]]
+    secciones = [
+        ("inversiones", "Inversiones", sum(i["valor_actual"] for i in inversiones)),
+        ("activos", "Bienes", sum(a["valor_actual"] for a in bienes)),
+        ("cartera", "Me deben", sum(f["saldo_actual"] for f in deben)),
+    ]
+    invertido = sum(i["monto_invertido"] for i in inversiones) + sum(a["valor_inicial"] for a in bienes)
+    ganancia = secciones[0][2] + secciones[1][2] - invertido
+    veredicto = "ganado" if ganancia >= 0 else "perdido"
+    pct = porcentaje_texto(abs(porcentaje(ganancia, invertido)))
+    segmentos = top_segmentos([{"key": tono, "label": nombre, "valor": valor, "tono": tono} for tono, nombre, valor in secciones])
+    cantidad = len(inversiones) + len(bienes) + len(deben)
+    return con_variacion({
+        "total": sum(valor for _, _, valor in secciones),
+        "ganancia": ganancia,
+        "mostrar_ganancia": invertido > 0,
+        "texto_ganancia": f"{cop_corto(abs(ganancia), simbolo)} ({pct}%) {veredicto} en inversiones y bienes",
+        "texto_posiciones": f"{cantidad} {'posición' if cantidad == 1 else 'posiciones'}",
+        "segmentos": [{**s, "opacidad": 1} for s in segmentos],
+    }, "ganancia")

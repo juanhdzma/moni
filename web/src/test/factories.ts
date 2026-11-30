@@ -167,7 +167,6 @@ export const estado = (extra: Partial<Estado> & Filas = {}): Estado => {
   return {
     hoy: '2026-08-20',
     ahora: '2026-08-20T10:30',
-    ajustes: { moneda_simbolo: '$' },
     categorias: categoriasBase(),
     alertas: { activos: false, inversiones: false },
     ...bootstrap,

@@ -7,6 +7,7 @@ import { useMutations } from '@/shell/hooks/acciones/useMutations'
 import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
 import { useVista } from '@/shell/hooks/datos/useVista'
 import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
+import { openCobroFormById } from '@/features/cobrar'
 import { openPasivoPayFormById } from '@/features/pasivos'
 import { openInvYieldFormById } from '@/features/inversiones'
 import { openRecurrenteMaterializeFormById } from '@/features/recurrentes'
@@ -29,6 +30,7 @@ export function ProximasOperaciones() {
     setPendingProxOp(clave)
     if (op.tipo === 'pasivo') openPasivoPayFormById(ctx, op.fuente_id)
     else if (op.tipo === 'inversion') openInvYieldFormById(ctx, op.fuente_id)
+    else if (op.tipo === 'cobro') openCobroFormById(ctx, op.fuente_id)
     else openRecurrenteMaterializeFormById(ctx, op.fuente_id, op.fecha)
   }
 

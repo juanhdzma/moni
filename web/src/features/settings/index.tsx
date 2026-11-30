@@ -2,7 +2,6 @@ import { Panel } from '@/components/Panel'
 import { TabContent, type TabProps } from '@/shell/layout/TabContent'
 import { BackupPanel } from './Backup'
 import { Categorias } from './Categorias'
-import { Moneda } from './Moneda'
 import { Notificaciones } from './Notificaciones'
 import { OpsOcultas } from './OpsOcultas'
 import { Peligro } from './Peligro'
@@ -15,7 +14,6 @@ export function Settings({ active }: TabProps) {
         <Categorias />
         <div className="grid gap-3 md:grid-cols-2 lg:gap-4">
           <OpsOcultas />
-          <Moneda />
           <Panel id="settings-notificaciones-card" titulo="Notificaciones">
             <Notificaciones />
           </Panel>

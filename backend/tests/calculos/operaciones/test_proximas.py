@@ -179,7 +179,7 @@ def test_parse_clave_valida():
     assert op.proximas.parse_clave("pasivo:3:2026-08-20") == ("pasivo", 3, "2026-08-20")
     assert op.proximas.parse_clave("inversion:12:2026-01-31") == ("inversion", 12, "2026-01-31")
     assert op.proximas.parse_clave("recurrente:7:2026-02-28") == ("recurrente", 7, "2026-02-28")
-    assert op.proximas.FUENTES_OPS == {"pasivo": "pasivos", "inversion": "inversiones", "recurrente": "recurrentes"}
+    assert op.proximas.FUENTES_OPS == {"pasivo": "pasivos", "inversion": "inversiones", "recurrente": "recurrentes", "cobro": "por_cobrar"}
 
 
 @pytest.mark.parametrize("mala", ["", None, "mal", "otro:1:2026-08-20", "pasivo:x:2026-08-20", "pasivo:1:2026-13-45",

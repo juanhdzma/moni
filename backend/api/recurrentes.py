@@ -1,12 +1,13 @@
 from fastapi import APIRouter, Response
 
+from ..calculos.catalogo.constantes import SIMBOLO
 from ..calculos import operaciones
 from ..calculos.operaciones import movimientos
 from ..calculos.operaciones.textos_filas import con_textos_recurrente
 from ..calculos.base.fechas import hoy_bogota
 from ..core.afectadas import RECURRENTES, afectar
 from ..core.db import conexion
-from ..core.estado import categorias, coleccion, detalle, simbolo
+from ..core.estado import categorias, coleccion, detalle
 from ..core.sql import actualizar_columnas, get_row, guardar_y_leer, insert_row, update_row
 from ..core.sql import REC_COLS
 from ..schemas.recurrente import RecIn
@@ -56,4 +57,4 @@ def pausar_rec(row_id: int, response: Response):
 @router.get("/api/rec/resumen", response_model=ResumenRecurrentes)
 def rec_resumen():
     with conexion() as conn:
-        return operaciones.resumen_recurrentes(coleccion(conn, "recurrentes", hoy_bogota()), categorias(conn), simbolo(conn))
+        return operaciones.resumen_recurrentes(coleccion(conn, "recurrentes", hoy_bogota()), categorias(conn), SIMBOLO)

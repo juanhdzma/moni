@@ -41,7 +41,7 @@ export function ActivoValorForm({ activo: a }: { activo: Activo }) {
       fecha={fecha}
       onFecha={setFecha}
       fechaType="datetime-local"
-      footer={{ saveLabel: 'Actualizar', onSave: () => void save(), onEdit: editar, editLabel: 'Editar activo' }}
+      footer={{ saveLabel: 'Actualizar', onSave: () => void save(), onEdit: editar, editLabel: 'Editar bien' }}
     />
   )
 }

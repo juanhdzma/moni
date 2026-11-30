@@ -1,5 +1,6 @@
 from fastapi import APIRouter
 
+from ..calculos.catalogo.constantes import SIMBOLO
 from ..calculos import dinero
 from ..calculos.base.fechas import hoy_bogota
 from ..core import estado as store
@@ -22,10 +23,10 @@ def _estado_de_hoy(conn, *nombres):
 @router.get("/api/dashboard/resumen", response_model=ResumenDashboard)
 def dashboard_resumen():
     with conexion() as conn:
-        estado, hoy = _estado_de_hoy(conn, "transacciones", "pasivos", "inversiones", "activos")
+        estado, hoy = _estado_de_hoy(conn, "transacciones", "pasivos", "inversiones", "activos", "por_cobrar")
         resumen = dinero.resumen_dashboard(estado, hoy)
         conteos = {nombre: len(estado[nombre]) for nombre in ("activos", "inversiones")}
-        partes = dinero.partes_patrimonio(resumen, conteos, store.simbolo(conn))
+        partes = dinero.partes_patrimonio(resumen, conteos, SIMBOLO)
         return {**{k: resumen[k] for k in CAMPOS_RESUMEN}, "partes": partes}
 
 
@@ -35,9 +36,9 @@ def dashboard_evolucion(
     periodo: PeriodoEvolucion = "6M",
 ):
     with conexion() as conn:
-        colecciones = ("transacciones", "inversiones") if serie == "inversiones" else ("transacciones", "pasivos", "inversiones", "activos")
+        colecciones = ("transacciones", "inversiones") if serie == "inversiones" else ("transacciones", "pasivos", "inversiones", "activos", "por_cobrar")
         estado, hoy = _estado_de_hoy(conn, *colecciones)
-        return dinero.evolucion(estado, serie, periodo, hoy, store.simbolo(conn))
+        return dinero.evolucion(estado, serie, periodo, hoy, SIMBOLO)
 
 
 @router.get("/api/dashboard/este-mes", response_model=EsteMes)

@@ -84,28 +84,6 @@ describe('operaciones ocultas', () => {
   })
 })
 
-describe('moneda', () => {
-  it('un símbolo desconocido muestra la primera opción', () => {
-    const base = estadoBase()
-    renderWithProviders(<Settings active />, { estado: { ...base, ajustes: { moneda_simbolo: 'CHF' } } })
-    expect(screen.getByRole('button', { name: 'Símbolo mostrado junto a los montos' })).toHaveTextContent('Peso colombiano ($)')
-  })
-
-  it('cambia el simbolo con PUT /api/ajustes y refresca el bootstrap por el header', async () => {
-    const f = mockFetch({
-      'PUT /api/ajustes': conAfectadas({ moneda_simbolo: '€' }, 'ajustes'),
-      'GET /api/bootstrap': { ...estadoBase(), ajustes: { moneda_simbolo: '€' } },
-    })
-    renderWithProviders(<Settings active />)
-    await userEvent.click(screen.getByRole('button', { name: 'Símbolo mostrado junto a los montos' }))
-    await userEvent.click(await screen.findByRole('option', { name: 'Euro (€)' }))
-    await waitFor(() => expect(f.mutations()).toHaveLength(1))
-    expect(f.mutations()[0]).toMatchObject({ method: 'PUT', url: '/api/ajustes', headers: { 'X-Moni-Request': '1' }, body: { moneda_simbolo: '€' } })
-    await waitFor(() => expect(screen.getByRole('button', { name: 'Símbolo mostrado junto a los montos' })).toHaveTextContent('Euro (€)'))
-    expect(f.callsTo('GET', '/api/bootstrap')).toHaveLength(1)
-  })
-})
-
 describe('backup', () => {
   it('exporta el JSON de /api/backup con el nombre esperado', async () => {
     const data = { transacciones: [{ id: 1 }], pasivos: [], inversiones: [], activos: [], recurrentes: [] }
@@ -245,9 +223,8 @@ describe('teclado', () => {
 })
 
 describe('labels', () => {
-  it('moneda y confirmación de borrado se encuentran por su label', async () => {
+  it('la confirmación de borrado se encuentra por su label', async () => {
     renderWithProviders(<Settings active />)
-    expectLabels(document.getElementById('settings-currency-card') as HTMLElement, { 'Símbolo mostrado junto a los montos': 'settings-currency-select' })
     await userEvent.click(await screen.findByRole('button', { name: 'Borrar todos los datos' }))
     expectLabels(modalBody(), { 'Escribí BORRAR para confirmar': 'm-confirm-truncate', Clave: 'm-clave' })
   })

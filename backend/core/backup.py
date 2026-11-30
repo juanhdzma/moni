@@ -1,41 +1,32 @@
 import sqlite3
-from typing import Annotated, Literal
+from typing import Annotated
 
-from pydantic import BaseModel, Field, TypeAdapter, ValidationError, field_validator
+from pydantic import Field, TypeAdapter, ValidationError
 
 from ..calculos import operaciones
-from ..calculos.catalogo.categorias import validar_categoria, validar_simbolo
+from ..calculos.catalogo.categorias import validar_categoria
 from ..calculos.catalogo.constantes import PALABRA_TRUNCATE, clase_pasivo_de
 from ..calculos.base.errores import ErrorDeDominio
 from ..calculos.base.formato import plural
 from ..calculos.operaciones.proximas import parse_clave
 from ..schemas.activo import ActivoIn
+from ..schemas.cobrar import CobrarIn
 from ..schemas.ajustes import CategoriaIn, OpOcultaBackup
 from ..schemas.pasivo import PasivoIn
 from ..schemas.inversion import InvIn
 from ..schemas.recurrente import RecIn
 from ..schemas.transaccion import TxIn
 from ..schemas.validadores import MontoCero
-from . import estado as store
 from .mensajes import mensaje_en_espanol
-from .sql import ACTIVO_COLS, PASIVO_COLS, INV_COLS, REC_COLS, TX_COLS
-
-
-class AjusteBackup(BaseModel):
-    clave: Literal["moneda_simbolo"]
-    valor: str
-
-    @field_validator("valor")
-    @classmethod
-    def _valor(cls, v: str) -> str:
-        return validar_simbolo(v)
+from .sql import ACTIVO_COLS, COBRAR_COLS, PASIVO_COLS, INV_COLS, REC_COLS, TX_COLS
 
 
 IMPORT_TABLES = [
     ("pasivos", ["id"] + PASIVO_COLS + ["total_intereses"], PasivoIn, ("pasivo", "pasivos")),
     ("inversiones", ["id"] + INV_COLS, InvIn, ("inversión", "inversiones")),
-    ("activos", ["id"] + ACTIVO_COLS, ActivoIn, ("activo", "activos")),
+    ("activos", ["id"] + ACTIVO_COLS, ActivoIn, ("bien", "bienes")),
     ("recurrentes", ["id"] + REC_COLS, RecIn, ("recurrente", "recurrentes")),
+    ("por_cobrar", ["id"] + COBRAR_COLS, CobrarIn, ("préstamo por cobrar", "préstamos por cobrar")),
     ("transacciones", ["id"] + TX_COLS, TxIn, ("transacción", "transacciones")),
     ("categorias", ["tipo", "nombre"], CategoriaIn, ("categoría", "categorías")),
     ("ops_ocultas", ["clave", "tipo", "fuente_id", "fecha", "creada_en"], OpOcultaBackup, ("operación oculta", "operaciones ocultas")),
@@ -143,9 +134,6 @@ def validar_import(payload, hoy, ahora):
         for table, _cols, model, _nombres in IMPORT_TABLES
     }
     _validar_categorias(validadas["categorias"])
-    validadas["ajustes"] = [
-        _validar_fila("ajustes", AjusteBackup, r, i) for i, r in enumerate(payload.get("ajustes") or [])
-    ]
     return validadas
 
 
@@ -181,9 +169,6 @@ def insertar_import(conn, validadas):
                 )
             counts[table] = len(validadas[table])
         _exigir_tarjetas_de_las_tx(conn, validadas["transacciones"])
-        for ajuste in validadas["ajustes"]:
-            store.guardar_moneda_simbolo(conn, ajuste["valor"])
-        counts["ajustes"] = len(validadas["ajustes"])
         conn.commit()
     except sqlite3.IntegrityError as e:
         conn.rollback()
@@ -195,7 +180,7 @@ def aviso_truncate() -> dict:
     entidades = [nombres[1] for _t, _c, _m, nombres in IMPORT_TABLES]
     texto = (
         f"Esto borra permanentemente todos los {', '.join(entidades[:-1])} y {entidades[-1]}. "
-        "Se conservan los ajustes y las suscripciones push."
+        "Se conservan las suscripciones push."
     )
     return {"palabra": PALABRA_TRUNCATE, "texto": texto, "entidades": entidades}
 
@@ -205,7 +190,6 @@ def exportar_filas(conn) -> dict:
         table: [dict(r) for r in conn.execute(f"SELECT * FROM {table} ORDER BY rowid")]
         for table, *_ in IMPORT_TABLES
     }
-    filas["ajustes"] = [dict(r) for r in conn.execute("SELECT clave, valor FROM ajustes ORDER BY clave")]
     return filas
 
 

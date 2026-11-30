@@ -23,11 +23,10 @@
   --ring: #64748b;
   --radius: 0.625rem;
 
-  --cartera: #2563eb;
-  --inversiones: #16a34a;
+  --cartera: #2faa62;
+  --inversiones: #1a7a41;
   --inversiones-text: #15803d;
-  --activos: #d4961c;
-  --activos-text: #a16207;
+  --activos: #14532d;
   --pasivos: #dc2626;
   --alerta: #d97706;
   --alerta-text: #a85a03;
@@ -54,11 +53,10 @@
     --input: #243042;
     --ring: #7b8ba1;
 
-    --cartera: #6c9be8;
+    --cartera: #9bdcaa;
     --inversiones: #46b25e;
     --inversiones-text: #5cc272;
-    --activos: #e2b04f;
-    --activos-text: #e2b04f;
+    --activos: #2c7a41;
     --pasivos: #ef5c53;
     --alerta: #f0a020;
     --alerta-text: #f0a020;
@@ -97,7 +95,6 @@
   --color-inversiones: var(--inversiones);
   --color-inversiones-text: var(--inversiones-text);
   --color-activos: var(--activos);
-  --color-activos-text: var(--activos-text);
   --color-pasivos: var(--pasivos);
   --color-alerta: var(--alerta);
   --color-alerta-text: var(--alerta-text);

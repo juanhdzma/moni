@@ -34,7 +34,7 @@ describe('Shell', () => {
   it('nav de escritorio y drawer con sus etiquetas', () => {
     renderWithProviders(<Shell />)
     expect(within(nav()).getAllByRole('button').map((b) => b.textContent)).toEqual([
-      'Dashboard', 'Transacciones', 'Pasivos', 'Inversiones', 'Activos', 'Recurrentes', 'Ajustes',
+      'Dashboard', 'Transacciones', 'Pasivos', 'Activos', 'Recurrentes', 'Ajustes',
     ])
     expect(document.getElementById('nav-drawer')).toBeNull()
   })
@@ -64,7 +64,7 @@ describe('Shell', () => {
     renderWithProviders(<Shell />)
     const fab = screen.getByLabelText('Agregar')
     expect(fab).toHaveStyle({ display: 'none' })
-    for (const t of ['Transacciones', 'Pasivos', 'Inversiones', 'Activos', 'Recurrentes']) {
+    for (const t of ['Transacciones', 'Pasivos', 'Activos', 'Recurrentes']) {
       await user.click(within(nav()).getByText(t))
       expect(fab).not.toHaveStyle({ display: 'none' })
     }
@@ -79,7 +79,7 @@ describe('Shell', () => {
     renderWithProviders(<Shell />)
     await user.click(within(nav()).getByText('Activos'))
     await user.click(screen.getByLabelText('Agregar'))
-    expect(screen.getByText('Nuevo activo', { selector: '#modal-title' })).toBeInTheDocument()
+    expect(screen.getByText('Nuevo', { selector: '#modal-title' })).toBeInTheDocument()
   })
 
   it('drawer: abre con la hamburguesa, cierra con tab, backdrop y Escape', async () => {
@@ -98,9 +98,9 @@ describe('Shell', () => {
   })
 
   it('has-warning sale de estado.alertas', () => {
-    renderWithProviders(<Shell />, { estado: estado({ alertas: { activos: true, inversiones: false } }) })
+    renderWithProviders(<Shell />, { estado: estado({ alertas: { activos: false, inversiones: true } }) })
     expect(within(nav()).getByText('Activos')).toHaveClass('has-warning')
-    expect(within(nav()).getByText('Inversiones')).not.toHaveClass('has-warning')
+    expect(within(nav()).getByText('Pasivos')).not.toHaveClass('has-warning')
   })
 
   it('carga inicial: banner con el error del backend', async () => {

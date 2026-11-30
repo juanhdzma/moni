@@ -65,6 +65,22 @@ class TextosRegistro(BaseModel):
     hint_registrar_tx: str
 
 
+class TextosPorCobrar(BaseModel):
+    placeholder_nombre: str
+    label_monto_prestado: str
+    label_saldo: str
+    hint_saldo: str
+    label_fecha: str
+    label_fecha_cobro: str
+    label_notas: str
+    label_monto_cobro: str
+    label_monto_prestar: str
+    label_fecha_movimiento: str
+    guardar: str
+    guardar_cobro: str
+    guardar_prestar: str
+
+
 class TextosCampos(BaseModel):
     label_nombre: str
 
@@ -125,12 +141,6 @@ class TextosTransacciones(BaseModel):
     sin_categorias: str
 
 
-class TextosMoneda(BaseModel):
-    titulo: str
-    label: str
-    hint: str
-
-
 class TextosBackup(BaseModel):
     titulo: str
     exportar: str
@@ -171,11 +181,11 @@ class TextosMeta(BaseModel):
     activo: TextosActivo
     registro: TextosRegistro
     campos: TextosCampos
+    por_cobrar: TextosPorCobrar
     pasivo: TextosPasivo
     inversion: TextosInversion
     notificaciones: TextosNotificaciones
     transacciones: TextosTransacciones
-    moneda: TextosMoneda
     backup: TextosBackup
     peligro: TextosPeligro
     seguridad: TextosSeguridad

@@ -80,7 +80,7 @@ docker compose start moni-page
 
 The `chown` matters: the app runs as uid 1000 and cannot write files owned by root.
 
-There is also a logical backup that needs no shell access. In Ajustes, Backup, "Exportar JSON" downloads the five collections, custom categories, hidden operations and the currency setting (`GET /api/backup`, the same rows `POST /api/import` accepts). It does not include sessions, passkeys, push subscriptions or the VAPID key. Importing adds the file's rows to the existing data (it does not replace them, and colliding ids fail) and asks for the password again; to restore into a clean install, start from an empty database or wipe it first from Ajustes, "Zona de peligro".
+There is also a logical backup that needs no shell access. In Ajustes, Backup, "Exportar JSON" downloads the five collections, custom categories and hidden operations (`GET /api/backup`, the same rows `POST /api/import` accepts). It does not include sessions, passkeys, push subscriptions or the VAPID key. Importing adds the file's rows to the existing data (it does not replace them, and colliding ids fail) and asks for the password again; to restore into a clean install, start from an empty database or wipe it first from Ajustes, "Zona de peligro".
 
 ## Upgrades and migrations
 
