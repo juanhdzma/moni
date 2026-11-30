@@ -1,6 +1,4 @@
-import { PartyPopper, CreditCard } from 'lucide-react'
 import { BotonNuevo } from '@/components/BotonNuevo'
-import { EmptyCard } from '@/components/EmptyCard'
 import { Panel, Resumen } from '@/components/Panel'
 import { cargarResumenPasivos } from '@/lib/api'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
@@ -35,14 +33,20 @@ export function Pasivos({ active }: TabProps) {
           valorClassName="text-pasivos"
           color="bg-pasivos"
           segmentos={data?.segmentos ?? []}
+          vacio={data?.texto_vacio}
+          textoCero={data?.texto_cero}
           dato={
-            data && (
+            data?.dato && (
               <span className="text-muted-foreground">
-                <strong className="font-semibold text-foreground">{data.dato.cuotas}</strong>
-                {data.dato.cuotas_sufijo}
+                {data.dato.cuotas && (
+                  <>
+                    <strong className="font-semibold text-foreground">{data.dato.cuotas}</strong>
+                    {data.dato.cuotas_sufijo}
+                  </>
+                )}
                 {data.dato.intereses && (
                   <>
-                    {' · '}
+                    {data.dato.cuotas && ' · '}
                     <strong className="font-semibold text-pasivos">{data.dato.intereses}</strong> {data.dato.intereses_sufijo}
                   </>
                 )}
@@ -53,35 +57,25 @@ export function Pasivos({ active }: TabProps) {
             <BotonNuevo label="Nuevo pasivo" onClick={() => openPasivoForm(ctx)} />
           }
         />
-        <div className="grid gap-4 lg:grid-cols-2 lg:items-start">
-          <Panel id="pasivos-creditos" titulo="Créditos">
-            <div id="pasivos-grid-credito" className="space-y-3">
-              {loaded &&
-                (creditos.length ? (
-                  creditos.map((d) => <PrestamoCard key={d.id} d={d} />)
-                ) : data && (
-                  <EmptyCard
-                    icono={<PartyPopper aria-hidden="true" className="size-6" />}
-                    titulo={data.texto_vacio_creditos.titulo}
-                    texto={data.texto_vacio_creditos.texto}
-                  />
+        <div className="grid gap-4 empty:hidden lg:grid-cols-2 lg:items-start lg:*:only:col-span-2">
+          {(!loaded || creditos.length > 0) && (
+            <Panel id="pasivos-creditos" titulo="Créditos">
+              <div id="pasivos-grid-credito" className="space-y-3">
+                {creditos.map((d) => (
+                  <PrestamoCard key={d.id} d={d} />
                 ))}
-            </div>
-          </Panel>
-          <Panel id="pasivos-tarjetas" titulo="Tarjetas">
-            <div id="pasivos-grid-tarjeta" className="space-y-3">
-              {loaded &&
-                (tarjetas.length ? (
-                  tarjetas.map((d) => <TarjetaCard key={d.id} d={d} />)
-                ) : data && (
-                  <EmptyCard
-                    icono={<CreditCard aria-hidden="true" className="size-6" />}
-                    titulo={data.texto_vacio_tarjetas.titulo}
-                    texto={data.texto_vacio_tarjetas.texto}
-                  />
+              </div>
+            </Panel>
+          )}
+          {(!loaded || tarjetas.length > 0) && (
+            <Panel id="pasivos-tarjetas" titulo="Tarjetas">
+              <div id="pasivos-grid-tarjeta" className="space-y-3">
+                {tarjetas.map((d) => (
+                  <TarjetaCard key={d.id} d={d} />
                 ))}
-            </div>
-          </Panel>
+              </div>
+            </Panel>
+          )}
         </div>
         <div id="pasivos-terminados">
           {loaded && terminadas.length > 0 && (

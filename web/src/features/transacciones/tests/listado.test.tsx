@@ -35,9 +35,13 @@ describe('Transacciones tab', () => {
   })
 
   it('shows empty state', async () => {
-    mockFetch({ 'GET /api/tx': listado({ items: [], opciones: { meses: [], categorias: [], tipos: [] } }) })
+    mockFetch({ 'GET /api/tx': listado({ items: [], hay_movimientos: false, opciones: { meses: [], categorias: [], tipos: [] } }) })
     ui(estado())
     expect(await screen.findByText('Sin movimientos')).toBeInTheDocument()
+    expect(screen.queryByRole('table')).toBeNull()
+    expect(document.getElementById('tx-movimientos')).toBeNull()
+    expect(document.getElementById('tx-resumen')).not.toHaveTextContent('$')
+    expect(document.getElementById('f-mes-filter')).toBeNull()
   })
 
   it('ordena por header con click y teclado pidiendo col y dir al backend', async () => {
@@ -80,7 +84,7 @@ describe('Transacciones tab', () => {
               items: [mercado],
               filtros: { tipo: 'gasto', mes: '', cat: '' },
               pills: [{ campo: 'tipo', label: 'Gastos' }],
-              resumen: { titulo: 'Te quedó con estos filtros', ingresos: 0, gastos: 5000, gastos_firmado: -5000, neto: -5000, neto_tono: 'negativo', neto_signo: '−', dato: { texto: 'entró $0 · salió $5.000', partes: [] }, segmentos: [{ key: 'Comida', label: 'Comida', valor: 5000, opacidad: 1 }] },
+              resumen: { titulo: 'Te quedó con estos filtros', ingresos: 0, gastos: 5000, gastos_firmado: -5000, neto: -5000, neto_tono: 'negativo', neto_signo: '−', texto_cero: null, dato: { texto: 'entró $0 · salió $5.000', partes: [] }, segmentos: [{ key: 'Comida', label: 'Comida', valor: 5000, opacidad: 1 }] },
             })
           : listado(),
     })

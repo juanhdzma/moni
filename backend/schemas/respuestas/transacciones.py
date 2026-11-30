@@ -56,13 +56,15 @@ class ResumenTx(BaseModel):
     neto: float
     neto_tono: Tono
     neto_signo: Signo
-    dato: Frase
+    dato: Frase | None
+    texto_cero: str | None
     segmentos: list[Segmento]
     titulo: str
 
 
 class ListadoTx(BaseModel):
     items: list[FilaTx]
+    hay_movimientos: bool
     filtros: FiltrosTx
     opciones: OpcionesListadoTx
     pills: list[PillTx]

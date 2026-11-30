@@ -9,6 +9,8 @@ export type Opcion<T extends string = string> = Refinar<Schemas['Opcion'], { val
 export type OpcionConTono<T extends string = string> = Refinar<Schemas['OpcionConTono'], { value: T }>
 
 export type TextoVacio = Schemas['TextoVacio']
+export type Intro = Schemas['Intro']
+export type PasoIntro = Schemas['PasoIntro']
 export type Segmento = Schemas['Segmento']
 export type Tono = Schemas['PreviewValor']['delta_tono']
 export type Signo = Schemas['PreviewValor']['delta_signo']

@@ -37,7 +37,7 @@ const FRASE_SIN_INGRESOS = {
   partes: [{ texto: 'Todavía no entró plata este mes.', tono: null }],
 }
 
-const RESUMEN_DASHBOARD: ResumenDashboard = { patrimonio: 0, patrimonio_tono: 'neutro', patrimonio_signo: '', proy_delta: 0, proy_delta_tono: 'neutro', proy_delta_signo: '', texto_proyeccion: 'proyectados en 12 meses', partes: [] }
+const RESUMEN_DASHBOARD: ResumenDashboard = { patrimonio: 0, patrimonio_tono: 'neutro', patrimonio_signo: '', proy_delta: 0, proy_delta_tono: 'neutro', proy_delta_signo: '', texto_vacio: null, texto_proyeccion: 'proyectados en 12 meses', partes: [] }
 
 const EVOLUCION: Evolucion = {
   serie: 'patrimonio',
@@ -71,11 +71,12 @@ const PROXIMAS: ProximasOperaciones = { items: [], extra: [], texto_ver_todas: n
 
 const LISTADO_TX: ListadoTx = {
   items: [],
+  hay_movimientos: false,
   filtros: { tipo: '', mes: '', cat: '' },
   opciones: { meses: [], categorias: [], tipos: [] },
   pills: [],
   texto_vacio: { titulo: 'Sin movimientos', texto: 'Agregá un ingreso o gasto con el botón de arriba.' },
-  resumen: { titulo: 'Te quedó', ingresos: 0, gastos: 0, gastos_firmado: 0, neto: 0, neto_tono: 'neutro', neto_signo: '', dato: { texto: '', partes: [] }, segmentos: [] },
+  resumen: { titulo: 'Te quedó', ingresos: 0, gastos: 0, gastos_firmado: 0, neto: 0, neto_tono: 'neutro', neto_signo: '', dato: null, texto_cero: null, segmentos: [] },
 }
 
 const OPCIONES_TX: OpcionesTx = {
@@ -104,8 +105,8 @@ const VISTAS_VACIAS: Record<string, Handler> = {
     creditos: [],
     tarjetas: [],
     terminadas: [],
-    texto_vacio_creditos: { titulo: 'Sin créditos', texto: 'Agregá uno con el botón + de arriba.' },
-    texto_vacio_tarjetas: { titulo: 'Sin tarjetas', texto: 'Agregá una con el botón + de arriba.' },
+    texto_vacio: { titulo: 'No registraste pasivos', texto: 'Con el botón Nuevo pasivo agregás un crédito o una tarjeta.' },
+    texto_cero: 'Estás al día',
   } satisfies ResumenPasivos,
   'GET /api/inv/resumen': {
     total_actual: 0,
@@ -119,8 +120,6 @@ const VISTAS_VACIAS: Record<string, Handler> = {
     segmentos: [],
     fijas: [],
     variables: [],
-    texto_vacio_fijas: { titulo: 'Sin inversiones fijas', texto: 'Agregá una con el botón + de arriba.' },
-    texto_vacio_variables: { titulo: 'Sin inversiones variables', texto: 'Agregá una con el botón + de arriba.' },
   } satisfies ResumenInversiones,
   'GET /api/activos/resumen': {
     total_actual: 0,
@@ -132,13 +131,11 @@ const VISTAS_VACIAS: Record<string, Handler> = {
     items: [],
     texto_variacion: '',
     texto_conteo: '0 activos',
-    texto_vacio: { titulo: 'Sin activos', texto: 'Registrá propiedades, vehículos u otros bienes con el botón Nuevo activo.' },
   } satisfies ResumenActivos,
   'GET /api/por-cobrar/resumen': {
     total_actual: 0,
     items: [],
     terminados: [],
-    texto_vacio: { titulo: 'Nadie te debe plata', texto: 'Registrá un préstamo con el botón Nuevo.' },
   } satisfies ResumenPorCobrar,
   'GET /api/mis-activos/resumen': {
     total: 0,
@@ -147,9 +144,14 @@ const VISTAS_VACIAS: Record<string, Handler> = {
     ganancia_signo: '',
     mostrar_ganancia: false,
     texto_ganancia: '',
-    texto_posiciones: '0 posiciones',
+    texto_posiciones: null,
+    texto_cero: 'Sin saldo',
+    texto_vacio: { titulo: 'Todavía no registraste activos', texto: 'Con el botón Nuevo agregás el primero.' },
     segmentos: [],
   } satisfies ResumenMisActivos,
+  'GET /api/intro': {
+    titulo: 'Empecemos con lo que ya tenés', texto: '', atras: 'Atrás', saltar: 'Saltar', siguiente: 'Siguiente', terminar: 'Terminar', cerrar: 'Cerrar intro', pasos: [],
+  },
   'GET /api/rec/resumen': {
     neto_mensual: 0,
     neto_mensual_tono: 'neutro',
@@ -158,8 +160,8 @@ const VISTAS_VACIAS: Record<string, Handler> = {
     segmentos: [],
     ingresos: [],
     gastos: [],
-    texto_vacio_ingresos: { titulo: 'Sin ingresos recurrentes', texto: 'Agregá uno con el botón Nuevo.' },
-    texto_vacio_gastos: { titulo: 'Sin gastos recurrentes', texto: 'Agregá uno con el botón Nuevo.' },
+    texto_vacio: { titulo: 'No registraste recurrentes', texto: 'Con el botón Nuevo agregás ingresos o gastos fijos.' },
+    texto_cero: 'Quedás a mano',
   } satisfies ResumenRecurrentes,
   'GET /api/ops-ocultas': OPS_OCULTAS,
   'GET /api/auth/estado': { configurado: true, autenticado: true, tiene_passkeys: false },

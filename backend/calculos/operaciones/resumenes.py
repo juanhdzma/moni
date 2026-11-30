@@ -2,7 +2,10 @@ from ..base.formato import con_variacion, cop_corto, frase_flujo, porcentaje_tex
 from ..base.numeros import porcentaje
 from .finanzas import intereses_pagados
 from .textos_filas import con_textos_activo, con_textos_inversion, con_textos_recurrente
-from .textos import categoria_sugerida, texto_activos, texto_posiciones, texto_vacio_activos, texto_vacio_inversiones, texto_vacio_recurrentes
+from .textos import categoria_sugerida, texto_activos, texto_posiciones
+
+
+TEXTO_VACIO_RECURRENTES = {"titulo": "No registraste recurrentes", "texto": "Con el botón Nuevo agregás ingresos o gastos fijos."}
 
 
 def _segmentos(filas: list, campo: str) -> list[dict]:
@@ -45,12 +48,7 @@ def resumen_inversiones(filas: list[dict], simbolo: str = "$") -> dict:
         "fijas": [i for i in filas if i["tipo"] == "fija"],
         "variables": [i for i in filas if i["tipo"] == "variable"],
     }, "ganancia")
-    return {
-        **resumen,
-        "texto_posiciones": texto_posiciones(resumen),
-        "texto_vacio_fijas": texto_vacio_inversiones("inversiones fijas"),
-        "texto_vacio_variables": texto_vacio_inversiones("inversiones variables"),
-    }
+    return {**resumen, "texto_posiciones": texto_posiciones(resumen)}
 
 
 def resumen_activos(filas: list[dict], simbolo: str = "$") -> dict:
@@ -64,7 +62,7 @@ def resumen_activos(filas: list[dict], simbolo: str = "$") -> dict:
         "segmentos": _segmentos(filas, "valor_actual"),
         "items": filas,
     }, "variacion")
-    return {**resumen, **texto_activos(resumen, inicial, len(filas)), "texto_vacio": texto_vacio_activos()}
+    return {**resumen, **texto_activos(resumen, inicial, len(filas))}
 
 
 def preview_venta_activo(fila: dict, precio: float) -> dict | None:
@@ -91,10 +89,10 @@ def resumen_recurrentes(filas: list[dict], categorias: dict, simbolo: str = "$")
     gastos = sum(r["mensual"] for r in gastos_activos)
     return con_variacion({
         "neto_mensual": ingresos - gastos,
-        "dato": frase_flujo("entran", "salen", ingresos, gastos, simbolo, " en fijos"),
+        "dato": frase_flujo("entran", "salen", ingresos, gastos, simbolo, " en fijos") if ingresos or gastos else None,
         "segmentos": _segmentos(gastos_activos, "mensual"),
         "ingresos": _ordenadas(filas, lambda r: r["tipo"] == "ingreso", categorias),
         "gastos": _ordenadas(filas, lambda r: r["tipo"] != "ingreso", categorias),
-        "texto_vacio_ingresos": texto_vacio_recurrentes("ingresos"),
-        "texto_vacio_gastos": texto_vacio_recurrentes("gastos"),
+        "texto_vacio": None if filas else TEXTO_VACIO_RECURRENTES,
+        "texto_cero": None if ingresos - gastos else "Quedás a mano",
     }, "neto_mensual")

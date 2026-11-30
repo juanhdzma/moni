@@ -32,7 +32,6 @@ class ResumenPorCobrar(BaseModel):
     total_actual: float
     items: list[PorCobrar]
     terminados: list[PorCobrar]
-    texto_vacio: TextoVacio
 
 
 class SegmentoTono(Segmento):
@@ -46,5 +45,7 @@ class ResumenMisActivos(BaseModel):
     ganancia_signo: Signo
     mostrar_ganancia: bool
     texto_ganancia: str
-    texto_posiciones: str
+    texto_posiciones: str | None
+    texto_cero: str | None
+    texto_vacio: TextoVacio | None
     segmentos: list[SegmentoTono]

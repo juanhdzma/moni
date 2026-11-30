@@ -1128,6 +1128,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/intro": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Leer Intro */
+        get: operations["leer_intro_api_intro_get"];
+        /** Actualizar Intro */
+        put: operations["actualizar_intro_api_intro_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/meta": {
         parameters: {
             query?: never;
@@ -1304,6 +1322,8 @@ export interface components {
             ahora: string;
             categorias: components["schemas"]["Categorias"];
             alertas: components["schemas"]["Alertas"];
+            /** Mostrar Intro */
+            mostrar_intro: boolean;
         };
         /** CategoriaBackup */
         CategoriaBackup: {
@@ -1532,7 +1552,7 @@ export interface components {
         /** DatoResumenPasivos */
         DatoResumenPasivos: {
             /** Cuotas */
-            cuotas: string;
+            cuotas: string | null;
             /** Cuotas Sufijo */
             cuotas_sufijo: string;
             /** Intereses */
@@ -1636,6 +1656,11 @@ export interface components {
             autenticado: boolean;
             /** Tiene Passkeys */
             tiene_passkeys: boolean;
+        };
+        /** EstadoIntro */
+        EstadoIntro: {
+            /** Mostrar */
+            mostrar: boolean;
         };
         /** EsteMes */
         EsteMes: {
@@ -1967,6 +1992,30 @@ export interface components {
             /** Fecha */
             fecha: string;
         };
+        /** Intro */
+        Intro: {
+            /** Titulo */
+            titulo: string;
+            /** Texto */
+            texto: string;
+            /** Atras */
+            atras: string;
+            /** Saltar */
+            saltar: string;
+            /** Siguiente */
+            siguiente: string;
+            /** Terminar */
+            terminar: string;
+            /** Cerrar */
+            cerrar: string;
+            /** Pasos */
+            pasos: components["schemas"]["PasoIntro"][];
+        };
+        /** IntroIn */
+        IntroIn: {
+            /** Abierta */
+            abierta: boolean;
+        };
         /** InvAporte */
         InvAporte: {
             /** Monto */
@@ -2196,6 +2245,15 @@ export interface components {
             /** Valor Actualizado En */
             valor_actualizado_en: string;
         };
+        /** ItemIntro */
+        ItemIntro: {
+            /** Id */
+            id: number;
+            /** Nombre */
+            nombre: string;
+            /** Valor */
+            valor: string | null;
+        };
         /** LimitesMeta */
         LimitesMeta: {
             /** Nombre */
@@ -2217,6 +2275,8 @@ export interface components {
         ListadoTx: {
             /** Items */
             items: components["schemas"]["FilaTx"][];
+            /** Hay Movimientos */
+            hay_movimientos: boolean;
             filtros: components["schemas"]["FiltrosTx"];
             opciones: components["schemas"]["OpcionesListadoTx"];
             /** Pills */
@@ -3016,6 +3076,26 @@ export interface components {
              */
             registrar_tx?: boolean;
         };
+        /** PasoIntro */
+        PasoIntro: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "pasivos" | "inversiones" | "por_cobrar" | "activos" | "recurrentes";
+            /** Etiqueta */
+            etiqueta: string;
+            /** Contador */
+            contador: string;
+            /** Titulo */
+            titulo: string;
+            /** Texto */
+            texto: string;
+            /** Boton */
+            boton: string;
+            /** Items */
+            items: components["schemas"]["ItemIntro"][];
+        };
         /** PasskeyCreado */
         PasskeyCreado: {
             /** Ok */
@@ -3391,7 +3471,6 @@ export interface components {
             texto_variacion: string;
             /** Texto Conteo */
             texto_conteo: string;
-            texto_vacio: components["schemas"]["TextoVacio"];
         };
         /** ResumenDashboard */
         ResumenDashboard: {
@@ -3423,6 +3502,7 @@ export interface components {
             texto_proyeccion: string;
             /** Partes */
             partes: components["schemas"]["ParteResumen"][];
+            texto_vacio: components["schemas"]["TextoVacio"] | null;
         };
         /** ResumenInversiones */
         ResumenInversiones: {
@@ -3454,8 +3534,6 @@ export interface components {
             variables: components["schemas"]["Inversion"][];
             /** Texto Posiciones */
             texto_posiciones: string;
-            texto_vacio_fijas: components["schemas"]["TextoVacio"];
-            texto_vacio_variables: components["schemas"]["TextoVacio"];
         };
         /** ResumenMisActivos */
         ResumenMisActivos: {
@@ -3478,7 +3556,10 @@ export interface components {
             /** Texto Ganancia */
             texto_ganancia: string;
             /** Texto Posiciones */
-            texto_posiciones: string;
+            texto_posiciones: string | null;
+            /** Texto Cero */
+            texto_cero: string | null;
+            texto_vacio: components["schemas"]["TextoVacio"] | null;
             /** Segmentos */
             segmentos: components["schemas"]["SegmentoTono"][];
         };
@@ -3494,9 +3575,10 @@ export interface components {
             tarjetas: components["schemas"]["Pasivo"][];
             /** Terminadas */
             terminadas: components["schemas"]["Pasivo"][];
-            texto_vacio_creditos: components["schemas"]["TextoVacio"];
-            texto_vacio_tarjetas: components["schemas"]["TextoVacio"];
-            dato: components["schemas"]["DatoResumenPasivos"];
+            texto_vacio: components["schemas"]["TextoVacio"] | null;
+            /** Texto Cero */
+            texto_cero: string | null;
+            dato: components["schemas"]["DatoResumenPasivos"] | null;
         };
         /** ResumenPorCobrar */
         ResumenPorCobrar: {
@@ -3506,7 +3588,6 @@ export interface components {
             items: components["schemas"]["PorCobrar"][];
             /** Terminados */
             terminados: components["schemas"]["PorCobrar"][];
-            texto_vacio: components["schemas"]["TextoVacio"];
         };
         /** ResumenRecurrentes */
         ResumenRecurrentes: {
@@ -3522,15 +3603,16 @@ export interface components {
              * @enum {string}
              */
             neto_mensual_signo: "" | "+" | "−";
-            dato: components["schemas"]["Frase"];
+            dato: components["schemas"]["Frase"] | null;
             /** Segmentos */
             segmentos: components["schemas"]["Segmento"][];
             /** Ingresos */
             ingresos: components["schemas"]["Recurrente"][];
             /** Gastos */
             gastos: components["schemas"]["Recurrente"][];
-            texto_vacio_ingresos: components["schemas"]["TextoVacio"];
-            texto_vacio_gastos: components["schemas"]["TextoVacio"];
+            texto_vacio: components["schemas"]["TextoVacio"] | null;
+            /** Texto Cero */
+            texto_cero: string | null;
         };
         /** ResumenTx */
         ResumenTx: {
@@ -3552,7 +3634,9 @@ export interface components {
              * @enum {string}
              */
             neto_signo: "" | "+" | "−";
-            dato: components["schemas"]["Frase"];
+            dato: components["schemas"]["Frase"] | null;
+            /** Texto Cero */
+            texto_cero: string | null;
             /** Segmentos */
             segmentos: components["schemas"]["Segmento"][];
             /** Titulo */
@@ -6573,6 +6657,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["Ok"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leer_intro_api_intro_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Intro"];
+                };
+            };
+        };
+    };
+    actualizar_intro_api_intro_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["IntroIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["EstadoIntro"];
                 };
             };
             /** @description Validation Error */

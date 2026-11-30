@@ -3,9 +3,10 @@ import { TriangleAlert } from 'lucide-react'
 import { ToggleGroup, ToggleGroupItem } from '@/components/ui/toggle-group'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { cn } from '@/lib/utils'
-import type { Frase, Segmento, Tono } from '@/types'
+import type { Frase, Segmento, TextoVacio, Tono } from '@/types'
 import { Skeleton } from '@/components/Skeleton'
 import { claseDeTono } from '@/components/tono'
+import { EmptyCard } from '@/components/EmptyCard'
 
 export const CLASE_TARJETA = 'rounded-2xl border bg-card p-5 text-card-foreground sm:p-6'
 
@@ -119,6 +120,8 @@ export function Resumen({
   extra,
   loaded,
   error,
+  vacio,
+  textoCero,
 }: {
   id: string
   titulo: string
@@ -130,6 +133,8 @@ export function Resumen({
   extra?: ReactNode
   loaded: boolean
   error?: string | null
+  vacio?: TextoVacio | null
+  textoCero?: string | null
 }) {
   const { copShort } = useMoneda()
   return (
@@ -143,9 +148,9 @@ export function Resumen({
             <p role="alert" className="mt-2 text-sm text-pasivos">
               {error}
             </p>
-          ) : loaded ? (
+          ) : loaded && vacio ? null : loaded ? (
             <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
-              <span className={cn('text-3xl font-semibold tracking-tight sm:text-4xl', valorClassName)}>{valor}</span>
+              <span className={cn('text-3xl font-semibold tracking-tight sm:text-4xl', !textoCero && valorClassName)}>{textoCero ?? valor}</span>
               {dato && <span className="text-sm font-medium">{dato}</span>}
             </div>
           ) : (
@@ -154,6 +159,7 @@ export function Resumen({
         </div>
         {extra}
       </div>
+      {loaded && vacio && <EmptyCard titulo={vacio.titulo} texto={vacio.texto} />}
       {loaded && segmentos.length > 0 && (
         <>
           <div aria-hidden="true" className="mt-5 flex h-3 gap-1 overflow-hidden rounded-full">

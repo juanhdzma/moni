@@ -32,7 +32,7 @@ export const RESUMEN: ResumenDashboard = {
   proy_delta: 720000,
   proy_delta_tono: 'positivo',
   proy_delta_signo: '+',
-  texto_proyeccion: 'proyectados en 12 meses',
+  texto_vacio: null, texto_proyeccion: 'proyectados en 12 meses',
   partes: [
     { id: 'activos', nombre: 'Activos', valor: 300000, negativo: false, valor_firmado: 300000, valor_signo: '+', proporcion: 18.51851851851852, detalle: '1 activo', tono: 'activos' },
     { id: 'inversiones', nombre: 'Inversiones', valor: 500000, negativo: false, valor_firmado: 500000, valor_signo: '+', proporcion: 30.864197530864196, detalle: '+$100k (+25,0%)', tono: 'inversiones' },

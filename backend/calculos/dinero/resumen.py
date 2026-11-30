@@ -17,6 +17,8 @@ from .series import (
     serie_mensual,
 )
 
+TEXTO_VACIO_DASHBOARD = {"titulo": "Todavía no hay datos", "texto": "Registrá un movimiento, un activo o un pasivo y acá aparece tu resumen."}
+
 MESES_ESTE_MES = 6
 MESES_PROYECCION = 12
 MESES_VENTANA_PROYECCION = 12

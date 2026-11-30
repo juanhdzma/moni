@@ -6,14 +6,7 @@ from backend.calculos.operaciones import (
     resumen_inversiones,
     resumen_recurrentes,
 )
-from backend.calculos.operaciones.textos import (
-    texto_vacio_activos,
-    texto_vacio_inversiones,
-    texto_vacio_recurrentes,
-)
 from backend.calculos.operaciones.textos_filas import con_textos_activo, con_textos_inversion
-
-VACIO_INV = texto_vacio_inversiones("inversiones fijas")
 
 
 def fila_pasivo(id, saldo, cuota, tarjeta=False, **kw):
@@ -64,7 +57,6 @@ def test_resumen_inversiones_ganancia_positiva():
         "texto_ganancia": "$250 (16,7%) ganado", "ganancia_tono": "positivo", "ganancia_signo": "+",
         "segmentos": [{"key": "1", "label": "I1", "valor": 1300, "opacidad": 1}, {"key": "2", "label": "I2", "valor": 450, "opacidad": 0.65}],
         "fijas": [con_textos_inversion(fija, "$")], "variables": [con_textos_inversion(variable, "$")], "texto_posiciones": "2 posiciones",
-        "texto_vacio_fijas": VACIO_INV, "texto_vacio_variables": texto_vacio_inversiones("inversiones variables"),
     }
 
 
@@ -100,7 +92,6 @@ def test_resumen_activos():
         "variacion_tono": "positivo", "variacion_signo": "+",
         "segmentos": [{"key": "1", "label": "A1", "valor": 1200, "opacidad": 1}, {"key": "2", "label": "A2", "valor": 400, "opacidad": 0.65}],
         "items": [con_textos_activo(a, "$"), con_textos_activo(b, "$")], "texto_variacion": "6,7% sobre lo pagado", "texto_conteo": "2 bienes",
-        "texto_vacio": texto_vacio_activos(),
     }
 
 
@@ -145,12 +136,12 @@ def test_resumen_recurrentes_ordena_por_monto_y_excluye_pausadas_de_los_totales(
     assert r["ingresos"][0]["categoria_sugerida"] == "Salario"
     assert r["gastos"][0]["categoria_sugerida"] == "Comida" and r["gastos"][1]["categoria_sugerida"] == "Otros"
     assert [s["key"] for s in r["segmentos"]] == ["3", "2"]
-    assert r["texto_vacio_ingresos"] == texto_vacio_recurrentes("ingresos")
-    assert r["texto_vacio_gastos"] == texto_vacio_recurrentes("gastos")
+    assert r["texto_vacio"] is None and r["texto_cero"] == "Quedás a mano"
 
 
 def test_resumen_recurrentes_simbolo_y_vacio():
     r = resumen_recurrentes([fila_rec(1, "ingreso", 100)], CATEGORIAS, "€")
-    assert r["dato"]["texto"] == "entran €100 · salen €0 en fijos"
+    assert r["dato"]["texto"] == "entran €100"
     vacio = resumen_recurrentes([], CATEGORIAS)
+    assert vacio["dato"] is None and vacio["texto_vacio"]["titulo"] == "No registraste recurrentes"
     assert vacio["neto_mensual"] == 0 and vacio["ingresos"] == [] and vacio["gastos"] == [] and vacio["segmentos"] == []

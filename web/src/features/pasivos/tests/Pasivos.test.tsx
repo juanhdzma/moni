@@ -1,10 +1,9 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { estado } from '@/test/factories'
 import { renderWithProviders } from '@/test/render'
 import { Pasivos } from '@/features/pasivos/index'
-import { conResumen, credito, dialog, full, resumenCompleto, saldado, tarjeta, installFakeDate } from './fixtures'
+import { conResumen, credito, dialog, full, resumenCompleto, tarjeta, installFakeDate } from './fixtures'
 
 installFakeDate()
 
@@ -97,23 +96,22 @@ describe('Pasivos render', () => {
     expect(document.getElementById('pasivos-total')).toHaveTextContent('~$420.000 pagados en intereses')
   })
 
-  it('empty states', async () => {
-    const f = conResumen({ ...resumenCompleto, total: 0, total_intereses: 0, dato: { ...resumenCompleto.dato, intereses: null }, segmentos: [], creditos: [], tarjetas: [], terminadas: [], texto_vacio_creditos: { titulo: 'Sin créditos', texto: 'Agregá uno con el botón + de arriba.' } })
+  it('sin pasivos pinta un solo vacío, sin cifras ni paneles', async () => {
+    conResumen({ ...resumenCompleto, total: 0, dato: null, segmentos: [], creditos: [], tarjetas: [], terminadas: [], texto_vacio: { titulo: 'No registraste pasivos', texto: 'Texto del backend' }, texto_cero: 'Estás al día' })
     renderWithProviders(<Pasivos active />)
-    expect(await screen.findByText('Sin créditos')).toBeInTheDocument()
-    expect(f.callsTo('GET', '/api/pasivos/resumen')).toHaveLength(1)
-    expect(screen.getByText('Agregá uno con el botón + de arriba.')).toBeInTheDocument()
-    expect(screen.getByText('Sin tarjetas')).toBeInTheDocument()
-    expect(screen.getByText('Agregá una con el botón + de arriba.')).toBeInTheDocument()
-    expect(document.getElementById('pasivos-terminados')?.children).toHaveLength(0)
-    expect(document.getElementById('pasivos-total')).not.toHaveTextContent('pagados en intereses')
+    expect(await screen.findByText('No registraste pasivos')).toBeInTheDocument()
+    expect(document.getElementById('pasivos-total')).not.toHaveTextContent('$')
+    expect(screen.queryByText('Estás al día')).toBeNull()
+    expect(document.getElementById('pasivos-creditos')).toBeNull()
+    expect(document.getElementById('pasivos-tarjetas')).toBeNull()
   })
 
-  it('sin créditos activos pero con saldados', async () => {
-    conResumen({ ...resumenCompleto, creditos: [], tarjetas: [], total: 0, segmentos: [] })
-    renderWithProviders(<Pasivos active />, { estado: estado({ pasivos: [saldado] }) })
-    expect(await screen.findByText('Sin créditos activos')).toBeInTheDocument()
-    expect(screen.getByText('¡Todos los créditos están saldados!')).toBeInTheDocument()
+  it('con total en cero pinta el texto del backend y oculta el panel sin filas', async () => {
+    conResumen({ ...resumenCompleto, creditos: [], total: 0, segmentos: [], texto_cero: 'Estás al día' })
+    renderWithProviders(<Pasivos active />)
+    expect(await screen.findByText('Estás al día')).toBeInTheDocument()
+    expect(document.getElementById('pasivos-creditos')).toBeNull()
+    expect(document.getElementById('pasivos-tarjetas')).toBeInTheDocument()
   })
 
   it('tarjeta sin cupo', async () => {

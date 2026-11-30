@@ -69,8 +69,6 @@ const RESUMEN: ResumenInversiones = {
   ],
   fijas: [CDT],
   variables: [FONDO],
-  texto_vacio_fijas: { titulo: 'Sin inversiones fijas', texto: 'Agregá una con el botón + de arriba.' },
-  texto_vacio_variables: { titulo: 'Sin inversiones variables', texto: 'Agregá una con el botón + de arriba.' },
 }
 
 const resumenDe = (invs: Inversion[]): ResumenInversiones =>
@@ -103,7 +101,8 @@ export async function setup(invs = DEFAULT) {
   actual = invs
   if (!vi.isMockFunction(globalThis.fetch)) mockInv()
   const r = renderWithProviders(<Seccion />, { estado: estado({ inversiones: invs }) })
-  await waitFor(() => expect(document.querySelectorAll('.inv-card, .empty')).not.toHaveLength(0))
+  if (invs.length) await waitFor(() => expect(document.querySelectorAll('.inv-card')).not.toHaveLength(0))
+  else await waitFor(() => expect(document.getElementById('seccion-inversiones')).toBeNull())
   abrirAcciones()
   return r
 }

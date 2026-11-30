@@ -12,7 +12,7 @@ import { useData } from '@/shell/providers/DataProvider'
 import type { Activo, ActivoIn } from '@/types'
 import { FormModal } from '@/controls/forms/FormModal'
 
-export function ActivoForm({ activo }: { activo: Activo | null }) {
+export function ActivoForm({ activo, yaExistia = false }: { activo: Activo | null; yaExistia?: boolean }) {
   const { hoy } = useData().estado
   const t = useMeta()?.textos.activo
   const conMoneda = useEtiquetaMoneda()
@@ -21,7 +21,7 @@ export function ActivoForm({ activo }: { activo: Activo | null }) {
   const [valIni, setValIni] = useState(activo ? entero(activo.valor_inicial) : '')
   const [valAct, setValAct] = useState(activo ? entero(activo.valor_actual) : '')
   const [fechaAdq, setFechaAdq] = useState(soloFecha(activo?.fecha_adquisicion) || hoy)
-  const [esNueva, setEsNueva] = useState(true)
+  const [esNueva, setEsNueva] = useState(!yaExistia)
 
   const save = async () => {
     const valorActual = parseMoney(valAct)

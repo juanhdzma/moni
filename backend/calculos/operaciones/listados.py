@@ -126,7 +126,8 @@ def resumen_tx(txs, simbolo="$"):
         "gastos": balance["gastos"],
         "gastos_firmado": -balance["gastos"],
         "neto": balance["quedo"],
-        "dato": frase_flujo("entró", "salió", balance["ingresos"], balance["gastos"], simbolo),
+        "texto_cero": None if balance["quedo"] else "Quedás a mano",
+        "dato": frase_flujo("entró", "salió", balance["ingresos"], balance["gastos"], simbolo) if balance["ingresos"] or balance["gastos"] else None,
         "segmentos": top_segmentos(segmentos),
     }, "neto")
 
@@ -181,6 +182,7 @@ def listar_transacciones(txs, col="fecha", dir=-1, tipo="", mes="", cat="", hoy=
         pills.append({"campo": "cat", "label": cat})
     return {
         "items": items,
+        "hay_movimientos": any(t["tipo"] != "transfer" for t in txs),
         "filtros": {"tipo": tipo, "mes": mes, "cat": cat},
         "opciones": {
             "meses": [{"value": m, "label": etiqueta_mes(m)} for m in meses],

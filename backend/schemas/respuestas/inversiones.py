@@ -3,7 +3,7 @@ from typing import Literal
 from pydantic import BaseModel
 
 from ..inversion import PagoInversion, TipoInversion
-from .comun import ProximoPago, Segmento, Signo, TextoVacio, Tono
+from .comun import ProximoPago, Segmento, Signo, Tono
 
 
 class InvCruda(BaseModel):
@@ -55,8 +55,6 @@ class ResumenInversiones(BaseModel):
     fijas: list[Inversion]
     variables: list[Inversion]
     texto_posiciones: str
-    texto_vacio_fijas: TextoVacio
-    texto_vacio_variables: TextoVacio
 
 
 class PreviewAporte(BaseModel):

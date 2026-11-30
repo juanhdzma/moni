@@ -67,6 +67,7 @@ export const opciones = {
 }
 export const listado = (extra: Partial<ListadoTx> = {}): ListadoTx => ({
   items: [salario, mercado],
+  hay_movimientos: true,
   filtros: { tipo: '', mes: '', cat: '' },
   opciones,
   pills: [],
@@ -78,6 +79,7 @@ export const listado = (extra: Partial<ListadoTx> = {}): ListadoTx => ({
     neto: 895000,
     neto_tono: 'positivo',
     neto_signo: '+',
+    texto_cero: null,
     dato: { texto: 'entró $900.000 · salió $5.000', partes: [] },
     segmentos: [{ key: 'Comida', label: 'Comida', valor: 5000, opacidad: 1 }],
   },

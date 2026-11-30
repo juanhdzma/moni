@@ -10,8 +10,8 @@ export function openNuevo(ctx: OpenerCtx): void {
   ctx.openModal('Nuevo', <ElegirNuevo />)
 }
 
-export function openActivoForm(ctx: OpenerCtx, activo: Activo | null = null): void {
-  ctx.openModal(activo ? 'Editar bien' : 'Nuevo bien', <ActivoForm activo={activo} />)
+export function openActivoForm(ctx: OpenerCtx, activo: Activo | null = null, yaExistia = false): void {
+  ctx.openModal(activo ? 'Editar bien' : 'Nuevo bien', <ActivoForm activo={activo} yaExistia={yaExistia} />)
 }
 
 export function openActivoFormById(ctx: OpenerCtx, id: number): void {

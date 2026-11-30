@@ -66,107 +66,111 @@ export function Transacciones({ active }: TabProps) {
         error={error}
         valor={<Monto valor={r.neto} tono={r.neto_tono} signo={r.neto_signo} color="negativo" />}
         color="bg-muted-foreground"
-        segmentos={r.segmentos}
+        segmentos={data && !data.hay_movimientos ? [] : r.segmentos}
+        vacio={data && !data.hay_movimientos ? data.texto_vacio : null}
+        textoCero={data?.resumen.texto_cero}
         dato={r.dato && <span className="text-muted-foreground"><FraseTexto frase={r.dato} /></span>}
         extra={
           <BotonNuevo label={textos?.boton_nuevo} onClick={() => openTxForm(ctx)} />
         }
       />
-      <Panel id="tx-movimientos" titulo={textos?.titulo_panel ?? ''}>
-        <div className="filters-bar mb-3 flex flex-wrap items-center gap-2">
-          <button
-            type="button"
-            id="filter-toggle-btn"
-            aria-label={textos?.aria_filtros}
-            aria-expanded={panelOpen}
-            className={cn(
-              'relative inline-flex size-11 items-center justify-center rounded-sm border bg-background hover:bg-muted md:hidden',
-              panelOpen && 'bg-muted',
-              pills.length > 0 && 'has-filters',
-            )}
-            onClick={() => setPanelOpen((o) => !o)}
-          >
-            <Filter className="size-4" aria-hidden="true" />
-            {pills.length > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 size-2.5 rounded-full bg-cartera" />}
-          </button>
-          <div id="tx-filter-pills" className="flex flex-wrap items-center gap-2">
-            {pills.map((p) => (
-              <span key={p.campo} className="filter-pill inline-flex items-center gap-1 rounded-full bg-muted py-0.5 pl-2.5 pr-1 text-xs">
-                {p.label}
-                <button type="button" className="filter-pill-remove relative inline-flex size-5 items-center justify-center rounded-full after:absolute after:-inset-3 hover:bg-border" aria-label="Quitar filtro" onClick={quitar[p.campo]}>
-                  <X className="size-3" aria-hidden="true" />
-                </button>
-              </span>
-            ))}
+      {(!data || data.hay_movimientos) && (
+        <Panel id="tx-movimientos" titulo={textos?.titulo_panel ?? ''}>
+          <div className="filters-bar mb-3 flex flex-wrap items-center gap-2">
+            <button
+              type="button"
+              id="filter-toggle-btn"
+              aria-label={textos?.aria_filtros}
+              aria-expanded={panelOpen}
+              className={cn(
+                'relative inline-flex size-11 items-center justify-center rounded-sm border bg-background hover:bg-muted md:hidden',
+                panelOpen && 'bg-muted',
+                pills.length > 0 && 'has-filters',
+              )}
+              onClick={() => setPanelOpen((o) => !o)}
+            >
+              <Filter className="size-4" aria-hidden="true" />
+              {pills.length > 0 && <span aria-hidden="true" className="absolute -right-1 -top-1 size-2.5 rounded-full bg-cartera" />}
+            </button>
+            <div id="tx-filter-pills" className="flex flex-wrap items-center gap-2">
+              {pills.map((p) => (
+                <span key={p.campo} className="filter-pill inline-flex items-center gap-1 rounded-full bg-muted py-0.5 pl-2.5 pr-1 text-xs">
+                  {p.label}
+                  <button type="button" className="filter-pill-remove relative inline-flex size-5 items-center justify-center rounded-full after:absolute after:-inset-3 hover:bg-border" aria-label="Quitar filtro" onClick={quitar[p.campo]}>
+                    <X className="size-3" aria-hidden="true" />
+                  </button>
+                </span>
+              ))}
+            </div>
+            <div id="tx-filter-panel" data-open={panelOpen} className={cn('tx-filter-panel w-full flex-wrap items-center gap-2 md:flex md:w-auto', panelOpen ? 'open flex' : 'hidden')}>
+              <Select
+                compact
+                id="f-mes-filter"
+                ariaLabel={textos?.aria_mes}
+                value={mes}
+                onChange={setMesSel}
+                options={[{ value: '', label: textos?.todos_meses ?? '' }, ...meses]}
+              />
+              <Select
+                compact
+                id="f-tipo-filter"
+                ariaLabel={textos?.aria_tipo}
+                value={tipoSel ?? ''}
+                onChange={(v) => setTipoSel(tipos.some((t) => t.value === v) ? (v as FiltrosTx['tipo']) : '')}
+                options={[{ value: '', label: textos?.todos_tipos ?? '' }, ...tipos]}
+              />
+              <Select
+                compact
+                id="f-cat-filter"
+                ariaLabel={textos?.aria_categoria}
+                value={cat}
+                onChange={setCatSel}
+                options={[{ value: '', label: textos?.todas_categorias ?? '' }, ...cats.map((c) => ({ value: c, label: c }))]}
+              />
+            </div>
           </div>
-          <div id="tx-filter-panel" data-open={panelOpen} className={cn('tx-filter-panel w-full flex-wrap items-center gap-2 md:flex md:w-auto', panelOpen ? 'open flex' : 'hidden')}>
-            <Select
-              compact
-              id="f-mes-filter"
-              ariaLabel={textos?.aria_mes}
-              value={mes}
-              onChange={setMesSel}
-              options={[{ value: '', label: textos?.todos_meses ?? '' }, ...meses]}
-            />
-            <Select
-              compact
-              id="f-tipo-filter"
-              ariaLabel={textos?.aria_tipo}
-              value={tipoSel ?? ''}
-              onChange={(v) => setTipoSel(tipos.some((t) => t.value === v) ? (v as FiltrosTx['tipo']) : '')}
-              options={[{ value: '', label: textos?.todos_tipos ?? '' }, ...tipos]}
-            />
-            <Select
-              compact
-              id="f-cat-filter"
-              ariaLabel={textos?.aria_categoria}
-              value={cat}
-              onChange={setCatSel}
-              options={[{ value: '', label: textos?.todas_categorias ?? '' }, ...cats.map((c) => ({ value: c, label: c }))]}
-            />
+          <div className="-mx-1 overflow-x-auto">
+            <table className="w-full border-collapse text-sm">
+              <caption className="sr-only">{textos?.titulo_panel}</caption>
+              <thead>
+                <tr className="border-b">
+                  {columnas.map((columna) => {
+                    const { col, label, ordenable } = columna
+                    const activo = ordenable && sort?.col === col
+                    const go = () => {
+                      if (columna.ordenable && sort) setSort(siguienteOrden(sort, columna))
+                    }
+                    return (
+                      <th
+                        key={col}
+                        scope="col"
+                        className={cn(
+                          'px-2 py-3 text-xs font-semibold sm:py-2',
+                          col === 'monto' ? 'text-right' : 'text-left',
+                          ordenable && 'th-sort cursor-pointer select-none hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
+                          activo ? `active ${sort?.dir === 1 ? 'asc' : 'desc'} text-foreground` : 'text-muted-foreground',
+                          claseOculta(columna),
+                        )}
+                        data-col={col}
+                        {...(ordenable && {
+                          tabIndex: 0,
+                          'aria-sort': activo ? (sort?.dir === 1 ? 'ascending' : 'descending') : 'none',
+                          onClick: go,
+                          onKeyDown: alActivar(go),
+                        })}
+                      >
+                        {label}
+                        {activo && (sort?.dir === 1 ? <ArrowUp className="ml-1 inline size-3" aria-hidden="true" /> : <ArrowDown className="ml-1 inline size-3" aria-hidden="true" />)}
+                      </th>
+                    )
+                  })}
+                </tr>
+              </thead>
+              <tbody id="tx-tbody"><FilasTx items={data ? list : null} columnas={columnas} textoVacio={data?.texto_vacio} agrupar={sort?.col === 'fecha'} onEdit={onEdit} /></tbody>
+            </table>
           </div>
-        </div>
-        <div className="-mx-1 overflow-x-auto">
-          <table className="w-full border-collapse text-sm">
-            <caption className="sr-only">{textos?.titulo_panel}</caption>
-            <thead>
-              <tr className="border-b">
-                {columnas.map((columna) => {
-                  const { col, label, ordenable } = columna
-                  const activo = ordenable && sort?.col === col
-                  const go = () => {
-                    if (columna.ordenable && sort) setSort(siguienteOrden(sort, columna))
-                  }
-                  return (
-                    <th
-                      key={col}
-                      scope="col"
-                      className={cn(
-                        'px-2 py-3 text-xs font-semibold sm:py-2',
-                        col === 'monto' ? 'text-right' : 'text-left',
-                        ordenable && 'th-sort cursor-pointer select-none hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-                        activo ? `active ${sort?.dir === 1 ? 'asc' : 'desc'} text-foreground` : 'text-muted-foreground',
-                        claseOculta(columna),
-                      )}
-                      data-col={col}
-                      {...(ordenable && {
-                        tabIndex: 0,
-                        'aria-sort': activo ? (sort?.dir === 1 ? 'ascending' : 'descending') : 'none',
-                        onClick: go,
-                        onKeyDown: alActivar(go),
-                      })}
-                    >
-                      {label}
-                      {activo && (sort?.dir === 1 ? <ArrowUp className="ml-1 inline size-3" aria-hidden="true" /> : <ArrowDown className="ml-1 inline size-3" aria-hidden="true" />)}
-                    </th>
-                  )
-                })}
-              </tr>
-            </thead>
-            <tbody id="tx-tbody"><FilasTx items={data ? list : null} columnas={columnas} textoVacio={data?.texto_vacio} agrupar={sort?.col === 'fecha'} onEdit={onEdit} /></tbody>
-          </table>
-        </div>
-      </Panel>
+        </Panel>
+      )}
       </div>
     </TabContent>
   )

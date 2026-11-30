@@ -15,7 +15,7 @@ import { useEtiquetaMoneda } from '@/shell/hooks/datos/useMonedaCodigo'
 import type { Pasivo, PasivoIn, TasaTipo } from '@/types'
 import { FormModal } from '@/controls/forms/FormModal'
 
-export function PasivoForm({ d }: { d: Pasivo | null }) {
+export function PasivoForm({ d, yaExistia = false }: { d: Pasivo | null; yaExistia?: boolean }) {
   const meta = useMeta()
   const t = meta?.textos.pasivo
   const conMoneda = useEtiquetaMoneda()
@@ -37,7 +37,7 @@ export function PasivoForm({ d }: { d: Pasivo | null }) {
   const [cuota, setCuota] = useState(d ? entero(d.cuota_mensual) : '')
   const [fechaIni, setFechaIni] = useState(soloFecha(d?.fecha_inicio))
   const [proxima, setProxima] = useState(soloFecha(d?.proxima_cuota))
-  const [esNueva, setEsNueva] = useState(true)
+  const [esNueva, setEsNueva] = useState(!yaExistia)
 
   const franquiciaActual = franquicia ?? meta?.defaults.franquicia ?? ''
   const tasaVal = parseFloat(tasa) || 0

@@ -4,6 +4,7 @@ from ..calculos.operaciones.listados import alertas
 from ..calculos.base.fechas import ahora_bogota_iso, hoy_bogota
 from ..core import estado as store
 from ..core.db import conexion
+from ..core.intro import mostrar_intro
 from ..schemas.respuestas.sistema import Bootstrap
 
 router = APIRouter()
@@ -17,5 +18,6 @@ def bootstrap():
             "hoy": hoy.isoformat(),
             "ahora": ahora_bogota_iso(),
             "categorias": store.categorias(conn),
+            "mostrar_intro": mostrar_intro(conn),
             "alertas": alertas(store.filas(conn, "activos"), store.filas(conn, "inversiones"), hoy),
         }

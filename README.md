@@ -68,6 +68,11 @@
 
 ![Recurrentes](docs/img/recurrentes.png)
 
+**Inicio**
+
+- With no data yet, a step-by-step tab loads what you already have (debts, investments, money owed to you, goods and recurring items) without creating transactions
+- It stays until you finish or close it
+
 Screenshots use fictional data.
 
 ## How do I…

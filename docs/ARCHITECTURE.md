@@ -61,7 +61,7 @@ docs/
 One SQLite file, `backend/data/moni.db`, in WAL mode with `synchronous=NORMAL` (set per connection in `get_conn`), with raw SQL through `sqlite3.Row` (no ORM).
 
 - **Data tables:** `transacciones`, `pasivos` (loans and credit cards, told apart by `es_tarjeta`), `inversiones`, `activos`, `recurrentes`.
-- **App state:** `categorias` (custom ones; system ones are constants), `ops_ocultas` (hidden upcoming operations, keyed by `tipo:fuente_id:fecha`).
+- **App state:** `categorias` (custom ones; system ones are constants), `ops_ocultas` (hidden upcoming operations, keyed by `tipo:fuente_id:fecha`), `intro` (whether the new-user `Inicio` wizard is still open; with no row it shows only while there is no data, and wiping the data resets it).
 - **Security and push:** `sesiones`, `intentos_fallidos`, `ips_bloqueadas`, `passkeys`, `challenges`, `push_subs`. `vapid_private.pem` sits next to the database file.
 - **Migrations:** `SCHEMA` is a `CREATE TABLE IF NOT EXISTS` script; changes to existing tables are `ALTER TABLE` statements in `MIGRATIONS`, and `PRAGMA user_version` stores how many have been applied, so each runs once.
 - **Money** is stored as plain COP numbers in `REAL` columns, rounded half-up to whole pesos (`pesos()`) before every write.

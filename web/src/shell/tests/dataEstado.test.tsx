@@ -45,6 +45,7 @@ describe('DataProvider arranque', () => {
       ahora: '',
       categorias: { ingreso: [], gasto: [], transfer: [] },
       alertas: { activos: false, inversiones: false },
+      mostrar_intro: false,
     })
   })
 

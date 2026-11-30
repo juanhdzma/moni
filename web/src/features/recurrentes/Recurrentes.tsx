@@ -1,6 +1,5 @@
 import { Pause, Play } from 'lucide-react'
 import { BotonNuevo } from '@/components/BotonNuevo'
-import { EmptyCard } from '@/components/EmptyCard'
 import { Monto } from '@/components/Monto'
 import { FraseTexto, Panel, Resumen } from '@/components/Panel'
 import { Skeleton } from '@/components/Skeleton'
@@ -15,7 +14,7 @@ import { useVista } from '@/shell/hooks/datos/useVista'
 import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
 import { TabContent, type TabProps } from '@/shell/layout/TabContent'
 import { useMutations } from '@/shell/hooks/acciones/useMutations'
-import type { Recurrente, TextoVacio } from '@/types'
+import type { Recurrente } from '@/types'
 import { openRecurrenteForm, openRecurrenteFormById } from './forms/openers'
 
 function RecCard({ r }: { r: Recurrente }) {
@@ -70,23 +69,21 @@ interface ListaProps {
   id: string
   titulo: string
   items: Recurrente[]
-  vacio?: TextoVacio
   loaded: boolean
 }
 
-function Lista({ id, titulo, items, vacio, loaded }: ListaProps) {
+function Lista({ id, titulo, items, loaded }: ListaProps) {
+  if (loaded && !items.length) return null
   return (
     <Panel id={id} titulo={titulo}>
       {!loaded ? (
         <Skeleton className="h-10" />
-      ) : items.length || !vacio ? (
+      ) : (
         <ul className="divide-y">
           {items.map((r) => (
             <RecCard key={r.id} r={r} />
           ))}
         </ul>
-      ) : (
-        <EmptyCard titulo={vacio.titulo} texto={vacio.texto} />
       )}
     </Panel>
   )
@@ -108,15 +105,19 @@ export function Recurrentes({ active }: TabProps) {
           valor={data && <Monto valor={data.neto_mensual} tono={data.neto_mensual_tono} signo={data.neto_mensual_signo} color="negativo" />}
           color="bg-muted-foreground"
           segmentos={data?.segmentos ?? []}
-          dato={data && <span className="text-muted-foreground"><FraseTexto frase={data.dato} /></span>}
+          vacio={data?.texto_vacio}
+          textoCero={data?.texto_cero}
+          dato={data?.dato && <span className="text-muted-foreground"><FraseTexto frase={data.dato} /></span>}
           extra={
             <BotonNuevo label="Nuevo" onClick={() => openRecurrenteForm(ctx)} />
           }
         />
-        <div className="grid items-start gap-4 lg:grid-cols-2">
-          <Lista id="rec-ingresos" titulo="Ingresos recurrentes" items={data?.ingresos ?? []} vacio={data?.texto_vacio_ingresos} loaded={loaded} />
-          <Lista id="rec-gastos" titulo="Gastos fijos" items={data?.gastos ?? []} vacio={data?.texto_vacio_gastos} loaded={loaded} />
-        </div>
+        {!data?.texto_vacio && (
+          <div className="grid items-start gap-4 lg:grid-cols-2 lg:*:only:col-span-2">
+            <Lista id="rec-ingresos" titulo="Ingresos recurrentes" items={data?.ingresos ?? []} loaded={loaded} />
+            <Lista id="rec-gastos" titulo="Gastos fijos" items={data?.gastos ?? []} loaded={loaded} />
+          </div>
+        )}
       </div>
     </TabContent>
   )

@@ -2,6 +2,7 @@ import { useState, type ComponentType } from 'react'
 import { Menu, Plus, TriangleAlert, X } from 'lucide-react'
 import { Sheet, SheetContent, SheetDescription, SheetTitle, SheetTrigger } from '@/components/ui/sheet'
 import { Dashboard } from '@/features/dashboard'
+import { Intro } from '@/features/intro'
 import { Transacciones, openTxForm } from '@/features/transacciones'
 import { Pasivos, openPasivoForm } from '@/features/pasivos'
 import { Activos, openNuevo } from '@/features/activos'
@@ -13,9 +14,10 @@ import { NavButton } from './NavButton'
 import { TabBoundary } from './TabBoundary'
 import type { TabProps } from '@/shell/layout/TabContent'
 
-type TabId = 'dashboard' | 'transacciones' | 'pasivos' | 'activos' | 'recurrentes' | 'settings'
+type TabId = 'inicio' | 'dashboard' | 'transacciones' | 'pasivos' | 'activos' | 'recurrentes' | 'settings'
 
 const TABS: { id: TabId; nav: string; Tab: ComponentType<TabProps> }[] = [
+  { id: 'inicio', nav: 'Inicio', Tab: Intro },
   { id: 'dashboard', nav: 'Dashboard', Tab: Dashboard },
   { id: 'transacciones', nav: 'Transacciones', Tab: Transacciones },
   { id: 'pasivos', nav: 'Pasivos', Tab: Pasivos },
@@ -32,10 +34,12 @@ const FAB_ACTIONS: Partial<Record<TabId, (ctx: OpenerCtx) => void>> = {
 }
 
 export function Shell() {
-  const [tab, setTab] = useState<TabId>('dashboard')
+  const [elegido, setTab] = useState<TabId | null>(null)
   const [drawer, setDrawer] = useState(false)
   const { estado, banner, cerrarBanner, reportRenderFailure } = useData()
   const openerCtx = useOpenerCtx()
+  const tabs = TABS.filter((t) => t.id !== 'inicio' || estado.mostrar_intro)
+  const tab = tabs.find((t) => t.id === elegido)?.id ?? tabs[0]?.id ?? 'dashboard'
 
   const goTo = (id: TabId) => {
     setTab(id)
@@ -64,7 +68,7 @@ export function Shell() {
                 <SheetDescription className="sr-only">Secciones de la app</SheetDescription>
               </div>
               <nav aria-label="Secciones" className="flex flex-col py-2">
-                {TABS.map((t) => (
+                {tabs.map((t) => (
                   <NavButton
                     key={t.id}
                     id={t.id}
@@ -88,7 +92,7 @@ export function Shell() {
           </button>
 
           <nav id="header-nav" aria-label="Secciones" className="ml-auto hidden items-center gap-1 lg:flex">
-            {TABS.map((t) => (
+            {tabs.map((t) => (
               <NavButton
                 key={t.id}
                 id={t.id}
@@ -131,7 +135,7 @@ export function Shell() {
             <X className="size-4" />
           </button>
         </div>
-        {TABS.map(({ id, Tab }) => (
+        {tabs.map(({ id, Tab }) => (
           <TabBoundary key={id} name={id} active={tab === id} resetKeys={[estado]} onFail={reportRenderFailure}>
             <Tab active={tab === id} />
           </TabBoundary>

@@ -60,9 +60,12 @@ def frase(*partes: str | tuple[str, str]) -> dict:
 
 
 def frase_flujo(verbo_entra, verbo_sale, ingresos, gastos, simbolo="$", sufijo=""):
-    return frase(
-        f"{verbo_entra} ", (cop(ingresos, simbolo), "positivo"), f" · {verbo_sale} ", (cop(gastos, simbolo), "fuerte"), sufijo,
-    )
+    partes = []
+    if ingresos:
+        partes += [f"{verbo_entra} ", (cop(ingresos, simbolo), "positivo")]
+    if gastos:
+        partes += [f"{' · ' if partes else ''}{verbo_sale} ", (cop(gastos, simbolo), "fuerte"), sufijo]
+    return frase(*[p for p in partes if p])
 
 
 OPACIDADES_SEGMENTO = (1, 0.65, 0.45, 0.3, 0.2)

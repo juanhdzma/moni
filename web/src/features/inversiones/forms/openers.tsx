@@ -8,8 +8,8 @@ import { RendimientoForm } from './RendimientoForm'
 import { RetiroForm } from './RetiroForm'
 import { ValorForm } from './ValorForm'
 
-export function openInvForm(ctx: OpenerCtx, inv: Inversion | null = null): void {
-  ctx.openModal(inv ? 'Editar inversión' : 'Nueva inversión', <InversionForm inv={inv} />)
+export function openInvForm(ctx: OpenerCtx, inv: Inversion | null = null, yaExistia = false): void {
+  ctx.openModal(inv ? 'Editar inversión' : 'Nueva inversión', <InversionForm inv={inv} yaExistia={yaExistia} />)
 }
 
 export function openInvFormById(ctx: OpenerCtx, id: number): void {

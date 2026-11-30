@@ -75,23 +75,19 @@ def frases_pasivo(pasivo: dict, simbolo: str = SIMBOLO_POR_DEFECTO) -> dict:
     }
 
 
-def frases_resumen(resumen: dict, simbolo: str = SIMBOLO_POR_DEFECTO) -> dict:
+def frases_resumen(resumen: dict, simbolo: str = SIMBOLO_POR_DEFECTO) -> dict | None:
     intereses = resumen["total_intereses"]
+    if resumen["total_cuotas"] <= 0 and intereses <= 0:
+        return None
     return {
-        "cuotas": cop(resumen["total_cuotas"], simbolo),
+        "cuotas": cop(resumen["total_cuotas"], simbolo) if resumen["total_cuotas"] > 0 else None,
         "cuotas_sufijo": "/mes en cuotas",
         "intereses": ("~" if resumen["intereses_aproximado"] else "") + cop(intereses, simbolo) if intereses > 0 else None,
         "intereses_sufijo": "pagados en intereses",
     }
 
 
-def texto_vacio_creditos(hay_terminadas: bool) -> dict:
-    if hay_terminadas:
-        return {"titulo": "Sin créditos activos", "texto": "¡Todos los créditos están saldados!"}
-    return {"titulo": "Sin créditos", "texto": "Agregá uno con el botón + de arriba."}
-
-
-TEXTO_VACIO_TARJETAS = {"titulo": "Sin tarjetas", "texto": "Agregá una para cargarle gastos y seguir su cupo."}
+TEXTO_VACIO_PASIVOS = {"titulo": "No registraste pasivos", "texto": "Con el botón Nuevo pasivo agregás un crédito o una tarjeta."}
 
 
 def con_frases(resumen: dict, simbolo: str = SIMBOLO_POR_DEFECTO) -> dict:
@@ -104,8 +100,8 @@ def con_frases(resumen: dict, simbolo: str = SIMBOLO_POR_DEFECTO) -> dict:
     publico = {k: v for k, v in resumen.items() if k not in ("intereses_aproximado", "total_cuotas", "total_intereses")}
     return {
         **publico,
-        "texto_vacio_creditos": texto_vacio_creditos(bool(resumen["terminadas"])),
-        "texto_vacio_tarjetas": TEXTO_VACIO_TARJETAS,
+        "texto_vacio": None if any(resumen[k] for k in ("creditos", "tarjetas", "terminadas")) else TEXTO_VACIO_PASIVOS,
+        "texto_cero": None if resumen["total"] else "Estás al día",
         "dato": frases_resumen(resumen, simbolo),
         "creditos": anotar(resumen["creditos"]),
         "tarjetas": anotar(resumen["tarjetas"]),

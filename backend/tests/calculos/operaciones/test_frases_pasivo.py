@@ -1,13 +1,11 @@
 from backend.calculos.operaciones import derivar_pasivo
 from backend.calculos.operaciones.frases_pasivo import (
-    TEXTO_VACIO_TARJETAS,
     con_frases,
     descripcion_adelanto,
     descripcion_credito,
     descripcion_pago,
     frases_pasivo,
     frases_resumen,
-    texto_vacio_creditos,
 )
 
 from ..helpers_operaciones import pasivo
@@ -104,28 +102,20 @@ def test_frases_resumen_con_intereses_aproximados_y_exactos():
     assert frases_resumen({**r, "total_intereses": 0})["intereses"] is None
 
 
-def test_texto_vacio_creditos():
-    assert texto_vacio_creditos(True) == {"titulo": "Sin créditos activos", "texto": "¡Todos los créditos están saldados!"}
-    assert texto_vacio_creditos(False) == {"titulo": "Sin créditos", "texto": "Agregá uno con el botón + de arriba."}
-    assert TEXTO_VACIO_TARJETAS == {"titulo": "Sin tarjetas", "texto": "Agregá una para cargarle gastos y seguir su cupo."}
-
-
 def test_con_frases_anota_cada_fila_y_oculta_campos_internos():
     c, t, s = derivada(id=1), derivada(id=2, es_tarjeta=1, cupo=1000), derivada(id=3, saldo_actual=0)
     resumen = {
         "creditos": [c], "tarjetas": [t], "terminadas": [s], "otro": "x",
-        "total_cuotas": 100, "total_intereses": 0, "intereses_aproximado": False,
+        "total": 100, "total_cuotas": 100, "total_intereses": 0, "intereses_aproximado": False,
     }
     out = con_frases(resumen, "€")
-    assert set(out) == {"creditos", "tarjetas", "terminadas", "otro", "texto_vacio_creditos", "texto_vacio_tarjetas", "dato"}
+    assert set(out) == {"creditos", "tarjetas", "terminadas", "otro", "total", "texto_vacio", "texto_cero", "dato"}
     assert out["otro"] == "x"
     assert out["creditos"] == [{**c, "frases": frases_pasivo(c, "€")}]
     assert out["tarjetas"] == [{**t, "frases": frases_pasivo(t, "€")}]
     assert out["terminadas"] == [{**s, "frases": frases_pasivo(s, "€")}]
-    assert out["texto_vacio_creditos"] == texto_vacio_creditos(True)
-    assert out["texto_vacio_tarjetas"] == TEXTO_VACIO_TARJETAS
     assert out["dato"] == frases_resumen(resumen, "€")
-    assert con_frases({**resumen, "terminadas": []})["texto_vacio_creditos"] == texto_vacio_creditos(False)
+    assert out["texto_vacio"] is None
 
 
 def test_bordes_de_cuota_cupo_e_intereses_de_un_peso():

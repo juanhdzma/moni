@@ -36,12 +36,12 @@ class ResumenRecurrentes(BaseModel):
     neto_mensual: float
     neto_mensual_tono: Tono
     neto_mensual_signo: Signo
-    dato: Frase
+    dato: Frase | None
     segmentos: list[Segmento]
     ingresos: list[Recurrente]
     gastos: list[Recurrente]
-    texto_vacio_ingresos: TextoVacio
-    texto_vacio_gastos: TextoVacio
+    texto_vacio: TextoVacio | None
+    texto_cero: str | None
 
 
 class Pausa(BaseModel):

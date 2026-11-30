@@ -114,6 +114,7 @@ describe('DEPENDENCIAS_DE_VISTA', () => {
       resumenActivos: ['activos'],
       resumenPorCobrar: ['porCobrar'],
       resumenMisActivos: ['inversiones', 'activos', 'porCobrar'],
+      intro: ['pasivos', 'inversiones', 'activos', 'porCobrar', 'recurrentes'],
       resumenRecurrentes: ['recurrentes', 'categorias'],
     })
   })

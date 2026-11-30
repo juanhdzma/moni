@@ -194,6 +194,7 @@ def exportar_filas(conn) -> dict:
 
 
 def vaciar_tablas(conn) -> None:
+    conn.execute("DELETE FROM intro")
     for table, *_ in IMPORT_TABLES:
         conn.execute(f"DELETE FROM {table}")
         conn.execute("DELETE FROM sqlite_sequence WHERE name = ?", (table,))

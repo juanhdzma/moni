@@ -5,8 +5,8 @@ import { AdelantoForm } from './AdelantoForm'
 import { PasivoForm } from './PasivoForm'
 import { PagoForm } from './PagoForm'
 
-export function openPasivoForm(ctx: OpenerCtx, d: Pasivo | null = null): void {
-  ctx.openModal(d ? 'Editar pasivo' : 'Nuevo pasivo', <PasivoForm d={d} />)
+export function openPasivoForm(ctx: OpenerCtx, d: Pasivo | null = null, yaExistia = false): void {
+  ctx.openModal(d ? 'Editar pasivo' : 'Nuevo pasivo', <PasivoForm d={d} yaExistia={yaExistia} />)
 }
 
 export function openPasivoFormById(ctx: OpenerCtx, id: number): void {

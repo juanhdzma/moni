@@ -33,8 +33,8 @@ const resumen = (extra: Partial<ResumenRecurrentes> = {}): ResumenRecurrentes =>
   segmentos: [{ key: '2', label: 'Netflix', valor: 30000, opacidad: 1 }],
   ingresos: [salario],
   gastos: [gym, netflix],
-  texto_vacio_ingresos: { titulo: 'Sin ingresos recurrentes', texto: 'Agregá un sueldo o ingreso fijo con el botón Nuevo.' },
-  texto_vacio_gastos: { titulo: 'Sin gastos recurrentes', texto: 'Agregá un gasto fijo con el botón Nuevo.' },
+  texto_vacio: null,
+  texto_cero: null,
   ...extra,
 })
 
@@ -97,17 +97,18 @@ describe('render', () => {
     const names = [...document.querySelectorAll('#rec-gastos [data-rec-name]')].map((e) => e.textContent)
     expect(names).toEqual(['Gym', 'Netflix'])
     document.body.innerHTML = ''
-    view([], resumen({ ingresos: [], gastos: [] }))
-    expect(await screen.findByText('Sin ingresos recurrentes')).toBeInTheDocument()
-    expect(screen.getByText('Agregá un sueldo o ingreso fijo con el botón Nuevo.')).toBeInTheDocument()
-    expect(screen.getByText('Sin gastos recurrentes')).toBeInTheDocument()
+    view([], resumen({ ingresos: [], gastos: [], dato: null, segmentos: [], texto_vacio: { titulo: 'No registraste recurrentes', texto: 'Texto del backend' } }))
+    expect(await screen.findByText('No registraste recurrentes')).toBeInTheDocument()
+    expect(document.getElementById('rec-total')).not.toHaveTextContent('$')
+    expect(document.getElementById('rec-ingresos')).toBeNull()
+    expect(document.getElementById('rec-gastos')).toBeNull()
   })
 
   it('shows a skeleton and no empty state until the summary arrives', async () => {
     view()
     expect(document.querySelectorAll('#rec-ingresos .skeleton')).toHaveLength(1)
     expect(document.querySelectorAll('#rec-gastos .skeleton')).toHaveLength(1)
-    expect(screen.queryByText('Sin ingresos recurrentes')).toBeNull()
+    expect(screen.queryByText('No registraste recurrentes')).toBeNull()
     await waitFor(() => expect(document.querySelectorAll('#rec-gastos [data-rec-name]')).toHaveLength(2))
     expect(document.querySelectorAll('.skeleton')).toHaveLength(0)
   })

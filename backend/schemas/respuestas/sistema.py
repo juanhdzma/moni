@@ -13,6 +13,7 @@ class Bootstrap(BaseModel):
     ahora: str
     categorias: Categorias
     alertas: Alertas
+    mostrar_intro: bool
 
 
 class PasivoBackup(BaseModel):

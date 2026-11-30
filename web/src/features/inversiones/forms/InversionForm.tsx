@@ -14,12 +14,12 @@ import { useData } from '@/shell/providers/DataProvider'
 import type { InvIn, Inversion, Meta } from '@/types'
 import { FormModal } from '@/controls/forms/FormModal'
 
-export function InversionForm({ inv }: { inv: Inversion | null }) {
+export function InversionForm({ inv, yaExistia = false }: { inv: Inversion | null; yaExistia?: boolean }) {
   const meta = useMeta()
-  return meta ? <InversionCampos inv={inv} meta={meta} /> : null
+  return meta ? <InversionCampos inv={inv} meta={meta} yaExistia={yaExistia} /> : null
 }
 
-function InversionCampos({ inv, meta }: { inv: Inversion | null; meta: Meta }) {
+function InversionCampos({ inv, meta, yaExistia }: { inv: Inversion | null; meta: Meta; yaExistia: boolean }) {
   const t = meta.textos.inversion
   const { estado } = useData()
   const { guardar, eliminar, esEdicion: isEdit, etiquetaGuardar } = useGuardarEntidad('inv', {
@@ -38,7 +38,7 @@ function InversionCampos({ inv, meta }: { inv: Inversion | null; meta: Meta }) {
   const pago = pagoElegido ?? inv?.pago ?? meta.defaults.pago_inversion
   const [diaPago, setDiaPago] = useState(inv?.dia_pago ? String(inv.dia_pago) : '')
   const [fecha, setFecha] = useState(soloFecha(inv?.fecha_inicio) || estado.hoy)
-  const [esNueva, setEsNueva] = useState(true)
+  const [esNueva, setEsNueva] = useState(!yaExistia)
 
   const campos = meta.tipos_inversion.find((t) => t.value === tipo)?.campos ?? []
   const conTasa = campos.includes('tasa')

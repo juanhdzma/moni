@@ -100,7 +100,6 @@ def test_resumen_frases_de_tarjeta_texto_vacio_y_campos_retirados(client, tarjet
     frases = r["tarjetas"][0]["frases"]
     assert frases["disponible_texto"] == "$1.000.000" and frases["intereses_texto"] is None
     assert r["tarjetas"][0]["tiene_cupo"] is True
-    assert r["texto_vacio_creditos"] == {"titulo": "Sin créditos", "texto": "Agregá uno con el botón + de arriba."}
     assert "total_cuotas" not in r and "meses_restantes" not in r["tarjetas"][0]
 
 

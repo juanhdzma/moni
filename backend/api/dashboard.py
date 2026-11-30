@@ -23,11 +23,12 @@ def _estado_de_hoy(conn, *nombres):
 @router.get("/api/dashboard/resumen", response_model=ResumenDashboard)
 def dashboard_resumen():
     with conexion() as conn:
-        estado, hoy = _estado_de_hoy(conn, "transacciones", "pasivos", "inversiones", "activos", "por_cobrar")
+        estado, hoy = _estado_de_hoy(conn, "transacciones", "pasivos", "inversiones", "activos", "por_cobrar", "recurrentes")
         resumen = dinero.resumen_dashboard(estado, hoy)
         conteos = {nombre: len(estado[nombre]) for nombre in ("activos", "inversiones")}
         partes = dinero.partes_patrimonio(resumen, conteos, SIMBOLO)
-        return {**{k: resumen[k] for k in CAMPOS_RESUMEN}, "partes": partes}
+        vacio = None if any(estado.values()) else dinero.TEXTO_VACIO_DASHBOARD
+        return {**{k: resumen[k] for k in CAMPOS_RESUMEN}, "partes": partes, "texto_vacio": vacio}
 
 
 @router.get("/api/dashboard/evolucion", response_model=Evolucion)

@@ -10,6 +10,7 @@ export const ESTADO_VACIO: Estado = {
   ahora: '',
   categorias: { ingreso: [], gasto: [], transfer: [] },
   alertas: { activos: false, inversiones: false },
+  mostrar_intro: false,
 }
 
 interface DataApi {

@@ -94,13 +94,13 @@ def test_grupo_fecha():
 
 def test_resumen_tx():
     vacio = L.resumen_tx([])
-    assert vacio["dato"]["texto"] == "entró $0 · salió $0" and vacio["segmentos"] == []
+    assert vacio["dato"] is None and vacio["segmentos"] == []
     r = L.resumen_tx([tx("ingreso", "Salario", 1000), tx("gasto", "Comida", 400), tx("gasto", "Comida", 100), tx("gasto", "Ocio", 50)])
     assert (r["ingresos"], r["gastos"], r["neto"]) == (1000, 550, 450)
     assert r["dato"]["texto"] == "entró $1.000 · salió $550"
     assert (r["neto_tono"], r["neto_signo"]) == ("positivo", "+")
     assert (L.resumen_tx([tx("gasto", "Comida", 5)])["neto_tono"], L.resumen_tx([])["neto_signo"]) == ("negativo", "")
-    assert L.resumen_tx([tx("ingreso", "Salario", 10)], "US$")["dato"]["texto"] == "entró US$10 · salió US$0"
+    assert L.resumen_tx([tx("ingreso", "Salario", 10)], "US$")["dato"]["texto"] == "entró US$10"
     assert r["segmentos"] == [
         {"key": "Comida", "label": "Comida", "valor": 500, "opacidad": 1},
         {"key": "Ocio", "label": "Ocio", "valor": 50, "opacidad": 0.65},
@@ -263,7 +263,7 @@ def test_listar_usa_el_simbolo_en_el_resumen_y_los_defaults_de_orden():
     txs = [tx("gasto", "A", 10, fecha="2026-08-01", id=1), tx("gasto", "A", 20, fecha="2026-08-02", id=2)]
     r = L.listar_transacciones(txs, hoy=HOY, simbolo="US$")
     assert [t["id"] for t in r["items"]] == [2, 1]
-    assert r["resumen"]["dato"]["texto"] == "entró US$0 · salió US$30"
+    assert r["resumen"]["dato"]["texto"] == "salió US$30"
     assert L.listar_transacciones(txs, hoy=HOY)["filtros"] == {"tipo": "", "mes": "", "cat": ""}
 
 

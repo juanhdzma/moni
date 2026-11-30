@@ -1,4 +1,10 @@
+import { BotonNuevo } from '@/components/BotonNuevo'
+import { EmptyCard } from '@/components/EmptyCard'
+import { CLASE_TARJETA } from '@/components/Panel'
+import { openTxForm } from '@/features/transacciones'
 import { cargarResumenDashboard } from '@/lib/api'
+import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
+import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useData } from '@/shell/providers/DataProvider'
 import { TabContent, type TabProps } from '@/shell/layout/TabContent'
 import { useVista } from '@/shell/hooks/datos/useVista'
@@ -14,6 +20,21 @@ export function Dashboard({ active }: TabProps) {
   const { loaded } = useData()
   const { data: r, error } = useVista('resumen', cargarResumenDashboard, DEPENDENCIAS_DE_VISTA.resumenDashboard)
   const loading = !loaded || r === null
+  const ctx = useOpenerCtx()
+  const meta = useMeta()
+
+  if (!loading && r.texto_vacio) {
+    return (
+      <TabContent id="dashboard" active={active}>
+        <div className={CLASE_TARJETA}>
+          <div className="flex justify-end">
+            <BotonNuevo label={meta?.textos.transacciones.boton_nuevo} onClick={() => openTxForm(ctx)} />
+          </div>
+          <EmptyCard titulo={r.texto_vacio.titulo} texto={r.texto_vacio.texto} />
+        </div>
+      </TabContent>
+    )
+  }
 
   return (
     <TabContent id="dashboard" active={active}>

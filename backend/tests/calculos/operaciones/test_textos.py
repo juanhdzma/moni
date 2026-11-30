@@ -8,9 +8,6 @@ from backend.calculos.operaciones.textos import (
     texto_activos,
     texto_estimado_aporte,
     texto_posiciones,
-    texto_vacio_activos,
-    texto_vacio_inversiones,
-    texto_vacio_recurrentes,
 )
 
 
@@ -58,12 +55,3 @@ def test_texto_posiciones_suma_fijas_y_variables():
     assert texto_posiciones({"fijas": [1], "variables": []}) == "1 posición"
     assert texto_posiciones({"fijas": [], "variables": [1]}) == "1 posición"
     assert texto_posiciones({"fijas": [], "variables": []}) == "0 posiciones"
-
-
-def test_textos_vacios():
-    assert texto_vacio_inversiones("fijas") == {"titulo": "Sin fijas", "texto": "Agregá una con el botón Nuevo."}
-    assert texto_vacio_activos() == {
-        "titulo": "Sin bienes",
-        "texto": "Registrá propiedades, vehículos u otros bienes con el botón Nuevo.",
-    }
-    assert texto_vacio_recurrentes("gastos") == {"titulo": "Sin gastos recurrentes", "texto": "Agregá uno con el botón Nuevo."}

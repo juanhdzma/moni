@@ -6,6 +6,12 @@ from ..catalogo.constantes import tiene_saldo
 from .textos_filas import confirmar_eliminar
 
 
+TEXTO_VACIO_MIS_ACTIVOS = {
+    "titulo": "Todavía no registraste activos",
+    "texto": "Con el botón Nuevo agregás inversiones, bienes o plata que te deben.",
+}
+
+
 def derivar_cobrar(fila: dict) -> dict:
     return {**fila, "activa": tiene_saldo(fila)}
 
@@ -48,7 +54,6 @@ def resumen_por_cobrar(filas: list[dict], simbolo: str = "$") -> dict:
         "total_actual": sum(f["saldo_actual"] for f in activas),
         "items": activas,
         "terminados": [f for f in filas if not f["activa"]],
-        "texto_vacio": {"titulo": "Nadie te debe plata", "texto": "Registrá un préstamo con el botón Nuevo."},
     }
 
 
@@ -65,11 +70,14 @@ def resumen_mis_activos(inversiones: list[dict], bienes: list[dict], por_cobrar:
     pct = porcentaje_texto(abs(porcentaje(ganancia, invertido)))
     segmentos = top_segmentos([{"key": tono, "label": nombre, "valor": valor, "tono": tono} for tono, nombre, valor in secciones])
     cantidad = len(inversiones) + len(bienes) + len(deben)
+    total = sum(valor for _, _, valor in secciones)
     return con_variacion({
-        "total": sum(valor for _, _, valor in secciones),
+        "total": total,
+        "texto_cero": None if total else "Sin saldo",
         "ganancia": ganancia,
         "mostrar_ganancia": invertido > 0,
         "texto_ganancia": f"{cop_corto(abs(ganancia), simbolo)} ({pct}%) {veredicto} en inversiones y bienes",
-        "texto_posiciones": f"{cantidad} {'posición' if cantidad == 1 else 'posiciones'}",
+        "texto_posiciones": f"{cantidad} {'posición' if cantidad == 1 else 'posiciones'}" if cantidad else None,
+        "texto_vacio": None if inversiones or bienes or por_cobrar else TEXTO_VACIO_MIS_ACTIVOS,
         "segmentos": [{**s, "opacidad": 1} for s in segmentos],
     }, "ganancia")

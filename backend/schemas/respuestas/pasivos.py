@@ -69,7 +69,7 @@ class Pasivo(PasivoCruda):
 
 
 class DatoResumenPasivos(BaseModel):
-    cuotas: str
+    cuotas: str | None
     cuotas_sufijo: str
     intereses: str | None
     intereses_sufijo: str
@@ -81,9 +81,9 @@ class ResumenPasivos(BaseModel):
     creditos: list[Pasivo]
     tarjetas: list[Pasivo]
     terminadas: list[Pasivo]
-    texto_vacio_creditos: TextoVacio
-    texto_vacio_tarjetas: TextoVacio
-    dato: DatoResumenPasivos
+    texto_vacio: TextoVacio | None
+    texto_cero: str | None
+    dato: DatoResumenPasivos | None
 
 
 class PreviewPago(BaseModel):

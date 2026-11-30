@@ -103,8 +103,8 @@ export const resumenCompleto = {
   creditos: [credito],
   tarjetas: [tarjeta],
   terminadas: [saldado],
-  texto_vacio_tarjetas: { titulo: 'Sin tarjetas', texto: 'Agregá una con el botón + de arriba.' },
-  texto_vacio_creditos: { titulo: 'Sin créditos activos', texto: '¡Todos los créditos están saldados!' },
+  texto_vacio: null,
+  texto_cero: null,
 }
 
 export const conResumen = (r: unknown = resumenCompleto, extra: Record<string, unknown> = {}) =>

@@ -12,11 +12,11 @@ import { useEtiquetaMoneda } from '@/shell/hooks/datos/useMonedaCodigo'
 import { useData } from '@/shell/providers/DataProvider'
 import type { CobrarIn, PorCobrar } from '@/types'
 
-export function PorCobrarForm({ fila }: { fila: PorCobrar | null }) {
+export function PorCobrarForm({ fila, yaExistia = false }: { fila: PorCobrar | null; yaExistia?: boolean }) {
   const { hoy } = useData().estado
   const t = useMeta()?.textos.por_cobrar
   const conMoneda = useEtiquetaMoneda()
-  const [esNuevo, setEsNuevo] = useState(true)
+  const [esNuevo, setEsNuevo] = useState(!yaExistia)
   const { guardar, eliminar, esEdicion, etiquetaGuardar } = useGuardarEntidad('cobrar', {
     item: fila,
     mensajeEliminar: fila?.textos.confirmar_eliminar,

@@ -1,7 +1,5 @@
-import { TrendingUp } from 'lucide-react'
 import { AccionesTarjeta } from '@/components/AccionesTarjeta'
 import { CabeceraTarjeta } from '@/components/CabeceraTarjeta'
-import { EmptyCard } from '@/components/EmptyCard'
 import { Monto } from '@/components/Monto'
 import { CLASE_GRILLA, CLASE_MINI_TARJETA, Seccion } from '@/components/Seccion'
 import { cargarResumenInversiones } from '@/lib/api'
@@ -10,7 +8,7 @@ import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
 import { useVista } from '@/shell/hooks/datos/useVista'
 import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
-import type { Inversion, TextoVacio } from '@/types'
+import type { Inversion } from '@/types'
 import {
   openInvAddMoreFormById,
   openInvFormById,
@@ -63,16 +61,15 @@ function InvCard({ inv }: { inv: Inversion }) {
   )
 }
 
-function Grupo({ id, titulo, filas, vacio }: { id: string; titulo: string; filas: Inversion[]; vacio: TextoVacio }) {
+function Grupo({ id, titulo, filas }: { id: string; titulo: string | null; filas: Inversion[] }) {
+  if (!filas.length) return null
   return (
     <div>
-      <h3 className="mb-1.5 px-1 text-xs font-semibold text-muted-foreground">{titulo}</h3>
+      {titulo && <h3 className="mb-2 text-xs font-semibold text-muted-foreground">{titulo}</h3>}
       <ul id={id} className={`card-list ${CLASE_GRILLA}`}>
-        {filas.length ? (
-          filas.map((i) => <InvCard key={i.id} inv={i} />)
-        ) : (
-          <EmptyCard como="li" className="col-span-full" titulo={vacio.titulo} texto={vacio.texto} icono={<TrendingUp className="size-5" aria-hidden="true" />} />
-        )}
+        {filas.map((i) => (
+          <InvCard key={i.id} inv={i} />
+        ))}
       </ul>
     </div>
   )
@@ -80,13 +77,15 @@ function Grupo({ id, titulo, filas, vacio }: { id: string; titulo: string; filas
 
 export function Inversiones() {
   const { data, error } = useVista('inv-resumen', cargarResumenInversiones, DEPENDENCIAS_DE_VISTA.resumenInversiones)
+  if (data && !data.fijas.length && !data.variables.length) return null
+  const separar = !!data?.fijas.length && !!data.variables.length
 
   return (
     <Seccion id="seccion-inversiones" titulo="Inversiones" tono="inversiones" total={data?.total_actual} error={error}>
       {data && (
         <>
-          <Grupo id="inv-grid-fija" titulo="Fijas" filas={data.fijas} vacio={data.texto_vacio_fijas} />
-          <Grupo id="inv-grid-variable" titulo="Variables" filas={data.variables} vacio={data.texto_vacio_variables} />
+          <Grupo id="inv-grid-fija" titulo={separar ? 'Fijas' : null} filas={data.fijas} />
+          <Grupo id="inv-grid-variable" titulo={separar ? 'Variables' : null} filas={data.variables} />
         </>
       )}
     </Seccion>

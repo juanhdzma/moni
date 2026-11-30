@@ -21,7 +21,7 @@ export function Activos({ active }: TabProps) {
 
   return (
     <TabContent id="activos" active={active}>
-      <div className="space-y-5">
+      <div className="space-y-4">
         <Resumen
           id="activos-total"
           titulo="Tus activos"
@@ -29,22 +29,30 @@ export function Activos({ active }: TabProps) {
           error={error}
           valor={cop(data?.total ?? 0)}
           segmentos={data?.segmentos ?? []}
+          vacio={data?.texto_vacio}
+          textoCero={data?.texto_cero}
           dato={
             data && (
               <>
                 {data.mostrar_ganancia && <Tendencia tono={data.ganancia_tono} signo={data.ganancia_signo}>{data.texto_ganancia}</Tendencia>}
-                <span className="text-muted-foreground">
-                  {data.mostrar_ganancia && ' · '}
-                  {data.texto_posiciones}
-                </span>
+                {data.texto_posiciones && (
+                  <span className="text-muted-foreground">
+                    {data.mostrar_ganancia && ' · '}
+                    {data.texto_posiciones}
+                  </span>
+                )}
               </>
             )
           }
           extra={<BotonNuevo label="Nuevo" onClick={() => openNuevo(ctx)} />}
         />
-        <Inversiones />
-        <Bienes />
-        <PorCobrar />
+        {!data?.texto_vacio && (
+          <>
+            <Inversiones />
+            <Bienes />
+            <PorCobrar />
+          </>
+        )}
       </div>
     </TabContent>
   )

@@ -27,6 +27,7 @@ class ResumenDashboard(BaseModel):
     proy_delta_signo: Signo
     texto_proyeccion: str
     partes: list[ParteResumen]
+    texto_vacio: TextoVacio | None
 
 
 class PuntoEvolucion(BaseModel):

@@ -1,5 +1,4 @@
 import { AccionesTarjeta } from '@/components/AccionesTarjeta'
-import { EmptyCard } from '@/components/EmptyCard'
 import { CLASE_GRILLA, CLASE_MINI_TARJETA, Seccion } from '@/components/Seccion'
 import { cargarResumenPorCobrar } from '@/lib/api'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
@@ -40,14 +39,15 @@ export function PorCobrar() {
   const ctx = useOpenerCtx()
   const { data, error } = useVista('por-cobrar', cargarResumenPorCobrar, DEPENDENCIAS_DE_VISTA.resumenPorCobrar)
 
+  if (data && !data.items.length && !data.terminados.length) return null
+
   return (
     <Seccion id="seccion-por-cobrar" titulo="Me deben" tono="cartera" total={data?.total_actual} error={error}>
       <div id="por-cobrar-grid" className={CLASE_GRILLA}>
-        {data && !data.items.length && <EmptyCard className="col-span-full" titulo={data.texto_vacio.titulo} texto={data.texto_vacio.texto} />}
         {data?.items.map((f) => <CobrarCard key={f.id} fila={f} />)}
       </div>
       {data && data.terminados.length > 0 && (
-        <details className="px-1 text-sm">
+        <details className="text-sm">
           <summary className="cursor-pointer py-1 text-muted-foreground">Saldados ({data.terminados.length})</summary>
           <ul className="divide-y">
             {data.terminados.map((f) => (

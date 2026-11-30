@@ -161,7 +161,7 @@ Neutral zinc-family surfaces carry the structure, and two hues carry the meaning
 - **Ink** (foreground; dark mode foreground-dark): text, the active nav pill, the confirm button, the FAB, and the 2px rule above a sum. In this system the shadcn `primary` is Ink, not a brand hue.
 
 ### Domain colors
-- **Have** (activos, inversiones, cartera and their `-dark` values): three shades of one green, darkest to lightest. Fills only: composition bar segments, section dots, chips and chart series. Cartera is the lightest and also draws the patrimonio line, the "entró" bars and the selection highlight (mixed at 30%).
+- **Have** (activos, inversiones, cartera and their `-dark` values): three shades of one green, darkest to lightest. Fills only: composition bar segments, chips and chart series. Cartera is the lightest and also draws the patrimonio line, the "entró" bars and the selection highlight (mixed at 30%).
 - **Inversiones Text** (inversiones-text / inversiones-text-dark): the one green for text, whatever the domain: balances, gains, positive projections and savings rates.
 - **Pasivos Red** (pasivos / pasivos-dark): debts, money that went out, overdue dates, negative balances and errors. `destructive` is an alias of it.
 - **Alerta Amber** (alerta / alerta-dark): stale prices only: the 6px dot on a nav item and the "Valor sin actualizar" warning (icon + text) on investment and asset cards.

@@ -64,3 +64,9 @@ def test_resumen_mis_activos_suma_las_tres_secciones(client):
     r = client.get("/api/mis-activos/resumen").json()
     assert (r["total"], r["ganancia"], r["texto_posiciones"]) == (1150, 50, "2 posiciones")
     assert [(s["label"], s["tono"]) for s in r["segmentos"]] == [("Me deben", "cartera"), ("Bienes", "activos")]
+
+
+def test_resumen_mis_activos_sin_nada_pide_un_solo_vacio_y_sin_posiciones(client):
+    r = client.get("/api/mis-activos/resumen").json()
+    assert r["texto_posiciones"] is None and r["texto_vacio"]["titulo"] == "Todavía no registraste activos"
+    assert client.get("/api/tx").json()["hay_movimientos"] is False

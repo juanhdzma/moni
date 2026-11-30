@@ -93,9 +93,11 @@ def test_frase_flujo_arma_partes_con_tonos():
         "texto": "entró $1.500 · salió $700",
         "partes": [
             {"texto": "entró ", "tono": None}, {"texto": "$1.500", "tono": "positivo"},
-            {"texto": " · salió ", "tono": None}, {"texto": "$700", "tono": "fuerte"}, {"texto": "", "tono": None},
+            {"texto": " · salió ", "tono": None}, {"texto": "$700", "tono": "fuerte"},
         ],
     }
+    assert frase_flujo("entró", "salió", 0, 5)["texto"] == "salió $5"
+    assert frase_flujo("entró", "salió", 5, 0)["texto"] == "entró $5"
     assert frase_flujo("entran", "salen", 1, 2, "€", " en fijos")["texto"] == "entran €1 · salen €2 en fijos"
 
 

@@ -6,7 +6,7 @@ from .helpers_api import HOY_ISO, sembrar, tx
 def test_dashboard_resumen(client):
     sembrar(client)
     r = client.get("/api/dashboard/resumen").json()
-    assert set(r) == {"patrimonio", "patrimonio_tono", "patrimonio_signo", "proy_delta", "proy_delta_tono", "proy_delta_signo", "texto_proyeccion", "partes"}
+    assert set(r) == {"patrimonio", "patrimonio_tono", "patrimonio_signo", "proy_delta", "proy_delta_tono", "proy_delta_signo", "texto_proyeccion", "partes", "texto_vacio"}
     assert r["texto_proyeccion"] == "proyectados en 12 meses"
     assert r["patrimonio"] == 3_000_000 + 1_500_000 + 3_500_000 - 500_000
     assert [p["id"] for p in r["partes"]] == ["activos", "inversiones", "balance", "pasivos"]
@@ -100,3 +100,9 @@ def test_te_quedo_es_la_misma_cifra_en_el_dashboard_y_en_transacciones(client, p
     pestana = client.get("/api/tx", params={"mes": HOY_ISO[:7]}).json()["resumen"]
     assert dashboard["quedo"] == pestana["neto"] == 5_000 - 700 - 1_000
     assert (dashboard["ingresos"], dashboard["gastos"]) == (pestana["ingresos"], pestana["gastos"])
+
+
+def test_resumen_sin_datos_trae_un_solo_vacio_y_con_datos_ninguno(client):
+    assert client.get("/api/dashboard/resumen").json()["texto_vacio"]["titulo"] == "Todavía no hay datos"
+    client.post("/api/activo", json={"nombre": "Moto", "valor_inicial": 100, "valor_actual": 100})
+    assert client.get("/api/dashboard/resumen").json()["texto_vacio"] is None

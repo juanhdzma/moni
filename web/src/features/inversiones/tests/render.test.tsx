@@ -1,7 +1,7 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { CDT, mockInv, modal, setup, installFakeClock } from './fixtures'
+import { DEFAULT, CDT, mockInv, modal, setup, installFakeClock } from './fixtures'
 
 installFakeClock()
 
@@ -27,11 +27,17 @@ describe('render', () => {
     expect(document.getElementById('inv-grid-fija')).toHaveTextContent('en 3d')
   })
 
-  it('estados vacíos', async () => {
+  it('sin inversiones no pinta la sección', async () => {
     mockInv()
     await setup([])
-    expect(screen.getByText('Sin inversiones fijas')).toBeInTheDocument()
-    expect(screen.getByText('Sin inversiones variables')).toBeInTheDocument()
+    expect(document.getElementById('seccion-inversiones')).toBeNull()
+  })
+
+  it('con un solo tipo no separa en Fijas y Variables', async () => {
+    mockInv()
+    await setup([DEFAULT[0]!])
+    expect(document.getElementById('inv-grid-variable')).toBeNull()
+    expect(screen.queryByRole('heading', { name: 'Fijas' })).toBeNull()
   })
 
   it('botones accesibles por teclado', async () => {

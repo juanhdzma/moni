@@ -1,6 +1,6 @@
 from pydantic import BaseModel
 
-from .comun import Segmento, Signo, TextoVacio, Tono
+from .comun import Segmento, Signo, Tono
 
 
 class ActivoCrudo(BaseModel):
@@ -38,7 +38,6 @@ class ResumenActivos(BaseModel):
     items: list[Activo]
     texto_variacion: str
     texto_conteo: str
-    texto_vacio: TextoVacio
 
 
 class PreviewVenta(BaseModel):
