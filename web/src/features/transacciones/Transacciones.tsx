@@ -159,7 +159,7 @@ export function Transacciones({ active }: TabProps) {
                           onKeyDown: alActivar(go),
                         })}
                       >
-                        {label}
+                        {col === 'metodo_pago' ? <span className="sr-only sm:not-sr-only">{label}</span> : label}
                         {activo && (sort?.dir === 1 ? <ArrowUp className="ml-1 inline size-3" aria-hidden="true" /> : <ArrowDown className="ml-1 inline size-3" aria-hidden="true" />)}
                       </th>
                     )

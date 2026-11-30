@@ -40,7 +40,7 @@ export function Dashboard({ active }: TabProps) {
     <TabContent id="dashboard" active={active}>
       <div className="space-y-3 lg:space-y-4">
         <Patrimonio r={r} loading={loading} error={error} />
-        <div className="grid gap-3 lg:grid-cols-12 lg:items-start lg:gap-4">
+        <div className="grid grid-cols-1 gap-3 lg:grid-cols-12 lg:items-start lg:gap-4">
           <div className="contents lg:col-span-7 lg:block lg:space-y-4">
             <div className="order-1">
               <Evolucion />

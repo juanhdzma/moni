@@ -57,7 +57,7 @@ export function Pasivos({ active }: TabProps) {
             <BotonNuevo label="Nuevo pasivo" onClick={() => openPasivoForm(ctx)} />
           }
         />
-        <div className="grid gap-4 empty:hidden lg:grid-cols-2 lg:items-start lg:*:only:col-span-2">
+        <div className="grid grid-cols-1 gap-4 empty:hidden lg:grid-cols-2 lg:items-start lg:*:only:col-span-2">
           {(!loaded || creditos.length > 0) && (
             <Panel id="pasivos-creditos" titulo="Créditos">
               <div id="pasivos-grid-credito" className="space-y-3">
@@ -80,7 +80,7 @@ export function Pasivos({ active }: TabProps) {
         <div id="pasivos-terminados">
           {loaded && terminadas.length > 0 && (
             <Panel id="pasivos-terminadas" titulo="Préstamos terminados">
-              <div className="grid gap-3 md:grid-cols-2">
+              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {terminadas.map((d) => (
                   <Terminada key={d.id} d={d} />
                 ))}

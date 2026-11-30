@@ -59,14 +59,16 @@ export function ProximasOperaciones() {
                       {e.mes_corto}
                     </div>
                   </div>
-                  <div className="min-w-0 flex-1">
-                    <div className="prox-op-label truncate text-sm">{e.etiqueta}</div>
-                    <div className="text-xs text-muted-foreground">
-                      {e.sub} · <span className={cn(vencida && 'font-medium text-pasivos')}>{e.texto_dias}</span>
+                  <div className="flex min-w-0 flex-1 flex-col sm:flex-row sm:items-center sm:gap-3">
+                    <div className="min-w-0 sm:flex-1">
+                      <div className="prox-op-label truncate text-sm">{e.etiqueta}</div>
+                      <div className="text-xs text-muted-foreground">
+                        {e.sub} · <span className={cn(vencida && 'font-medium text-pasivos')}>{e.texto_dias}</span>
+                      </div>
                     </div>
-                  </div>
-                  <div className="shrink-0 text-right text-sm font-semibold">
-                    <Monto valor={e.monto} tono={e.monto_tono} signo={e.monto_signo} mostrarSigno={e.sin_monto ? 'ninguno' : 'siempre'} color={e.sin_monto ? 'ninguno' : 'siempre'} />
+                    <div className="shrink-0 text-sm font-semibold sm:text-right">
+                      <Monto valor={e.monto} tono={e.monto_tono} signo={e.monto_signo} mostrarSigno={e.sin_monto ? 'ninguno' : 'siempre'} color={e.sin_monto ? 'ninguno' : 'siempre'} />
+                    </div>
                   </div>
                   <div className="flex shrink-0 gap-1">
                     <button

@@ -20,7 +20,7 @@ const CELDAS: Record<string, Celda> = {
   tipo: { clase: 'text-xs text-muted-foreground', contenido: (t) => t.tipo_label },
   categoria: { contenido: (t) => t.categoria },
   descripcion: {
-    clase: 'min-w-0 max-w-etiqueta truncate',
+    clase: 'w-full max-w-0 truncate sm:w-auto sm:max-w-etiqueta',
     contenido: (t) => (
       <>
         <span className="block truncate">{t.descripcion || '—'}</span>
@@ -36,7 +36,7 @@ const CELDAS: Record<string, Celda> = {
     contenido: (t) => (
       <div className="flex items-center gap-2">
         <IconoMetodo src={t.icono_url} />
-        <span title={t.tarjeta_nombre ?? undefined}>{t.metodo_pago}</span>
+        <span className="sr-only sm:not-sr-only" title={t.tarjeta_nombre ?? undefined}>{t.metodo_pago}</span>
       </div>
     ),
   },
