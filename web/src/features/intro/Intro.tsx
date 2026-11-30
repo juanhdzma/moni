@@ -2,6 +2,7 @@ import { useState } from 'react'
 import { CLASE_TARJETA } from '@/components/Panel'
 import { Skeleton } from '@/components/Skeleton'
 import { openActivoForm } from '@/features/activos'
+import { openCarteraForm } from '@/features/cartera'
 import { openPorCobrarForm } from '@/features/cobrar'
 import { openInvForm } from '@/features/inversiones'
 import { openPasivoForm } from '@/features/pasivos'
@@ -17,6 +18,7 @@ import { useData } from '@/shell/providers/DataProvider'
 import type { PasoIntro } from '@/types'
 
 const ABRIR: Record<PasoIntro['id'], (ctx: OpenerCtx) => void> = {
+  cartera: openCarteraForm,
   pasivos: (ctx) => openPasivoForm(ctx, null, true),
   inversiones: (ctx) => openInvForm(ctx, null, true),
   por_cobrar: (ctx) => openPorCobrarForm(ctx, null, true),

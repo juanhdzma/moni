@@ -106,7 +106,7 @@ def test_retry_after_minimo_de_un_segundo_en_la_respuesta_http(anon_client, relo
     r = anon_client.get("/api/auth/estado")
     assert r.status_code == 403
     assert r.headers["retry-after"] == "1"
-    assert r.json() == {"detail": "IP bloqueada", "reintentar_en_s": 1, "texto": "Demasiados intentos. Probá de nuevo en 1 min."}
+    assert r.json() == {"detail": "IP bloqueada", "reintentar_en_s": 1, "texto": "Demasiados intentos. Intenta de nuevo en 1 min."}
 
 
 @pytest.mark.parametrize(
@@ -124,7 +124,7 @@ def test_respuesta_bloqueada_cuerpo_y_cabecera_exactos():
     assert json.loads(r.body) == {
         "detail": "IP bloqueada",
         "reintentar_en_s": 5400,
-        "texto": "Demasiados intentos. Probá de nuevo en 1 h 30 min.",
+        "texto": "Demasiados intentos. Intenta de nuevo en 1 h 30 min.",
     }
 
 

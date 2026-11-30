@@ -618,7 +618,7 @@
       },
       {
         "name": "The Sentence First Rule",
-        "body": "Every card opens with one plain-language sentence that interprets its numbers, such as \"Te quedó el 63,4% de lo que entró\" or \"Tenés 1 pago vencido y $1.145.000 por pagar en 45 días\". The chart, list or sum that follows is the evidence. A card that only shows numbers is unfinished.",
+        "body": "Every card opens with one plain-language sentence that interprets its numbers, such as \"Te quedó el 63,4% de lo que entró\" or \"Tienes 1 pago vencido y $1.145.000 por pagar en 45 días\". The chart, list or sum that follows is the evidence. A card that only shows numbers is unfinished.",
         "section": "layout"
       },
       {

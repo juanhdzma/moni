@@ -1,4 +1,5 @@
 from .intro import armar_intro
+from .cartera import base_para_saldo, resumen_cartera
 from .cobrar import derivar_cobrar, resumen_mis_activos, resumen_por_cobrar
 from .defaults import completar_activo, completar_pasivo, completar_inversion, completar_recurrente
 from .derivados import derivar_activo, derivar_pasivo, derivar_inversion, derivar_recurrente

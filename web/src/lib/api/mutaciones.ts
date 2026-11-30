@@ -38,6 +38,9 @@ export const pagarPasivo = (id: number, body: PasivoPago, o: OpcionesMutacion = 
   post(`/api/pasivo/${id}/pago`, conOpClave(body, o.opClave), o)
 export const adelantarPasivo = (id: number, body: PasivoAdelanto, o: OpcionesMutacion = {}) => post(`/api/pasivo/${id}/adelanto`, body, o)
 
+export const guardarCartera = (saldo: number, { onAfectadas }: OpcionesMutacion = {}) =>
+  apiFetch('/api/cartera', { method: 'PUT', body: { saldo }, onAfectadas })
+
 export const guardarIntro = (abierta: boolean, { onAfectadas }: OpcionesMutacion = {}) =>
   apiFetch('/api/intro', { method: 'PUT', body: { abierta }, onAfectadas })
 

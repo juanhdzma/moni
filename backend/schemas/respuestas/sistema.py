@@ -74,6 +74,11 @@ class CobrarBackup(BaseModel):
     notas: str
 
 
+class CarteraBackup(BaseModel):
+    id: int
+    base: float
+
+
 class TransaccionBackup(BaseModel):
     id: int
     fecha: str
@@ -105,6 +110,7 @@ class Backup(BaseModel):
     recurrentes: list[RecurrenteBackup]
     por_cobrar: list[CobrarBackup]
     transacciones: list[TransaccionBackup]
+    cartera: list[CarteraBackup]
     categorias: list[CategoriaBackup]
     ops_ocultas: list[OpOcultaBackup]
 
@@ -116,6 +122,7 @@ class ConteosImport(BaseModel):
     recurrentes: int
     por_cobrar: int
     transacciones: int
+    cartera: int
     categorias: int
     ops_ocultas: int
 

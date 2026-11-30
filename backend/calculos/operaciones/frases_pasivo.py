@@ -87,7 +87,7 @@ def frases_resumen(resumen: dict, simbolo: str = SIMBOLO_POR_DEFECTO) -> dict | 
     }
 
 
-TEXTO_VACIO_PASIVOS = {"titulo": "No registraste pasivos", "texto": "Con el botón Nuevo pasivo agregás un crédito o una tarjeta."}
+TEXTO_VACIO_PASIVOS = {"titulo": "No registraste pasivos", "texto": "Con el botón Nuevo pasivo agregas un crédito o una tarjeta."}
 
 
 def con_frases(resumen: dict, simbolo: str = SIMBOLO_POR_DEFECTO) -> dict:

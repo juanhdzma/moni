@@ -21,9 +21,10 @@ def test_roundtrip_export_import(client, tarjeta):
     client.post("/api/activo", json={"nombre": "Casa", "valor_inicial": 1000, "valor_actual": 1200})
     client.post("/api/cobrar", json={"nombre": "Amigo", "monto_prestado": 500})
     client.post("/api/categorias", json={"tipo": "gasto", "nombre": "Extra"})
+    client.put("/api/cartera", json={"saldo": 700})
     client.post("/api/ops-ocultas", json={"clave": "pasivo:1:2026-01-01"})
     antes = client.get("/api/backup").json()
-    assert set(antes) == {"transacciones", "pasivos", "inversiones", "activos", "recurrentes", "por_cobrar", "categorias", "ops_ocultas"}
+    assert set(antes) == {"transacciones", "pasivos", "inversiones", "activos", "recurrentes", "por_cobrar", "cartera", "categorias", "ops_ocultas"}
     assert all(len(filas) == 1 for tabla, filas in antes.items() if tabla != "pasivos")
 
     truncar(client)
@@ -92,7 +93,7 @@ def test_lectura_no_necesita_header_csrf(client):
     client.headers.pop("x-moni-request")
     r = client.get("/api/backup")
     assert r.status_code == 200 and set(r.json()) == {
-        "transacciones", "pasivos", "inversiones", "activos", "recurrentes", "por_cobrar", "categorias", "ops_ocultas",
+        "transacciones", "pasivos", "inversiones", "activos", "recurrentes", "por_cobrar", "cartera", "categorias", "ops_ocultas",
     }
 
 
@@ -226,10 +227,10 @@ def test_el_aviso_de_truncate_nombra_todas_las_entidades_en_orden(client):
     assert truncate == {
         "palabra": "BORRAR",
         "texto": (
-            "Esto borra permanentemente todos los pasivos, inversiones, bienes, recurrentes, préstamos por cobrar, transacciones, "
+            "Esto borra permanentemente todos los pasivos, inversiones, bienes, recurrentes, préstamos por cobrar, transacciones, saldos de cartera, "
             "categorías y operaciones ocultas. Se conservan las suscripciones push."
         ),
-        "entidades": ["pasivos", "inversiones", "bienes", "recurrentes", "préstamos por cobrar", "transacciones", "categorías", "operaciones ocultas"],
+        "entidades": ["pasivos", "inversiones", "bienes", "recurrentes", "préstamos por cobrar", "transacciones", "saldos de cartera", "categorías", "operaciones ocultas"],
     }
 
 

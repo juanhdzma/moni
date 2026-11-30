@@ -13,7 +13,7 @@ vi.mock('@/lib/api', async (original) => {
   return { ...real, setAuthEvents: vi.fn(real.setAuthEvents) }
 })
 
-const BLOQUEO = { detail: 'IP bloqueada', reintentar_en_s: 90, texto: 'Demasiados intentos. Probá de nuevo en 2 min.' }
+const BLOQUEO = { detail: 'IP bloqueada', reintentar_en_s: 90, texto: 'Demasiados intentos. Intenta de nuevo en 2 min.' }
 
 function Panel() {
   const { fase, tienePasskeys, textoBloqueo, entrar, entrarConPasskey, salir, recargar } = useAuth()

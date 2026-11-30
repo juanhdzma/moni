@@ -49,7 +49,7 @@ async function nuevoBien(user: ReturnType<typeof userEvent.setup>) {
 
 async function setup(activos = [a1]) {
   const f = mockFetch({
-    'GET /api/mis-activos/resumen': activos.length ? heroDe(150000) : { ...heroDe(0), segmentos: [], mostrar_ganancia: false, texto_posiciones: null, texto_vacio: { titulo: 'Sin activos aún', texto: 'Registrá un bien con el botón Nuevo.' } },
+    'GET /api/mis-activos/resumen': activos.length ? heroDe(150000) : { ...heroDe(0), segmentos: [], mostrar_ganancia: false, texto_posiciones: null, texto_vacio: { titulo: 'Sin activos aún', texto: 'Registra un bien con el botón Nuevo.' } },
     'GET /api/activos/resumen': resumenDe(activos),
     'POST /api/activo/4/valor/preview': previewConMonto('nuevo_valor', { delta: 30000, delta_tono: 'positivo', delta_signo: '+', total: 80000, total_tono: 'positivo', total_signo: '+', total_pct: 80 }),
     'POST /api/activo/4/venta/preview': previewConMonto('precio', { vs_inicial: 50000, vs_inicial_tono: 'positivo', vs_inicial_signo: '+', vs_actual: 0, vs_actual_tono: 'neutro', vs_actual_signo: '' }),
@@ -74,7 +74,7 @@ describe('Activos render', () => {
     const { f } = await setup([])
     await waitFor(() => expect(f.calls.some((c) => c.url === '/api/activos/resumen')).toBe(true))
     expect(screen.getByText('Sin activos aún')).toBeInTheDocument()
-    expect(screen.getByText('Registrá un bien con el botón Nuevo.')).toBeInTheDocument()
+    expect(screen.getByText('Registra un bien con el botón Nuevo.')).toBeInTheDocument()
     expect(document.getElementById('seccion-bienes')).toBeNull()
     expect(document.getElementById('activos-total')).not.toHaveTextContent('$')
   })

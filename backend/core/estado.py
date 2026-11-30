@@ -31,6 +31,7 @@ DERIVADORES = {
     "activos": lambda a, hoy, por_id: operaciones.derivar_activo(a, hoy),
     "recurrentes": lambda r, hoy, por_id: operaciones.derivar_recurrente(r, hoy),
     "por_cobrar": lambda c, hoy, por_id: operaciones.derivar_cobrar(c),
+    "cartera": lambda c, hoy, por_id: c,
 }
 
 

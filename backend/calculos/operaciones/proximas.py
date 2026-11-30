@@ -84,7 +84,7 @@ def _frase_proximas(vencidas: int, salen_total: float, simbolo: str) -> dict:
     por_pagar = (cop(salen_total, simbolo), "fuerte")
     if vencidas:
         pagos = (plural(vencidas, "pago vencido", "pagos vencidos"), "negativo")
-        return frase("Tenés ", pagos, " y ", por_pagar, f" por pagar en {PROX_OP_ADELANTE_DIAS} días.")
+        return frase("Tienes ", pagos, " y ", por_pagar, f" por pagar en {PROX_OP_ADELANTE_DIAS} días.")
     return frase(por_pagar, f" por pagar en los próximos {PROX_OP_ADELANTE_DIAS} días.")
 
 

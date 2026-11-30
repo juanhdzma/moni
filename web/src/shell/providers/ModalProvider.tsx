@@ -137,7 +137,7 @@ export function ModalProvider({ children }: { children: ReactNode }) {
     (err: unknown) => {
       console.error('formulario del modal falló:', err)
       closeModal()
-      showBanner('No se pudo abrir el formulario. Mirá la consola.')
+      showBanner('No se pudo abrir el formulario. Revisa la consola.')
     },
     [closeModal, showBanner],
   )

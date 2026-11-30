@@ -15,5 +15,5 @@ def textos_sesion(fila: dict) -> dict:
 def textos_passkey(fila: dict) -> dict:
     return {
         "detalle": f"Último uso: {fila['ultimo_uso_texto']}",
-        "confirmar_eliminar": f"Confirmá con tu clave para eliminar la passkey «{fila['nombre']}».",
+        "confirmar_eliminar": f"Confirma con tu clave para eliminar la passkey «{fila['nombre']}».",
     }

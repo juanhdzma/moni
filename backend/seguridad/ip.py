@@ -68,7 +68,7 @@ def _avisar_xff_de_peer_no_confiable(request: Request) -> None:
     _xff_avisado = True
     logger.warning(
         "llega X-Forwarded-For desde peer=%s que no es proxy confiable; "
-        "si hay un reverse proxy, definí MONI_TRUSTED_PROXIES o todos los clientes comparten una IP",
+        "si hay un reverse proxy, define MONI_TRUSTED_PROXIES o todos los clientes comparten una IP",
         _peer(request),
     )
 

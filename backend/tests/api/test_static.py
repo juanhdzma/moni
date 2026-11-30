@@ -11,7 +11,7 @@ DIST = main.FRONTEND_DIR
 def index_html():
     index = DIST / "index.html"
     if not index.is_file():
-        pytest.fail(f"Falta {index}: corré `npm run build` en web/ antes de los tests del backend.")
+        pytest.fail(f"Falta {index}: corre `npm run build` en web/ antes de los tests del backend.")
     return index.read_text()
 
 

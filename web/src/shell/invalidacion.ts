@@ -29,8 +29,8 @@ export const firmaDeVersiones = (versiones: Versiones, entidades: Entidad[]): st
   entidades.map((e) => versiones[e] ?? 0).join('.')
 
 export const DEPENDENCIAS_DE_VISTA = {
-  resumenDashboard: ['transacciones', 'pasivos', 'inversiones', 'activos', 'porCobrar'],
-  evolucion: ['transacciones', 'pasivos', 'inversiones', 'activos', 'porCobrar'],
+  resumenDashboard: ['transacciones', 'pasivos', 'inversiones', 'activos', 'porCobrar', 'cartera'],
+  evolucion: ['transacciones', 'pasivos', 'inversiones', 'activos', 'porCobrar', 'cartera'],
   esteMes: ['transacciones'],
   gastos: ['transacciones'],
   movimientos: ['transacciones'],
@@ -42,7 +42,8 @@ export const DEPENDENCIAS_DE_VISTA = {
   resumenInversiones: ['inversiones'],
   resumenActivos: ['activos'],
   resumenPorCobrar: ['porCobrar'],
-  resumenMisActivos: ['inversiones', 'activos', 'porCobrar'],
-  intro: ['pasivos', 'inversiones', 'activos', 'porCobrar', 'recurrentes'],
+  resumenMisActivos: ['inversiones', 'activos', 'porCobrar', 'transacciones', 'cartera'],
+  cartera: ['transacciones', 'cartera'],
+  intro: ['pasivos', 'inversiones', 'activos', 'porCobrar', 'recurrentes', 'transacciones', 'cartera'],
   resumenRecurrentes: ['recurrentes', 'categorias'],
 } satisfies Record<string, Entidad[]>

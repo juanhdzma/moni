@@ -84,5 +84,7 @@ def por_cobrar_resumen():
 @router.get("/api/mis-activos/resumen", response_model=ResumenMisActivos)
 def mis_activos_resumen():
     with conexion() as conn:
-        estado = cargar_estado(conn, hoy_bogota(), ("inversiones", "activos", "por_cobrar"))
-        return operaciones.resumen_mis_activos(estado["inversiones"], estado["activos"], estado["por_cobrar"], SIMBOLO)
+        estado = cargar_estado(conn, hoy_bogota(), ("inversiones", "activos", "por_cobrar", "transacciones", "cartera"))
+        cartera = operaciones.resumen_cartera(estado["transacciones"], estado["cartera"], SIMBOLO)
+        efectivo = cartera["saldo"] if cartera["registrada"] else None
+        return operaciones.resumen_mis_activos(estado["inversiones"], estado["activos"], estado["por_cobrar"], SIMBOLO, efectivo)

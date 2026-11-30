@@ -24,7 +24,7 @@ async function pendientes(): Promise<Pendiente[]> {
 }
 
 const TEXTOS: Record<Pendiente, { titulo: string; detalle: string; boton: string; Icono: typeof Bell }> = {
-  passkey: { titulo: 'Entrar con passkey', detalle: 'Entrá con Face ID o huella, sin escribir la clave.', boton: 'Activar passkey', Icono: ScanFace },
+  passkey: { titulo: 'Entrar con passkey', detalle: 'Entra con Face ID o huella, sin escribir la clave.', boton: 'Activar passkey', Icono: ScanFace },
   push: { titulo: 'Notificaciones', detalle: 'Avisos de tus cuotas y movimientos, aunque la app esté cerrada.', boton: 'Activar notificaciones', Icono: Bell },
 }
 
@@ -67,7 +67,7 @@ export function ActivarDispositivo() {
       else await activarPush()
       setFaltan((f) => f.filter((x) => x !== cual))
     } catch (err) {
-      if (!esCancelacion(err)) setError(err instanceof ApiError && err.status === 403 ? err.message : 'No se pudo activar. Podés hacerlo desde Ajustes.')
+      if (!esCancelacion(err)) setError(err instanceof ApiError && err.status === 403 ? err.message : 'No se pudo activar. Puedes hacerlo desde Ajustes.')
     } finally {
       setEnviando(false)
     }
@@ -82,7 +82,7 @@ export function ActivarDispositivo() {
         aria-label="Activar en este dispositivo"
         className="w-full max-w-md space-y-5 rounded-3xl border bg-card p-6 text-card-foreground shadow-xl"
       >
-        <h2 className="text-2xl font-semibold">Activá Moni en este dispositivo</h2>
+        <h2 className="text-2xl font-semibold">Activa Moni en este dispositivo</h2>
         <div className="space-y-4">
           {faltan.map((cual) => {
             const { titulo, detalle, boton, Icono } = TEXTOS[cual]

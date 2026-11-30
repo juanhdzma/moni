@@ -26,7 +26,7 @@ export function Pasivos({ active }: TabProps) {
       <div className="space-y-4">
         <Resumen
           id="pasivos-total"
-          titulo="Lo que debés"
+          titulo="Lo que debes"
           loaded={loaded}
           error={error}
           valor={cop(total)}

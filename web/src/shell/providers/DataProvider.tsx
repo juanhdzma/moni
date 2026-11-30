@@ -108,7 +108,7 @@ export function DataProvider({ children, initialEstado, initialLoaded }: Props) 
   const reportRenderFailure = useCallback(
     (name: string) => {
       failed.current.add(name)
-      showBanner(`No se pudo dibujar: ${[...failed.current].join(', ')}. Mirá la consola.`)
+      showBanner(`No se pudo dibujar: ${[...failed.current].join(', ')}. Revisa la consola.`)
     },
     [showBanner],
   )

@@ -151,7 +151,7 @@ def _retirar(client, inv_id, **cuerpo):
 def test_retiro_parcial_que_deja_saldo_cero_se_rechaza_y_pide_retiro_total(client):
     inv = crear(client, valor_actual=1000)
     r = _retirar(client, inv["id"], monto=1000, saldo_queda=0)
-    assert r.status_code == 400 and r.json()["detail"] == "Para retirar todo el valor usá el retiro total"
+    assert r.status_code == 400 and r.json()["detail"] == "Para retirar todo el valor usa el retiro total"
     assert fila_inv(client, inv["id"])["valor_actual"] == 1000
 
 

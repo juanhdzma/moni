@@ -13,7 +13,7 @@ class ConClave(BaseModel):
     clave: str | None = Field(default=None, max_length=CLAVE_LARGO_MAX)
 
 
-PEDIR_CLAVE = "Ingresá tu clave para confirmar esta acción"
+PEDIR_CLAVE = "Ingresa tu clave para confirmar esta acción"
 
 
 async def exigir_clave(request: Request, clave: str | None) -> JSONResponse | None:

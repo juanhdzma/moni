@@ -27,7 +27,7 @@ def test_challenge_expirado_falla(client):
     conn.commit()
     conn.close()
     r = client.post(VERIFICAR_LOGIN, json=auten.firmar(opciones, 1))
-    assert r.status_code == 401 and r.json() == {"detail": "El intento venció, probá de nuevo"}
+    assert r.status_code == 401 and r.json() == {"detail": "El intento venció, intenta de nuevo"}
     assert fallos() == 0
 
 

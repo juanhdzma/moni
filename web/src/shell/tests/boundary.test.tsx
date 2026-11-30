@@ -21,7 +21,7 @@ describe('TabBoundary', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     renderWithProviders(<Shell />)
     const banner = document.getElementById('err-banner') as HTMLElement
-    expect(banner).toHaveTextContent('No se pudo dibujar: pasivos, activos. Mirá la consola.')
+    expect(banner).toHaveTextContent('No se pudo dibujar: pasivos, activos. Revisa la consola.')
     expect(banner).toHaveStyle({ display: 'flex' })
     expect(document.getElementById('tab-pasivos')).toBeInTheDocument()
     expect(document.getElementById('tab-dashboard')).toHaveClass('active')

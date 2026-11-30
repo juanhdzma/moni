@@ -62,9 +62,9 @@ describe('gating', () => {
   })
 
   it('una IP bloqueada al arrancar muestra el texto del backend', async () => {
-    mockFetch({ 'GET /api/auth/estado': bloqueo('Demasiados intentos. Probá de nuevo en 50 min.', 3000) })
+    mockFetch({ 'GET /api/auth/estado': bloqueo('Demasiados intentos. Intenta de nuevo en 50 min.', 3000) })
     render(<App />)
-    expect(await screen.findByText('Demasiados intentos. Probá de nuevo en 50 min.')).toBeInTheDocument()
+    expect(await screen.findByText('Demasiados intentos. Intenta de nuevo en 50 min.')).toBeInTheDocument()
   })
 })
 
@@ -96,25 +96,25 @@ describe('login con clave', () => {
   it('403 de bloqueo muestra el texto del backend sin reloj propio', async () => {
     mockFetch({
       'GET /api/auth/estado': ESTADO_LOGIN,
-      'POST /api/auth/login': bloqueo('Demasiados intentos. Probá de nuevo en 2 h.', 7200),
+      'POST /api/auth/login': bloqueo('Demasiados intentos. Intenta de nuevo en 2 h.', 7200),
     })
     const user = userEvent.setup()
     render(<App />)
     await user.type(await screen.findByLabelText('Clave'), 'x')
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
-    expect(await screen.findByText('Demasiados intentos. Probá de nuevo en 2 h.')).toBeInTheDocument()
+    expect(await screen.findByText('Demasiados intentos. Intenta de nuevo en 2 h.')).toBeInTheDocument()
   })
 
   it('tras un bloqueo, un nuevo intento exitoso entra y limpia el texto', async () => {
     const m = mockFetch({
       'GET /api/auth/estado': ESTADO_LOGIN,
-      'POST /api/auth/login': bloqueo('Demasiados intentos. Probá de nuevo en 1 min.', 60),
+      'POST /api/auth/login': bloqueo('Demasiados intentos. Intenta de nuevo en 1 min.', 60),
     })
     const user = userEvent.setup()
     render(<App />)
     await user.type(await screen.findByLabelText('Clave'), 'x')
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
-    await screen.findByText('Demasiados intentos. Probá de nuevo en 1 min.')
+    await screen.findByText('Demasiados intentos. Intenta de nuevo en 1 min.')
     m.set('POST /api/auth/login', { ok: true })
     await user.type(screen.getByLabelText('Clave'), 'x')
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
@@ -134,9 +134,9 @@ describe('sesion vencida', () => {
   })
 
   it('un 403 de bloqueo en un fetch de datos vuelve al login bloqueado', async () => {
-    mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO, 'GET /api/bootstrap': bloqueo('Demasiados intentos. Probá de nuevo en 10 min.', 600) })
+    mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO, 'GET /api/bootstrap': bloqueo('Demasiados intentos. Intenta de nuevo en 10 min.', 600) })
     render(<App />)
-    expect(await screen.findByText('Demasiados intentos. Probá de nuevo en 10 min.')).toBeInTheDocument()
+    expect(await screen.findByText('Demasiados intentos. Intenta de nuevo en 10 min.')).toBeInTheDocument()
   })
 })
 

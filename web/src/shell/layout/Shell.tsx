@@ -38,6 +38,11 @@ export function Shell() {
   const [drawer, setDrawer] = useState(false)
   const { estado, banner, cerrarBanner, reportRenderFailure } = useData()
   const openerCtx = useOpenerCtx()
+  const [pedia, setPedia] = useState(estado.mostrar_intro)
+  if (pedia !== estado.mostrar_intro) {
+    setPedia(estado.mostrar_intro)
+    if (estado.mostrar_intro) setTab(null)
+  }
   const tabs = TABS.filter((t) => t.id !== 'inicio' || estado.mostrar_intro)
   const tab = tabs.find((t) => t.id === elegido)?.id ?? tabs[0]?.id ?? 'dashboard'
 

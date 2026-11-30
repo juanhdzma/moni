@@ -138,22 +138,22 @@ describe('backup', () => {
   })
 
   it('sin clave la manda vacia y muestra el rechazo del backend', async () => {
-    const f = mockFetch({ 'POST /api/import': failure(403, 'Ingresá tu clave para confirmar esta acción') })
+    const f = mockFetch({ 'POST /api/import': failure(403, 'Ingresa tu clave para confirmar esta acción') })
     renderWithProviders(<Settings active />)
     elegirArchivo('{}')
     await screen.findByLabelText('Clave')
     await userEvent.click(screen.getByRole('button', { name: 'Importar' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresá tu clave para confirmar esta acción')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresa tu clave para confirmar esta acción')
     expect(f.mutations()).toHaveLength(1)
     expect(f.mutations()[0]).toMatchObject({ method: 'POST', url: '/api/import', headers: { 'X-Moni-Request': '1' }, body: { clave: '' } })
   })
 
   it('un 403 por clave incorrecta muestra el mensaje del backend en el modal y no cierra', async () => {
-    mockFetch({ 'POST /api/import': failure(403, 'Ingresá tu clave para confirmar esta acción') })
+    mockFetch({ 'POST /api/import': failure(403, 'Ingresa tu clave para confirmar esta acción') })
     renderWithProviders(<Settings active />)
     elegirArchivo('{}')
     await userEvent.type(await screen.findByLabelText('Clave'), 'mala{Enter}')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresá tu clave para confirmar esta acción')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresa tu clave para confirmar esta acción')
     expect(screen.getByLabelText('Clave')).toBeInTheDocument()
   })
 
@@ -190,7 +190,7 @@ describe('zona de peligro', () => {
     expect(card.textContent).not.toMatch(/Borra Esto borra/)
     await userEvent.click(screen.getByRole('button', { name: 'Borrar todos los datos' }))
     await userEvent.click(screen.getByRole('button', { name: 'Borrar todo' }))
-    expect(screen.getByText('Escribí BORRAR (en mayúsculas) para confirmar')).toBeInTheDocument()
+    expect(screen.getByText('Escribe BORRAR (en mayúsculas) para confirmar')).toBeInTheDocument()
     await userEvent.type(screen.getByPlaceholderText('BORRAR'), 'borrar')
     await userEvent.type(screen.getByLabelText('Clave'), 'secreta')
     await userEvent.click(screen.getByRole('button', { name: 'Borrar todo' }))
@@ -211,12 +211,12 @@ describe('zona de peligro', () => {
   })
 
   it('un 403 de clave se muestra en el modal sin cerrarlo', async () => {
-    mockFetch({ 'POST /api/truncate': failure(403, 'Ingresá tu clave para confirmar esta acción') })
+    mockFetch({ 'POST /api/truncate': failure(403, 'Ingresa tu clave para confirmar esta acción') })
     renderWithProviders(<Settings active />)
     await userEvent.click(await screen.findByRole('button', { name: 'Borrar todos los datos' }))
     await userEvent.type(screen.getByPlaceholderText('BORRAR'), 'BORRAR')
     await userEvent.type(screen.getByLabelText('Clave'), 'mala{Enter}')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresá tu clave para confirmar esta acción')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresa tu clave para confirmar esta acción')
     expect(screen.getByPlaceholderText('BORRAR')).toBeInTheDocument()
   })
 })
@@ -239,6 +239,6 @@ describe('labels', () => {
   it('la confirmación de borrado se encuentra por su label', async () => {
     renderWithProviders(<Settings active />)
     await userEvent.click(await screen.findByRole('button', { name: 'Borrar todos los datos' }))
-    expectLabels(modalBody(), { 'Escribí BORRAR para confirmar': 'm-confirm-truncate', Clave: 'm-clave' })
+    expectLabels(modalBody(), { 'Escribe BORRAR para confirmar': 'm-confirm-truncate', Clave: 'm-clave' })
   })
 })

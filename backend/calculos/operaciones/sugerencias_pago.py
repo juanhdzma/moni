@@ -1,10 +1,10 @@
 from ..base.numeros import pesos
 from ..catalogo.constantes import MODOS_PAGO, MODOS_SOLO_PRESTAMO, valores
 
-HINT_CUOTA = "Pre-llenado con la cuota mensual — ajustá si aplica."
-HINT_CUOTA_SIN_MONTO = "Ingresá el monto de la cuota."
+HINT_CUOTA = "Pre-llenado con la cuota mensual — ajusta si aplica."
+HINT_CUOTA_SIN_MONTO = "Ingresa el monto de la cuota."
 HINT_ABONO = "Abono extraordinario: no mueve la fecha de la próxima cuota."
-HINT_LIQUIDAR = "Ajustá si el banco cobra intereses adicionales al cancelar."
+HINT_LIQUIDAR = "Ajusta si el banco cobra intereses adicionales al cancelar."
 
 
 def modos_disponibles(es_tarjeta: bool) -> list[str]:

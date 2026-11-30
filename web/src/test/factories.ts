@@ -44,9 +44,9 @@ export const pasivo = (extra: Partial<Pasivo> = {}): Pasivo => ({
   proxima_cuota: '',
   clase_pasivo: 'prestamo',
   pago: {
-    cuota: { monto: null, nuevo_saldo: null, hint: 'Ingresá cuánto pagaste.' },
-    abono: { monto: null, nuevo_saldo: null, hint: 'Ingresá cuánto abonaste.' },
-    liquidar: { monto: 0, nuevo_saldo: 0, hint: 'Ajustá si el banco cobra intereses adicionales al cancelar.' },
+    cuota: { monto: null, nuevo_saldo: null, hint: 'Ingresa cuánto pagaste.' },
+    abono: { monto: null, nuevo_saldo: null, hint: 'Ingresa cuánto abonaste.' },
+    liquidar: { monto: 0, nuevo_saldo: 0, hint: 'Ajusta si el banco cobra intereses adicionales al cancelar.' },
   },
   cupo: 0,
   franquicia: '',

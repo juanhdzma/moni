@@ -10,6 +10,7 @@ from ..calculos.base.errores import ErrorDeDominio
 from ..calculos.base.formato import plural
 from ..calculos.operaciones.proximas import parse_clave
 from ..schemas.activo import ActivoIn
+from ..schemas.cartera import CarteraBackupIn
 from ..schemas.cobrar import CobrarIn
 from ..schemas.ajustes import CategoriaIn, OpOcultaBackup
 from ..schemas.pasivo import PasivoIn
@@ -28,6 +29,7 @@ IMPORT_TABLES = [
     ("recurrentes", ["id"] + REC_COLS, RecIn, ("recurrente", "recurrentes")),
     ("por_cobrar", ["id"] + COBRAR_COLS, CobrarIn, ("préstamo por cobrar", "préstamos por cobrar")),
     ("transacciones", ["id"] + TX_COLS, TxIn, ("transacción", "transacciones")),
+    ("cartera", ["id", "base"], CarteraBackupIn, ("saldo de cartera", "saldos de cartera")),
     ("categorias", ["tipo", "nombre"], CategoriaIn, ("categoría", "categorías")),
     ("ops_ocultas", ["clave", "tipo", "fuente_id", "fecha", "creada_en"], OpOcultaBackup, ("operación oculta", "operaciones ocultas")),
 ]
@@ -140,7 +142,7 @@ def validar_import(payload, hoy, ahora):
 def _mensaje_integridad(error):
     detalle = str(error)
     if detalle.startswith("UNIQUE"):
-        return f"Import falló (¿ids duplicados? borrá los datos existentes primero): {detalle}"
+        return f"Import falló (¿ids duplicados? borra los datos existentes primero): {detalle}"
     return f"Import falló: fila inválida ({detalle})"
 
 

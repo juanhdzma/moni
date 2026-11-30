@@ -188,7 +188,7 @@ def test_aviso_de_xff_desde_peer_no_confiable_exacto_y_una_sola_vez(monkeypatch,
     ip.client_ip(_request("203.0.113.1", _xff("9.9.9.9")))
     assert [r.getMessage() for r in caplog.records] == [
         "llega X-Forwarded-For desde peer=203.0.113.1 que no es proxy confiable; "
-        "si hay un reverse proxy, definí MONI_TRUSTED_PROXIES o todos los clientes comparten una IP"
+        "si hay un reverse proxy, define MONI_TRUSTED_PROXIES o todos los clientes comparten una IP"
     ]
 
 

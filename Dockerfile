@@ -21,7 +21,7 @@ RUN pip install --no-cache-dir -c backend/constraints.txt -r backend/requirement
 COPY --chown=moni:moni backend backend
 COPY --chown=moni:moni --from=build /app/web/dist /app/web/dist
 
-# El volumen de datos se monta acá; el usuario sin privilegios tiene que poder escribirlo.
+# El volumen de datos se monta aquí; el usuario sin privilegios tiene que poder escribirlo.
 RUN install -d -o moni -g moni /app/backend/data
 USER moni
 

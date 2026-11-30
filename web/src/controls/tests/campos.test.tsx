@@ -106,7 +106,7 @@ describe('opciones de registro', () => {
     }
     renderWithProviders(<H />)
     const box = screen.getByLabelText('Registrar como nuevo en transacciones')
-    expect(box).toHaveAccessibleDescription('Desactivá si ya lo tenías antes de usar Moni.')
+    expect(box).toHaveAccessibleDescription('Desactiva si ya lo tenías antes de usar Moni.')
     await user.click(box)
     expect(screen.getByTestId('a')).toHaveTextContent('false')
   })
@@ -114,7 +114,7 @@ describe('opciones de registro', () => {
   it('RegistrarToggle: texto y pista de registrar', () => {
     renderWithProviders(<RegistrarToggle checked={false} onChange={() => undefined} />)
     expect(screen.getByLabelText('Registrar en transacciones')).not.toBeChecked()
-    expect(screen.getByLabelText('Registrar en transacciones')).toHaveAccessibleDescription('Desactivá si ya lo registraste en otra parte.')
+    expect(screen.getByLabelText('Registrar en transacciones')).toHaveAccessibleDescription('Desactiva si ya lo registraste en otra parte.')
   })
 })
 

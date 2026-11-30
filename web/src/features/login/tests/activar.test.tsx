@@ -64,12 +64,12 @@ describe('activar en el dispositivo', () => {
   })
 
   it('una clave incorrecta (403) muestra el mensaje del backend y deja el aviso', async () => {
-    mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO, 'POST /api/auth/passkey/registro/opciones': failure(403, 'Ingresá tu clave para confirmar esta acción') })
+    mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO, 'POST /api/auth/passkey/registro/opciones': failure(403, 'Ingresa tu clave para confirmar esta acción') })
     const user = userEvent.setup()
     render(<App />)
     await user.type(await screen.findByLabelText('Clave para confirmar'), 'mala')
     await user.click(screen.getByRole('button', { name: 'Activar passkey' }))
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresá tu clave para confirmar esta acción')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresa tu clave para confirmar esta acción')
     expect(dialogo()).not.toBeNull()
   })
 

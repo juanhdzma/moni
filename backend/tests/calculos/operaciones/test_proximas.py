@@ -92,7 +92,7 @@ def test_inversion_dia_31_en_febrero_cae_el_28():
 
 def test_armar_proximas_frase_con_y_sin_vencidas():
     r = op.armar_proximas(candidatas_mixtas(), HOY)
-    assert r["frase"]["texto"] == "Tenés 1 pago vencido y $430.010 por pagar en 45 días."
+    assert r["frase"]["texto"] == "Tienes 1 pago vencido y $430.010 por pagar en 45 días."
     assert [p["tono"] for p in r["frase"]["partes"]] == [None, "negativo", None, "fuerte", None]
     sin_vencidas = op.calcular_proximas_operaciones([pasivo(1, saldo_actual=1_000_000, cuota_mensual=70_000, proxima_cuota="2026-08-20")], [], [], HOY)
     assert op.armar_proximas(sin_vencidas, HOY, "US$")["frase"]["texto"] == "US$70.000 por pagar en los próximos 45 días."

@@ -105,7 +105,7 @@ def main() -> None:
     parser.add_argument("--password", required=True)
     args = parser.parse_args()
     if args.db.exists():
-        raise SystemExit(f"{args.db} ya existe, usá una ruta nueva")
+        raise SystemExit(f"{args.db} ya existe, usa una ruta nueva")
 
     db.DB_PATH = args.db.resolve()
     from ..seguridad.password import hash_clave

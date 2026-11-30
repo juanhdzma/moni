@@ -255,7 +255,7 @@ def test_listar_devuelve_la_estructura_completa():
         "categorias": ["Comida", "Salario"],
         "tipos": [{"value": "ingreso", "label": "Ingresos"}, {"value": "gasto", "label": "Gastos"}],
     }
-    assert r["texto_vacio"] == {"titulo": "Sin movimientos", "texto": "Registrá un ingreso o gasto y aparece acá."}
+    assert r["texto_vacio"] == {"titulo": "Sin movimientos", "texto": "Registra un ingreso o gasto y aparece aquí."}
     assert r["resumen"]["titulo"] == "Te quedó" and r["resumen"]["dato"]["texto"] == "entró $100 · salió $30"
 
 

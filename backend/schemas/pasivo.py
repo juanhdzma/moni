@@ -108,5 +108,5 @@ class PasivoPago(ConOpClave):
     @model_validator(mode="after")
     def exigir_saldo_tras_el_pago(self):
         if self.nuevo_saldo is None:
-            raise ValueError("Ingresá el saldo capital que queda después del pago")
+            raise ValueError("Ingresa el saldo capital que queda después del pago")
         return self

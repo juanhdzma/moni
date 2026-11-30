@@ -22,8 +22,8 @@ def descripcion_tx(prefijo: str, nombre: str) -> str:
 
 def texto_estimado_aporte(estimado: float | None, simbolo: str) -> str:
     if estimado is None:
-        return "Estimado como valor actual + aporte. Ajustá si el mercado se movió."
-    return f"Estimado: {cop(estimado, simbolo)}. Ajustá si el mercado se movió."
+        return "Estimado como valor actual + aporte. Ajusta si el mercado se movió."
+    return f"Estimado: {cop(estimado, simbolo)}. Ajusta si el mercado se movió."
 
 
 def categoria_sugerida(rec: dict, nombres_por_tipo: dict) -> str:

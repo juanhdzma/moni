@@ -111,7 +111,7 @@ def grupo_fecha(fecha, hoy):
     return f"{mes[0].upper()}{mes[1:]} - {d.year}"
 
 
-TEXTO_VACIO_TX = {"titulo": "Sin movimientos", "texto": "Registrá un ingreso o gasto y aparece acá."}
+TEXTO_VACIO_TX = {"titulo": "Sin movimientos", "texto": "Registra un ingreso o gasto y aparece aquí."}
 
 
 def resumen_tx(txs, simbolo="$"):
@@ -126,7 +126,7 @@ def resumen_tx(txs, simbolo="$"):
         "gastos": balance["gastos"],
         "gastos_firmado": -balance["gastos"],
         "neto": balance["quedo"],
-        "texto_cero": None if balance["quedo"] else "Quedás a mano",
+        "texto_cero": None if balance["quedo"] else "Quedas a mano",
         "dato": frase_flujo("entró", "salió", balance["ingresos"], balance["gastos"], simbolo) if balance["ingresos"] or balance["gastos"] else None,
         "segmentos": top_segmentos(segmentos),
     }, "neto")

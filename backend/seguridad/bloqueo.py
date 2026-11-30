@@ -96,7 +96,7 @@ def respuesta_bloqueada(segundos: int) -> JSONResponse:
         {
             "detail": "IP bloqueada",
             "reintentar_en_s": segundos,
-            "texto": f"Demasiados intentos. Probá de nuevo en {_duracion(segundos)}.",
+            "texto": f"Demasiados intentos. Intenta de nuevo en {_duracion(segundos)}.",
         },
         status_code=403,
         headers={"Retry-After": str(segundos)},

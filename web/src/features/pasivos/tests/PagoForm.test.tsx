@@ -85,7 +85,7 @@ describe('pago', () => {
     renderWithProviders(<Pasivos active />, { estado: full() })
     await user.click(await pagar('Abonar'))
     expect(dialog()).toHaveTextContent('Abonar · Crédito carro')
-    expect(dialog()).toHaveTextContent('Ingresá cuánto abonaste.')
+    expect(dialog()).toHaveTextContent('Ingresa cuánto abonaste.')
     await waitFor(() => expect(document.getElementById('m-monto')).toHaveValue(''))
     expect(document.getElementById('m-saldo-nuevo')).toHaveValue('')
     expect(document.getElementById('pay-breakdown')).not.toHaveClass('visible')
@@ -127,12 +127,12 @@ describe('pago', () => {
   it('sin saldo nuevo no valida en el cliente: omite nuevo_saldo y muestra el mensaje en español del backend', async () => {
     const user = userEvent.setup()
     const f = conResumen(resumenCompleto, {
-      'POST /api/pasivo/1/pago': failure(422, [{ loc: ['body'], msg: 'Ingresá el saldo capital que queda después del pago', type: 'value_error' }]),
+      'POST /api/pasivo/1/pago': failure(422, [{ loc: ['body'], msg: 'Ingresa el saldo capital que queda después del pago', type: 'value_error' }]),
     })
     renderWithProviders(<Pasivos active />, { estado: full() })
     await user.click(await pagar('Pagar cuota'))
     await user.click(within(dialog()).getByRole('button', { name: 'Pagar cuota' }))
-    await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Ingresá el saldo capital que queda después del pago'))
+    await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Ingresa el saldo capital que queda después del pago'))
     const m = f.mutations().filter((c) => c.url === '/api/pasivo/1/pago')
     expect(m).toHaveLength(1)
     expect(m[0]?.body).not.toHaveProperty('nuevo_saldo')

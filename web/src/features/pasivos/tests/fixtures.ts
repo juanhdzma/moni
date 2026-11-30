@@ -12,9 +12,9 @@ export const credito = pasivo({
   cuota_mensual: 500000,
   proxima_cuota: '2026-09-05',
   pago: {
-    cuota: { monto: 500000, nuevo_saldo: null, hint: 'Pre-llenado con la cuota mensual — ajustá si aplica.' },
-    abono: { monto: null, nuevo_saldo: null, hint: 'Ingresá cuánto abonaste.' },
-    liquidar: { monto: 6000000, nuevo_saldo: 0, hint: 'Ajustá si el banco cobra intereses adicionales al cancelar.' },
+    cuota: { monto: 500000, nuevo_saldo: null, hint: 'Pre-llenado con la cuota mensual — ajusta si aplica.' },
+    abono: { monto: null, nuevo_saldo: null, hint: 'Ingresa cuánto abonaste.' },
+    liquidar: { monto: 6000000, nuevo_saldo: 0, hint: 'Ajusta si el banco cobra intereses adicionales al cancelar.' },
   },
   progreso_pct: 40,
   capital_pagado: 4000000,

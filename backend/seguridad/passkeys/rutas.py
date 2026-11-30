@@ -54,7 +54,7 @@ async def login_verificar(request: Request, credencial: Credencial):
         try:
             challenge = consumir_challenge(credencial, "login", ip)
         except ChallengeVencido:
-            return JSONResponse({"detail": "El intento venció, probá de nuevo"}, status_code=401)
+            return JSONResponse({"detail": "El intento venció, intenta de nuevo"}, status_code=401)
         if challenge is None:
             return await fallo_generico(request, "passkey")
         try:

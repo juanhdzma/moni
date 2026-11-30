@@ -28,9 +28,9 @@ def test_descripcion_tx_une_prefijo_y_nombre(prefijo, texto):
 
 
 def test_texto_estimado_aporte():
-    assert texto_estimado_aporte(None, "$") == "Estimado como valor actual + aporte. Ajustá si el mercado se movió."
-    assert texto_estimado_aporte(1_234_567, "US$") == "Estimado: US$1.234.567. Ajustá si el mercado se movió."
-    assert texto_estimado_aporte(0, "$") == "Estimado: $0. Ajustá si el mercado se movió."
+    assert texto_estimado_aporte(None, "$") == "Estimado como valor actual + aporte. Ajusta si el mercado se movió."
+    assert texto_estimado_aporte(1_234_567, "US$") == "Estimado: US$1.234.567. Ajusta si el mercado se movió."
+    assert texto_estimado_aporte(0, "$") == "Estimado: $0. Ajusta si el mercado se movió."
 
 
 CATEGORIAS = {"gasto": [{"nombre": "Comida"}, {"nombre": "Otros"}], "ingreso": [{"nombre": "Salario"}, {"nombre": "Extra"}]}

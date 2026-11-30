@@ -36,7 +36,7 @@ export function AporteForm({ inv }: { inv: Inversion }) {
   return (
     <FormModal>
       <InversionPanel inv={inv} />
-      <MoneyField id="m-monto" label={conMoneda('Monto que agregás')} value={monto} onChange={setMonto} />
+      <MoneyField id="m-monto" label={conMoneda('Monto que agregas')} value={monto} onChange={setMonto} />
       <MoneyField
         id="m-nuevo-valor"
         label="Nuevo valor del fondo después del aporte"

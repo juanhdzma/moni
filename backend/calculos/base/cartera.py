@@ -12,6 +12,10 @@ def flujo_cartera(txs) -> float:
     return total
 
 
+def saldo_cartera(txs, cartera=()) -> float:
+    return flujo_cartera(txs) + sum(c["base"] for c in cartera)
+
+
 def balance_cartera(txs) -> dict:
     return {
         "ingresos": sum(t["monto"] for t in txs if t["tipo"] == "ingreso"),

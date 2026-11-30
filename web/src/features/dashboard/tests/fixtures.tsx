@@ -95,7 +95,7 @@ export const MOVIMIENTOS: Movimientos = {
     { id: 3, fecha: '2026-08-06', tipo: 'gasto', categoria: 'Mercado', descripcion: '', monto: 50000, monto_firmado: -50000, monto_signo: '−', tono: 'gasto' },
     { id: 1, fecha: '2026-08-01', tipo: 'ingreso', categoria: 'Salario', descripcion: '', monto: 1000000, monto_firmado: 1000000, monto_signo: '+', tono: 'ingreso' },
   ],
-  texto_vacio: { titulo: 'Sin transacciones', texto: 'Registrá un ingreso o gasto y aparece acá.' },
+  texto_vacio: { titulo: 'Sin transacciones', texto: 'Registra un ingreso o gasto y aparece aquí.' },
 }
 
 export const PROXIMAS: ProximasOperaciones = {

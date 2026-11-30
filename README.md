@@ -54,7 +54,7 @@
 
 **Activos**
 
-- One tab with three sections: investments, goods (bienes) and money owed to you
+- One tab with four sections: cash (cartera: cash and savings as one balance you can set), investments, goods (bienes) and money owed to you
 - Fixed-rate (CDT style, EA and MV conversion) and variable investments, with contributions, withdrawals and revaluations; a yield either capitalizes or is paid out, never both
 - Real estate, vehicles and other goods with cost versus current value, value updates and sales
 - Interest-free loans you gave: collections, lending more, and an optional collection date that shows up in upcoming operations
@@ -70,7 +70,7 @@
 
 **Inicio**
 
-- With no data yet, a step-by-step tab loads what you already have (debts, investments, money owed to you, goods and recurring items) without creating transactions
+- With no data yet, a step-by-step tab loads what you already have (cash balance, debts, investments, money owed to you, goods and recurring items) without creating transactions
 - It stays until you finish or close it
 
 Screenshots use fictional data.

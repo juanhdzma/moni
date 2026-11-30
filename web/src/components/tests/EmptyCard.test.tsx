@@ -4,9 +4,9 @@ import { EmptyCard } from '@/components/EmptyCard'
 
 describe('EmptyCard', () => {
   it('muestra título, texto e icono', () => {
-    render(<EmptyCard titulo="Sin tarjetas" texto="Agregá una." icono={<svg data-testid="icono" />} />)
+    render(<EmptyCard titulo="Sin tarjetas" texto="Agrega una." icono={<svg data-testid="icono" />} />)
     expect(screen.getByText('Sin tarjetas')).toBeInTheDocument()
-    expect(screen.getByText('Agregá una.')).toBeInTheDocument()
+    expect(screen.getByText('Agrega una.')).toBeInTheDocument()
     expect(screen.getByTestId('icono')).toBeInTheDocument()
   })
 

@@ -5,7 +5,7 @@ from .textos_filas import con_textos_activo, con_textos_inversion, con_textos_re
 from .textos import categoria_sugerida, texto_activos, texto_posiciones
 
 
-TEXTO_VACIO_RECURRENTES = {"titulo": "No registraste recurrentes", "texto": "Con el botón Nuevo agregás ingresos o gastos fijos."}
+TEXTO_VACIO_RECURRENTES = {"titulo": "No registraste recurrentes", "texto": "Con el botón Nuevo agregas ingresos o gastos fijos."}
 
 
 def _segmentos(filas: list, campo: str) -> list[dict]:
@@ -94,5 +94,5 @@ def resumen_recurrentes(filas: list[dict], categorias: dict, simbolo: str = "$")
         "ingresos": _ordenadas(filas, lambda r: r["tipo"] == "ingreso", categorias),
         "gastos": _ordenadas(filas, lambda r: r["tipo"] != "ingreso", categorias),
         "texto_vacio": None if filas else TEXTO_VACIO_RECURRENTES,
-        "texto_cero": None if ingresos - gastos else "Quedás a mano",
+        "texto_cero": None if ingresos - gastos else "Quedas a mano",
     }, "neto_mensual")

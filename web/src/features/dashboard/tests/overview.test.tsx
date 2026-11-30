@@ -123,9 +123,9 @@ describe('Últimos movimientos', () => {
   })
 
   it('muestra el estado vacío', async () => {
-    mockFetch(rutas({ 'GET /api/dashboard/movimientos': { items: [], texto_vacio: { titulo: 'Nada por acá', texto: 'Texto del backend' } } }))
+    mockFetch(rutas({ 'GET /api/dashboard/movimientos': { items: [], texto_vacio: { titulo: 'Nada por aquí', texto: 'Texto del backend' } } }))
     renderWithProviders(<Dashboard active />)
-    expect(await screen.findByText('Nada por acá')).toBeInTheDocument()
+    expect(await screen.findByText('Nada por aquí')).toBeInTheDocument()
     expect(screen.getByText('Texto del backend')).toBeInTheDocument()
   })
 })

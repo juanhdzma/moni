@@ -68,7 +68,7 @@ def test_dashboard_movimientos(client):
         tx(client, descripcion=f"t{i}", fecha=f"2026-01-0{i + 1}")
     r = client.get("/api/dashboard/movimientos").json()
     assert set(r) == {"items", "texto_vacio"} and len(r["items"]) == 5
-    assert r["texto_vacio"] == {"titulo": "Sin movimientos", "texto": "Registrá un ingreso o gasto y aparece acá."}
+    assert r["texto_vacio"] == {"titulo": "Sin movimientos", "texto": "Registra un ingreso o gasto y aparece aquí."}
     assert set(r["items"][0]) == {"id", "fecha", "tipo", "categoria", "descripcion", "monto", "monto_firmado", "monto_signo", "tono"}
     assert r["items"][0]["tono"] == "gasto"
     assert r["items"][0]["descripcion"] == "t6"

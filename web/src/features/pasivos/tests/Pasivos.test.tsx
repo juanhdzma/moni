@@ -15,7 +15,7 @@ describe('Pasivos render', () => {
     expect(await within(cred).findByText('Crédito carro')).toBeInTheDocument()
     expect(f.callsTo('GET', '/api/pasivos/resumen')).toHaveLength(1)
     const total = document.getElementById('pasivos-total') as HTMLElement
-    expect(within(total).getByText('Lo que debés')).toBeInTheDocument()
+    expect(within(total).getByText('Lo que debes')).toBeInTheDocument()
     expect(total).toHaveTextContent('$7.000.000')
     expect(total).toHaveTextContent('$500.000/mes en cuotas')
     expect(total).toHaveTextContent('$962.000 pagados en intereses')

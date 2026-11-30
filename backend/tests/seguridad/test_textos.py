@@ -8,4 +8,4 @@ def test_textos_de_sesion_sin_agente():
 
 def test_textos_de_passkey():
     t = textos_passkey({"nombre": "iPhone", "ultimo_uso_texto": "nunca"})
-    assert t == {"detalle": "Último uso: nunca", "confirmar_eliminar": "Confirmá con tu clave para eliminar la passkey «iPhone»."}
+    assert t == {"detalle": "Último uso: nunca", "confirmar_eliminar": "Confirma con tu clave para eliminar la passkey «iPhone»."}

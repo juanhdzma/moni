@@ -64,7 +64,7 @@ def test_tres_bearer_fallidos_bloquean_la_ip_con_retry_after(anon_client, monkey
     assert r.json() == {
         "detail": "IP bloqueada",
         "reintentar_en_s": 86400,
-        "texto": "Demasiados intentos. Probá de nuevo en 24 h.",
+        "texto": "Demasiados intentos. Intenta de nuevo en 24 h.",
     }
     assert anon_client.get("/api/auth/estado").status_code == 403
 

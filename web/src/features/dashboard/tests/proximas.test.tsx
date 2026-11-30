@@ -94,9 +94,9 @@ describe('Próximas operaciones', () => {
     const { unmount } = renderWithProviders(<Dashboard active />)
     await waitFor(() => expect(stat('dash-proximas')).toHaveTextContent('$70.000 por pagar en los próximos 45 días.'))
     unmount()
-    mockFetch(rutas({ 'GET /api/proximas-operaciones': { ...PROXIMAS, frase: frase('Tenés ', ['1 pago vencido', 'negativo'], ' y ', ['$20.000', 'fuerte'], ' por pagar en 45 días.') } }))
+    mockFetch(rutas({ 'GET /api/proximas-operaciones': { ...PROXIMAS, frase: frase('Tienes ', ['1 pago vencido', 'negativo'], ' y ', ['$20.000', 'fuerte'], ' por pagar en 45 días.') } }))
     renderWithProviders(<Dashboard active />)
-    await waitFor(() => expect(stat('dash-proximas')).toHaveTextContent('Tenés 1 pago vencido y $20.000 por pagar en 45 días.'))
+    await waitFor(() => expect(stat('dash-proximas')).toHaveTextContent('Tienes 1 pago vencido y $20.000 por pagar en 45 días.'))
   })
 
   it('muestra items y despliega extra con el texto del backend', async () => {

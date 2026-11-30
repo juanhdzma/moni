@@ -65,7 +65,7 @@ const GASTOS: GastosPeriodo = {
   texto_total: 'Total gastado, con tarjetas',
 }
 
-const MOVIMIENTOS: Movimientos = { items: [], texto_vacio: { titulo: 'Sin transacciones', texto: 'Registrá un ingreso o gasto y aparece acá.' } }
+const MOVIMIENTOS: Movimientos = { items: [], texto_vacio: { titulo: 'Sin transacciones', texto: 'Registra un ingreso o gasto y aparece aquí.' } }
 
 const PROXIMAS: ProximasOperaciones = { items: [], extra: [], texto_ver_todas: null, texto_ver_menos: null, frase: null, texto_vacio: 'Sin operaciones en los próximos 45 días.' }
 
@@ -75,7 +75,7 @@ const LISTADO_TX: ListadoTx = {
   filtros: { tipo: '', mes: '', cat: '' },
   opciones: { meses: [], categorias: [], tipos: [] },
   pills: [],
-  texto_vacio: { titulo: 'Sin movimientos', texto: 'Agregá un ingreso o gasto con el botón de arriba.' },
+  texto_vacio: { titulo: 'Sin movimientos', texto: 'Agrega un ingreso o gasto con el botón de arriba.' },
   resumen: { titulo: 'Te quedó', ingresos: 0, gastos: 0, gastos_firmado: 0, neto: 0, neto_tono: 'neutro', neto_signo: '', dato: null, texto_cero: null, segmentos: [] },
 }
 
@@ -105,7 +105,7 @@ const VISTAS_VACIAS: Record<string, Handler> = {
     creditos: [],
     tarjetas: [],
     terminadas: [],
-    texto_vacio: { titulo: 'No registraste pasivos', texto: 'Con el botón Nuevo pasivo agregás un crédito o una tarjeta.' },
+    texto_vacio: { titulo: 'No registraste pasivos', texto: 'Con el botón Nuevo pasivo agregas un crédito o una tarjeta.' },
     texto_cero: 'Estás al día',
   } satisfies ResumenPasivos,
   'GET /api/inv/resumen': {
@@ -146,11 +146,14 @@ const VISTAS_VACIAS: Record<string, Handler> = {
     texto_ganancia: '',
     texto_posiciones: null,
     texto_cero: 'Sin saldo',
-    texto_vacio: { titulo: 'Todavía no registraste activos', texto: 'Con el botón Nuevo agregás el primero.' },
+    texto_vacio: { titulo: 'Todavía no registraste activos', texto: 'Con el botón Nuevo agregas el primero.' },
     segmentos: [],
   } satisfies ResumenMisActivos,
+  'GET /api/cartera': {
+    registrada: false, saldo: 0, texto: '$0', tono: 'cartera', titulo: 'Cartera', detalle: 'Efectivo y cuentas', boton: 'Actualizar saldo', titulo_modal: 'Saldo en cartera', label: 'Lo que tienes hoy', ayuda: '',
+  },
   'GET /api/intro': {
-    titulo: 'Empecemos con lo que ya tenés', texto: '', atras: 'Atrás', saltar: 'Saltar', siguiente: 'Siguiente', terminar: 'Terminar', cerrar: 'Cerrar intro', pasos: [],
+    titulo: 'Empecemos con lo que ya tienes', texto: '', atras: 'Atrás', saltar: 'Saltar', siguiente: 'Siguiente', terminar: 'Terminar', cerrar: 'Cerrar intro', pasos: [],
   },
   'GET /api/rec/resumen': {
     neto_mensual: 0,
@@ -160,8 +163,8 @@ const VISTAS_VACIAS: Record<string, Handler> = {
     segmentos: [],
     ingresos: [],
     gastos: [],
-    texto_vacio: { titulo: 'No registraste recurrentes', texto: 'Con el botón Nuevo agregás ingresos o gastos fijos.' },
-    texto_cero: 'Quedás a mano',
+    texto_vacio: { titulo: 'No registraste recurrentes', texto: 'Con el botón Nuevo agregas ingresos o gastos fijos.' },
+    texto_cero: 'Quedas a mano',
   } satisfies ResumenRecurrentes,
   'GET /api/ops-ocultas': OPS_OCULTAS,
   'GET /api/auth/estado': { configurado: true, autenticado: true, tiene_passkeys: false },

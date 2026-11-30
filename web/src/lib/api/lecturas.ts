@@ -1,4 +1,4 @@
-import type { Intro,
+import type { Cartera, Intro,
   Activo, Pasivo, Estado, FiltrosTx, Inversion, ListadoTx, Meta, OpcionesTx, Recurrente, ResumenActivos, ResumenPasivos,
   ResumenInversiones, ResumenRecurrentes, Transaccion, PorCobrar, ResumenMisActivos, ResumenPorCobrar,
 } from '@/types'
@@ -14,6 +14,7 @@ export const cargarResumenActivos = () => get<ResumenActivos>('/api/activos/resu
 export const cargarResumenRecurrentes = () => get<ResumenRecurrentes>('/api/rec/resumen')
 
 export const cargarResumenPorCobrar = () => get<ResumenPorCobrar>('/api/por-cobrar/resumen')
+export const cargarCartera = () => get<Cartera>('/api/cartera')
 export const cargarIntro = () => get<Intro>('/api/intro')
 export const cargarResumenMisActivos = () => get<ResumenMisActivos>('/api/mis-activos/resumen')
 

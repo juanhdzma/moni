@@ -79,7 +79,7 @@ def test_movimientos_dashboard_trae_atributos_y_texto_vacio():
 
     r = movimientos_dashboard([{"id": 1, "fecha": "2026-08-01", "tipo": "transfer", "categoria": "Pago pasivo", "descripcion": "", "monto": 5}])
     assert r["items"][0]["tono"] == "neutro"
-    assert movimientos_dashboard([])["texto_vacio"]== {"titulo": "Sin movimientos", "texto": "Registrá un ingreso o gasto y aparece acá."}
+    assert movimientos_dashboard([])["texto_vacio"]== {"titulo": "Sin movimientos", "texto": "Registra un ingreso o gasto y aparece aquí."}
 
 
 def test_gastos_periodo_respeta_la_ventana_del_periodo():

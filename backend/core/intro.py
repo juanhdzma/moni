@@ -1,4 +1,4 @@
-TABLAS_CON_DATOS = ("transacciones", "pasivos", "inversiones", "activos", "recurrentes", "por_cobrar")
+TABLAS_CON_DATOS = ("transacciones", "pasivos", "inversiones", "activos", "recurrentes", "por_cobrar", "cartera")
 
 
 def hay_datos(conn) -> bool:

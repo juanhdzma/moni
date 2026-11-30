@@ -136,7 +136,7 @@ def test_resumen_recurrentes_ordena_por_monto_y_excluye_pausadas_de_los_totales(
     assert r["ingresos"][0]["categoria_sugerida"] == "Salario"
     assert r["gastos"][0]["categoria_sugerida"] == "Comida" and r["gastos"][1]["categoria_sugerida"] == "Otros"
     assert [s["key"] for s in r["segmentos"]] == ["3", "2"]
-    assert r["texto_vacio"] is None and r["texto_cero"] == "Quedás a mano"
+    assert r["texto_vacio"] is None and r["texto_cero"] == "Quedas a mano"
 
 
 def test_resumen_recurrentes_simbolo_y_vacio():

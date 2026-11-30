@@ -39,6 +39,17 @@ describe('Intro', () => {
     expect(casilla).not.toBeChecked()
   })
 
+  it('al borrar todos los datos salta de Ajustes a Inicio', async () => {
+    mockFetch({ 'GET /api/intro': datos, 'POST /api/truncate': { ok: true }, 'GET /api/bootstrap': estado({ mostrar_intro: true }) })
+    renderWithProviders(<Shell />, { estado: estado() })
+    const user = userEvent.setup()
+    await user.click(screen.getByRole('button', { name: 'Ajustes' }))
+    await user.click(await screen.findByRole('button', { name: 'Borrar todos los datos' }))
+    await user.type(await screen.findByPlaceholderText('BORRAR'), 'BORRAR')
+    await user.type(screen.getByLabelText('Clave'), 'secreta{Enter}')
+    expect(await screen.findByRole('button', { name: 'Inicio', current: 'page' })).toBeInTheDocument()
+  })
+
   it('la pestaña Inicio abre por defecto solo si el backend la pide', async () => {
     mockFetch({ 'GET /api/intro': datos })
     const { unmount } = renderWithProviders(<Shell />, { estado: estado({ mostrar_intro: true }) })

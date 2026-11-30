@@ -15,7 +15,7 @@ def test_previews_de_inversion(client):
         "total": 500, "total_tono": "positivo", "total_signo": "+", "total_pct": 50.0,
     }
     r = client.post(f"/api/inv/{inv['id']}/aporte/preview", json={"monto": 300})
-    assert r.json() == {"nuevo_valor_estimado": 1500, "texto_estimado": "Estimado: $1.500. Ajustá si el mercado se movió."}
+    assert r.json() == {"nuevo_valor_estimado": 1500, "texto_estimado": "Estimado: $1.500. Ajusta si el mercado se movió."}
     assert client.post("/api/inv/999/valor/preview", json={"nuevo_valor": 1}).status_code == 404
     assert client.get("/api/inv/resumen").json()["variables"][0]["valor_actual"] == 1200
 

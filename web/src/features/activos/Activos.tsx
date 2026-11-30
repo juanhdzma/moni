@@ -1,6 +1,7 @@
 import { BotonNuevo } from '@/components/BotonNuevo'
 import { Tendencia } from '@/components/Monto'
 import { Resumen } from '@/components/Panel'
+import { Cartera } from '@/features/cartera'
 import { PorCobrar } from '@/features/cobrar'
 import { Inversiones } from '@/features/inversiones'
 import { cargarResumenMisActivos } from '@/lib/api'
@@ -48,6 +49,7 @@ export function Activos({ active }: TabProps) {
         />
         {!data?.texto_vacio && (
           <>
+            <Cartera />
             <Inversiones />
             <Bienes />
             <PorCobrar />

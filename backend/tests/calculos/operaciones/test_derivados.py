@@ -42,9 +42,9 @@ def test_derivar_pasivo_objeto_completo():
         "modos_disponibles": ["cuota", "abono", "liquidar"],
         "icono_url": "/assets/franquicias/otra.svg",
         "pago": {
-            "cuota": {"monto": 100.0, "nuevo_saldo": None, "hint": "Pre-llenado con la cuota mensual — ajustá si aplica."},
+            "cuota": {"monto": 100.0, "nuevo_saldo": None, "hint": "Pre-llenado con la cuota mensual — ajusta si aplica."},
             "abono": {"monto": None, "nuevo_saldo": None, "hint": HINT_ABONO},
-            "liquidar": {"monto": 250.0, "nuevo_saldo": 0, "hint": "Ajustá si el banco cobra intereses adicionales al cancelar."},
+            "liquidar": {"monto": 250.0, "nuevo_saldo": 0, "hint": "Ajusta si el banco cobra intereses adicionales al cancelar."},
         },
     }
 

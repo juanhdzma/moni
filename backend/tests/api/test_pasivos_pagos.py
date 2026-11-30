@@ -199,6 +199,6 @@ def test_pago_sin_saldo_nuevo_responde_un_mensaje_claro_y_no_mueve_nada(client, 
     body = {"modo": "abono", "total_pagado": 100_000, **extra}
     r = client.post(f"/api/pasivo/{prestamo['id']}/pago", json=body)
     assert r.status_code == 422
-    assert r.json()["detail"][0]["msg"] == "Ingresá el saldo capital que queda después del pago"
+    assert r.json()["detail"][0]["msg"] == "Ingresa el saldo capital que queda después del pago"
     assert client.get(f"/api/pasivo/{prestamo['id']}").json()["saldo_actual"] == prestamo["saldo_actual"]
     assert txs_guardadas(client) == []

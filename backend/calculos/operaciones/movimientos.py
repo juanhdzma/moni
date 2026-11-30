@@ -32,7 +32,7 @@ def validar_retiro_parcial(valor_actual: float, monto: float, saldo_queda: float
     if monto > valor_actual:
         raise ErrorDeDominio("El monto retirado no puede superar el valor actual")
     if saldo_queda < SALDO_MINIMO:
-        raise ErrorDeDominio("Para retirar todo el valor usá el retiro total")
+        raise ErrorDeDominio("Para retirar todo el valor usa el retiro total")
     if monto + saldo_queda > valor_actual:
         raise ErrorDeDominio("El monto retirado más el saldo que queda no puede superar el valor actual")
 

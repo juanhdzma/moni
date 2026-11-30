@@ -19,7 +19,7 @@ vi.mock('@simplewebauthn/browser', () => ({
   startRegistration: vi.fn(),
 }))
 
-const PASSKEYS = [{ id: 3, nombre: 'iPhone de Juan', ultimo_uso_texto: '2026-11-20 03:30', detalle: 'Último uso: 2026-11-20 03:30', confirmar_eliminar: 'Confirmá con tu clave para eliminar la passkey «iPhone de Juan».' }]
+const PASSKEYS = [{ id: 3, nombre: 'iPhone de Juan', ultimo_uso_texto: '2026-11-20 03:30', detalle: 'Último uso: 2026-11-20 03:30', confirmar_eliminar: 'Confirma con tu clave para eliminar la passkey «iPhone de Juan».' }]
 const SESIONES = [
   { id: 1, ultimo_uso_texto: '2026-11-22 04:00', ip: '1.2.3.4', user_agent: 'Safari', titulo: 'Safari', detalle: '1.2.3.4 · clave · 2026-11-22 04:00', metodo: 'clave', actual: true },
   { id: 2, ultimo_uso_texto: '2026-11-11 04:00', ip: '5.6.7.8', user_agent: 'Chrome', titulo: 'Chrome', detalle: '5.6.7.8 · passkey · 2026-11-11 04:00', metodo: 'passkey', actual: false },
@@ -89,12 +89,12 @@ describe('Seguridad', () => {
   })
 
   it('una clave incorrecta (403) se muestra en el modal y no registra nada', async () => {
-    const m = mockFetch({ 'POST /api/auth/passkey/registro/opciones': failure(403, 'Ingresá tu clave para confirmar esta acción') })
+    const m = mockFetch({ 'POST /api/auth/passkey/registro/opciones': failure(403, 'Ingresa tu clave para confirmar esta acción') })
     const user = userEvent.setup()
     renderWithProviders(<Seguridad />)
     await user.click(await screen.findByRole('button', { name: 'Agregar passkey' }))
     await user.type(await screen.findByLabelText('Clave'), 'mala{Enter}')
-    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresá tu clave para confirmar esta acción')
+    expect(await screen.findByRole('alert')).toHaveTextContent('Ingresa tu clave para confirmar esta acción')
     expect(webauthn.startRegistration).not.toHaveBeenCalled()
     expect(m.callsTo('POST', '/api/auth/passkey/registro/verificar')).toHaveLength(0)
   })

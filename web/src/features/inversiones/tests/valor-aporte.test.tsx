@@ -38,11 +38,11 @@ describe('actualizar valor (variable)', () => {
 describe('aporte', () => {
   it('usa valor actual + aporte si no se da nuevo valor', async () => {
     const user = userEvent.setup()
-    const f = mockInv({ 'POST /api/inv/6/aporte': {}, 'POST /api/inv/6/aporte/preview': { nuevo_valor_estimado: 500000, texto_estimado: 'Estimado: $500.000. Ajustá si el mercado se movió.' } })
+    const f = mockInv({ 'POST /api/inv/6/aporte': {}, 'POST /api/inv/6/aporte/preview': { nuevo_valor_estimado: 500000, texto_estimado: 'Estimado: $500.000. Ajusta si el mercado se movió.' } })
     await setup()
     await clickInGrid(user, 'variable', '+ Más')
     await typeMoney(user, 'm-monto', '50000')
-    await waitFor(() => expect(document.getElementById('add-more-hint')).toHaveTextContent('Estimado: $500.000. Ajustá si el mercado se movió.'))
+    await waitFor(() => expect(document.getElementById('add-more-hint')).toHaveTextContent('Estimado: $500.000. Ajusta si el mercado se movió.'))
     expect(f.callsTo('POST', '/api/inv/6/aporte/preview')[0]).toMatchObject({ headers: H, body: { monto: 50000 } })
     expect(document.getElementById('m-nuevo-valor')).toHaveAttribute('placeholder', '500.000')
     await user.click(modal().getByRole('button', { name: 'Agregar aporte' }))

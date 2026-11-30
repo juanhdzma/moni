@@ -166,7 +166,7 @@ def test_la_cuota_sugerida_no_pasa_del_saldo_y_sin_cuota_no_hay_monto(client, pr
     assert client.get(url).json()["pago"]["cuota"]["monto"] == 40_000
     client.put(url, json={**cuerpo, "cuota_mensual": 0})
     sin_cuota = client.get(url).json()["pago"]["cuota"]
-    assert sin_cuota["monto"] is None and sin_cuota["hint"] == "Ingresá el monto de la cuota."
+    assert sin_cuota["monto"] is None and sin_cuota["hint"] == "Ingresa el monto de la cuota."
 
 
 def test_sugerencia_de_pago_de_una_tarjeta(client):

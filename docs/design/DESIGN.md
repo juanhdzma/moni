@@ -211,7 +211,7 @@ Inside a card, the title row has a 12px bottom margin, the sentence 16px, and li
 ### Named Rules
 **The Compact Rule.** Nothing gets space it doesn't need. Cards are sized by their content, with no fixed heights beyond the chart itself (200px area, 120px bars), no hero padding and no empty decorative bands. If a block looks sparse, merge it or shrink it. Don't pad it.
 
-**The Sentence First Rule.** Every dashboard card opens with one plain-language sentence that interprets its numbers, such as "Te quedó el 63,4% de lo que entró" or "Tenés 1 pago vencido y $1.145.000 por pagar en 45 días". The chart, list or sum that follows is the evidence. A card that only shows numbers is unfinished. The other tabs open differently: their header is a `Resumen` (below), not a sentence.
+**The Sentence First Rule.** Every dashboard card opens with one plain-language sentence that interprets its numbers, such as "Te quedó el 63,4% de lo que entró" or "Tienes 1 pago vencido y $1.145.000 por pagar en 45 días". The chart, list or sum that follows is the evidence. A card that only shows numbers is unfinished. The other tabs open differently: their header is a `Resumen` (below), not a sentence.
 
 ## Elevation & Depth
 
@@ -233,7 +233,7 @@ Corners are softly rounded on a 10px base (`--radius`): cards use 14px, segmente
 ### Resumen (tab header)
 
 - **Where:** the top of Transacciones, Pasivos, Inversiones, Activos and Recurrentes (`Resumen` in `web/src/components/panel.tsx`).
-- **Structure:** a small muted label ("Tus activos", "Lo que debés"), one big figure (36px, 600, domain color), and a short fact beside it (change %, cuotas, entra/sale). Below it, a 12px composition bar of what makes up the figure, one segment per item in tones of the domain color, with a legend. Items beyond four collapse into "Otros". The tab's add button sits top right.
+- **Structure:** a small muted label ("Tus activos", "Lo que debes"), one big figure (36px, 600, domain color), and a short fact beside it (change %, cuotas, entra/sale). Below it, a 12px composition bar of what makes up the figure, one segment per item in tones of the domain color, with a legend. Items beyond four collapse into "Otros". The tab's add button sits top right.
 - **No sentence and no row of stat columns.** The figure and the bar say it.
 
 ### Stale value marker

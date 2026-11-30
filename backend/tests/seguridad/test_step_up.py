@@ -5,7 +5,7 @@ from backend.seguridad import tiempo
 from backend.tests.conftest import CLAVE_TEST
 
 TRUNCATE = "/api/truncate"
-DETALLE = "Ingresá tu clave para confirmar esta acción"
+DETALLE = "Ingresa tu clave para confirmar esta acción"
 
 
 def _motivos():

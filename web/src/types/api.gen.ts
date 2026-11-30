@@ -1146,6 +1146,24 @@ export interface paths {
         patch?: never;
         trace?: never;
     };
+    "/api/cartera": {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        /** Leer Cartera */
+        get: operations["leer_cartera_api_cartera_get"];
+        /** Actualizar Cartera */
+        put: operations["actualizar_cartera_api_cartera_put"];
+        post?: never;
+        delete?: never;
+        options?: never;
+        head?: never;
+        patch?: never;
+        trace?: never;
+    };
     "/api/meta": {
         parameters: {
             query?: never;
@@ -1309,6 +1327,8 @@ export interface components {
             por_cobrar: components["schemas"]["CobrarBackup"][];
             /** Transacciones */
             transacciones: components["schemas"]["TransaccionBackup"][];
+            /** Cartera */
+            cartera: components["schemas"]["CarteraBackup"][];
             /** Categorias */
             categorias: components["schemas"]["CategoriaBackup"][];
             /** Ops Ocultas */
@@ -1324,6 +1344,44 @@ export interface components {
             alertas: components["schemas"]["Alertas"];
             /** Mostrar Intro */
             mostrar_intro: boolean;
+        };
+        /** Cartera */
+        Cartera: {
+            /** Registrada */
+            registrada: boolean;
+            /** Saldo */
+            saldo: number;
+            /** Texto */
+            texto: string;
+            /**
+             * Tono
+             * @enum {string}
+             */
+            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+            /** Titulo */
+            titulo: string;
+            /** Detalle */
+            detalle: string;
+            /** Boton */
+            boton: string;
+            /** Titulo Modal */
+            titulo_modal: string;
+            /** Label */
+            label: string;
+            /** Ayuda */
+            ayuda: string;
+        };
+        /** CarteraBackup */
+        CarteraBackup: {
+            /** Id */
+            id: number;
+            /** Base */
+            base: number;
+        };
+        /** CarteraIn */
+        CarteraIn: {
+            /** Saldo */
+            saldo: number;
         };
         /** CategoriaBackup */
         CategoriaBackup: {
@@ -1544,6 +1602,8 @@ export interface components {
             por_cobrar: number;
             /** Transacciones */
             transacciones: number;
+            /** Cartera */
+            cartera: number;
             /** Categorias */
             categorias: number;
             /** Ops Ocultas */
@@ -1957,6 +2017,13 @@ export interface components {
                 [key: string]: unknown;
             }[];
             /**
+             * Cartera
+             * @default []
+             */
+            cartera?: {
+                [key: string]: unknown;
+            }[];
+            /**
              * Categorias
              * @default []
              */
@@ -2337,9 +2404,9 @@ export interface components {
             /** Dispositivo */
             dispositivo: string;
             /** Entidades */
-            entidades: ("transacciones" | "pasivos" | "inversiones" | "activos" | "recurrentes" | "porCobrar" | "categorias" | "opsOcultas")[];
+            entidades: ("transacciones" | "pasivos" | "inversiones" | "activos" | "recurrentes" | "porCobrar" | "categorias" | "opsOcultas" | "cartera")[];
             /** Entidades Del Bootstrap */
-            entidades_del_bootstrap: ("transacciones" | "pasivos" | "inversiones" | "activos" | "recurrentes" | "porCobrar" | "categorias" | "opsOcultas")[];
+            entidades_del_bootstrap: ("transacciones" | "pasivos" | "inversiones" | "activos" | "recurrentes" | "porCobrar" | "categorias" | "opsOcultas" | "cartera")[];
         };
         /** MontoPreview */
         MontoPreview: {
@@ -3082,7 +3149,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "pasivos" | "inversiones" | "por_cobrar" | "activos" | "recurrentes";
+            id: "cartera" | "pasivos" | "inversiones" | "por_cobrar" | "activos" | "recurrentes";
             /** Etiqueta */
             etiqueta: string;
             /** Contador */
@@ -6710,6 +6777,59 @@ export interface operations {
                 };
                 content: {
                     "application/json": components["schemas"]["EstadoIntro"];
+                };
+            };
+            /** @description Validation Error */
+            422: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["HTTPValidationError"];
+                };
+            };
+        };
+    };
+    leer_cartera_api_cartera_get: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody?: never;
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cartera"];
+                };
+            };
+        };
+    };
+    actualizar_cartera_api_cartera_put: {
+        parameters: {
+            query?: never;
+            header?: never;
+            path?: never;
+            cookie?: never;
+        };
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["CarteraIn"];
+            };
+        };
+        responses: {
+            /** @description Successful Response */
+            200: {
+                headers: {
+                    [name: string]: unknown;
+                };
+                content: {
+                    "application/json": components["schemas"]["Cartera"];
                 };
             };
             /** @description Validation Error */

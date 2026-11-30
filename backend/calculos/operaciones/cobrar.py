@@ -8,7 +8,7 @@ from .textos_filas import confirmar_eliminar
 
 TEXTO_VACIO_MIS_ACTIVOS = {
     "titulo": "Todavía no registraste activos",
-    "texto": "Con el botón Nuevo agregás inversiones, bienes o plata que te deben.",
+    "texto": "Con el botón Nuevo agregas tu saldo en cartera, inversiones, bienes o plata que te deben.",
 }
 
 
@@ -57,18 +57,23 @@ def resumen_por_cobrar(filas: list[dict], simbolo: str = "$") -> dict:
     }
 
 
-def resumen_mis_activos(inversiones: list[dict], bienes: list[dict], por_cobrar: list[dict], simbolo: str = "$") -> dict:
+def resumen_mis_activos(inversiones: list[dict], bienes: list[dict], por_cobrar: list[dict], simbolo: str = "$", efectivo: float | None = None) -> dict:
     deben = [f for f in por_cobrar if f["activa"]]
     secciones = [
         ("inversiones", "Inversiones", sum(i["valor_actual"] for i in inversiones)),
         ("activos", "Bienes", sum(a["valor_actual"] for a in bienes)),
         ("cartera", "Me deben", sum(f["saldo_actual"] for f in deben)),
     ]
+    if efectivo is not None:
+        secciones.append(("efectivo", "Cartera", efectivo))
     invertido = sum(i["monto_invertido"] for i in inversiones) + sum(a["valor_inicial"] for a in bienes)
     ganancia = secciones[0][2] + secciones[1][2] - invertido
     veredicto = "ganado" if ganancia >= 0 else "perdido"
     pct = porcentaje_texto(abs(porcentaje(ganancia, invertido)))
-    segmentos = top_segmentos([{"key": tono, "label": nombre, "valor": valor, "tono": tono} for tono, nombre, valor in secciones])
+    segmentos = top_segmentos([
+        {"key": clave, "label": nombre, "valor": valor, "tono": "cartera" if clave == "efectivo" else clave}
+        for clave, nombre, valor in secciones
+    ])
     cantidad = len(inversiones) + len(bienes) + len(deben)
     total = sum(valor for _, _, valor in secciones)
     return con_variacion({
@@ -78,6 +83,6 @@ def resumen_mis_activos(inversiones: list[dict], bienes: list[dict], por_cobrar:
         "mostrar_ganancia": invertido > 0,
         "texto_ganancia": f"{cop_corto(abs(ganancia), simbolo)} ({pct}%) {veredicto} en inversiones y bienes",
         "texto_posiciones": f"{cantidad} {'posición' if cantidad == 1 else 'posiciones'}" if cantidad else None,
-        "texto_vacio": None if inversiones or bienes or por_cobrar else TEXTO_VACIO_MIS_ACTIVOS,
+        "texto_vacio": None if inversiones or bienes or por_cobrar or efectivo is not None else TEXTO_VACIO_MIS_ACTIVOS,
         "segmentos": [{**s, "opacidad": 1} for s in segmentos],
     }, "ganancia")

@@ -2,7 +2,7 @@ import datetime
 
 from ..base.fechas import mes_de
 from ..base.numeros import porcentaje
-from ..base.cartera import balance_cartera, es_gasto_cartera, flujo_cartera
+from ..base.cartera import balance_cartera, es_gasto_cartera, saldo_cartera
 from .flujos import net_worth
 from ..base.formato import con_variacion, cop, cop_corto, frase, plural, porcentaje_texto, signo_de, tono_de_valor
 from .series import (
@@ -17,7 +17,7 @@ from .series import (
     serie_mensual,
 )
 
-TEXTO_VACIO_DASHBOARD = {"titulo": "Todavía no hay datos", "texto": "Registrá un movimiento, un activo o un pasivo y acá aparece tu resumen."}
+TEXTO_VACIO_DASHBOARD = {"titulo": "Todavía no hay datos", "texto": "Registra un movimiento, un activo o un pasivo y aquí aparece tu resumen."}
 
 MESES_ESTE_MES = 6
 MESES_PROYECCION = 12
@@ -58,10 +58,11 @@ def resumen_dashboard(estado, hoy: datetime.date) -> dict:
     ultimos12 = monthly_patrimonio(txs, MESES_VENTANA_PROYECCION, hoy)
     total_invertido = sum(i["monto_invertido"] for i in inversiones)
     ganancia = total_inv - total_invertido
-    efectivo = flujo_cartera(txs)
+    cartera = estado.get("cartera", [])
+    efectivo = saldo_cartera(txs, cartera)
 
     return con_variacion({
-        "patrimonio": net_worth(txs, inversiones, activos, pasivos, por_cobrar),
+        "patrimonio": net_worth(txs, inversiones, activos, pasivos, por_cobrar, cartera),
         "total_por_cobrar": sum(c["saldo_actual"] for c in por_cobrar if c["activa"]),
         "deudores": sum(1 for c in por_cobrar if c["activa"]),
         "efectivo": efectivo,
@@ -141,7 +142,7 @@ def evolucion(estado, serie: str, periodo: str, hoy: datetime.date, simbolo: str
         final = sum(i["valor_actual"] for i in estado["inversiones"])
         deltas = monthly_inv_delta(txs, count, hoy)
     else:
-        final = net_worth(txs, estado["inversiones"], estado["activos"], estado["pasivos"], estado.get("por_cobrar", []))
+        final = net_worth(txs, estado["inversiones"], estado["activos"], estado["pasivos"], estado.get("por_cobrar", []), estado.get("cartera", []))
         deltas = monthly_patrimonio(txs, count, hoy)
     niveles = serie_hacia_atras(final, deltas)
     etiquetas = etiquetas_meses(count, hoy)

@@ -100,8 +100,8 @@ describe('versiones', () => {
 describe('DEPENDENCIAS_DE_VISTA', () => {
   it('el mapa completo de qué entidades refrescan cada vista', () => {
     expect(DEPENDENCIAS_DE_VISTA).toEqual({
-      resumenDashboard: ['transacciones', 'pasivos', 'inversiones', 'activos', 'porCobrar'],
-      evolucion: ['transacciones', 'pasivos', 'inversiones', 'activos', 'porCobrar'],
+      resumenDashboard: ['transacciones', 'pasivos', 'inversiones', 'activos', 'porCobrar', 'cartera'],
+      evolucion: ['transacciones', 'pasivos', 'inversiones', 'activos', 'porCobrar', 'cartera'],
       esteMes: ['transacciones'],
       gastos: ['transacciones'],
       movimientos: ['transacciones'],
@@ -113,8 +113,9 @@ describe('DEPENDENCIAS_DE_VISTA', () => {
       resumenInversiones: ['inversiones'],
       resumenActivos: ['activos'],
       resumenPorCobrar: ['porCobrar'],
-      resumenMisActivos: ['inversiones', 'activos', 'porCobrar'],
-      intro: ['pasivos', 'inversiones', 'activos', 'porCobrar', 'recurrentes'],
+      resumenMisActivos: ['inversiones', 'activos', 'porCobrar', 'transacciones', 'cartera'],
+      cartera: ['transacciones', 'cartera'],
+      intro: ['pasivos', 'inversiones', 'activos', 'porCobrar', 'recurrentes', 'transacciones', 'cartera'],
       resumenRecurrentes: ['recurrentes', 'categorias'],
     })
   })

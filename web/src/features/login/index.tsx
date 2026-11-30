@@ -11,7 +11,7 @@ function mensajeDeLogin(err: unknown): string {
     if (err.status === 403) return ''
     if (err.status === 401 || err.status === 503) return err.message
   }
-  return 'No se pudo iniciar sesión. Probá de nuevo.'
+  return 'No se pudo iniciar sesión. Intenta de nuevo.'
 }
 
 export function Login() {
@@ -42,7 +42,7 @@ export function Login() {
     return (
       <main className="grid min-h-dvh place-items-center bg-background p-4">
         <p className="max-w-sm text-center text-sm text-muted-foreground" role="alert">
-          Autenticación sin configurar. Definí MONI_PASSWORD_HASH en el servidor.
+          Autenticación sin configurar. Define MONI_PASSWORD_HASH en el servidor.
         </p>
       </main>
     )

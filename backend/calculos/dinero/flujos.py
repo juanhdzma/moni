@@ -1,4 +1,4 @@
-from ..base.cartera import es_gasto_cartera, flujo_cartera
+from ..base.cartera import es_gasto_cartera, flujo_cartera, saldo_cartera
 from ..catalogo.constantes import CATEGORIAS_SISTEMA
 from ..operaciones.derivados import es_vigente
 
@@ -31,9 +31,9 @@ def flujo_inversiones(txs) -> float:
     return total
 
 
-def net_worth(txs, inversiones, activos, pasivos, por_cobrar=()) -> float:
+def net_worth(txs, inversiones, activos, pasivos, por_cobrar=(), cartera=()) -> float:
     return (
-        flujo_cartera(txs)
+        saldo_cartera(txs, cartera)
         + sum(i["valor_actual"] for i in inversiones)
         + sum(a["valor_actual"] for a in activos)
         + sum(c["saldo_actual"] for c in por_cobrar)
