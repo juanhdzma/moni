@@ -192,3 +192,5 @@ export const previewConMonto = (campo: string, respuesta: unknown) => (call: Rec
 
 export const previewSi = (condicion: (body: Record<string, unknown>) => boolean, respuesta: unknown) => (call: RecordedCall) =>
   condicion(call.body as Record<string, unknown>) ? respuesta : null
+
+export const H = { 'X-Moni-Request': '1' }

@@ -1,11 +1,10 @@
 import type { ReactNode } from 'react'
 import { Cargando } from '@/components/Skeleton'
 import { EmptyCard } from '@/components/EmptyCard'
-import { IconoMetodo } from '@/components/IconoMetodo'
 import { Monto } from '@/components/Monto'
 import { cn } from '@/lib/utils'
 import { fmtDate } from '@/lib/format'
-import { alActivar } from '@/lib/teclado'
+import { alActivar } from '@/features/transacciones/teclado'
 import type { ColumnaTransaccion, FilaTx, TextoVacio } from '@/types'
 
 const CELDA = 'px-2 py-3 align-middle sm:py-2'
@@ -35,7 +34,7 @@ const CELDAS: Record<string, Celda> = {
     clase: 'text-xs text-muted-foreground',
     contenido: (t) => (
       <div className="flex items-center gap-2">
-        <IconoMetodo src={t.icono_url} />
+        <img src={t.icono_url} width="18" height="18" alt="" className="max-w-none shrink-0" />
         <span className="sr-only sm:not-sr-only">
           {t.metodo_pago}
           {t.tarjeta_nombre && <span className="block">{t.tarjeta_nombre}</span>}
@@ -93,7 +92,7 @@ export function FilasTx({ items, columnas, agrupar, textoVacio, onEdit }: FilasP
       </td>
     </tr>
   )
-  if (!items) return mensaje('loading', <Cargando className="py-0" />)
+  if (!items) return mensaje('loading', <Cargando />)
   if (!items.length) return mensaje('empty', textoVacio && <EmptyCard titulo={textoVacio.titulo} texto={textoVacio.texto} className="py-0" />)
   const rows: ReactNode[] = []
   let lastBucket: string | null = null

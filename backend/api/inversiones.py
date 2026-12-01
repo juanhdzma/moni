@@ -6,7 +6,7 @@ from ..calculos import operaciones
 from ..calculos.base.fechas import ahora_bogota_iso, fecha_o_hoy, hoy_bogota
 from ..calculos.operaciones import asientos, movimientos, textos
 from ..calculos.operaciones.movimientos import CambioInversion
-from ..calculos.operaciones.textos_filas import con_textos_inversion
+from ..calculos.operaciones.textos import con_textos_inversion
 from ..core.afectadas import INVERSIONES, afectar, con_movimiento, con_op_oculta
 from ..core.db import conexion
 from ..core.estado import coleccion

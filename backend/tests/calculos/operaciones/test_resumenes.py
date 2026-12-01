@@ -1,12 +1,15 @@
+import pytest
+
 from backend.calculos.operaciones import (
     con_categoria_sugerida,
     preview_venta_activo,
     resumen_activos,
+    resumen_cartera,
     resumen_pasivos,
     resumen_inversiones,
     resumen_recurrentes,
 )
-from backend.calculos.operaciones.textos_filas import con_textos_activo, con_textos_inversion
+from backend.calculos.operaciones.textos import con_textos_activo, con_textos_inversion
 from backend.tests.helpers_frases import texto_de
 
 
@@ -120,3 +123,9 @@ def test_resumen_recurrentes_simbolo_y_vacio():
     vacio = resumen_recurrentes([], CATEGORIAS)
     assert vacio["dato"] is None and vacio["texto_vacio"]["titulo"] == "No registraste recurrentes"
     assert vacio["neto_mensual"] == 0 and vacio["ingresos"] == [] and vacio["gastos"] == [] and vacio["segmentos"] == []
+
+
+@pytest.mark.parametrize("base,tono", [(10, "cartera"), (0, "cartera"), (-0.5, "pasivos")])
+def test_tono_del_saldo_en_cartera(base, tono):
+    r = resumen_cartera([], [{"base": base}])
+    assert (r["saldo"], r["tono"], r["registrada"]) == (base, tono, True)

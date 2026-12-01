@@ -1,8 +1,8 @@
 import { useState } from 'react'
 import { Smartphone } from 'lucide-react'
-import { StatusMessage } from '@/controls/forms/FormStatus'
+import { ErrorTexto, StatusMessage } from '@/controls/forms/FormStatus'
 import { borrarSuscripcion, cargarSuscripciones, desactivarPush, type SuscripcionPush } from '@/lib/seguridad/push'
-import { ConfirmModal } from '@/shell/hooks/acciones/ConfirmModal'
+import { ConfirmModal } from '@/controls/forms/ConfirmModal'
 import { useVista } from '@/shell/hooks/datos/useVista'
 import { useStatus } from '@/shell/hooks/formulario/useStatus'
 import { useModal } from '@/shell/providers/ModalProvider'
@@ -43,11 +43,7 @@ export function Dispositivos({ refresco, onQuitadoActual }: { refresco: number; 
             </button>
           </Fila>
         ))}
-        {error && (
-          <p role="alert" className="p-4 text-xs text-pasivos">
-            {error}
-          </p>
-        )}
+        {error && <ErrorTexto className="p-4 text-xs">{error}</ErrorTexto>}
         {data?.length === 0 && <p className="p-4 text-xs text-muted-foreground">Ningún dispositivo está suscrito.</p>}
       </Grupo>
       <StatusMessage cls={cls} msg={msg} id="settings-dispositivos-status" className="mx-1 min-h-0 not-empty:mt-2" />

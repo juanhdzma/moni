@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
 import { Bell, ScanFace } from 'lucide-react'
-import { Campo } from '@/controls/inputs/Campo'
+import { ClaveField } from '@/controls/inputs/ClaveField'
+import { ErrorTexto } from '@/controls/forms/FormStatus'
 import { useAtrapaFoco } from '@/controls/forms/useAtrapaFoco'
 import { ApiError } from '@/lib/api'
 import { TEXTOS } from '@/lib/textos'
@@ -99,17 +100,7 @@ export function ActivarDispositivo() {
                   </div>
                 </div>
                 {cual === 'passkey' && (
-                  <Campo id="activar-clave" label="Clave para confirmar" className="mb-0">
-                    <input
-                      className="form-input"
-                      type="password"
-                      id="activar-clave"
-                      autoComplete="current-password"
-                      maxLength={meta?.limites.clave}
-                      value={clave}
-                      onChange={(e) => setClave(e.target.value)}
-                    />
-                  </Campo>
+                  <ClaveField id="activar-clave" label="Clave para confirmar" className="mb-0" maxLength={meta?.limites.clave} value={clave} onChange={setClave} />
                 )}
                 <button
                   type="button"
@@ -123,11 +114,7 @@ export function ActivarDispositivo() {
             )
           })}
         </div>
-        {error && (
-          <p className="text-sm text-pasivos" role="alert">
-            {error}
-          </p>
-        )}
+        {error && <ErrorTexto>{error}</ErrorTexto>}
         <button type="button" className="btn btn-dim w-full" onClick={() => setOculto(true)}>
           Ahora no
         </button>

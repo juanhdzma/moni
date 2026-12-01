@@ -1,3 +1,6 @@
+import pytest
+
+
 def test_previews_de_pasivo(client, prestamo, tarjeta):
     r = client.post(f"/api/pasivo/{prestamo['id']}/pago/preview", json={"total_pagado": 150_000, "nuevo_saldo": 900_000})
     assert r.status_code == 200 and r.json() == {"capital": 100_000, "intereses": 50_000}
@@ -56,3 +59,17 @@ def test_previews_con_input_cero_responden_null(client):
         r = client.post(url, json=body)
         assert r.status_code == 200 and r.json() is None, url
     assert client.post("/api/inv/999/aporte/preview", json={"monto": 0}).status_code == 404
+
+
+def test_calc_tasa(client):
+    assert client.get("/api/calc/tasa", params={"valor": 12.68, "tipo": "ea"}).json() == {"texto": "Equivale a 1,00% MV"}
+    assert client.get("/api/calc/tasa", params={"valor": 1, "tipo": "mv"}).json() == {"texto": "Equivale a 12,68% EA"}
+    assert client.get("/api/calc/tasa", params={"valor": 12.68}).json() == {"texto": "Equivale a 1,00% MV"}
+    assert client.get("/api/calc/tasa", params={"valor": 0}).json() == {"texto": None}
+    assert client.get("/api/calc/tasa", params={"valor": 1, "tipo": "x"}).status_code == 422
+
+
+@pytest.mark.parametrize("valor", ["nan", "inf", "-inf", "1e308", "1001"])
+def test_calc_tasa_rechaza_valores_fuera_de_rango(client, valor):
+    r = client.get("/api/calc/tasa", params={"valor": valor, "tipo": "mv"})
+    assert r.status_code == 422

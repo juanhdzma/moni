@@ -1,7 +1,7 @@
 import { useState, type ReactNode } from 'react'
 import { ApiError } from '@/lib/api'
 import { errMsg } from '@/lib/format'
-import { Campo } from '@/controls/inputs/Campo'
+import { ClaveField } from '@/controls/inputs/ClaveField'
 import { FormFooter } from '@/controls/forms/FormFooter'
 import { FormModal } from '@/controls/forms/FormModal'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
@@ -44,17 +44,7 @@ export function ConfirmarClave({ descripcion, etiqueta, peligro = false, extra, 
     <FormModal>
       <div className="mb-4 text-sm text-muted-foreground">{descripcion}</div>
       {extra}
-      <Campo id="m-clave" label="Clave">
-        <input
-          className="form-input"
-          type="password"
-          id="m-clave"
-          autoComplete="current-password"
-          maxLength={limiteClave}
-          value={clave}
-          onChange={(e) => setClave(e.target.value)}
-        />
-      </Campo>
+      <ClaveField id="m-clave" maxLength={limiteClave} value={clave} onChange={setClave} />
       <FormFooter saveLabel={etiqueta} onSave={confirmar} peligro={peligro} />
     </FormModal>
   )

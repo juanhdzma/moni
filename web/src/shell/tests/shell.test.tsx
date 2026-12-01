@@ -9,10 +9,27 @@ import { DataProvider } from '@/shell/providers/DataProvider'
 import { ModalProvider } from '@/shell/providers/ModalProvider'
 import { Shell } from '@/shell/layout/Shell'
 
+const rotas = vi.hoisted(() => ({ activas: false }))
+const { romper } = vi.hoisted(() => ({
+  romper: <P extends object>(real: (p: P) => unknown) => (p: P) => {
+    if (rotas.activas) throw new Error('rota')
+    return real(p)
+  },
+}))
+vi.mock('@/features/pasivos', async (orig) => {
+  const real = await orig<typeof import('@/features/pasivos')>()
+  return { ...real, Pasivos: romper(real.Pasivos) }
+})
+vi.mock('@/features/activos', async (orig) => {
+  const real = await orig<typeof import('@/features/activos')>()
+  return { ...real, Activos: romper(real.Activos) }
+})
+
 beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 5, 15, 10, 30) }))
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.useRealTimers()
+  rotas.activas = false
 })
 
 const nav = () => document.getElementById('header-nav') as HTMLElement
@@ -132,5 +149,21 @@ describe('Shell', () => {
     await waitFor(() => expect(document.getElementById('err-banner')).toHaveStyle({ display: 'flex' }))
     await userEvent.setup().click(screen.getByRole('button', { name: 'Cerrar aviso' }))
     expect(document.getElementById('err-banner')).toHaveStyle({ display: 'none' })
+  })
+})
+
+describe('TabBoundary', () => {
+  it('una tab que falla muestra el banner y no tumba al resto', () => {
+    rotas.activas = true
+    const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    renderWithProviders(<Shell />)
+    const banner = document.getElementById('err-banner') as HTMLElement
+    expect(banner).toHaveTextContent('No se pudo dibujar: pasivos, activos. Revisa la consola.')
+    expect(banner).toHaveStyle({ display: 'flex' })
+    expect(document.getElementById('tab-pasivos')).toBeInTheDocument()
+    expect(document.getElementById('tab-dashboard')).toHaveClass('active')
+    expect(screen.getByText('Lo que viene')).toBeInTheDocument()
+    expect(spy).toHaveBeenCalledWith('render pasivos falló:', expect.any(Error))
+    spy.mockRestore()
   })
 })

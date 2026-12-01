@@ -1,4 +1,4 @@
-import { fireEvent, render, screen, waitFor } from '@testing-library/react'
+import { fireEvent, render, screen, waitFor , within } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { mockFetch } from '@/test/mockFetch'
@@ -51,7 +51,7 @@ describe('Patrimonio', () => {
     mockFetch(rutas())
     renderWithProviders(<Dashboard active />, { loaded: false })
     expect(document.getElementById('stat-networth')).toBeNull()
-    expect(screen.getByLabelText('Cargando')).toBeInTheDocument()
+    expect(within(document.getElementById('dash-patrimonio') as HTMLElement).getByLabelText('Cargando')).toBeInTheDocument()
     expect(document.getElementById('stat-activos')).toBeNull()
   })
 })

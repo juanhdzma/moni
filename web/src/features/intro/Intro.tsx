@@ -1,10 +1,8 @@
 import { useState } from 'react'
 import { CLASE_TARJETA } from '@/components/Panel'
 import { Skeleton } from '@/components/Skeleton'
-import { openActivoForm } from '@/features/activos'
-import { openCarteraForm } from '@/features/cartera'
-import { openPorCobrarForm } from '@/features/cobrar'
-import { openInvForm } from '@/features/inversiones'
+import { ErrorTexto } from '@/controls/forms/FormStatus'
+import { openActivoForm, openCarteraForm, openInvForm, openPorCobrarForm } from '@/features/activos'
 import { openPasivoForm } from '@/features/pasivos'
 import { openRecurrenteForm } from '@/features/recurrentes'
 import { cargarIntro, guardarIntro } from '@/lib/api'
@@ -39,11 +37,7 @@ export function Intro({ active }: TabProps) {
 
   return (
     <TabContent id="inicio" active={active}>
-      {error && (
-        <p role="alert" className="text-sm text-pasivos">
-          {error}
-        </p>
-      )}
+      {error && <ErrorTexto>{error}</ErrorTexto>}
       {!data || !paso ? (
         !error && <Skeleton className="h-64" />
       ) : (
@@ -60,7 +54,7 @@ export function Intro({ active }: TabProps) {
                   aria-current={i === indice ? 'step' : undefined}
                   onClick={() => setIndice(i)}
                   className={cn(
-                    'w-full cursor-pointer truncate border-t-[3px] pt-1.5 pb-2 text-left text-xs',
+                    'min-h-11 w-full cursor-pointer truncate border-t-[3px] sm:min-h-0 pt-1.5 pb-2 text-left text-xs',
                     i === indice ? 'border-foreground text-foreground' : p.items.length ? 'border-inversiones text-muted-foreground' : 'text-muted-foreground',
                   )}
                 >

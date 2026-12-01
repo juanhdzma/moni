@@ -17,7 +17,7 @@ export function Grupo({ id, titulo, nota, children }: { id?: string; titulo?: st
 }
 
 const CLASE_FILA = 'flex min-h-14 w-full items-center gap-3 px-4 py-2.5 text-left'
-export const CLASE_ACCION = cn(CLASE_FILA, 'cursor-pointer transition-colors hover:bg-muted focus-visible:-outline-offset-2 disabled:pointer-events-none disabled:opacity-40')
+const CLASE_ACCION = cn(CLASE_FILA, 'cursor-pointer transition-colors hover:bg-muted focus-visible:-outline-offset-2 disabled:pointer-events-none disabled:opacity-40')
 
 function Icono({ icono: Svg, peligro }: { icono: LucideIcon; peligro?: boolean }) {
   return (
@@ -40,7 +40,7 @@ export function Fila({ icono, titulo, detalle, children }: { icono?: LucideIcon;
   )
 }
 
-export function ContenidoAccion({ icono, peligro, children }: { icono: LucideIcon; peligro?: boolean; children: ReactNode }) {
+function ContenidoAccion({ icono, peligro, children }: { icono: LucideIcon; peligro?: boolean; children: ReactNode }) {
   return (
     <>
       <Icono icono={icono} peligro={peligro} />

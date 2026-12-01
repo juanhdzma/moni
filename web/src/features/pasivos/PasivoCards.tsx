@@ -1,6 +1,7 @@
-import { useId, type ReactNode } from 'react'
+import type { ReactNode } from 'react'
 import { Ayuda } from '@/components/Ayuda'
 import { Barra } from '@/components/Panel'
+import { Tarjeta } from '@/components/Tarjeta'
 import { claseDeTono } from '@/components/tono'
 import { fmtDate } from '@/lib/format'
 import { cn } from '@/lib/utils'
@@ -14,51 +15,21 @@ import { TEXTOS } from '@/lib/textos'
 const miniLabel = 'text-xs text-muted-foreground'
 const miniValue = 'text-small font-semibold'
 
-interface ItemProps {
-  nombre: string
-  nombreId: string
-  badge?: ReactNode
-  sub: ReactNode
-  children: ReactNode
-  actions: ReactNode
-  className?: string
-}
-
-function Item({ nombre, nombreId, badge, sub, children, actions, className }: ItemProps) {
-  return (
-    <div className={cn('rounded-2xl border p-5', className)}>
-      <div className="flex items-start justify-between gap-2">
-        <div id={nombreId} className="text-body font-semibold">{nombre}</div>
-        {badge}
-      </div>
-      <div className="mb-2 text-xs text-muted-foreground">{sub}</div>
-      {children}
-      <div className="mt-4 flex flex-wrap gap-2">{actions}</div>
-    </div>
-  )
-}
-
-function BotonesPago({ d }: { d: Pasivo }) {
+function useAcciones(d: Pasivo) {
   const ctx = useOpenerCtx()
-  const modos = (useMeta()?.modos_pago ?? []).filter((m) => d.modos_disponibles.includes(m.value))
-  return (
-    <>
-      {modos.map((m, i) => (
-        <button type="button" key={m.value} className={cn('btn btn-sm', i === 0 ? 'btn-accent flex-1' : 'btn-dim')} onClick={() => openPasivoPayFormById(ctx, d.id, m.value)}>
-          {m.label}
-        </button>
-      ))}
-    </>
-  )
+  const modos = useMeta()?.modos_pago ?? []
+  const pagos = modos
+    .filter((m) => d.modos_disponibles.includes(m.value))
+    .map((m) => ({ label: m.label, onClick: () => openPasivoPayFormById(ctx, d.id, m.value) }))
+  return {
+    pagos,
+    editar: { label: 'Editar', onClick: () => openPasivoFormById(ctx, d.id) },
+    adelanto: { label: 'Adelanto', onClick: () => openPasivoAdelantoFormById(ctx, d.id) },
+  }
 }
 
-function BotonEditar({ id, nombreId, children = 'Editar', className }: { id: number; nombreId: string; children?: ReactNode; className?: string }) {
-  const ctx = useOpenerCtx()
-  return (
-    <button type="button" aria-describedby={nombreId} className={cn('btn btn-dim btn-sm', className)} onClick={() => openPasivoFormById(ctx, id)}>
-      {children}
-    </button>
-  )
+function Detalle({ children }: { children: ReactNode }) {
+  return <div className="mb-2 text-xs text-muted-foreground">{children}</div>
 }
 
 function Saldo({ d }: { d: Pasivo }) {
@@ -74,20 +45,17 @@ function Saldo({ d }: { d: Pasivo }) {
 
 export function PrestamoCard({ d }: { d: Pasivo }) {
   const frases = d.frases
-  const nombreId = useId()
+  const { pagos, editar } = useAcciones(d)
+  const [principal, ...resto] = pagos
   return (
-    <Item
+    <Tarjeta
+      className="pasivo-card"
       nombre={d.nombre}
-      nombreId={nombreId}
-      badge={frases.meses_restantes_texto ? <span className="shrink-0 rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{frases.meses_restantes_texto}</span> : undefined}
-      sub={frases.detalle}
-      actions={
-        <>
-          <BotonesPago d={d} />
-          <BotonEditar id={d.id} nombreId={nombreId} />
-        </>
-      }
+      insignia={frases.meses_restantes_texto ? <span className="rounded-full bg-muted px-2 py-0.5 text-xs font-medium text-muted-foreground">{frases.meses_restantes_texto}</span> : undefined}
+      principal={principal}
+      otras={[...resto, editar]}
     >
+      <Detalle>{frases.detalle}</Detalle>
       <div className="flex items-baseline justify-between gap-3">
         <Saldo d={d} />
         <div className="text-small font-medium text-muted-foreground">{frases.progreso_texto}</div>
@@ -111,33 +79,26 @@ export function PrestamoCard({ d }: { d: Pasivo }) {
           {TEXTOS.pasivo.label_proxima_cuota}: <strong className="text-foreground">{fmtDate(d.proxima_cuota)}</strong>
         </div>
       ) : null}
-    </Item>
+    </Tarjeta>
   )
 }
 
 export function TarjetaCard({ d }: { d: Pasivo }) {
-  const ctx = useOpenerCtx()
-  const nombreId = useId()
+  const { pagos, editar, adelanto } = useAcciones(d)
+  const [principal, ...resto] = pagos
   return (
-    <Item
+    <Tarjeta
+      className="pasivo-card"
       nombre={d.nombre}
-      nombreId={nombreId}
-      badge={
-        <span className="flex shrink-0 items-center rounded-md bg-muted p-1">
+      insignia={
+        <span className="flex items-center rounded-md bg-muted p-1">
           <img src={d.icono_url} width="20" height="20" alt={d.franquicia || 'Tarjeta'} />
         </span>
       }
-      sub={d.frases.detalle}
-      actions={
-        <>
-          <BotonesPago d={d} />
-          <button type="button" className="btn btn-dim btn-sm" onClick={() => openPasivoAdelantoFormById(ctx, d.id)}>
-            Adelanto
-          </button>
-          <BotonEditar id={d.id} nombreId={nombreId} />
-        </>
-      }
+      principal={principal}
+      otras={[...resto, adelanto, editar]}
     >
+      <Detalle>{d.frases.detalle}</Detalle>
       <Saldo d={d} />
       {d.tiene_cupo && (
         <>
@@ -155,25 +116,25 @@ export function TarjetaCard({ d }: { d: Pasivo }) {
           <Ayuda texto={d.frases.intereses_ayuda} lado="centro" />
         </div>
       )}
-    </Item>
+    </Tarjeta>
   )
 }
 
 export function Terminada({ d }: { d: Pasivo }) {
   const { cop } = useMoneda()
   const frases = d.frases
-  const nombreId = useId()
+  const { editar } = useAcciones(d)
   return (
-    <Item
+    <Tarjeta
+      className="pasivo-card"
       nombre={d.nombre}
-      nombreId={nombreId}
-      badge={<span className="shrink-0 rounded-full bg-inversiones/15 px-2 py-0.5 text-xs font-medium text-inversiones-text">{frases.saldada_badge}</span>}
-      sub={frases.detalle}
-      actions={<BotonEditar id={d.id} nombreId={nombreId} className="flex-1">Ver / Editar</BotonEditar>}
+      insignia={<span className="rounded-full bg-inversiones/15 px-2 py-0.5 text-xs font-medium text-inversiones-text">{frases.saldada_badge}</span>}
+      principal={{ ...editar, label: 'Ver / Editar' }}
     >
+      <Detalle>{frases.detalle}</Detalle>
       <div className="text-xl font-semibold leading-none tracking-tight">{cop(d.monto_inicial)}</div>
       <div className="mt-1 text-small text-muted-foreground">{frases.capital_pagado_texto}</div>
       {frases.intereses_saldada_texto && <div className="mt-1 text-small text-pasivos">{frases.intereses_saldada_texto}</div>}
-    </Item>
+    </Tarjeta>
   )
 }

@@ -1,8 +1,6 @@
 import datetime
-import re
 
 from backend.core import db
-from backend.main import app
 from backend.schemas.pasivo import PasivoIn
 
 HOY = datetime.date(2026, 7, 15)
@@ -24,14 +22,6 @@ def dominio_422(mensaje):
     return {"detail": [{"loc": ["body"], "msg": mensaje, "type": "domain_error"}]}
 
 
-def rutas_api():
-    for path, metodos in app.openapi()["paths"].items():
-        if path.startswith("/api"):
-            for metodo in metodos:
-                if metodo in {"get", "post", "put", "delete", "patch"}:
-                    yield metodo.upper(), re.sub(r"\{[^}]+\}", "1", path)
-
-
 def guardadas(coleccion):
     with db.conexion() as conn:
         return [dict(r) for r in conn.execute(f"SELECT * FROM {coleccion} ORDER BY rowid")]
@@ -49,6 +39,11 @@ def envejecer(coleccion, row_id, fecha="2020-01-01"):
     with db.conexion() as conn:
         conn.execute(f"UPDATE {coleccion} SET valor_actualizado_en = ? WHERE id = ?", (fecha, row_id))
         conn.commit()
+
+
+def crear_inv(client, **extra):
+    body = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1000, "tasa_ea": 10, **extra}
+    return client.post("/api/inv", json=body).json()
 
 
 def editable(pasivo):

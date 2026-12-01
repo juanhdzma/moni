@@ -1,6 +1,7 @@
 import { errMsg } from '@/lib/format'
 import { useData } from '@/shell/providers/DataProvider'
 import { useModal } from '@/shell/providers/ModalProvider'
+import { useMutations } from '@/shell/hooks/acciones/useMutations'
 import { useSinRepetir } from '@/shell/hooks/acciones/useSinRepetir'
 
 export function useGuardar() {
@@ -19,4 +20,10 @@ export function useGuardar() {
         else showBanner(mensaje(err))
       }
     })
+}
+
+export function useAccionModal() {
+  const guardar = useGuardar()
+  const { accion } = useMutations()
+  return (llamar: Parameters<typeof accion>[0]) => guardar(() => accion(llamar))
 }

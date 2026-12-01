@@ -5,13 +5,16 @@ import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
 import { EmptyCard } from '@/components/EmptyCard'
 import { Monto } from '@/components/Monto'
 import { Panel } from '@/components/Panel'
+import { Cargando } from '@/components/Skeleton'
 
 export function Movimientos() {
-  const { data, error } = useVista('movimientos', () => cargarMovimientos(), DEPENDENCIAS_DE_VISTA.movimientos)
+  const { data, error } = useVista('movimientos', cargarMovimientos, DEPENDENCIAS_DE_VISTA.movimientos)
   const recent = data?.items ?? []
   return (
     <Panel id="dash-movimientos" error={error} titulo="Últimos movimientos">
-      {data === null ? null : recent.length ? (
+      {data === null ? (
+        !error && <Cargando />
+      ) : recent.length ? (
         <ul id="recent-list" className="divide-y">
           {recent.map((t) => (
             <li key={t.id} className="recent-item flex items-baseline gap-3 py-2 text-sm">

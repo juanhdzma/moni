@@ -1,5 +1,7 @@
 import type { ReactNode } from 'react'
 import { cn } from '@/lib/utils'
+import { Variacion } from '@/components/Monto'
+import type { PreviewValor } from '@/types'
 
 export function Breakdown({ id, visible, children }: { id: string; visible: boolean; children: ReactNode }) {
   return (
@@ -17,5 +19,27 @@ export function BreakdownRow({ id, label, children }: { id: string; label: strin
         {children}
       </span>
     </div>
+  )
+}
+
+interface VariacionProps {
+  id: string
+  idDelta: string
+  idTotal: string
+  labelTotal: string
+  visible: boolean
+  preview: PreviewValor | null
+}
+
+export function BreakdownVariacion({ id, idDelta, idTotal, labelTotal, visible, preview }: VariacionProps) {
+  return (
+    <Breakdown id={id} visible={visible}>
+      <BreakdownRow id={idDelta} label="Cambio desde último">
+        {preview ? <Variacion valor={preview.delta} tono={preview.delta_tono} signo={preview.delta_signo} /> : '—'}
+      </BreakdownRow>
+      <BreakdownRow id={idTotal} label={labelTotal}>
+        {preview ? <Variacion valor={preview.total} tono={preview.total_tono} signo={preview.total_signo} porcentaje={preview.total_pct} /> : '—'}
+      </BreakdownRow>
+    </Breakdown>
   )
 }

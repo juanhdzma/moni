@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 import { errMsg } from '@/lib/format'
 import { firmaDeVersiones, type Entidad } from '@/shell/invalidacion'
-import { useTabActiva } from '@/shell/layout/TabActiva'
+import { useTabActiva } from '@/shell/layout/TabContent'
 import { useData } from '@/shell/providers/DataProvider'
 
 export interface Vista<T> {

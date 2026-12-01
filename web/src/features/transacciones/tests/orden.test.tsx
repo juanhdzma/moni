@@ -5,6 +5,7 @@ import { mockFetch, ui } from './fixtures'
 
 afterEach(() => vi.unstubAllGlobals())
 
+// aparte: necesita que /api/meta no esté en caché
 describe('orden inicial del listado', () => {
   it('sale de meta.defaults.orden_tx y nunca de un literal del front', async () => {
     const f = mockFetch({ 'GET /api/meta': { ...META, defaults: { ...META.defaults, orden_tx: { col: 'monto', dir: 1 } } } })

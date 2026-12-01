@@ -1,2 +1,5 @@
 export { Activos } from './Activos'
 export { openNuevo, openActivoForm } from './forms/openers'
+export { openCarteraForm } from './cartera'
+export { openCobroFormById, openPorCobrarForm } from './cobrar'
+export { openInvForm, openInvYieldFormById } from './inversiones'

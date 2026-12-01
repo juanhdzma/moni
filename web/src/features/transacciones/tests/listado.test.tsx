@@ -23,7 +23,7 @@ describe('Transacciones tab', () => {
     await user.click(document.getElementById('f-mes-filter') as HTMLElement)
     await user.click(screen.getByRole('option', { name: 'marzo de 2026' }))
     expect(screen.getByText('Abril - 2026')).toBeInTheDocument()
-    expect(screen.queryByText('Cargando...')).toBeNull()
+    expect(screen.queryByRole('status', { name: 'Cargando' })).toBeNull()
     expect(document.getElementById('f-mes-filter')).toHaveTextContent('marzo de 2026')
     expect(document.getElementById('f-mes-filter')).toHaveAccessibleDescription('marzo de 2026')
   })
@@ -45,7 +45,7 @@ describe('Transacciones tab', () => {
   it('shows the loading row until the first load finishes', () => {
     mockFetch()
     renderWithProviders(<Transacciones active />, { loaded: false })
-    expect(screen.getByText('Cargando...')).toBeInTheDocument()
+    expect(screen.getByRole('status', { name: 'Cargando' })).toBeInTheDocument()
     expect(screen.queryByText('Sin movimientos')).toBeNull()
   })
 

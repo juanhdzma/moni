@@ -1,5 +1,5 @@
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
-import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
+import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { fmtDate } from '@/lib/format'
 import { useData } from '@/shell/providers/DataProvider'
 import { cn } from '@/lib/utils'
@@ -23,11 +23,10 @@ interface Props {
   value: string
   onChange: (value: string) => void
   id?: string
-  style?: CSSProperties
   borrable?: boolean
 }
 
-export function DatePicker({ value, onChange, id, style, borrable = false }: Props) {
+export function DatePicker({ value, onChange, id, borrable = false }: Props) {
   const [open, setOpen] = useState(false)
   const { hoy } = useData().estado
   const [foco, setFoco] = useState<Dia>(() => parseDia(value || hoy))
@@ -121,19 +120,10 @@ export function DatePicker({ value, onChange, id, style, borrable = false }: Pro
     <div
       ref={wrapRef}
       className="cdp"
-      style={style}
       onBlur={(e) => {
         if (open && e.relatedTarget instanceof Node && !wrapRef.current?.contains(e.relatedTarget)) dismissRef.current()
       }}
     >
-      <input
-        className="cdp-enhanced cdp-native"
-        type="date"
-        value={value}
-        tabIndex={-1}
-        aria-hidden="true"
-        onChange={(e) => onChange(e.target.value)}
-      />
       <button
         type="button"
         ref={triggerRef}

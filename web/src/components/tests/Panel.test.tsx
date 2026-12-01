@@ -2,6 +2,8 @@ import { fireEvent, render, screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { Desactualizado } from '@/components/Ayuda'
+import { Panel, Resumen } from '@/components/Panel'
+import { renderWithProviders } from '@/test/render'
 
 describe('Desactualizado', () => {
   it('shows the explanation on tap and hides it on blur', async () => {
@@ -23,5 +25,28 @@ describe('Desactualizado', () => {
     await userEvent.click(screen.getByRole('button'))
     fireEvent.pointerDown(document.body)
     expect(tip).toHaveClass('sr-only')
+  })
+})
+
+describe('errores de vista', () => {
+  it('Panel muestra el mensaje en vez del contenido', () => {
+    renderWithProviders(
+      <Panel id="p" titulo="T" error="Error 500">
+        <p>contenido</p>
+      </Panel>,
+    )
+    expect(screen.getByRole('alert')).toHaveTextContent('Error 500')
+    expect(screen.queryByText('contenido')).toBeNull()
+  })
+
+  it('Resumen muestra el mensaje en vez del esqueleto', () => {
+    renderWithProviders(<Resumen id="r" titulo="T" valor="1" segmentos={[]} color="bg-x" loaded={false} error="Sin conexión" />)
+    expect(screen.getByRole('alert')).toHaveTextContent('Sin conexión')
+  })
+
+  it('las opacidades de los segmentos vienen del backend', () => {
+    renderWithProviders(<Resumen id="r" titulo="T" valor="1" loaded color="bg-x" segmentos={[{ key: 'a', label: 'A', valor: 10, opacidad: 0.3 }]} />)
+    const punto = document.querySelector('#r li span[aria-hidden="true"]') as HTMLElement
+    expect(punto.style.opacity).toBe('0.3')
   })
 })

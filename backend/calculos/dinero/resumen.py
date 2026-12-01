@@ -4,7 +4,7 @@ from ..base.fechas import mes_de
 from ..base.numeros import porcentaje
 from ..base.cartera import balance_cartera, saldo_cartera
 from .flujos import net_worth
-from ..operaciones.cartera import DETALLE_CARTERA, tono_cartera
+from ..operaciones.resumenes import DETALLE_CARTERA, tono_cartera
 from ..base.formato import con_variacion, cop, frase, plural, porcentaje_texto, signo_de, texto_ganancia, tono_de_valor
 from .series import (
     clave_mes,

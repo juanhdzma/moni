@@ -1,3 +1,4 @@
+import { H } from '@/test/mockFetch'
 import { act, screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
@@ -9,7 +10,6 @@ import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
 import { useData } from '@/shell/providers/DataProvider'
 import { Recurrentes, openRecurrenteMaterializeFormById } from '@/features/recurrentes'
 
-const H = { 'X-Moni-Request': '1' }
 
 const salario = recurrente({ id: 1, nombre: 'Salario', tipo: 'ingreso', monto: 1000000, frecuencia: 'mensual', fecha_inicio: '2026-08-15', mensual: 1000000, proximo_pago: { texto: 'hoy' } })
 const netflix = recurrente({ id: 2, nombre: 'Netflix', tipo: 'gasto', monto: 30000, frecuencia: 'mensual', fecha_inicio: '2026-08-20', notas: 'plan', categoria_sugerida: 'Streaming', mensual: 30000, proximo_pago: { texto: 'en 5d' } })

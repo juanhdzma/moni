@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { Trash2 } from 'lucide-react'
-import { Campo } from '@/controls/inputs/Campo'
+import { TextoField } from '@/controls/inputs/Campo'
 import { vaciarDatos } from '@/lib/api'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useData } from '@/shell/providers/DataProvider'
@@ -24,17 +24,7 @@ function TruncateConfirm({ meta }: { meta: Meta }) {
       validar={() => (val.trim() === palabra ? null : datos.error_palabra)}
       onConfirmar={(clave) => mutar((onAfectadas) => vaciarDatos(clave, onAfectadas))}
       extra={
-        <Campo id="m-confirm-truncate" label={datos.label_palabra}>
-          <input
-            className="form-input"
-            type="text"
-            id="m-confirm-truncate"
-            placeholder={palabra}
-            autoComplete="off"
-            value={val}
-            onChange={(e) => setVal(e.target.value)}
-          />
-        </Campo>
+        <TextoField id="m-confirm-truncate" label={datos.label_palabra} placeholder={palabra} autoComplete="off" value={val} onChange={setVal} />
       }
     />
   )

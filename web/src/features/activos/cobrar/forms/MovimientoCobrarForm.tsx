@@ -1,0 +1,37 @@
+import { useState } from 'react'
+import { MovimientoCampos } from '@/controls/forms/FormFields'
+import { FormFooter } from '@/controls/forms/FormFooter'
+import { FormModal } from '@/controls/forms/FormModal'
+import { ModalPanel } from '@/controls/forms/ModalPanel'
+import { MoneyField } from '@/controls/inputs/MoneyField'
+import { prestarMas, registrarCobro } from '@/lib/api'
+import { parseMoney } from '@/lib/format'
+import { useAccionModal } from '@/shell/hooks/acciones/useGuardar'
+import { useMoneda } from '@/shell/hooks/datos/useMoneda'
+import { useCamposMovimiento } from '@/shell/hooks/formulario/useCamposMovimiento'
+import type { PorCobrar } from '@/types'
+import { TEXTOS } from '@/lib/textos'
+
+export function MovimientoCobrarForm({ fila, modo }: { fila: PorCobrar; modo: 'cobro' | 'prestar' }) {
+  const { cop } = useMoneda()
+  const enviarAccion = useAccionModal()
+  const t = TEXTOS.por_cobrar
+  const campos = useCamposMovimiento()
+  const [monto, setMonto] = useState('')
+  const esCobro = modo === 'cobro'
+
+  const save = async () => {
+    const body = { monto: parseMoney(monto), ...campos.cuerpo() }
+    const enviar = esCobro ? registrarCobro : prestarMas
+    await enviarAccion((o) => enviar(fila.id, body, o))
+  }
+
+  return (
+    <FormModal>
+      <ModalPanel izquierda={{ label: t.label_saldo, valor: cop(fila.saldo_actual), clase: 'text-inversiones-text' }} />
+      <MoneyField id="m-monto" label={esCobro ? t.label_monto_cobro : t.label_monto_prestar} value={monto} onChange={setMonto} />
+      <MovimientoCampos campos={campos} fechaLabel={TEXTOS.fecha_opcional} notasPlaceholder="" />
+      <FormFooter saveLabel={esCobro ? t.guardar_cobro : t.guardar_prestar} onSave={() => void save()} />
+    </FormModal>
+  )
+}

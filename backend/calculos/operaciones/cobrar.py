@@ -3,8 +3,8 @@ from ..base.fechas import fecha_dma
 from ..base.formato import cop, plural, porcentaje_texto, signo_de, texto_ganancia, tono_de_valor, top_segmentos
 from ..base.numeros import pesos, porcentaje
 from ..catalogo.constantes import tiene_saldo
-from .cartera import efectivo_registrado
-from .textos_filas import confirmar_eliminar
+from .resumenes import efectivo_registrado
+from .textos import confirmar_eliminar
 
 
 TEXTO_VACIO_MIS_ACTIVOS = {

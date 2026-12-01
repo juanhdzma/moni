@@ -88,3 +88,9 @@ def test_el_saldo_puede_ser_igual_a_lo_prestado_al_crear_y_al_editar(client):
     assert (r.status_code, r.json()["saldo_actual"]) == (200, 1000)
     r = client.put(f"/api/cobrar/{fila['id']}", json={"nombre": "Amigo", "monto_prestado": 1000})
     assert r.status_code == 200
+
+
+def test_crear_un_prestamo_por_cobrar_con_mas_saldo_que_lo_prestado_lo_explica(client):
+    r = client.post("/api/cobrar", json={"nombre": "Ana", "monto_prestado": 10, "saldo_actual": 11})
+    assert r.status_code == 422
+    assert [e["msg"] for e in r.json()["detail"]] == ["El saldo no puede superar lo prestado"]

@@ -3,19 +3,15 @@ import { describe, expect, it } from 'vitest'
 import { EmptyCard } from '@/components/EmptyCard'
 
 describe('EmptyCard', () => {
-  it('muestra título, texto e icono', () => {
-    render(<EmptyCard titulo="Sin tarjetas" texto="Agrega una." icono={<svg data-testid="icono" />} />)
+  it('muestra título y texto', () => {
+    render(<EmptyCard titulo="Sin tarjetas" texto="Agrega una." />)
     expect(screen.getByText('Sin tarjetas')).toBeInTheDocument()
     expect(screen.getByText('Agrega una.')).toBeInTheDocument()
-    expect(screen.getByTestId('icono')).toBeInTheDocument()
   })
 
-  it('puede renderizarse como item de lista y conserva la clase empty', () => {
-    render(
-      <ul>
-        <EmptyCard como="li" titulo="Sin inversiones" />
-      </ul>,
-    )
-    expect(screen.getByRole('listitem')).toHaveClass('empty')
+  it('sin texto solo pinta el título y conserva la clase empty', () => {
+    const { container } = render(<EmptyCard titulo="Sin inversiones" />)
+    expect(container.firstChild).toHaveClass('empty')
+    expect(container.firstChild).toHaveTextContent(/^Sin inversiones$/)
   })
 })

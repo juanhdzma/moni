@@ -218,3 +218,8 @@ def test_pago_sin_saldo_nuevo_responde_un_mensaje_claro_y_no_mueve_nada(client, 
     assert r.json()["detail"][0]["msg"] == "Ingresa el saldo capital que queda después del pago"
     assert client.get(f"/api/pasivo/{prestamo['id']}").json()["saldo_actual"] == prestamo["saldo_actual"]
     assert txs_guardadas() == []
+
+
+def test_dejar_el_saldo_en_cero_pagando_menos_sin_liquidar_lo_explica(client, prestamo):
+    r = client.post(f"/api/pasivo/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 0, "total_pagado": 1})
+    assert (r.status_code, r.json()) == (422, dominio_422("Pagar menos que el saldo y dejarlo en 0 solo se admite al liquidar"))

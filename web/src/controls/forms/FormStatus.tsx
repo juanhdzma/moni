@@ -25,3 +25,11 @@ export function Hint({ id, className, children }: { id?: string; className?: str
     </div>
   )
 }
+
+export function ErrorTexto({ className, children }: { className?: string; children: ReactNode }) {
+  return (
+    <p role="alert" className={cn('text-sm text-pasivos', className)}>
+      {children}
+    </p>
+  )
+}

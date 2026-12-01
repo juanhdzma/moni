@@ -73,6 +73,8 @@
   --container-etiqueta: 14rem;
   --container-fecha: 4.5rem;
   --spacing-grafico: 200px;
+  --spacing-grafico-mini: 120px;
+  --container-modal: 30rem;
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --color-card: var(--card);

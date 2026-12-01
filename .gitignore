@@ -12,7 +12,6 @@ htmlcov/
 coverage/
 
 # Estado local de Moni
-data/
 backend/data/
 *.db
 *.db-wal
@@ -34,7 +33,6 @@ datos-locales.md
 # Frontend React (web/)
 web/node_modules/
 web/dist/
-web/coverage/
 *.tsbuildinfo
 
 # Impeccable: screenshots y logs de cada sesión de diseño

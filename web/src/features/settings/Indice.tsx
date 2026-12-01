@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
 
-const MARGEN_SCROLL = 140
+export const MARGEN_SECCION = 128
+const MARGEN_SCROLL = MARGEN_SECCION + 12
 
 export function Indice({ secciones, activa }: { secciones: readonly { id: string; titulo: string }[]; activa: boolean }) {
   const [actual, setActual] = useState(secciones[0]?.id)

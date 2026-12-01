@@ -1,3 +1,6 @@
+from backend.scripts.openapi import meta_sin_dispositivo
+
+
 def test_meta_listas_de_dominio(client):
     r = client.get("/api/meta")
     assert r.status_code == 200
@@ -147,3 +150,7 @@ def test_meta_solo_trae_los_textos_que_dependen_de_datos(client):
 
 def test_meta_define_la_moneda(client):
     assert client.get("/api/meta").json()["moneda"] == {"codigo": "COP", "simbolo": "$"}
+
+
+def test_el_meta_de_las_pruebas_del_front_es_el_de_la_api(client):
+    assert meta_sin_dispositivo() == client.get("/api/meta", headers={"user-agent": ""}).json()

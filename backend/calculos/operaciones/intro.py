@@ -1,6 +1,6 @@
 from ..base.cartera import saldo_cartera
 from ..base.formato import cop
-from .cartera import DETALLE_CARTERA
+from .resumenes import DETALLE_CARTERA
 
 TEXTOS_INTRO = {
     "titulo": "Empecemos con lo que ya tienes",

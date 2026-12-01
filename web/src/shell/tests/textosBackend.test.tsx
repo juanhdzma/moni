@@ -1,6 +1,6 @@
 import { render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { PorCobrar } from '@/features/cobrar'
+import { PorCobrar } from '@/features/activos/cobrar'
 import { META } from '@/test/meta'
 import { mockFetch } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'

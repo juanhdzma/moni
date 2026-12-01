@@ -1,10 +1,11 @@
+from ..base.cartera import flujo_cartera, saldo_cartera
 from ..base.formato import con_variacion, frase_flujo, texto_neto_cero, top_segmentos
+from ..base.numeros import pesos
 from .finanzas import intereses_pagados
-from .textos_filas import con_textos_activo, con_textos_inversion, con_textos_recurrente
-from .textos import categoria_sugerida
-
+from .textos import categoria_sugerida, con_textos_activo, con_textos_inversion, con_textos_recurrente
 
 TEXTO_VACIO_RECURRENTES = {"titulo": "No registraste recurrentes", "texto": "Con el botón Nuevo agregas ingresos o gastos fijos."}
+DETALLE_CARTERA = "Efectivo y cuentas"
 
 
 def _segmentos(filas: list, campo: str) -> list[dict]:
@@ -73,3 +74,31 @@ def resumen_recurrentes(filas: list[dict], categorias: dict) -> dict:
         "texto_vacio": None if filas else TEXTO_VACIO_RECURRENTES,
         "texto_cero": texto_neto_cero(ingresos - gastos),
     }, "neto_mensual")
+
+
+def base_para_saldo(saldo: float, txs) -> float:
+    return pesos(saldo - flujo_cartera(txs))
+
+
+def tono_cartera(saldo: float) -> str:
+    return "pasivos" if saldo < 0 else "cartera"
+
+
+def efectivo_registrado(txs, cartera) -> float | None:
+    return saldo_cartera(txs, cartera) if txs or cartera else None
+
+
+def resumen_cartera(txs, cartera) -> dict:
+    efectivo = efectivo_registrado(txs, cartera)
+    saldo = saldo_cartera(txs, cartera)
+    return {
+        "registrada": efectivo is not None,
+        "saldo": saldo,
+        "tono": tono_cartera(saldo),
+        "titulo": "Cartera",
+        "detalle": DETALLE_CARTERA,
+        "boton": "Actualizar saldo",
+        "titulo_modal": "Saldo en cartera",
+        "label": "Lo que tienes hoy",
+        "ayuda": "Efectivo, cuenta de ahorros y billeteras, sumado. No cuenta como ingreso.",
+    }

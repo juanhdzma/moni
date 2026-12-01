@@ -95,3 +95,44 @@ describe('montos con signo', () => {
     expect(montoOpcional('-5.000')).toBe(-5000)
   })
 })
+
+describe('escritura de montos', () => {
+  it('el monto se formatea con puntos de miles', () => {
+    const el = input('1234567')
+    fmtMoneyInput(el)
+    expect(el.value).toBe('1.234.567')
+  })
+
+  it('el caret se queda donde estaba, no salta al final', () => {
+    const el = input('1.2934', 4)
+    fmtMoneyInput(el)
+    expect(el.value).toBe('12.934')
+    expect(el.value.slice(0, el.selectionStart ?? 0)).toBe('12.9')
+  })
+
+  it('el caret sobrevive a la aparición de un separador', () => {
+    const el = input('1234', 4)
+    fmtMoneyInput(el)
+    expect(el.value).toBe('1.234')
+    expect(el.selectionStart).toBe(5)
+  })
+
+  it('caret al principio se queda al principio', () => {
+    const el = input('1234', 0)
+    fmtMoneyInput(el)
+    expect(el.selectionStart).toBe(0)
+  })
+
+  it('se ignora todo lo que no sea dígito', () => {
+    const el = input('12a3$4')
+    fmtMoneyInput(el)
+    expect(el.value).toBe('1.234')
+    expect(parseMoney(el.value)).toBe(1234)
+  })
+
+  it('parseMoney entiende coma decimal y puntos de miles', () => {
+    expect(parseMoney('1.234.567')).toBe(1234567)
+    expect(parseMoney('1.234,5')).toBe(1234.5)
+    expect(parseMoney('')).toBe(0)
+  })
+})

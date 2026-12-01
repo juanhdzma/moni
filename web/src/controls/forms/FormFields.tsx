@@ -1,10 +1,8 @@
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import type { CamposMovimiento } from '@/shell/hooks/formulario/useCamposMovimiento'
 import { RegistrarToggle } from '@/controls/inputs/OpcionesRegistro'
-import { Campo } from '@/controls/inputs/Campo'
+import { Campo, TextoField } from '@/controls/inputs/Campo'
 import { DatePicker } from '@/controls/inputs/DatePicker'
-
-export { RegistrarToggle }
 
 type FechaProps = { id: string; label: string; value: string; onChange: (v: string) => void; borrable?: boolean }
 
@@ -25,19 +23,7 @@ type NotasProps = {
 
 function NotasField({ id, placeholder, value, onChange }: NotasProps) {
   const maxLength = useMeta()?.limites.notas
-  return (
-    <Campo id={id} label="Notas (opcional)" labelClassName="font-normal text-muted-foreground">
-      <input
-        className="form-input"
-        type="text"
-        id={id}
-        maxLength={maxLength}
-        placeholder={placeholder}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-      />
-    </Campo>
-  )
+  return <TextoField id={id} label="Notas (opcional)" labelClassName="font-normal text-muted-foreground" maxLength={maxLength} placeholder={placeholder} value={value} onChange={onChange} />
 }
 
 type FechaNotasProps = {

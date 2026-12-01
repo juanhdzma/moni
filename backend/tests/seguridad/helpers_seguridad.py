@@ -1,3 +1,5 @@
+import re
+
 from fastapi.testclient import TestClient
 
 from backend import main
@@ -23,3 +25,11 @@ def sql(consulta, *params):
         filas = conn.execute(consulta, params).fetchall()
         conn.commit()
         return [dict(f) for f in filas]
+
+
+def rutas_api():
+    for path, metodos in main.app.openapi()["paths"].items():
+        if path.startswith("/api"):
+            for metodo in metodos:
+                if metodo in {"get", "post", "put", "delete", "patch"}:
+                    yield metodo.upper(), re.sub(r"\{[^}]+\}", "1", path)

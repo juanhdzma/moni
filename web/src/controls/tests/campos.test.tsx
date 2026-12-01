@@ -191,33 +191,28 @@ describe('IconButton y ModalPanel', () => {
 })
 
 describe('FormValor', () => {
-  it('arma panel, campo de valor, variación, fecha y pie compartidos', async () => {
+  it('arma panel, campo de valor, variación y fecha, y guarda por el modal', async () => {
+    mockFetch()
     const user = userEvent.setup()
-    const onSave = vi.fn()
-    function H() {
-      const [v, setV] = useState('')
-      const [f, setF] = useState('2026-08-05')
-      return (
-        <FormValor
-          panel={{ izquierda: { label: 'Último valor', valor: '$1' } }}
-          label="Nuevo valor"
-          valor={v}
-          onValor={setV}
-          variacion={{ id: 'b', idDelta: 'd', idTotal: 't', labelTotal: 'Total', visible: true, preview: { delta: 5, delta_tono: 'positivo', delta_signo: '+', total: 10, total_tono: 'positivo', total_signo: '+', total_pct: 2 } }}
-          fechaLabel="Fecha de valoración"
-          fecha={f}
-          onFecha={setF}
-          footer={{ saveLabel: 'Actualizar', onSave }}
-        />
-      )
-    }
-    renderWithProviders(<H />)
+    const valorar = vi.fn(() => Promise.resolve())
+    const preview = { delta: 5, delta_tono: 'positivo' as const, delta_signo: '+' as const, total: 10, total_tono: 'positivo' as const, total_signo: '+' as const, total_pct: 2 }
+    renderWithProviders(
+      <FormValor
+        panel={{ izquierda: { label: 'Último valor', valor: '$1' } }}
+        label="Nuevo valor"
+        variacion={{ id: 'b', idDelta: 'd', idTotal: 't', labelTotal: 'Total' }}
+        previsualizar={() => Promise.resolve(preview)}
+        valorar={valorar}
+        onEdit={() => undefined}
+        editLabel="Editar"
+      />,
+    )
     expect(screen.getByText('Último valor')).toBeInTheDocument()
-    await user.type(screen.getByLabelText('Nuevo valor'), '1000')
-    expect(screen.getByLabelText<HTMLInputElement>('Nuevo valor').value).toBe('1.000')
-    expect(document.getElementById('t')).toHaveTextContent('+$10')
-    expect(screen.getByLabelText('Fecha de valoración')).toBeInTheDocument()
+    await user.type(screen.getByLabelText('Nuevo valor (COP)'), '1000')
+    expect(screen.getByLabelText<HTMLInputElement>('Nuevo valor (COP)').value).toBe('1.000')
+    await waitFor(() => expect(document.getElementById('t')).toHaveTextContent('+$10'))
+    expect(screen.getByLabelText('Fecha de valoración (hoy si se omite)')).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Actualizar' }))
-    expect(onSave).toHaveBeenCalled()
+    await waitFor(() => expect(valorar).toHaveBeenCalledWith({ nuevo_valor: 1000 }, expect.anything()))
   })
 })

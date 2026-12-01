@@ -1,6 +1,5 @@
 import { Component, type ReactNode } from 'react'
-import { TabActivaProvider } from '@/shell/layout/TabActiva'
-import { TabContent } from '@/shell/layout/TabContent'
+import { TabActivaProvider, TabContent } from '@/shell/layout/TabContent'
 
 interface Props {
   name: string

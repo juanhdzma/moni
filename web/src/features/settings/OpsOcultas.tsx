@@ -1,5 +1,6 @@
 import { RotateCcw } from 'lucide-react'
 import { Cargando } from '@/components/Skeleton'
+import { ErrorTexto } from '@/controls/forms/FormStatus'
 import { cargarOpsOcultas, restaurarOp } from '@/lib/api'
 import { useData } from '@/shell/providers/DataProvider'
 import { useVista } from '@/shell/hooks/datos/useVista'
@@ -17,16 +18,12 @@ export function OpsOcultas() {
     sinRepetir(() => conBanner(() => mutar((onAfectadas) => restaurarOp(clave, onAfectadas)), { recargar: true }), clave)
 
   if (error) {
-    return (
-      <p role="alert" className="mx-1 text-sm text-pasivos">
-        {error}
-      </p>
-    )
+    return <ErrorTexto className="mx-1">{error}</ErrorTexto>
   }
 
   return (
     <Grupo>
-      {!data && <Cargando className="px-4 text-left" />}
+      {!data && <div className="p-4"><Cargando /></div>}
       {data && !data.items.length && <p className="p-4 text-sm text-muted-foreground">{data.texto_vacio}</p>}
       {data?.items.map((op) => (
         <Fila key={op.clave} titulo={op.texto}>

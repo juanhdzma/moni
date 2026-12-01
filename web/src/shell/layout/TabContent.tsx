@@ -1,4 +1,9 @@
-import type { ReactNode } from 'react'
+import { createContext, useContext, type ReactNode } from 'react'
+
+const TabActivaContext = createContext(true)
+
+export const TabActivaProvider = TabActivaContext.Provider
+export const useTabActiva = (): boolean => useContext(TabActivaContext)
 
 export interface TabProps {
   active: boolean

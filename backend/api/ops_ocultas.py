@@ -10,7 +10,7 @@ from ..calculos.operaciones.proximas import TEXTO_VACIO_OCULTAS
 from ..core.ops_ocultas import (
     borrar_oculta, borrar_ocultas, candidatas_visibles, ocultar_op, ocultas_con_etiqueta,
 )
-from ..schemas.ajustes import OpOcultaIn
+from ..schemas.ops_ocultas import OpOcultaIn
 from ..schemas.respuestas.operaciones import OpOcultaCreada, OpsOcultas, ProximasOperaciones
 
 router = APIRouter()

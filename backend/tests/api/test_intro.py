@@ -1,6 +1,12 @@
+import datetime
+
+from backend.calculos.catalogo.constantes import DIAS_DESACTUALIZADO
 from backend.core import db
-from backend.core.truncate import vaciar_tablas
 from backend.core.db import conexion
+from backend.core.truncate import vaciar_tablas
+
+from .helpers_api import HOY, envejecer, sembrar
+
 
 ACTIVO = {"nombre": "Moto", "valor_inicial": 100, "valor_actual": 100}
 
@@ -68,3 +74,19 @@ def test_el_resumen_de_activos_usa_las_llaves_de_por_cobrar_y_cartera(client):
     client.put("/api/cartera", json={"saldo": 20})
     segmentos = client.get("/api/mis-activos/resumen").json()["segmentos"]
     assert [(s["key"], s["label"], s["tono"]) for s in segmentos] == [("cartera", "Cartera", "cartera"), ("porCobrar", "Me deben", "cartera")]
+
+
+def test_bootstrap_lleva_solo_el_contexto_de_la_sesion(client):
+    sembrar(client)
+    body = client.get("/api/bootstrap").json()
+    assert set(body) == {"hoy", "categorias", "alertas", "mostrar_intro"}
+    assert body["hoy"] == HOY.isoformat()
+    assert body["alertas"] == {"activos": False, "inversiones": True}
+    assert body["categorias"]["ingreso"][0] == {"nombre": "Crédito recibido", "sistema": True, "aria_eliminar": None, "confirmar_eliminar": None}
+
+
+def test_bootstrap_alerta_de_activo_desactualizado(client):
+    viejo = (HOY - datetime.timedelta(days=DIAS_DESACTUALIZADO + 1)).isoformat()
+    activo = client.post("/api/activo", json={"nombre": "Casa", "valor_inicial": 10}).json()
+    envejecer("activos", activo["id"], viejo)
+    assert client.get("/api/bootstrap").json()["alertas"]["activos"] is True

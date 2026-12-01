@@ -6,9 +6,9 @@ import { useMutations } from '@/shell/hooks/acciones/useMutations'
 import { useOpenerCtx, type OpenerCtx } from '@/shell/hooks/acciones/openers'
 import { useVista } from '@/shell/hooks/datos/useVista'
 import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
-import { openCobroFormById } from '@/features/cobrar'
+import { IconButton } from '@/controls/forms/IconButton'
+import { openCobroFormById, openInvYieldFormById } from '@/features/activos'
 import { openPasivoPayFormById } from '@/features/pasivos'
-import { openInvYieldFormById } from '@/features/inversiones'
 import { openRecurrenteMaterializeFormById } from '@/features/recurrentes'
 import { Monto } from '@/components/Monto'
 import { Skeleton } from '@/components/Skeleton'
@@ -22,10 +22,8 @@ export function ProximasOperaciones() {
   const loaded = data !== null
   const events = data ? (todas ? [...data.items, ...data.extra] : data.items) : []
 
-  const materialize = (clave: string) => {
-    const op = events.find((e) => e.clave === clave)
-    if (!op) return
-    const conClave: OpenerCtx = { ...ctx, openModal: (titulo, contenido) => ctx.openModal(titulo, contenido, clave) }
+  const materialize = (op: (typeof events)[number]) => {
+    const conClave: OpenerCtx = { ...ctx, openModal: (titulo, contenido) => ctx.openModal(titulo, contenido, op.clave) }
     if (op.tipo === 'pasivo') openPasivoPayFormById(conClave, op.fuente_id)
     else if (op.tipo === 'inversion') openInvYieldFormById(conClave, op.fuente_id)
     else if (op.tipo === 'cobro') openCobroFormById(conClave, op.fuente_id)
@@ -47,12 +45,10 @@ export function ProximasOperaciones() {
       ) : (
         <>
           <ul id="dash-upcoming" className="divide-y">
-            {events.map((e) => {
-              const vencida = e.vencida
-              return (
+            {events.map((e) => (
                 <li key={e.clave} data-op={e.clave} className="prox-op-row flex items-center gap-3 py-2">
                   <div className="w-10 shrink-0 text-center leading-none" aria-hidden="true">
-                    <div className={cn('text-xl font-semibold', vencida ? 'text-pasivos' : 'text-foreground')}>{e.dia}</div>
+                    <div className={cn('text-xl font-semibold', e.vencida ? 'text-pasivos' : 'text-foreground')}>{e.dia}</div>
                     <div className="mt-0.5 text-label font-medium tracking-wide text-muted-foreground uppercase">
                       {e.mes_corto}
                     </div>
@@ -61,7 +57,7 @@ export function ProximasOperaciones() {
                     <div className="min-w-0 sm:flex-1">
                       <div className="prox-op-label truncate text-sm">{e.etiqueta}</div>
                       <div className="text-xs text-muted-foreground">
-                        {e.sub} · <span className={cn(vencida && 'font-medium text-pasivos')}>{e.texto_dias}</span>
+                        {e.sub} · <span className={cn(e.vencida && 'font-medium text-pasivos')}>{e.texto_dias}</span>
                       </div>
                     </div>
                     <div className="shrink-0 text-sm font-semibold sm:text-right">
@@ -69,28 +65,15 @@ export function ProximasOperaciones() {
                     </div>
                   </div>
                   <div className="flex shrink-0 gap-1">
-                    <button
-                      type="button"
-                      onClick={() => void skip(e.clave)}
-                      title="No tomar esta vez"
-                      aria-label={e.aria_omitir}
-                      className="grid size-11 cursor-pointer place-items-center rounded-md text-muted-foreground sm:size-8 transition-colors hover:bg-muted hover:text-pasivos"
-                    >
+                    <IconButton label={e.aria_omitir} title="No tomar esta vez" className="hover:text-pasivos" onClick={() => void skip(e.clave)}>
                       <X className="size-4" strokeWidth={2.25} />
-                    </button>
-                    <button
-                      type="button"
-                      onClick={() => materialize(e.clave)}
-                      title="Registrar"
-                      aria-label={e.aria_registrar}
-                      className="grid size-11 cursor-pointer place-items-center rounded-md bg-primary sm:size-8 text-primary-foreground transition-opacity hover:opacity-85"
-                    >
+                    </IconButton>
+                    <IconButton label={e.aria_registrar} title="Registrar" className="bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground hover:opacity-85" onClick={() => materialize(e)}>
                       <Check className="size-4" strokeWidth={2.5} />
-                    </button>
+                    </IconButton>
                   </div>
                 </li>
-              )
-            })}
+            ))}
           </ul>
           {data?.texto_ver_todas && (
             <button

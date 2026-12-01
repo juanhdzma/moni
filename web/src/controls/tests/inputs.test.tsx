@@ -202,7 +202,7 @@ describe('CrearTxToggle', () => {
   })
 })
 
-describe('Select: teclado y select nativo', () => {
+describe('Select: teclado y clic', () => {
   it('Space elige la opción activa y cierra', async () => {
     const user = userEvent.setup()
     renderWithProviders(<SelectHarness />)
@@ -223,12 +223,11 @@ describe('Select: teclado y select nativo', () => {
     expect(screen.getByTestId('v')).toHaveTextContent('a')
   })
 
-  it('el select nativo oculto notifica el cambio con el valor elegido', async () => {
+  it('elegir una opción con clic notifica el valor y lo pinta en el botón', async () => {
     const user = userEvent.setup()
     renderWithProviders(<SelectHarness />)
-    const nativo = document.querySelector<HTMLSelectElement>('select.cdd-native')!
-    expect(nativo).toHaveAttribute('aria-hidden', 'true')
-    await user.selectOptions(nativo, 'b')
+    await user.click(screen.getByRole('button', { name: /Alfa/ }))
+    await user.click(screen.getByRole('option', { name: 'Beta' }))
     expect(screen.getByTestId('v')).toHaveTextContent('b')
     expect(screen.getByRole('button', { name: /Beta/ })).toBeInTheDocument()
   })
@@ -242,8 +241,8 @@ function MoneyFieldHarness({ hint }: { hint?: string }) {
 describe('MoneyField', () => {
   it('asocia el label al input y formatea miles', async () => {
     renderWithProviders(<MoneyFieldHarness />)
-    await userEvent.type(screen.getByLabelText('Monto'), '1234567')
-    expect(screen.getByLabelText('Monto')).toHaveValue('1.234.567')
+    await userEvent.type(screen.getByLabelText(/^Monto/), '1234567')
+    expect(screen.getByLabelText(/^Monto/)).toHaveValue('1.234.567')
   })
 
   it('el hint es opcional', () => {

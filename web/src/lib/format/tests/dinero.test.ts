@@ -46,3 +46,16 @@ describe('pct', () => {
     expect(pct(n, d)).toBe(esperado)
   })
 })
+
+describe('formatos básicos', () => {
+  it('entero usa puntos de miles', () => {
+    expect(entero(1234567)).toBe('1.234.567')
+    expect(entero(null)).toBe('0')
+  })
+
+  it('pct respeta los decimales', () => {
+    expect(pct(12.345)).toBe('12,3')
+    expect(pct(12.345, 2)).toBe('12,35')
+    expect(pct(null)).toBe('0,0')
+  })
+})

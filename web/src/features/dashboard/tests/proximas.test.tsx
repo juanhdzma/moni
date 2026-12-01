@@ -8,7 +8,7 @@ import { PROXIMAS, frase, list, rutas, stat } from './fixtures'
 
 const spies = vi.hoisted(() => ({ pay: vi.fn(), yield: vi.fn(), mat: vi.fn() }))
 vi.mock('@/features/pasivos', () => ({ openPasivoPayFormById: spies.pay }))
-vi.mock('@/features/inversiones', () => ({ openInvYieldFormById: spies.yield }))
+vi.mock('@/features/activos/inversiones', () => ({ openInvYieldFormById: spies.yield }))
 vi.mock('@/features/recurrentes', () => ({ openRecurrenteMaterializeFormById: spies.mat }))
 
 beforeEach(() => {

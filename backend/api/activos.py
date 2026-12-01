@@ -4,7 +4,7 @@ from fastapi import APIRouter, Response
 
 from ..calculos import operaciones
 from ..calculos.operaciones import asientos, movimientos
-from ..calculos.operaciones.textos_filas import con_textos_activo
+from ..calculos.operaciones.textos import con_textos_activo
 from ..calculos.base.fechas import fecha_o_hoy, hoy_bogota
 from ..core.afectadas import ACTIVOS, afectar, con_movimiento
 from ..core.db import conexion

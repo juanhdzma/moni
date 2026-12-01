@@ -178,3 +178,17 @@ def test_tarjeta_deriva_el_icono_de_su_franquicia(franquicia, archivo):
 def test_sin_saldo_no_se_ofrece_liquidar(es_tarjeta, saldo, modos):
     assert op.derivar_pasivo(pasivo(es_tarjeta=es_tarjeta, saldo_actual=saldo))["modos_disponibles"] == modos
 
+
+def test_derivar_recurrente():
+    d = op.derivar_recurrente(recurrente(fecha_inicio="2026-01-15"), D(2026, 8, 1))
+    assert d["proximo_pago"] == {"texto": "en 14d"}
+    assert d["activo"] is True and d["frecuencia_label"] == "Mensual" and d["mensual"] == 100
+    assert op.derivar_recurrente(recurrente(fecha_inicio="2026-08-01"), D(2026, 8, 1))["proximo_pago"]["texto"] == "hoy"
+    pausada = op.derivar_recurrente(recurrente(activo=0), D(2026, 8, 1))
+    assert pausada["proximo_pago"] is None and pausada["activo"] is False
+    assert op.derivar_recurrente(recurrente(frecuencia="x"), D(2026, 8, 1))["frecuencia_label"] == "x"
+
+
+@pytest.mark.parametrize("tipo,tono", [("ingreso", "cartera"), ("gasto", "gasto")])
+def test_el_tono_mensual_de_un_recurrente_sigue_su_tipo(tipo, tono):
+    assert op.derivar_recurrente(recurrente(tipo=tipo), D(2026, 8, 1))["mensual_tono"] == tono

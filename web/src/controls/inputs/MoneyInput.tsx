@@ -7,12 +7,11 @@ interface Props {
   onChange: (value: string) => void
   id?: string
   placeholder?: string
-  ariaLabel?: string
   describedBy?: string
   conSigno?: boolean
 }
 
-export function MoneyInput({ value, onChange, id, placeholder = '0', ariaLabel, describedBy, conSigno = false }: Props) {
+export function MoneyInput({ value, onChange, id, placeholder = '0', describedBy, conSigno = false }: Props) {
   const { simbolo } = useMoneda()
   const handle = (e: ChangeEvent<HTMLInputElement>) => {
     fmtMoneyInput(e.currentTarget, conSigno)
@@ -29,7 +28,6 @@ export function MoneyInput({ value, onChange, id, placeholder = '0', ariaLabel, 
         id={id}
         value={value}
         placeholder={placeholder}
-        aria-label={ariaLabel}
         aria-describedby={describedBy}
         onChange={handle}
       />

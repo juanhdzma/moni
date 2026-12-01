@@ -2,24 +2,23 @@ import pytest
 
 from backend.calculos.base.fechas import hoy_bogota
 
-from .helpers_inversiones import crear, fila_inv
-from .helpers_api import dominio_422, guardadas
+from .helpers_api import crear_inv, dominio_422, fila_guardada, guardadas
 
 
 def test_crear_sin_valor_actual_usa_monto_y_fecha_inicio(client):
-    inv = crear(client, fecha_inicio="2026-03-01")
+    inv = crear_inv(client, fecha_inicio="2026-03-01")
     assert inv["valor_actual"] == 1000
-    assert fila_inv(inv["id"])["valor_actualizado_en"] == "2026-03-01"
+    assert fila_guardada("inversiones", inv["id"])["valor_actualizado_en"] == "2026-03-01"
 
 
 def test_crear_sin_fechas_usa_hoy(client):
-    inv = crear(client)
+    inv = crear_inv(client)
     assert inv["fecha_inicio"] == hoy_bogota().isoformat()
-    assert fila_inv(inv["id"])["valor_actualizado_en"] == inv["fecha_inicio"]
+    assert fila_guardada("inversiones", inv["id"])["valor_actualizado_en"] == inv["fecha_inicio"]
 
 
 def test_crear_con_crear_tx_registra_el_gasto(client):
-    inv = crear(client, fecha_inicio="2026-03-01", crear_tx=True)
+    inv = crear_inv(client, fecha_inicio="2026-03-01", crear_tx=True)
     tx = guardadas("transacciones")[0]
     assert (tx["tipo"], tx["monto"], tx["fecha"], tx["descripcion"]) == ("gasto", 1000, "2026-03-01", f"Nueva inversión · {inv['nombre']}")
 
@@ -31,31 +30,31 @@ def test_crear_rechaza_nombre_vacio_y_montos_cero(client, campos):
 
 
 def test_editar_conserva_fecha_si_el_valor_no_cambia_y_usa_hoy_si_cambia(client):
-    inv = crear(client, valor_actual=1000, fecha_inicio="2026-01-05")
+    inv = crear_inv(client, valor_actual=1000, fecha_inicio="2026-01-05")
     base = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1000, "valor_actual": 1000, "tasa_ea": 10}
     igual = client.put(f"/api/inv/{inv['id']}", json=base).json()
-    assert fila_inv(inv["id"])["valor_actualizado_en"] == "2026-01-05"
+    assert fila_guardada("inversiones", inv["id"])["valor_actualizado_en"] == "2026-01-05"
     cambia = client.put(f"/api/inv/{inv['id']}", json={**base, "valor_actual": 1200}).json()
-    assert fila_inv(cambia["id"])["valor_actualizado_en"] == hoy_bogota().isoformat()
+    assert fila_guardada("inversiones", cambia["id"])["valor_actualizado_en"] == hoy_bogota().isoformat()
 
 
 def test_normaliza_segun_tipo_y_vacios(client):
-    variable = crear(client, tipo="variable", tasa_ea=12, pago="mensual", dia_pago=5)
+    variable = crear_inv(client, tipo="variable", tasa_ea=12, pago="mensual", dia_pago=5)
     assert (variable["tasa_ea"], variable["pago"], variable["dia_pago"]) == (None, None, None)
-    vencimiento = crear(client, pago="vencimiento", dia_pago=15, tasa_ea=8)
+    vencimiento = crear_inv(client, pago="vencimiento", dia_pago=15, tasa_ea=8)
     assert (vencimiento["tasa_ea"], vencimiento["pago"], vencimiento["dia_pago"]) == (8, "vencimiento", None)
-    mensual = crear(client, pago="mensual", dia_pago=15)
+    mensual = crear_inv(client, pago="mensual", dia_pago=15)
     assert mensual["dia_pago"] == 15
-    crudo = crear(client, tipo="variable", tasa_ea="", dia_pago="", valor_actual="")
+    crudo = crear_inv(client, tipo="variable", tasa_ea="", dia_pago="", valor_actual="")
     assert (crudo["tasa_ea"], crudo["dia_pago"], crudo["valor_actual"]) == (None, None, 1000)
 
 
 def test_valor_actualiza_valor_y_fecha(client):
-    inv = crear(client, tipo="variable", valor_actual=1000)
+    inv = crear_inv(client, tipo="variable", valor_actual=1000)
     r = client.post(f"/api/inv/{inv['id']}/valor", json={"nuevo_valor": 1234.6, "fecha": "2026-05-05"}).json()
-    assert (r["valor_actual"], fila_inv(inv["id"])["valor_actualizado_en"]) == (1235, "2026-05-05")
+    assert (r["valor_actual"], fila_guardada("inversiones", inv["id"])["valor_actualizado_en"]) == (1235, "2026-05-05")
     sin_fecha = client.post(f"/api/inv/{inv['id']}/valor", json={"nuevo_valor": 900}).json()
-    assert fila_inv(sin_fecha["id"])["valor_actualizado_en"] == hoy_bogota().isoformat()
+    assert fila_guardada("inversiones", sin_fecha["id"])["valor_actualizado_en"] == hoy_bogota().isoformat()
     assert client.post("/api/inv/999/valor", json={"nuevo_valor": 1}).status_code == 404
     assert client.post(f"/api/inv/{inv['id']}/valor", json={"nuevo_valor": 0}).status_code == 422
 
@@ -70,9 +69,9 @@ def test_inv_tasa_tipo_mv_se_guarda_como_ea(client):
 
 
 def test_valor_con_fecha_y_hora_guarda_solo_el_dia(client):
-    inv = crear(client, tipo="variable")
+    inv = crear_inv(client, tipo="variable")
     r = client.post(f"/api/inv/{inv['id']}/valor", json={"nuevo_valor": 5, "fecha": "2026-05-05T09:30"}).json()
-    assert fila_inv(r["id"])["valor_actualizado_en"] == "2026-05-05"
+    assert fila_guardada("inversiones", r["id"])["valor_actualizado_en"] == "2026-05-05"
 
 
 def test_es_desactualizado_acepta_fecha_sola_y_con_hora():
@@ -87,12 +86,12 @@ def test_es_desactualizado_acepta_fecha_sola_y_con_hora():
 
 @pytest.mark.parametrize("campo", ["monto_invertido", "valor_actual"])
 def test_montos_de_inversion_se_redondean_a_pesos(client, campo):
-    assert crear(client, **{campo: 100.5})[campo] == 101
+    assert crear_inv(client, **{campo: 100.5})[campo] == 101
     assert client.post("/api/inv", json={"nombre": "x", "tipo": "fija", "monto_invertido": 0.4}).status_code == 422
 
 
 def test_tasa_se_guarda_como_ea_con_dos_decimales(client):
-    assert crear(client, tasa_ea=12.3456)["tasa_ea"] == 12.35
+    assert crear_inv(client, tasa_ea=12.3456)["tasa_ea"] == 12.35
 
 
 @pytest.mark.parametrize("campos,detalle", [
@@ -105,13 +104,13 @@ def test_fija_exige_tasa_y_dia_si_paga_mensual(client, campos, detalle):
     body = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1000, "tasa_ea": 10, **campos}
     r = client.post("/api/inv", json=body)
     assert (r.status_code, r.json()) == (422, dominio_422(detalle))
-    inv = crear(client)
+    inv = crear_inv(client)
     r = client.put(f"/api/inv/{inv['id']}", json=body)
     assert (r.status_code, r.json()) == (422, dominio_422(detalle))
 
 
 def test_editar_inversion_en_cero_sin_tocar_el_valor(client):
-    inv = crear(client, tipo="variable")
+    inv = crear_inv(client, tipo="variable")
     client.post(f"/api/inv/{inv['id']}/aporte", json={"monto": 500, "nuevo_valor": 0}).raise_for_status()
     body = {"nombre": "Fondo", "tipo": "variable", "monto_invertido": 1500, "valor_actual": 0}
     res = client.put(f"/api/inv/{inv['id']}", json=body)

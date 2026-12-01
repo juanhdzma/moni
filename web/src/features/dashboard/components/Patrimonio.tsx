@@ -1,7 +1,8 @@
 import { Monto } from '@/components/Monto'
 import { CLASE_TARJETA } from '@/components/Panel'
-import { Skeleton } from '@/components/Skeleton'
+import { Cargando, Skeleton } from '@/components/Skeleton'
 import { claseDeTono } from '@/components/tono'
+import { ErrorTexto } from '@/controls/forms/FormStatus'
 import { cn } from '@/lib/utils'
 import type { ResumenDashboard } from '@/types'
 
@@ -17,11 +18,9 @@ export function Patrimonio({ r, loading, error }: { r: ResumenDashboard | null; 
           Patrimonio
         </h2>
         {error ? (
-          <span role="alert" className="text-sm text-pasivos">
-            {error}
-          </span>
+          <ErrorTexto>{error}</ErrorTexto>
         ) : loading || !r ? (
-          <Skeleton className="h-9 w-40" role="status" aria-label="Cargando" />
+          <Cargando className="h-9 w-40" />
         ) : (
           <span id="stat-networth" className="text-3xl font-semibold tracking-tight sm:text-4xl">
             <Monto valor={r.patrimonio} tono={r.patrimonio_tono} signo={r.patrimonio_signo} mostrarSigno="negativo" color="negativo" />

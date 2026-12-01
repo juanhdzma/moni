@@ -1,10 +1,10 @@
 import type { ReactNode } from 'react'
 import { FechaNotas } from '@/controls/forms/FormFields'
+import { TextoField } from '@/controls/inputs/Campo'
 import { MoneyField } from '@/controls/inputs/MoneyField'
 import { Select } from '@/controls/inputs/Select'
 import { cargarOpcionesTx } from '@/lib/api'
 import { parseMoney } from '@/lib/format'
-import { useEtiquetaMoneda } from '@/shell/hooks/datos/useMonedaCodigo'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useVista } from '@/shell/hooks/datos/useVista'
 import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
@@ -45,7 +45,6 @@ interface Props {
 export function CamposTx({ tipo, categorias, valores, onCambio, ayudaMonto, children }: Props) {
   const meta = useMeta()
   const limites = meta?.limites
-  const conMoneda = useEtiquetaMoneda()
   return (
     <>
       <div className="form-group">
@@ -61,19 +60,8 @@ export function CamposTx({ tipo, categorias, valores, onCambio, ayudaMonto, chil
           />
         </NuevaCategoria>
       </div>
-      <div className="form-group">
-        <label className="form-label" htmlFor="m-desc">Descripción</label>
-        <input
-          className="form-input"
-          type="text"
-          id="m-desc"
-          maxLength={limites?.descripcion}
-          value={valores.descripcion}
-          placeholder="Ej. Mercado Éxito"
-          onChange={(e) => onCambio({ descripcion: e.target.value })}
-        />
-      </div>
-      <MoneyField id="m-monto" label={conMoneda('Monto')} value={valores.monto} onChange={(monto) => onCambio({ monto })} hint={ayudaMonto} />
+      <TextoField id="m-desc" label="Descripción" maxLength={limites?.descripcion} placeholder="Ej. Mercado Éxito" value={valores.descripcion} onChange={(descripcion) => onCambio({ descripcion })} />
+      <MoneyField id="m-monto" label="Monto" value={valores.monto} onChange={(monto) => onCambio({ monto })} hint={ayudaMonto} />
       {children}
       <FechaNotas
         fechaLabel="Fecha"

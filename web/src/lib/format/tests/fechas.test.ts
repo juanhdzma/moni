@@ -65,3 +65,30 @@ describe('soloFecha', () => {
     expect(soloFecha('2026-08-15 10:30')).toBe('2026-08-15 10:30')
   })
 })
+
+describe('fechas sueltas', () => {
+  it('las fechas sueltas se normalizan al formatearlas', () => {
+    expect(fmtDate('2026-08-15')).toBe('15/08/2026')
+  })
+
+  it('soloFecha corta la hora y tolera vacíos', () => {
+    expect(soloFecha('2026-08-15T10:30')).toBe('2026-08-15')
+    expect(soloFecha('2026-08-15')).toBe('2026-08-15')
+    expect(soloFecha(null)).toBe('')
+    expect(soloFecha(undefined)).toBe('')
+  })
+
+  it('fechas: dd/mm/aaaa sin correrse un día', () => {
+    expect(fmtDate('2026-08-01')).toBe('01/08/2026')
+    expect(fmtDate('')).toBe('—')
+    expect(fmtDateShort('2026-08-01')).toMatch(/^0?1 (de )?ago/)
+  })
+
+  it('una fecha inexistente desborda como el parseo viejo (2026-02-31 es 03/03) y fuera de rango se rechaza', () => {
+    expect(fmtDate('2026-02-31')).toBe('03/03/2026')
+    expect(fmtDateShort('2026-13-01')).toBe('—')
+    expect(fmtDateShort('2026-01-32')).toBe('—')
+    expect(fmtDateShort('2026-01-00')).toBe('—')
+    expect(fmtDateShort('basura')).toBe('—')
+  })
+})

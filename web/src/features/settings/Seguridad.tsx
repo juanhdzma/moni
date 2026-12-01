@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { KeyRound, LogOut, MonitorSmartphone } from 'lucide-react'
 import { Cargando } from '@/components/Skeleton'
 import { StatusMessage } from '@/controls/forms/FormStatus'
 import { borrarPasskey, cargarPasskeys, cargarSesiones, revocarSesion, type Passkey, type Sesion } from '@/lib/seguridad/auth'
-import { passkeysDisponibles, registrarPasskey } from '@/lib/seguridad/passkeys'
+import { registrarPasskey } from '@/lib/seguridad/passkeys'
+import { usePasskeysDisponibles } from '@/shell/hooks/datos/usePasskeysDisponibles'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useStatus } from '@/shell/hooks/formulario/useStatus'
 import { useVista } from '@/shell/hooks/datos/useVista'
@@ -29,21 +30,11 @@ export function Seguridad() {
   const meta = useMeta()
   const confirmarAgregar = meta?.textos.seguridad.confirmar_agregar
   const [refresco, setRefresco] = useState(0)
-  const [disponible, setDisponible] = useState(false)
+  const disponible = usePasskeysDisponibles()
   const [nombreEscrito, setNombre] = useState<string | null>(null)
   const nombre = nombreEscrito ?? meta?.dispositivo ?? ''
   const { cls, msg, ok: estadoOk, err: estadoErr } = useStatus()
   const { data: cuenta, loading } = useVista(`seguridad:${refresco}`, cargarCuenta, [], true)
-
-  useEffect(() => {
-    let vigente = true
-    void passkeysDisponibles().then((ok) => {
-      if (vigente) setDisponible(ok)
-    })
-    return () => {
-      vigente = false
-    }
-  }, [])
 
   const eliminar = (p: Passkey) =>
     openModal(
@@ -96,7 +87,7 @@ export function Seguridad() {
     <div>
       <div className="space-y-5">
         <Grupo id="seguridad-passkey" titulo="Passkeys">
-          {loading && !cuenta && <Cargando />}
+          {loading && !cuenta && <div className="p-4"><Cargando /></div>}
           {cuenta?.passkeys.map((p) => (
             <Fila key={p.id} icono={KeyRound} titulo={p.nombre} detalle={p.detalle}>
               <button type="button" className="btn btn-dim btn-sm" onClick={() => eliminar(p)}>
@@ -125,7 +116,7 @@ export function Seguridad() {
         </Grupo>
 
         <Grupo id="seguridad-sesiones" titulo="Sesiones">
-          {loading && !cuenta && <Cargando />}
+          {loading && !cuenta && <div className="p-4"><Cargando /></div>}
           {cuenta?.sesiones.map((s) => (
             <Fila key={s.id} icono={MonitorSmartphone} titulo={<span className="block truncate">{s.titulo}</span>} detalle={s.detalle}>
               {!s.actual && (

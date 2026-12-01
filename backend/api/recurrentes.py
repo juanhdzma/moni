@@ -2,7 +2,7 @@ from fastapi import APIRouter, Response
 
 from ..calculos import operaciones
 from ..calculos.operaciones import movimientos
-from ..calculos.operaciones.textos_filas import con_textos_recurrente
+from ..calculos.operaciones.textos import con_textos_recurrente
 from ..calculos.base.fechas import hoy_bogota
 from ..core.afectadas import RECURRENTES, afectar
 from ..core.db import conexion

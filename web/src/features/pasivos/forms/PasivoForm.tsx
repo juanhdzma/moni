@@ -11,7 +11,6 @@ import { TipoToggle } from '@/controls/inputs/TipoToggle'
 import { entero, montoOpcional, soloFecha } from '@/lib/format'
 import { useGuardarEntidad } from '@/shell/hooks/acciones/useGuardarEntidad'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
-import { useEtiquetaMoneda } from '@/shell/hooks/datos/useMonedaCodigo'
 import type { Pasivo, PasivoIn, TasaTipo } from '@/types'
 import { FormModal } from '@/controls/forms/FormModal'
 import { TEXTOS } from '@/lib/textos'
@@ -19,7 +18,6 @@ import { TEXTOS } from '@/lib/textos'
 export function PasivoForm({ d, yaExistia = false }: { d: Pasivo | null; yaExistia?: boolean }) {
   const meta = useMeta()
   const t = TEXTOS.pasivo
-  const conMoneda = useEtiquetaMoneda()
   const { guardar, eliminar, esEdicion: isEdit, etiquetaGuardar } = useGuardarEntidad('pasivo', {
     item: d,
     mensajeEliminar: d?.frases.confirmar_eliminar,
@@ -67,12 +65,12 @@ export function PasivoForm({ d, yaExistia = false }: { d: Pasivo | null; yaExist
       <NombreField value={nombre} onChange={setNombre} placeholder={esTarjeta ? t.placeholder_nombre_tarjeta : t.placeholder_nombre_prestamo} />
       {!esTarjeta && (
         <div id="wrap-monto-ini">
-          <MoneyField id="m-monto-ini" label={conMoneda(isEdit ? t.label_monto_inicial : t.label_monto_credito)} value={montoIni} onChange={setMontoIni} />
+          <MoneyField id="m-monto-ini" label={isEdit ? t.label_monto_inicial : t.label_monto_credito} value={montoIni} onChange={setMontoIni} />
         </div>
       )}
       {esTarjeta && (
         <div id="wrap-cupo">
-          <MoneyField id="m-cupo" label={conMoneda(t.label_cupo)} value={cupo} onChange={setCupo} />
+          <MoneyField id="m-cupo" label={t.label_cupo} value={cupo} onChange={setCupo} />
           <Campo id="m-franquicia" label={t.label_franquicia}>
             <Select id="m-franquicia" value={franquiciaActual} onChange={setFranquicia} options={meta?.franquicias ?? []} />
           </Campo>
@@ -80,7 +78,7 @@ export function PasivoForm({ d, yaExistia = false }: { d: Pasivo | null; yaExist
       )}
       <MoneyField
         id="m-saldo"
-        label={conMoneda(esTarjeta ? t.label_pasivo_tarjeta : t.label_saldo)}
+        label={esTarjeta ? t.label_pasivo_tarjeta : t.label_saldo}
         value={saldo}
         onChange={setSaldo}
         hint={esTarjeta ? t.hint_pasivo_tarjeta : undefined}
@@ -89,7 +87,7 @@ export function PasivoForm({ d, yaExistia = false }: { d: Pasivo | null; yaExist
       {!esTarjeta && (
         <div id="wrap-prestamo-fields">
           <TasaField label={t.label_tasa} value={tasa} onChange={setTasa} tipo={tipoTasa} onTipo={setTipoTasa} placeholder="24" />
-          <MoneyField id="m-cuota" label={conMoneda(t.label_cuota_mensual)} value={cuota} onChange={setCuota} />
+          <MoneyField id="m-cuota" label={t.label_cuota_mensual} value={cuota} onChange={setCuota} />
           <div className="form-row-2">
             <Campo id="m-fecha-ini" label={t.label_fecha_inicio}>
               <DatePicker id="m-fecha-ini" value={fechaIni} onChange={setFechaIni} />

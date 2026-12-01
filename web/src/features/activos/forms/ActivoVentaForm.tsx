@@ -7,11 +7,9 @@ import { MoneyField } from '@/controls/inputs/MoneyField'
 import { Variacion } from '@/components/Monto'
 import { previewVenta, venderActivo } from '@/lib/api'
 import { entero, parseMoney } from '@/lib/format'
-import { useEtiquetaMoneda } from '@/shell/hooks/datos/useMonedaCodigo'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { useCamposMovimiento } from '@/shell/hooks/formulario/useCamposMovimiento'
-import { useGuardar } from '@/shell/hooks/acciones/useGuardar'
-import { useMutations } from '@/shell/hooks/acciones/useMutations'
+import { useAccionModal } from '@/shell/hooks/acciones/useGuardar'
 import { usePreview } from '@/shell/hooks/datos/usePreview'
 import type { Activo, ActivoVenta } from '@/types'
 import { FormModal } from '@/controls/forms/FormModal'
@@ -19,25 +17,21 @@ import { TEXTOS } from '@/lib/textos'
 
 export function ActivoVentaForm({ activo: a }: { activo: Activo }) {
   const { cop } = useMoneda()
-  const guardar = useGuardar()
-  const conMoneda = useEtiquetaMoneda()
-  const { accion } = useMutations()
+  const enviarAccion = useAccionModal()
   const [precioTxt, setPrecioTxt] = useState(entero(a.valor_actual))
   const campos = useCamposMovimiento()
   const precio = parseMoney(precioTxt)
   const prev = usePreview(`activo-venta:${a.id}:${precio}`, () => previewVenta(a.id, precio))
 
   const save = async () => {
-    await guardar(async () => {
-      const body: ActivoVenta = { precio, ...campos.cuerpo() }
-      await accion((o) => venderActivo(a.id, body, o))
-    })
+    const body: ActivoVenta = { precio, ...campos.cuerpo() }
+    await enviarAccion((o) => venderActivo(a.id, body, o))
   }
 
   return (
     <FormModal>
       <ModalPanel izquierda={{ label: TEXTOS.valor_actual, valor: cop(a.valor_actual) }} derecha={{ label: 'Precio inicial', valor: cop(a.valor_inicial) }} />
-      <MoneyField id="m-precio" label={conMoneda('Precio de venta')} value={precioTxt} onChange={setPrecioTxt} />
+      <MoneyField id="m-precio" label="Precio de venta" value={precioTxt} onChange={setPrecioTxt} />
       <Breakdown id="activo-sell-preview" visible={prev !== null}>
         <BreakdownRow id="sell-gain-ini" label="Ganancia vs precio inicial">
           <Variacion valor={prev?.vs_inicial ?? 0} tono={prev?.vs_inicial_tono ?? 'neutro'} signo={prev?.vs_inicial_signo ?? ''} />

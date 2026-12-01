@@ -29,9 +29,9 @@ function RecCard({ r }: { r: Recurrente }) {
   return (
     <li data-rec={r.id} data-inactive={r.activo ? undefined : ''} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">
       <div className="min-w-0 flex-1 basis-40">
-        <div id={nombreId} data-rec-name className={cn('truncate text-sm font-medium', !r.activo && 'text-muted-foreground')}>
+        <h3 id={nombreId} data-rec-name className={cn('truncate text-sm font-medium', !r.activo && 'text-muted-foreground')}>
           {r.nombre}
-        </div>
+        </h3>
         <div className="text-xs text-muted-foreground">
           {r.textos.detalle}
           {nextStr && (
@@ -55,12 +55,7 @@ function RecCard({ r }: { r: Recurrente }) {
         <IconButton label={r.textos.aria_alternar} title={r.textos.accion_alternar} onClick={() => void toggle()}>
           <Icono className="size-4" strokeWidth={2.25} />
         </IconButton>
-        <button
-          type="button"
-          aria-describedby={nombreId}
-          onClick={() => openRecurrenteFormById(ctx, r.id)}
-          className="h-8 cursor-pointer rounded-md px-2.5 max-sm:h-11 max-sm:px-3 text-sm font-medium text-muted-foreground transition-colors hover:bg-muted hover:text-foreground"
-        >
+        <button type="button" className="btn btn-dim btn-sm" aria-describedby={nombreId} onClick={() => openRecurrenteFormById(ctx, r.id)}>
           Editar
         </button>
       </div>

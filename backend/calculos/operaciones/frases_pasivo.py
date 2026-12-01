@@ -2,7 +2,7 @@ from typing import Optional
 
 from ..base.formato import cop, porcentaje_texto
 from .finanzas import intereses_pagados, meses_restantes
-from .textos_filas import confirmar_eliminar
+from .textos import confirmar_eliminar
 from ..catalogo.constantes import MODOS_PAGO
 
 

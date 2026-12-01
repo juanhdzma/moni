@@ -35,7 +35,7 @@ class PushSub(Entrada):
     @classmethod
     def _endpoint(cls, v: str) -> str:
         # import diferido: el paquete push carga sus routers, que a su vez importan este módulo
-        from ..push.suscripciones.endpoint import endpoint_permitido
+        from ..push.suscripciones import endpoint_permitido
 
         if not endpoint_permitido(v):
             raise ValueError("El servicio de notificaciones de este navegador no está permitido")

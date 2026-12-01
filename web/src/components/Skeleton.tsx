@@ -6,9 +6,5 @@ export function Skeleton({ className, ...props }: HTMLAttributes<HTMLDivElement>
 }
 
 export function Cargando({ className }: { className?: string }) {
-  return (
-    <p role="status" className={cn('py-6 text-center text-sm text-muted-foreground', className)}>
-      Cargando...
-    </p>
-  )
+  return <Skeleton className={cn('h-10 w-full', className)} role="status" aria-label="Cargando" />
 }

@@ -6,6 +6,7 @@ import type { Frase, Segmento, TextoVacio, Tono } from '@/types'
 import { Skeleton } from '@/components/Skeleton'
 import { claseDeTono } from '@/components/tono'
 import { EmptyCard } from '@/components/EmptyCard'
+import { ErrorTexto } from '@/controls/forms/FormStatus'
 
 export const CLASE_TARJETA = 'rounded-2xl border bg-card p-5 text-card-foreground sm:p-6'
 
@@ -43,9 +44,7 @@ export function Panel({
         {extra}
       </div>
       {error ? (
-        <p role="alert" className="py-4 text-sm text-pasivos">
-          {error}
-        </p>
+        <ErrorTexto className="py-4">{error}</ErrorTexto>
       ) : (
         <>
           {frase && <p className="mb-4 text-body leading-snug text-foreground">{frase}</p>}
@@ -144,9 +143,7 @@ export function Resumen({
             {titulo}
           </h2>
           {error ? (
-            <p role="alert" className="mt-2 text-sm text-pasivos">
-              {error}
-            </p>
+            <ErrorTexto className="mt-2">{error}</ErrorTexto>
           ) : loaded && vacio ? null : loaded ? (
             <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className={cn('text-3xl font-semibold tracking-tight sm:text-4xl', !textoCero && valorClassName)}>{textoCero ?? valor}</span>

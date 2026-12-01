@@ -12,15 +12,13 @@ import { useModal } from '@/shell/providers/ModalProvider'
 afterEach(() => vi.unstubAllGlobals())
 
 describe('useStatus', () => {
-  it('ok, err, info y limpiar cambian cls y msg', () => {
+  it('ok, err y limpiar cambian cls y msg', () => {
     const { result } = renderHook(() => useStatus())
     expect(result.current).toMatchObject({ cls: '', msg: '' })
     act(() => result.current.ok('listo'))
     expect(result.current).toMatchObject({ cls: 'ok', msg: 'listo' })
     act(() => result.current.err(new Error('falló')))
     expect(result.current).toMatchObject({ cls: 'err', msg: 'falló' })
-    act(() => result.current.info('Importando...'))
-    expect(result.current).toMatchObject({ cls: '', msg: 'Importando...' })
     act(() => result.current.limpiar())
     expect(result.current.msg).toBe('')
   })

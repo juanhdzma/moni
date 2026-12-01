@@ -26,6 +26,25 @@ export function Campo({ id, label, hint, hintId, className, labelClassName, chil
   )
 }
 
+interface TextoFieldProps {
+  id: string
+  label: string
+  value: string
+  onChange: (value: string) => void
+  maxLength?: number
+  placeholder?: string
+  autoComplete?: string
+  labelClassName?: string
+}
+
+export function TextoField({ id, label, value, onChange, labelClassName, ...input }: TextoFieldProps) {
+  return (
+    <Campo id={id} label={label} labelClassName={labelClassName}>
+      <input className="form-input" type="text" id={id} value={value} onChange={(e) => onChange(e.target.value)} {...input} />
+    </Campo>
+  )
+}
+
 interface NumeroFieldProps {
   id: string
   label: string
@@ -38,10 +57,9 @@ interface NumeroFieldProps {
   hint?: ReactNode
   hintId?: string
   derecha?: ReactNode
-  className?: string
 }
 
-export function NumeroField({ id, label, value, onChange, step, min, max, placeholder, hint, hintId, derecha, className }: NumeroFieldProps) {
+export function NumeroField({ id, label, value, onChange, step, min, max, placeholder, hint, hintId, derecha }: NumeroFieldProps) {
   const input = (
     <input
       className={cn('form-input', derecha && 'flex-1')}
@@ -57,7 +75,7 @@ export function NumeroField({ id, label, value, onChange, step, min, max, placeh
     />
   )
   return (
-    <Campo id={id} label={label} hint={hint} hintId={hintId} className={className}>
+    <Campo id={id} label={label} hint={hint} hintId={hintId}>
       {derecha ? (
         <div className="flex items-center gap-2">
           {input}

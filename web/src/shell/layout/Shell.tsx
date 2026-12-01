@@ -85,7 +85,7 @@ export function Shell() {
                     activo={tab === t.id}
                     aviso={warn[t.id] ?? false}
                     onClick={() => goTo(t.id)}
-                    claseBase="nav-drawer-item mx-2 flex cursor-pointer items-center rounded-md px-3 py-2.5 text-left text-body transition-colors hover:bg-muted"
+                    claseBase="nav-drawer-item mx-2 flex cursor-pointer items-center min-h-11 rounded-md px-3 py-2.5 text-left text-body transition-colors hover:bg-muted"
                     claseActivo="bg-muted font-semibold text-foreground"
                     claseInactivo="text-muted-foreground"
                   >
@@ -96,7 +96,7 @@ export function Shell() {
             </SheetContent>
           </Sheet>
 
-          <button type="button" onClick={() => goTo('dashboard')} className="flex cursor-pointer items-center gap-2 text-[17px] font-semibold tracking-tight">
+          <button type="button" onClick={() => goTo('dashboard')} className="flex cursor-pointer items-center gap-2 text-lg font-semibold tracking-tight">
             <img src="/assets/icons/moni.svg" alt="" className="size-5" />
             Moni
           </button>

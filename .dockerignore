@@ -40,6 +40,5 @@ web/coverage/
 docs/
 backend/tests/
 backend/scripts/
-backend/openapi.py
 *.md
 LICENSE

@@ -5,7 +5,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { Select } from '@/controls/inputs/Select'
 import { mockFetch } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
-import { ConfirmModal } from '@/shell/hooks/acciones/ConfirmModal'
+import { ConfirmModal } from '@/controls/forms/ConfirmModal'
 import { useModal, useModalStatus } from '@/shell/providers/ModalProvider'
 import { Abridor, abierto } from '@/test/Abridor'
 

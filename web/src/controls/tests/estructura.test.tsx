@@ -4,7 +4,7 @@ import { describe, expect, it } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { useModal } from '@/shell/providers/ModalProvider'
 import { Breakdown, BreakdownRow } from '@/controls/desglose/Breakdown'
-import { BreakdownVariacion } from '@/controls/desglose/BreakdownVariacion'
+import { BreakdownVariacion } from '@/controls/desglose/Breakdown'
 import { FormStatus, Hint, StatusMessage } from '@/controls/forms/FormStatus'
 import { ModalPanel } from '@/controls/forms/ModalPanel'
 

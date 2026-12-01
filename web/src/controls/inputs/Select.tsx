@@ -111,13 +111,6 @@ export function Select({ value, onChange, options, compact = false, id, style, a
 
   return (
     <div ref={wrapRef} className={cn('cdd', compact && 'cdd-inline')} style={style}>
-      <select className="cdd-enhanced cdd-native" value={value} tabIndex={-1} aria-hidden="true" onChange={(e) => onChange(e.target.value)}>
-        {options.map((o) => (
-          <option key={o.value} value={o.value}>
-            {o.label}
-          </option>
-        ))}
-      </select>
       <button
         type="button"
         ref={triggerRef}

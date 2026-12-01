@@ -29,7 +29,7 @@ export function EsteMes() {
       <Total label={r?.titulo_quedo ?? ''} valor={r ? <Monto valor={r.quedo} tono={r.tono_quedo} signo={r.signo_quedo} mostrarSigno="negativo" color="negativo" /> : '—'} />
       <p className="mt-1 text-xs text-muted-foreground">{r?.texto_tarjeta}</p>
       {r && (
-        <ChartContainer config={config} role="group" className="mt-4 aspect-auto h-[120px] w-full" aria-label={r.descripcion_grafico}>
+        <ChartContainer config={config} role="group" className="mt-4 aspect-auto h-grafico-mini w-full" aria-label={r.descripcion_grafico}>
           <BarChart data={r.meses} margin={{ left: 0, right: 0, top: 4, bottom: 0 }} barGap={2}>
             <CartesianGrid vertical={false} />
             <XAxis dataKey="mes" tickLine={false} axisLine={false} tickMargin={6} />

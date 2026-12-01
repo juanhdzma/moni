@@ -5,7 +5,7 @@ import { join } from 'node:path'
 
 const web = new URL('..', import.meta.url).pathname
 const root = new URL('../..', import.meta.url).pathname
-const backend = (...args) => execFileSync(process.env.PYTHON ?? 'python3', ['-m', 'backend.openapi', ...args], { cwd: root, maxBuffer: 64 * 1024 * 1024 })
+const backend = (...args) => execFileSync(process.env.PYTHON ?? 'python3', ['-m', 'backend.scripts.openapi', ...args], { cwd: root, maxBuffer: 64 * 1024 * 1024 })
 
 const file = join(mkdtempSync(join(tmpdir(), 'moni-openapi-')), 'openapi.json')
 writeFileSync(file, backend())

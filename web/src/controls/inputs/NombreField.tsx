@@ -1,5 +1,5 @@
 import { useMeta } from '@/shell/hooks/datos/useMeta'
-import { Campo } from '@/controls/inputs/Campo'
+import { TextoField } from '@/controls/inputs/Campo'
 import { TEXTOS } from '@/lib/textos'
 
 interface Props {
@@ -11,17 +11,5 @@ interface Props {
 export function NombreField({ value, onChange, placeholder }: Props) {
   const meta = useMeta()
   const maxLength = meta?.limites.nombre
-  return (
-    <Campo id="m-nombre" label={TEXTOS.nombre}>
-      <input
-        className="form-input"
-        type="text"
-        id="m-nombre"
-        maxLength={maxLength}
-        value={value}
-        onChange={(e) => onChange(e.target.value)}
-        placeholder={placeholder}
-      />
-    </Campo>
-  )
+  return <TextoField id="m-nombre" label={TEXTOS.nombre} maxLength={maxLength} value={value} onChange={onChange} placeholder={placeholder} />
 }

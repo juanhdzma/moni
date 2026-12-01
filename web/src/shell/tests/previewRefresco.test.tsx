@@ -1,11 +1,12 @@
+import { elegirFecha } from '@/test/ui'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactElement } from 'react'
 import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { ActivoValorForm } from '@/features/activos/forms/ActivoValorForm'
 import { ActivoVentaForm } from '@/features/activos/forms/ActivoVentaForm'
-import { AporteForm } from '@/features/inversiones/forms/AporteForm'
-import { ValorForm } from '@/features/inversiones/forms/ValorForm'
+import { AporteForm } from '@/features/activos/inversiones/forms/AporteForm'
+import { ValorForm } from '@/features/activos/inversiones/forms/ValorForm'
 import { AdelantoForm } from '@/features/pasivos/forms/AdelantoForm'
 import { PagoForm } from '@/features/pasivos/forms/PagoForm'
 import { TasaField } from '@/controls/inputs/TasaField'
@@ -99,7 +100,7 @@ describe('fecha de valoración de un bien', () => {
   it('se manda cuando la persona la elige', async () => {
     const f = mockFetch({ 'POST /api/activo/4/valor': {} })
     renderWithProviders(<ActivoValorForm activo={activo({ id: 4 })} />)
-    fireEvent.change(document.querySelector('.cdp-native') as HTMLElement, { target: { value: '2026-08-03' } })
+    elegirFecha('2026-08-03')
     await userEvent.click(screen.getByRole('button', { name: 'Actualizar' }))
     await waitFor(() => expect(f.callsTo('POST', '/api/activo/4/valor')).toHaveLength(1))
     expect(f.callsTo('POST', '/api/activo/4/valor')[0]?.body).toMatchObject({ fecha: '2026-08-03' })

@@ -4,8 +4,11 @@ from fastapi.testclient import TestClient
 from backend import main
 from backend.core import db
 from backend.seguridad import bloqueo, middleware, sesiones
-from backend.tests.api.helpers_api import rutas_api
 from backend.tests.conftest import IP_TEST
+
+from .helpers_seguridad import rutas_api
+
+
 PUBLICAS = {("GET", "/api/auth/estado"), ("POST", "/api/auth/login"),
             ("POST", "/api/auth/passkey/login/opciones"), ("POST", "/api/auth/passkey/login/verificar")}
 
@@ -168,3 +171,23 @@ def test_rafaga_concurrente_de_bearer_malos_evalua_solo_3_antes_de_bloquear(ento
 
     codigos = asyncio.run(rafaga())
     assert codigos.count(401) == 3 and codigos.count(403) == 27
+
+
+def _protegidas():
+    return sorted(r for r in rutas_api() if r not in PUBLICAS)
+
+
+def test_la_lista_blanca_publica_es_la_esperada():
+    assert middleware.PUBLICAS == PUBLICAS
+    assert PUBLICAS <= set(rutas_api())
+
+
+@pytest.mark.parametrize("metodo,path", _protegidas())
+def test_ruta_api_sin_sesion_responde_401(anon_client, metodo, path):
+    r = anon_client.request(metodo, path, json={})
+    assert r.status_code == 401, f"{metodo} {path} responde {r.status_code} sin sesion"
+    assert r.json() == {"detail": "No autenticado"}
+
+
+def test_ruta_api_inexistente_sin_sesion_tambien_es_401(anon_client):
+    assert anon_client.get("/api/no-existe").status_code == 401
