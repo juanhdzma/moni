@@ -4,9 +4,9 @@ Moni runs as one container: FastAPI serves the API and the built frontend on por
 
 ## Image and compose
 
-`.github/workflows/build-push.yml` runs lint, typecheck, frontend tests and build, `npm audit` and `pip-audit`, checks that `web/src/types/api.gen.ts` is up to date, and runs pytest (installing with `backend/constraints.txt`, the same pins as the image), on every push and pull request. It then builds and pushes `ghcr.io/<owner>/moni` (tags `latest` and the commit SHA) only on pushes to `main`.
+`.github/workflows/build-push.yml` runs lint, typecheck, frontend tests and build, `npm audit` and `pip-audit`, checks that the generated frontend files are up to date, and runs pytest (installing with `backend/constraints.txt`, the same pins as the image). On pushes to `main` it then builds and pushes `ghcr.io/<owner>/moni` (tags `latest` and the commit SHA), and a `cleanup` job removes old images from GHCR, keeping `latest` and the 9 tagged images before it.
 
-In production, point the compose file at that image instead of `build: .`:
+In production, use the repository's `docker-compose.yml` with `image:` instead of `build: .`:
 
 ```yaml
 services:
@@ -15,7 +15,25 @@ services:
     ports:
       - "${MONI_BIND:-0.0.0.0}:8080:80"
     restart: unless-stopped
-    # add the environment, security_opt, cap_drop, sysctls and logging blocks from docker-compose.yml
+    security_opt:
+      - no-new-privileges:true
+    cap_drop:
+      - ALL
+    sysctls:
+      net.ipv4.ip_unprivileged_port_start: "0"
+    logging:
+      driver: json-file
+      options:
+        max-size: "10m"
+        max-file: "3"
+    environment:
+      MONI_PASSWORD_HASH: ${MONI_PASSWORD_HASH:-}
+      MONI_RP_ID: ${MONI_RP_ID:-}
+      MONI_ORIGIN: ${MONI_ORIGIN:-}
+      MONI_TRUSTED_PROXIES: ${MONI_TRUSTED_PROXIES:-}
+      MONI_BLOCK_HOURS: ${MONI_BLOCK_HOURS:-}
+      MONI_PUSH_TOKEN: ${MONI_PUSH_TOKEN:-}
+      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
     volumes:
       - moni-data:/app/backend/data
 
@@ -23,7 +41,9 @@ volumes:
   moni-data:
 ```
 
-The image runs as an unprivileged user (uid 1000) and has a healthcheck on `GET /api/auth/estado`. Inside the container it listens on port 80, which an unprivileged user can only bind when the kernel has `net.ipv4.ip_unprivileged_port_start=0` (the default in Docker 20.10 and later). On runtimes that do not set it, such as rootless Podman, set that sysctl on the container (`sysctls: [net.ipv4.ip_unprivileged_port_start=0]`) or the server will not start. Uvicorn runs with `--no-proxy-headers`: the client IP and scheme come only from `MONI_TRUSTED_PROXIES`. Run a single instance: the daily push job assumes one process and would send duplicates otherwise.
+`no-new-privileges` and `cap_drop: ALL` leave the process without extra privileges, the code inside the image is not writable by the app user, and container logs rotate at 10 MB with 3 files. The app writes one `key=value` line per log event to stderr.
+
+The image runs as an unprivileged user (uid 1000) and has a healthcheck on `GET /api/auth/estado`. Inside the container it listens on port 80, which an unprivileged user without capabilities can only bind with `net.ipv4.ip_unprivileged_port_start=0`. The compose file sets that sysctl; keep it, or the server will not start on runtimes that do not default to it. Uvicorn runs with `--no-proxy-headers`: the client IP and scheme come only from `MONI_TRUSTED_PROXIES`. Run a single instance: the daily push job assumes one process and would send duplicates otherwise.
 
 ## Configuration
 
@@ -40,7 +60,9 @@ An empty or unset variable uses its default, defined in `backend/core/config.py`
 | `MONI_PUSH_TOKEN` | empty | Bearer token (32+ characters) for `POST /api/push/enviar` from scripts without a session. Generate with `python -c "import secrets; print(secrets.token_urlsafe(32))"`. |
 | `VAPID_SUBJECT` | `https://moni.nufi.com.co` | Contact (`https:` or `mailto:`) sent to push services in the VAPID claim. |
 
-If the reverse proxy is not listed in `MONI_TRUSTED_PROXIES`, every client shares the proxy's IP (three failures block everyone), the session cookie is not marked `Secure` and HSTS is not sent. If the proxy is the only entry point, set `MONI_BIND=127.0.0.1`.
+If the reverse proxy is not listed in `MONI_TRUSTED_PROXIES`, every client shares the proxy's IP (three failures block everyone), the session cookie is not marked `Secure` and HSTS is not sent. If a proxy on the same host is the only entry point, set `MONI_BIND=127.0.0.1`.
+
+Request bodies over 1 MB are rejected with 413.
 
 Blocked IPs are managed from inside the container:
 
@@ -55,7 +77,9 @@ Service workers and the Notification API need a secure origin, so put an HTTPS r
 
 Passkeys are discoverable credentials (`residentKey: required`) and the login options never list credential ids. A passkey registered by an older version without a resident key will not appear in the login picker: delete it in Ajustes, Seguridad and register it again on each device.
 
-VAPID keys are generated on first start and saved as `vapid_private.pem` in the data volume. Keep the volume: if the key is lost, every device has to subscribe again. Subscriptions are only accepted for the browsers' push services and are deleted when the service reports them expired.
+VAPID keys are generated on first start and saved as `vapid_private.pem` in the data volume. Keep the volume: if the key is lost, every device has to subscribe again. Subscriptions are only accepted for the browsers' push services and are deleted when the service reports them expired. Ajustes, Notificaciones lists the subscribed devices and removes them.
+
+Changing `MONI_PASSWORD_HASH` closes every session. Passkeys survive it; delete them separately in Ajustes, Seguridad.
 
 ## Backup and restore
 
@@ -109,10 +133,74 @@ Restore replaces everything in the volume:
 
 ## Upgrades and migrations
 
-Pull the new image and recreate the container; there is no separate migration step. On startup the app creates missing tables and applies the `ALTER TABLE` statements in `MIGRATIONS` (`backend/core/db.py`) that the database has not seen yet. `PRAGMA user_version` stores how many have been applied, so each runs once; check it with:
+Pull the new image and recreate the container (in Portainer, update the stack with "re-pull image"); there is no separate migration step. On startup the app creates missing tables and applies the statements in `MIGRATIONS` (`backend/core/db.py`) that the database has not seen yet. `PRAGMA user_version` stores how many have been applied, so each runs once; check it with:
 
 ```bash
 docker exec <container> python -c "import sqlite3; print(sqlite3.connect('/app/backend/data/moni.db').execute('PRAGMA user_version').fetchone()[0])"
 ```
 
 Migrations only move forward. Take a volume backup before upgrading across a release that adds one, because an older image does not know the new columns.
+
+## Upgrading a deployment from an earlier release
+
+Applies once to a deployment whose compose file has no `MONI_BIND`. Do it in this order.
+
+1. [Back up the volume](#backup-and-restore). The app no longer has its own JSON backup (the Ajustes buttons and their endpoints were removed, and old JSON files cannot be loaded), so the volume backup is the only one.
+
+2. Run this read-only check against the running container. It lists values the new version cannot use:
+
+   ```bash
+   docker exec -i <container> python - <<'EOF'
+   import sqlite3
+
+   db = sqlite3.connect("file:/app/backend/data/moni.db?mode=ro", uri=True)
+   tables = {r[0] for r in db.execute("SELECT name FROM sqlite_master WHERE type = 'table'")}
+   dates = {
+       "transacciones": ["fecha"],
+       "pasivos": ["fecha_inicio", "proxima_cuota"],
+       "inversiones": ["fecha_inicio", "valor_actualizado_en"],
+       "activos": ["fecha_adquisicion", "valor_actualizado_en"],
+       "recurrentes": ["fecha_inicio"],
+       "por_cobrar": ["fecha", "fecha_cobro"],
+   }
+   iso = "[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]*"
+   for table, columns in dates.items():
+       existing = {r[1] for r in db.execute(f"PRAGMA table_info({table})")}
+       for column in (c for c in columns if c in existing):
+           query = f"SELECT id, {column} FROM {table} WHERE {column} <> '' AND {column} NOT GLOB ?"
+           for row_id, value in db.execute(query, (iso,)):
+               print(table, column, "id", row_id, repr(value))
+   if "recurrentes" in tables:
+       for (row_id,) in db.execute("SELECT id FROM recurrentes WHERE frecuencia = 'quincenal'"):
+           print("recurrentes frecuencia id", row_id, "quincenal")
+   if "deudas" in tables:
+       print("table deudas still exists")
+   EOF
+   ```
+
+   No output means there is nothing to fix. Otherwise, fix it before upgrading:
+
+   - Dates in the old `d/m/yyyy` (or `d-m-yyyy`) form are no longer read: the row stays, but its date is ignored in monthly figures and upcoming operations. Rewrite them as `YYYY-MM-DD`.
+   - The `quincenal` frequency no longer exists. Change those recurring items to another frequency.
+   - A `deudas` table is no longer renamed to `pasivos`. Deploy the last image built before this release once, so it renames it, and run the check again.
+
+3. Replace the stack's compose file with the one in [Image and compose](#image-and-compose). What changes:
+
+   - The port is published as `${MONI_BIND:-0.0.0.0}:8080:80`. The default behaves as before (plain HTTP on the LAN).
+   - Hardening: `no-new-privileges`, `cap_drop: ALL` and the `ip_unprivileged_port_start` sysctl, which is required once capabilities are dropped.
+   - Log rotation (10 MB, 3 files).
+   - Environment variables are passed empty when unset and the defaults live in the app. Values you already set keep working.
+
+4. Re-pull the image and recreate the container.
+
+5. Sign in again: every existing session is closed once. The password, passkeys and push subscriptions stay.
+
+The first start migrates the database on its own:
+
+- Adds the columns for the cost of payments and advances, the payment day of loans, logical deletion of debts, and the device and date of push subscriptions.
+- Takes each loan's payment day from its next due date.
+- Moves the income rows the app created for investment withdrawals from `Dividendos` to `Retiro inversión`; other `Dividendos` rows stay.
+- Creates default categories for income and expenses when you have none of your own of that type.
+- Leaves `Inicio` closed because the database already has data.
+
+To go back to the previous image, restore the backup from step 1.

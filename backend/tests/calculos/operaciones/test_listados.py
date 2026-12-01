@@ -115,9 +115,9 @@ def test_derivar_tx():
     pasivos = {7: {"nombre": "Visa Platinum Banco Muy Largo", "franquicia": "Visa"}}
     d = L.derivar_tx(tx("gasto", "A", 5, fecha="2026-08-03 14:05", tarjeta_id=7), pasivos)
     assert d["fecha"] == "2026-08-03T14:05" and "mes" not in d and "es_gasto_cartera" not in d
-    assert d["metodo_pago"] == "Visa Platinum Banco …" and d["tarjeta_franquicia"] == "Visa"
+    assert d["metodo_pago"] == "Visa Platinum Banco …" and d["icono_url"] == "/assets/franquicias/visa.svg"
     d = L.derivar_tx(tx("gasto", "A", 5), pasivos)
-    assert d["metodo_pago"] == "Efectivo / Débito" and d["tarjeta_nombre"] is None
+    assert d["metodo_pago"] == "Efectivo / Débito" and d["icono_url"] == "/assets/icons/efectivo.svg"
     assert L.derivar_tx(tx("gasto", "A", 5, tarjeta_id=99), pasivos)["metodo_pago"] == "Efectivo / Débito"
     assert L.derivar_tx(tx("ingreso", "A", 5, tarjeta_id=7), pasivos)["metodo_pago"] == "Efectivo / Débito"
 

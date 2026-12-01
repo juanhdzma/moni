@@ -1786,8 +1786,6 @@ export interface components {
              * @enum {string}
              */
             monto_signo: "" | "+" | "−";
-            /** Tarjeta Nombre */
-            tarjeta_nombre: string | null;
             /** Metodo Pago */
             metodo_pago: string;
             /** Editable */
@@ -3609,8 +3607,6 @@ export interface components {
              * @enum {string}
              */
             monto_signo: "" | "+" | "−";
-            /** Tarjeta Nombre */
-            tarjeta_nombre: string | null;
             /** Metodo Pago */
             metodo_pago: string;
             /** Editable */

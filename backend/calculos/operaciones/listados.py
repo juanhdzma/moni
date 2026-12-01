@@ -42,9 +42,8 @@ def columnas_transaccion():
     return columnas
 
 
-def atributos_visuales_tx(tx):
-    tarjeta = tx.get("tarjeta_nombre") is not None
-    icono = (tx.get("tarjeta_franquicia") or "Otra") if tarjeta else "efectivo"
+def atributos_visuales_tx(tx, tarjeta):
+    icono = (tarjeta["franquicia"] or "Otra") if tarjeta else "efectivo"
     return {
         "editable": tx["tipo"] in TIPOS_TX_EDITABLES,
         "tono": TONO_TX[tx["tipo"]],
@@ -59,14 +58,12 @@ def derivar_tx(fila, pasivos_por_id):
     tx["monto_signo"] = signo_de(tx["monto_firmado"])
     tarjeta_id = fila.get("tarjeta_id")
     tarjeta = pasivos_por_id.get(tarjeta_id) if fila["tipo"] == "gasto" and tarjeta_id else None
-    tx["tarjeta_nombre"] = tarjeta["nombre"] if tarjeta else None
-    tx["tarjeta_franquicia"] = tarjeta["franquicia"] if tarjeta else None
     if tarjeta:
         nombre = tarjeta["nombre"]
         tx["metodo_pago"] = nombre[:20] + "…" if len(nombre) > 20 else nombre
     else:
         tx["metodo_pago"] = EFECTIVO_DEBITO
-    return {**tx, **atributos_visuales_tx(tx)}
+    return {**tx, **atributos_visuales_tx(tx, tarjeta)}
 
 
 def etiqueta_mes(mes):

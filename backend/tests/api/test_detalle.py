@@ -37,7 +37,7 @@ def test_detalle_no_pisa_rutas_fijas(client):
 def test_detalle_tx_trae_la_tarjeta(client):
     tarjeta = client.post("/api/pasivo", json={"nombre": "Visa", "clase_pasivo": "tarjeta", "cupo": 1000, "franquicia": "Visa"}).json()
     tx = client.post("/api/tx", json={"tipo": "gasto", "categoria": "Comida", "monto": 5, "tarjeta_id": tarjeta["id"]}).json()
-    assert client.get(f"/api/tx/{tx['id']}").json()["tarjeta_nombre"] == "Visa"
+    assert client.get(f"/api/tx/{tx['id']}").json()["metodo_pago"] == "Visa"
 
 
 def test_detalle_activo_trae_derivados_y_404(client):

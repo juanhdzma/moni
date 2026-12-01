@@ -22,17 +22,18 @@ A private, self-hosted tracker built around the owner's real financial life in C
 
 - Runs on a home server on the LAN (Docker via Portainer), no internet required at runtime. Single owner: password login with optional passkeys and expiring sessions.
 - Data is entered by hand: transactions, debt payments, investment contributions/yields, asset value updates.
-- "Próximas operaciones" projects upcoming cuotas, yields and recurring charges so the owner confirms or skips them.
-- Backup is a JSON export/import from Ajustes.
+- "Lo que viene" (upcoming operations) projects upcoming cuotas, yields and recurring charges so the owner confirms or skips them.
+- Backups are a copy of the data volume, taken from the server (`docs/DEPLOYMENT.md`). "Borrar todo" in Ajustes wipes the data and asks for the password.
 
 ## Capabilities and Constraints
 
-- Tabs: Dashboard, Transacciones, Pasivos, Activos, Recurrentes, Ajustes.
+- Tabs: Inicio (new-user wizard, shown until the owner closes it), Dashboard, Transacciones, Pasivos, Activos (cartera, inversiones, bienes and "Me deben"), Recurrentes, Ajustes.
+- Dates are day-only; amounts are shown in full, never abbreviated.
 - Spanish UI, Colombian peso (COP, no cents), `es-CO` formatting.
 - Two money definitions must stay distinct: cartera (available cash) and patrimonio (net worth).
 - Every asset (fonts, icons, chart library) is self-hosted; no CDN.
 - Pinch-zoom must never be blocked; everything clickable must be keyboard-reachable.
-- Frontend: React + TypeScript + Vite. Styling is Tailwind CSS + shadcn/ui (Radix); Motion only where it earns its place.
+- Frontend: React + TypeScript + Vite. Styling is Tailwind CSS + shadcn/ui (Radix); motion is CSS transitions and `tw-animate-css`, with no animation library.
 
 ## Brand Commitments
 
@@ -51,4 +52,4 @@ A private, self-hosted tracker built around the owner's real financial life in C
 
 ## Accessibility & Inclusion
 
-WCAG AA as the baseline: pinch-zoom allowed, keyboard reachable controls, sufficient contrast for small mono amounts on mobile.
+WCAG AA as the baseline: pinch-zoom allowed, keyboard reachable controls, sufficient contrast for small amounts on mobile.

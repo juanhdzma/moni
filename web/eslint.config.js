@@ -4,7 +4,7 @@ import reactHooks from 'eslint-plugin-react-hooks'
 import globals from 'globals'
 import tseslint from 'typescript-eslint'
 
-const dateMessage = 'Date-only strings parse as UTC midnight; build from components or use mediodia() from lib/format.'
+const dateMessage = 'Date-only strings parse as UTC midnight; format them with fmtDate() or fmtDateShort() from lib/format, or build the Date from numeric components.'
 
 export default defineConfig(
   { ignores: ['dist', 'node_modules', 'scripts'] },
@@ -29,7 +29,7 @@ export default defineConfig(
           selector: "NewExpression[callee.name='Date'] > BinaryExpression.arguments[operator='+'][right.type='Literal'][right.value=type(string)]",
           message: dateMessage,
         },
-        { selector: "CallExpression[callee.property.name='toISOString']", message: 'toISOString() shifts local dates to UTC; use isoDate() from lib/format.' },
+        { selector: "CallExpression[callee.property.name='toISOString']", message: 'toISOString() shifts local dates to UTC; use the date strings the backend sends (hoy, ahora), trimmed with soloFecha() from lib/format.' },
       ],
     },
   },

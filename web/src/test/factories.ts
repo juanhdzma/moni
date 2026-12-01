@@ -18,7 +18,6 @@ export const tx = (
   descripcion: '',
   notas: '',
   tarjeta_id: null,
-  tarjeta_nombre: null,
   metodo_pago: 'Efectivo / Débito',
   editable: true,
   tono: tipo === 'ingreso' ? 'ingreso' : tipo === 'gasto' ? 'gasto' : 'neutro',

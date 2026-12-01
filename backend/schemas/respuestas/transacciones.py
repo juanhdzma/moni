@@ -24,7 +24,6 @@ class TxCruda(TxBase):
 class TxDerivados(BaseModel):
     monto_firmado: float
     monto_signo: Signo
-    tarjeta_nombre: str | None
     metodo_pago: str
     editable: bool
     tono: Tono

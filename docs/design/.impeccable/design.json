@@ -1,6 +1,6 @@
 {
   "schemaVersion": 2,
-  "generatedAt": "2026-11-13T23:09:17+00:00",
+  "generatedAt": "2026-12-01T00:00:00+00:00",
   "title": "Design System: Moni",
   "extensions": {
     "colorMeta": {
@@ -8,32 +8,32 @@
         "role": "neutral",
         "displayName": "Ground",
         "canonical": "#f6f8fa",
-        "oklch": "oklch(98.5% 0.000 89.9)",
+        "oklch": "oklch(97.8% 0.003 247.9)",
         "tonalRamp": [
-          "oklch(15% 0.000 89.9)",
-          "oklch(25% 0.000 89.9)",
-          "oklch(35% 0.000 89.9)",
-          "oklch(45% 0.000 89.9)",
-          "oklch(55% 0.000 89.9)",
-          "oklch(65% 0.000 89.9)",
-          "oklch(80% 0.000 89.9)",
-          "oklch(95% 0.000 89.9)"
+          "oklch(15% 0.003 247.9)",
+          "oklch(25% 0.003 247.9)",
+          "oklch(35% 0.003 247.9)",
+          "oklch(45% 0.003 247.9)",
+          "oklch(55% 0.003 247.9)",
+          "oklch(65% 0.003 247.9)",
+          "oklch(80% 0.003 247.9)",
+          "oklch(95% 0.003 247.9)"
         ]
       },
       "foreground": {
         "role": "primary",
         "displayName": "Ink",
         "canonical": "#0f172a",
-        "oklch": "oklch(14.1% 0.004 285.8)",
+        "oklch": "oklch(20.8% 0.040 265.8)",
         "tonalRamp": [
-          "oklch(15% 0.003 285.8)",
-          "oklch(25% 0.003 285.8)",
-          "oklch(35% 0.004 285.8)",
-          "oklch(45% 0.004 285.8)",
-          "oklch(55% 0.004 285.8)",
-          "oklch(65% 0.004 285.8)",
-          "oklch(80% 0.004 285.8)",
-          "oklch(95% 0.003 285.8)"
+          "oklch(15% 0.030 265.8)",
+          "oklch(25% 0.030 265.8)",
+          "oklch(35% 0.040 265.8)",
+          "oklch(45% 0.040 265.8)",
+          "oklch(55% 0.040 265.8)",
+          "oklch(65% 0.040 265.8)",
+          "oklch(80% 0.040 265.8)",
+          "oklch(95% 0.030 265.8)"
         ]
       },
       "card": {
@@ -56,160 +56,144 @@
         "role": "neutral",
         "displayName": "Wash",
         "canonical": "#f1f5f9",
-        "oklch": "oklch(96.7% 0.001 286.4)",
+        "oklch": "oklch(96.8% 0.007 247.9)",
         "tonalRamp": [
-          "oklch(15% 0.001 286.4)",
-          "oklch(25% 0.001 286.4)",
-          "oklch(35% 0.001 286.4)",
-          "oklch(45% 0.001 286.4)",
-          "oklch(55% 0.001 286.4)",
-          "oklch(65% 0.001 286.4)",
-          "oklch(80% 0.001 286.4)",
-          "oklch(95% 0.001 286.4)"
+          "oklch(15% 0.005 247.9)",
+          "oklch(25% 0.005 247.9)",
+          "oklch(35% 0.007 247.9)",
+          "oklch(45% 0.007 247.9)",
+          "oklch(55% 0.007 247.9)",
+          "oklch(65% 0.007 247.9)",
+          "oklch(80% 0.007 247.9)",
+          "oklch(95% 0.005 247.9)"
         ]
       },
       "muted-foreground": {
         "role": "neutral",
         "displayName": "Quiet Ink",
         "canonical": "#5b6b80",
-        "oklch": "oklch(53.1% 0.014 285.9)",
+        "oklch": "oklch(52.2% 0.039 255.3)",
         "tonalRamp": [
-          "oklch(15% 0.008 285.9)",
-          "oklch(25% 0.008 285.9)",
-          "oklch(35% 0.014 285.9)",
-          "oklch(45% 0.014 285.9)",
-          "oklch(55% 0.014 285.9)",
-          "oklch(65% 0.014 285.9)",
-          "oklch(80% 0.014 285.9)",
-          "oklch(95% 0.008 285.9)"
+          "oklch(15% 0.029 255.3)",
+          "oklch(25% 0.029 255.3)",
+          "oklch(35% 0.039 255.3)",
+          "oklch(45% 0.039 255.3)",
+          "oklch(55% 0.039 255.3)",
+          "oklch(65% 0.039 255.3)",
+          "oklch(80% 0.039 255.3)",
+          "oklch(95% 0.029 255.3)"
         ]
       },
       "border": {
         "role": "neutral",
         "displayName": "Hairline",
         "canonical": "#e2e8f0",
-        "oklch": "oklch(92.0% 0.004 286.3)",
+        "oklch": "oklch(92.9% 0.013 255.5)",
         "tonalRamp": [
-          "oklch(15% 0.002 286.3)",
-          "oklch(25% 0.002 286.3)",
-          "oklch(35% 0.004 286.3)",
-          "oklch(45% 0.004 286.3)",
-          "oklch(55% 0.004 286.3)",
-          "oklch(65% 0.004 286.3)",
-          "oklch(80% 0.004 286.3)",
-          "oklch(95% 0.002 286.3)"
+          "oklch(15% 0.009 255.5)",
+          "oklch(25% 0.009 255.5)",
+          "oklch(35% 0.013 255.5)",
+          "oklch(45% 0.013 255.5)",
+          "oklch(55% 0.013 255.5)",
+          "oklch(65% 0.013 255.5)",
+          "oklch(80% 0.013 255.5)",
+          "oklch(95% 0.009 255.5)"
         ]
       },
       "ring": {
         "role": "neutral",
         "displayName": "Ring",
-        "canonical": "#94a3b8",
-        "oklch": "oklch(71.2% 0.013 286.1)",
+        "canonical": "#64748b",
+        "oklch": "oklch(55.4% 0.041 257.4)",
         "tonalRamp": [
-          "oklch(15% 0.008 286.1)",
-          "oklch(25% 0.008 286.1)",
-          "oklch(35% 0.013 286.1)",
-          "oklch(45% 0.013 286.1)",
-          "oklch(55% 0.013 286.1)",
-          "oklch(65% 0.013 286.1)",
-          "oklch(80% 0.013 286.1)",
-          "oklch(95% 0.008 286.1)"
+          "oklch(15% 0.031 257.4)",
+          "oklch(25% 0.031 257.4)",
+          "oklch(35% 0.041 257.4)",
+          "oklch(45% 0.041 257.4)",
+          "oklch(55% 0.041 257.4)",
+          "oklch(65% 0.041 257.4)",
+          "oklch(80% 0.041 257.4)",
+          "oklch(95% 0.031 257.4)"
         ]
       },
       "cartera": {
         "role": "secondary",
-        "displayName": "Cartera Blue",
-        "canonical": "#2563eb",
-        "oklch": "oklch(54.6% 0.215 262.9)",
+        "displayName": "Cartera Green",
+        "canonical": "#2faa62",
+        "oklch": "oklch(65.4% 0.151 152.9)",
         "tonalRamp": [
-          "oklch(15% 0.120 262.9)",
-          "oklch(25% 0.120 262.9)",
-          "oklch(35% 0.200 262.9)",
-          "oklch(45% 0.200 262.9)",
-          "oklch(55% 0.200 262.9)",
-          "oklch(65% 0.200 262.9)",
-          "oklch(80% 0.200 262.9)",
-          "oklch(95% 0.120 262.9)"
+          "oklch(15% 0.113 152.9)",
+          "oklch(25% 0.113 152.9)",
+          "oklch(35% 0.151 152.9)",
+          "oklch(45% 0.151 152.9)",
+          "oklch(55% 0.151 152.9)",
+          "oklch(65% 0.151 152.9)",
+          "oklch(80% 0.151 152.9)",
+          "oklch(95% 0.113 152.9)"
         ]
       },
       "inversiones": {
         "role": "secondary",
         "displayName": "Inversiones Green",
-        "canonical": "#16a34a",
-        "oklch": "oklch(62.7% 0.170 149.2)",
+        "canonical": "#1a7a41",
+        "oklch": "oklch(51.2% 0.124 152.0)",
         "tonalRamp": [
-          "oklch(15% 0.102 149.2)",
-          "oklch(25% 0.102 149.2)",
-          "oklch(35% 0.170 149.2)",
-          "oklch(45% 0.170 149.2)",
-          "oklch(55% 0.170 149.2)",
-          "oklch(65% 0.170 149.2)",
-          "oklch(80% 0.170 149.2)",
-          "oklch(95% 0.102 149.2)"
+          "oklch(15% 0.093 152.0)",
+          "oklch(25% 0.093 152.0)",
+          "oklch(35% 0.124 152.0)",
+          "oklch(45% 0.124 152.0)",
+          "oklch(55% 0.124 152.0)",
+          "oklch(65% 0.124 152.0)",
+          "oklch(80% 0.124 152.0)",
+          "oklch(95% 0.093 152.0)"
         ]
       },
       "inversiones-text": {
         "role": "secondary",
         "displayName": "Inversiones Text",
-        "canonical": "#15803d",
-        "oklch": "oklch(52.7% 0.137 150.1)",
+        "canonical": "#166534",
+        "oklch": "oklch(44.8% 0.108 151.3)",
         "tonalRamp": [
-          "oklch(15% 0.082 150.1)",
-          "oklch(25% 0.082 150.1)",
-          "oklch(35% 0.137 150.1)",
-          "oklch(45% 0.137 150.1)",
-          "oklch(55% 0.137 150.1)",
-          "oklch(65% 0.137 150.1)",
-          "oklch(80% 0.137 150.1)",
-          "oklch(95% 0.082 150.1)"
+          "oklch(15% 0.081 151.3)",
+          "oklch(25% 0.081 151.3)",
+          "oklch(35% 0.108 151.3)",
+          "oklch(45% 0.108 151.3)",
+          "oklch(55% 0.108 151.3)",
+          "oklch(65% 0.108 151.3)",
+          "oklch(80% 0.108 151.3)",
+          "oklch(95% 0.081 151.3)"
         ]
       },
       "activos": {
         "role": "secondary",
-        "displayName": "Activos Ochre",
-        "canonical": "#d4961c",
-        "oklch": "oklch(71.6% 0.143 77.6)",
+        "displayName": "Activos Green",
+        "canonical": "#14532d",
+        "oklch": "oklch(39.3% 0.090 152.5)",
         "tonalRamp": [
-          "oklch(15% 0.086 77.6)",
-          "oklch(25% 0.086 77.6)",
-          "oklch(35% 0.143 77.6)",
-          "oklch(45% 0.143 77.6)",
-          "oklch(55% 0.143 77.6)",
-          "oklch(65% 0.143 77.6)",
-          "oklch(80% 0.143 77.6)",
-          "oklch(95% 0.086 77.6)"
-        ]
-      },
-      "activos-text": {
-        "role": "secondary",
-        "displayName": "Activos Text",
-        "canonical": "#a16207",
-        "oklch": "oklch(55.4% 0.121 66.4)",
-        "tonalRamp": [
-          "oklch(15% 0.072 66.4)",
-          "oklch(25% 0.072 66.4)",
-          "oklch(35% 0.121 66.4)",
-          "oklch(45% 0.121 66.4)",
-          "oklch(55% 0.121 66.4)",
-          "oklch(65% 0.121 66.4)",
-          "oklch(80% 0.121 66.4)",
-          "oklch(95% 0.072 66.4)"
+          "oklch(15% 0.067 152.5)",
+          "oklch(25% 0.067 152.5)",
+          "oklch(35% 0.090 152.5)",
+          "oklch(45% 0.090 152.5)",
+          "oklch(55% 0.090 152.5)",
+          "oklch(65% 0.090 152.5)",
+          "oklch(80% 0.090 152.5)",
+          "oklch(95% 0.067 152.5)"
         ]
       },
       "pasivos": {
         "role": "secondary",
         "displayName": "Pasivos Red",
-        "canonical": "#dc2626",
-        "oklch": "oklch(57.7% 0.215 27.3)",
+        "canonical": "#b91c1c",
+        "oklch": "oklch(50.5% 0.190 27.5)",
         "tonalRamp": [
-          "oklch(15% 0.120 27.3)",
-          "oklch(25% 0.120 27.3)",
-          "oklch(35% 0.200 27.3)",
-          "oklch(45% 0.200 27.3)",
-          "oklch(55% 0.200 27.3)",
-          "oklch(65% 0.200 27.3)",
-          "oklch(80% 0.200 27.3)",
-          "oklch(95% 0.120 27.3)"
+          "oklch(15% 0.143 27.5)",
+          "oklch(25% 0.143 27.5)",
+          "oklch(35% 0.190 27.5)",
+          "oklch(45% 0.190 27.5)",
+          "oklch(55% 0.190 27.5)",
+          "oklch(65% 0.190 27.5)",
+          "oklch(80% 0.190 27.5)",
+          "oklch(95% 0.143 27.5)"
         ]
       },
       "alerta": {
@@ -218,142 +202,142 @@
         "canonical": "#d97706",
         "oklch": "oklch(66.6% 0.157 58.3)",
         "tonalRamp": [
-          "oklch(15% 0.094 58.3)",
-          "oklch(25% 0.094 58.3)",
+          "oklch(15% 0.118 58.3)",
+          "oklch(25% 0.118 58.3)",
           "oklch(35% 0.157 58.3)",
           "oklch(45% 0.157 58.3)",
           "oklch(55% 0.157 58.3)",
           "oklch(65% 0.157 58.3)",
           "oklch(80% 0.157 58.3)",
-          "oklch(95% 0.094 58.3)"
+          "oklch(95% 0.118 58.3)"
         ]
       },
       "background-dark": {
         "role": "neutral",
         "displayName": "Ground (dark)",
         "canonical": "#0f141c",
-        "oklch": "oklch(19.5% 0.007 258.4)",
+        "oklch": "oklch(19.0% 0.018 259.7)",
         "tonalRamp": [
-          "oklch(15% 0.004 258.4)",
-          "oklch(25% 0.004 258.4)",
-          "oklch(35% 0.007 258.4)",
-          "oklch(45% 0.007 258.4)",
-          "oklch(55% 0.007 258.4)",
-          "oklch(65% 0.007 258.4)",
-          "oklch(80% 0.007 258.4)",
-          "oklch(95% 0.004 258.4)"
+          "oklch(15% 0.014 259.7)",
+          "oklch(25% 0.014 259.7)",
+          "oklch(35% 0.018 259.7)",
+          "oklch(45% 0.018 259.7)",
+          "oklch(55% 0.018 259.7)",
+          "oklch(65% 0.018 259.7)",
+          "oklch(80% 0.018 259.7)",
+          "oklch(95% 0.014 259.7)"
         ]
       },
       "foreground-dark": {
         "role": "primary",
         "displayName": "Ink (dark)",
         "canonical": "#eef2f7",
-        "oklch": "oklch(96.1% 0.001 286.4)",
+        "oklch": "oklch(96.0% 0.008 253.9)",
         "tonalRamp": [
-          "oklch(15% 0.001 286.4)",
-          "oklch(25% 0.001 286.4)",
-          "oklch(35% 0.001 286.4)",
-          "oklch(45% 0.001 286.4)",
-          "oklch(55% 0.001 286.4)",
-          "oklch(65% 0.001 286.4)",
-          "oklch(80% 0.001 286.4)",
-          "oklch(95% 0.001 286.4)"
+          "oklch(15% 0.006 253.9)",
+          "oklch(25% 0.006 253.9)",
+          "oklch(35% 0.008 253.9)",
+          "oklch(45% 0.008 253.9)",
+          "oklch(55% 0.008 253.9)",
+          "oklch(65% 0.008 253.9)",
+          "oklch(80% 0.008 253.9)",
+          "oklch(95% 0.006 253.9)"
         ]
       },
       "card-dark": {
         "role": "neutral",
         "displayName": "Panel (dark)",
         "canonical": "#161d27",
-        "oklch": "oklch(23.3% 0.007 248.1)",
+        "oklch": "oklch(22.9% 0.022 257.3)",
         "tonalRamp": [
-          "oklch(15% 0.004 248.1)",
-          "oklch(25% 0.004 248.1)",
-          "oklch(35% 0.007 248.1)",
-          "oklch(45% 0.007 248.1)",
-          "oklch(55% 0.007 248.1)",
-          "oklch(65% 0.007 248.1)",
-          "oklch(80% 0.007 248.1)",
-          "oklch(95% 0.004 248.1)"
+          "oklch(15% 0.017 257.3)",
+          "oklch(25% 0.017 257.3)",
+          "oklch(35% 0.022 257.3)",
+          "oklch(45% 0.022 257.3)",
+          "oklch(55% 0.022 257.3)",
+          "oklch(65% 0.022 257.3)",
+          "oklch(80% 0.022 257.3)",
+          "oklch(95% 0.017 257.3)"
         ]
       },
       "muted-dark": {
         "role": "neutral",
         "displayName": "Wash (dark)",
         "canonical": "#1e2734",
-        "oklch": "oklch(27.1% 0.009 255.6)",
+        "oklch": "oklch(27.0% 0.028 257.5)",
         "tonalRamp": [
-          "oklch(15% 0.005 255.6)",
-          "oklch(25% 0.005 255.6)",
-          "oklch(35% 0.009 255.6)",
-          "oklch(45% 0.009 255.6)",
-          "oklch(55% 0.009 255.6)",
-          "oklch(65% 0.009 255.6)",
-          "oklch(80% 0.009 255.6)",
-          "oklch(95% 0.005 255.6)"
+          "oklch(15% 0.021 257.5)",
+          "oklch(25% 0.021 257.5)",
+          "oklch(35% 0.028 257.5)",
+          "oklch(45% 0.028 257.5)",
+          "oklch(55% 0.028 257.5)",
+          "oklch(65% 0.028 257.5)",
+          "oklch(80% 0.028 257.5)",
+          "oklch(95% 0.021 257.5)"
         ]
       },
       "muted-foreground-dark": {
         "role": "neutral",
         "displayName": "Quiet Ink (dark)",
         "canonical": "#94a3b8",
-        "oklch": "oklch(69.8% 0.011 261.8)",
+        "oklch": "oklch(71.1% 0.035 256.8)",
         "tonalRamp": [
-          "oklch(15% 0.007 261.8)",
-          "oklch(25% 0.007 261.8)",
-          "oklch(35% 0.011 261.8)",
-          "oklch(45% 0.011 261.8)",
-          "oklch(55% 0.011 261.8)",
-          "oklch(65% 0.011 261.8)",
-          "oklch(80% 0.011 261.8)",
-          "oklch(95% 0.007 261.8)"
+          "oklch(15% 0.026 256.8)",
+          "oklch(25% 0.026 256.8)",
+          "oklch(35% 0.035 256.8)",
+          "oklch(45% 0.035 256.8)",
+          "oklch(55% 0.035 256.8)",
+          "oklch(65% 0.035 256.8)",
+          "oklch(80% 0.035 256.8)",
+          "oklch(95% 0.026 256.8)"
         ]
       },
       "border-dark": {
         "role": "neutral",
         "displayName": "Hairline (dark)",
         "canonical": "#243042",
-        "oklch": "oklch(29.6% 0.008 255.6)",
+        "oklch": "oklch(30.7% 0.037 258.3)",
         "tonalRamp": [
-          "oklch(15% 0.005 255.6)",
-          "oklch(25% 0.005 255.6)",
-          "oklch(35% 0.008 255.6)",
-          "oklch(45% 0.008 255.6)",
-          "oklch(55% 0.008 255.6)",
-          "oklch(65% 0.008 255.6)",
-          "oklch(80% 0.008 255.6)",
-          "oklch(95% 0.005 255.6)"
+          "oklch(15% 0.027 258.3)",
+          "oklch(25% 0.027 258.3)",
+          "oklch(35% 0.037 258.3)",
+          "oklch(45% 0.037 258.3)",
+          "oklch(55% 0.037 258.3)",
+          "oklch(65% 0.037 258.3)",
+          "oklch(80% 0.037 258.3)",
+          "oklch(95% 0.027 258.3)"
         ]
       },
       "ring-dark": {
         "role": "neutral",
         "displayName": "Ring (dark)",
-        "canonical": "#475569",
-        "oklch": "oklch(48.7% 0.014 259.8)",
+        "canonical": "#7b8ba1",
+        "oklch": "oklch(63.2% 0.038 256.4)",
         "tonalRamp": [
-          "oklch(15% 0.009 259.8)",
-          "oklch(25% 0.009 259.8)",
-          "oklch(35% 0.014 259.8)",
-          "oklch(45% 0.014 259.8)",
-          "oklch(55% 0.014 259.8)",
-          "oklch(65% 0.014 259.8)",
-          "oklch(80% 0.014 259.8)",
-          "oklch(95% 0.009 259.8)"
+          "oklch(15% 0.029 256.4)",
+          "oklch(25% 0.029 256.4)",
+          "oklch(35% 0.038 256.4)",
+          "oklch(45% 0.038 256.4)",
+          "oklch(55% 0.038 256.4)",
+          "oklch(65% 0.038 256.4)",
+          "oklch(80% 0.038 256.4)",
+          "oklch(95% 0.029 256.4)"
         ]
       },
       "cartera-dark": {
         "role": "secondary",
-        "displayName": "Cartera Blue (dark)",
-        "canonical": "#6c9be8",
-        "oklch": "oklch(68.9% 0.125 259.9)",
+        "displayName": "Cartera Green (dark)",
+        "canonical": "#9bdcaa",
+        "oklch": "oklch(83.7% 0.096 151.1)",
         "tonalRamp": [
-          "oklch(15% 0.075 259.9)",
-          "oklch(25% 0.075 259.9)",
-          "oklch(35% 0.125 259.9)",
-          "oklch(45% 0.125 259.9)",
-          "oklch(55% 0.125 259.9)",
-          "oklch(65% 0.125 259.9)",
-          "oklch(80% 0.125 259.9)",
-          "oklch(95% 0.075 259.9)"
+          "oklch(15% 0.072 151.1)",
+          "oklch(25% 0.072 151.1)",
+          "oklch(35% 0.096 151.1)",
+          "oklch(45% 0.096 151.1)",
+          "oklch(55% 0.096 151.1)",
+          "oklch(65% 0.096 151.1)",
+          "oklch(80% 0.096 151.1)",
+          "oklch(95% 0.072 151.1)"
         ]
       },
       "inversiones-dark": {
@@ -362,14 +346,14 @@
         "canonical": "#46b25e",
         "oklch": "oklch(68.1% 0.156 148.1)",
         "tonalRamp": [
-          "oklch(15% 0.094 148.1)",
-          "oklch(25% 0.094 148.1)",
+          "oklch(15% 0.117 148.1)",
+          "oklch(25% 0.117 148.1)",
           "oklch(35% 0.156 148.1)",
           "oklch(45% 0.156 148.1)",
           "oklch(55% 0.156 148.1)",
           "oklch(65% 0.156 148.1)",
           "oklch(80% 0.156 148.1)",
-          "oklch(95% 0.094 148.1)"
+          "oklch(95% 0.117 148.1)"
         ]
       },
       "inversiones-text-dark": {
@@ -378,46 +362,46 @@
         "canonical": "#5cc272",
         "oklch": "oklch(73.3% 0.149 148.7)",
         "tonalRamp": [
-          "oklch(15% 0.090 148.7)",
-          "oklch(25% 0.090 148.7)",
+          "oklch(15% 0.112 148.7)",
+          "oklch(25% 0.112 148.7)",
           "oklch(35% 0.149 148.7)",
           "oklch(45% 0.149 148.7)",
           "oklch(55% 0.149 148.7)",
           "oklch(65% 0.149 148.7)",
           "oklch(80% 0.149 148.7)",
-          "oklch(95% 0.090 148.7)"
+          "oklch(95% 0.112 148.7)"
         ]
       },
       "activos-dark": {
         "role": "secondary",
-        "displayName": "Activos Ochre (dark)",
-        "canonical": "#e2b04f",
-        "oklch": "oklch(78.5% 0.127 81.5)",
+        "displayName": "Activos Green (dark)",
+        "canonical": "#2c7a41",
+        "oklch": "oklch(51.7% 0.117 149.3)",
         "tonalRamp": [
-          "oklch(15% 0.076 81.5)",
-          "oklch(25% 0.076 81.5)",
-          "oklch(35% 0.127 81.5)",
-          "oklch(45% 0.127 81.5)",
-          "oklch(55% 0.127 81.5)",
-          "oklch(65% 0.127 81.5)",
-          "oklch(80% 0.127 81.5)",
-          "oklch(95% 0.076 81.5)"
+          "oklch(15% 0.088 149.3)",
+          "oklch(25% 0.088 149.3)",
+          "oklch(35% 0.117 149.3)",
+          "oklch(45% 0.117 149.3)",
+          "oklch(55% 0.117 149.3)",
+          "oklch(65% 0.117 149.3)",
+          "oklch(80% 0.117 149.3)",
+          "oklch(95% 0.088 149.3)"
         ]
       },
       "pasivos-dark": {
         "role": "secondary",
         "displayName": "Pasivos Red (dark)",
-        "canonical": "#ef5c53",
-        "oklch": "oklch(66.5% 0.183 26.7)",
+        "canonical": "#fa8078",
+        "oklch": "oklch(73.6% 0.150 25.3)",
         "tonalRamp": [
-          "oklch(15% 0.110 26.7)",
-          "oklch(25% 0.110 26.7)",
-          "oklch(35% 0.183 26.7)",
-          "oklch(45% 0.183 26.7)",
-          "oklch(55% 0.183 26.7)",
-          "oklch(65% 0.183 26.7)",
-          "oklch(80% 0.183 26.7)",
-          "oklch(95% 0.110 26.7)"
+          "oklch(15% 0.113 25.3)",
+          "oklch(25% 0.113 25.3)",
+          "oklch(35% 0.150 25.3)",
+          "oklch(45% 0.150 25.3)",
+          "oklch(55% 0.150 25.3)",
+          "oklch(65% 0.150 25.3)",
+          "oklch(80% 0.150 25.3)",
+          "oklch(95% 0.113 25.3)"
         ]
       },
       "alerta-dark": {
@@ -426,21 +410,53 @@
         "canonical": "#f0a020",
         "oklch": "oklch(76.7% 0.157 71.7)",
         "tonalRamp": [
-          "oklch(15% 0.094 71.7)",
-          "oklch(25% 0.094 71.7)",
+          "oklch(15% 0.118 71.7)",
+          "oklch(25% 0.118 71.7)",
           "oklch(35% 0.157 71.7)",
           "oklch(45% 0.157 71.7)",
           "oklch(55% 0.157 71.7)",
           "oklch(65% 0.157 71.7)",
           "oklch(80% 0.157 71.7)",
-          "oklch(95% 0.094 71.7)"
+          "oklch(95% 0.118 71.7)"
+        ]
+      },
+      "alerta-text": {
+        "role": "tertiary",
+        "displayName": "Alerta Text",
+        "canonical": "#92400e",
+        "oklch": "oklch(47.3% 0.125 46.2)",
+        "tonalRamp": [
+          "oklch(15% 0.094 46.2)",
+          "oklch(25% 0.094 46.2)",
+          "oklch(35% 0.125 46.2)",
+          "oklch(45% 0.125 46.2)",
+          "oklch(55% 0.125 46.2)",
+          "oklch(65% 0.125 46.2)",
+          "oklch(80% 0.125 46.2)",
+          "oklch(95% 0.094 46.2)"
+        ]
+      },
+      "alerta-text-dark": {
+        "role": "tertiary",
+        "displayName": "Alerta Text (dark)",
+        "canonical": "#f0a020",
+        "oklch": "oklch(76.7% 0.157 71.7)",
+        "tonalRamp": [
+          "oklch(15% 0.118 71.7)",
+          "oklch(25% 0.118 71.7)",
+          "oklch(35% 0.157 71.7)",
+          "oklch(45% 0.157 71.7)",
+          "oklch(55% 0.157 71.7)",
+          "oklch(65% 0.157 71.7)",
+          "oklch(80% 0.157 71.7)",
+          "oklch(95% 0.118 71.7)"
         ]
       }
     },
     "typographyMeta": {
       "display": {
         "displayName": "Display",
-        "purpose": "The patrimonio figure only; 30px mobile, 36px from 640px."
+        "purpose": "The one hero figure of a screen; 30px mobile, 36px from 640px."
       },
       "headline": {
         "displayName": "Headline",
@@ -523,7 +539,7 @@
       "refersTo": "panel",
       "description": "The single dashboard container: title, interpretive sentence, then evidence.",
       "html": "<section class=\"ds-panel\"><h2 class=\"ds-panel-title\">Este mes en tu cartera</h2><p class=\"ds-panel-frase\">Te quedó el <b class=\"ds-pos\">63,4%</b> de lo que entró.</p><div class=\"ds-row\"><span>Entró</span><span class=\"ds-in\">+$6.500.000</span></div><div class=\"ds-row\"><span>Salió</span><span class=\"ds-out\">−$1.527.000</span></div><div class=\"ds-total\"><span>Te quedó</span><span>$4.973.000</span></div></section>",
-      "css": ".ds-panel{font-family:'Archivo Variable',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--card,#fff);color:var(--foreground,#0f172a);border:1px solid var(--border,#e2e8f0);border-radius:14px;padding:20px;max-width:360px}.ds-panel-title{margin:0 0 12px;font-size:14px;font-weight:600;color:var(--muted-foreground,#5b6b80)}.ds-panel-frase{margin:0 0 16px;font-size:15px;line-height:1.375}.ds-pos{font-weight:600;color:var(--inversiones-text,#15803d)}.ds-row{display:flex;justify-content:space-between;font-size:15px;margin-top:4px}.ds-in{font-weight:500;color:var(--cartera,#2563eb)}.ds-out{font-weight:500;color:var(--pasivos,#dc2626)}.ds-total{display:flex;justify-content:space-between;margin-top:12px;padding-top:8px;border-top:2px solid color-mix(in oklab,var(--foreground,#0f172a) 80%,transparent);font-size:15px;font-weight:600}"
+      "css": ".ds-panel{font-family:'Archivo Variable',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;background:var(--card,#fff);color:var(--foreground,#0f172a);border:1px solid var(--border,#e2e8f0);border-radius:16px;padding:24px;max-width:360px}.ds-panel-title{margin:0 0 16px;font-size:14px;font-weight:600;color:var(--muted-foreground,#5b6b80)}.ds-panel-frase{margin:0 0 16px;font-size:15px;line-height:1.375}.ds-pos{font-weight:600;color:var(--inversiones-text,#166534)}.ds-row{display:flex;justify-content:space-between;font-size:15px;margin-top:4px}.ds-in{font-weight:500;color:var(--inversiones-text,#166534)}.ds-out{font-weight:500;color:var(--pasivos,#b91c1c)}.ds-total{display:flex;justify-content:space-between;margin-top:12px;padding-top:8px;border-top:2px solid color-mix(in oklab,var(--foreground,#0f172a) 80%,transparent);font-size:15px;font-weight:600}"
     },
     {
       "name": "Segmented control",
@@ -531,38 +547,38 @@
       "refersTo": "segmented",
       "description": "Single-choice period or series picker on a Wash track.",
       "html": "<div class=\"ds-seg\" role=\"group\" aria-label=\"Período\"><button class=\"ds-seg-item\">3M</button><button class=\"ds-seg-item ds-on\" aria-pressed=\"true\">6M</button><button class=\"ds-seg-item\">1A</button><button class=\"ds-seg-item\">Todo</button></div>",
-      "css": ".ds-seg{font-family:'Archivo Variable',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--muted,#f1f5f9)}.ds-seg-item{height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:12px;font-weight:500;color:var(--muted-foreground,#5b6b80);cursor:pointer;transition:color .15s}.ds-seg-item:hover{color:var(--foreground,#0f172a)}.ds-seg-item:focus-visible{outline:2px solid var(--ring,#94a3b8);outline-offset:2px}.ds-seg-item.ds-on{background:var(--card,#fff);color:var(--foreground,#0f172a);box-shadow:0 1px 2px 0 rgb(0 0 0/.05)}"
+      "css": ".ds-seg{font-family:'Archivo Variable',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:inline-flex;gap:2px;padding:2px;border-radius:8px;background:var(--muted,#f1f5f9)}.ds-seg-item{height:28px;padding:0 8px;border:0;border-radius:6px;background:transparent;font:inherit;font-size:12px;font-weight:500;color:var(--muted-foreground,#5b6b80);cursor:pointer;transition:color .15s}.ds-seg-item:hover{color:var(--foreground,#0f172a)}.ds-seg-item:focus-visible{outline:2px solid var(--ring,#64748b);outline-offset:2px}.ds-seg-item.ds-on{background:var(--card,#fff);color:var(--foreground,#0f172a);box-shadow:0 1px 2px 0 rgb(0 0 0/.05)}"
     },
     {
       "name": "Nav pills",
       "kind": "nav",
       "refersTo": "nav-pill",
       "description": "Desktop header navigation; active pill filled with Ink.",
-      "html": "<nav class=\"ds-nav\"><button class=\"ds-pill ds-active\" aria-current=\"page\">Dashboard</button><button class=\"ds-pill\">Transacciones</button><button class=\"ds-pill\">Inversiones<span class=\"ds-dot\"></span></button></nav>",
-      "css": ".ds-nav{font-family:'Archivo Variable',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:flex;gap:4px}.ds-pill{display:flex;align-items:center;padding:6px 12px;border:0;border-radius:9999px;background:transparent;font:inherit;font-size:14px;color:var(--muted-foreground,#5b6b80);cursor:pointer;transition:background .15s,color .15s}.ds-pill:hover{background:var(--muted,#f1f5f9);color:var(--foreground,#0f172a)}.ds-pill:focus-visible{outline:2px solid var(--ring,#94a3b8);outline-offset:2px}.ds-pill.ds-active{background:var(--primary,#0f172a);color:var(--primary-foreground,#f6f8fa);font-weight:500}.ds-dot{width:6px;height:6px;margin-left:6px;transform:translateY(-8px);border-radius:9999px;background:var(--alerta,#d97706)}"
+      "html": "<nav class=\"ds-nav\"><button class=\"ds-pill ds-active\" aria-current=\"page\">Dashboard</button><button class=\"ds-pill\">Transacciones</button><button class=\"ds-pill\">Activos<span class=\"ds-dot\"></span></button></nav>",
+      "css": ".ds-nav{font-family:'Archivo Variable',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;display:flex;gap:4px}.ds-pill{display:flex;align-items:center;padding:6px 12px;border:0;border-radius:9999px;background:transparent;font:inherit;font-size:14px;color:var(--muted-foreground,#5b6b80);cursor:pointer;transition:background .15s,color .15s}.ds-pill:hover{background:var(--muted,#f1f5f9);color:var(--foreground,#0f172a)}.ds-pill:focus-visible{outline:2px solid var(--ring,#64748b);outline-offset:2px}.ds-pill.ds-active{background:var(--primary,#0f172a);color:var(--primary-foreground,#f6f8fa);font-weight:500}.ds-dot{width:6px;height:6px;margin-left:6px;transform:translateY(-8px);border-radius:9999px;background:var(--alerta,#d97706)}"
     },
     {
       "name": "Confirm and skip buttons",
       "kind": "button",
       "refersTo": "button-confirm",
-      "description": "32px icon pair on upcoming rows: quiet skip, Ink-filled register.",
+      "description": "Icon pair (32px, 44px on mobile) on upcoming rows: quiet skip, Ink-filled register.",
       "html": "<div class=\"ds-pair\"><button class=\"ds-quiet\" aria-label=\"No tomar esta vez\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\"><path d=\"M18 6 6 18M6 6l12 12\"/></svg></button><button class=\"ds-confirm\" aria-label=\"Registrar\"><svg width=\"16\" height=\"16\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.5\" stroke-linecap=\"round\" stroke-linejoin=\"round\"><path d=\"M20 6 9 17l-5-5\"/></svg></button></div>",
-      "css": ".ds-pair{display:flex;gap:4px}.ds-quiet,.ds-confirm{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:8px;cursor:pointer}.ds-quiet{background:transparent;color:var(--muted-foreground,#5b6b80);transition:background .15s,color .15s}.ds-quiet:hover{background:var(--muted,#f1f5f9);color:var(--pasivos,#dc2626)}.ds-confirm{background:var(--primary,#0f172a);color:var(--primary-foreground,#f6f8fa);transition:opacity .15s}.ds-confirm:hover{opacity:.85}.ds-quiet:focus-visible,.ds-confirm:focus-visible{outline:2px solid var(--ring,#94a3b8);outline-offset:2px}"
+      "css": ".ds-pair{display:flex;gap:4px}.ds-quiet,.ds-confirm{display:grid;place-items:center;width:32px;height:32px;border:0;border-radius:8px;cursor:pointer}.ds-quiet{background:transparent;color:var(--muted-foreground,#5b6b80);transition:background .15s,color .15s}.ds-quiet:hover{background:var(--muted,#f1f5f9);color:var(--pasivos,#b91c1c)}.ds-confirm{background:var(--primary,#0f172a);color:var(--primary-foreground,#f6f8fa);transition:opacity .15s}.ds-confirm:hover{opacity:.85}.ds-quiet:focus-visible,.ds-confirm:focus-visible{outline:2px solid var(--ring,#64748b);outline-offset:2px}"
     },
     {
       "name": "Category bars with sum",
       "kind": "custom",
       "refersTo": "bar-track",
       "description": "Spending by category in Ink bars, closed by the adding-machine total.",
-      "html": "<div class=\"ds-cats\"><p class=\"ds-frase\"><b>Arriendo</b> se lleva el <b>39%</b> de lo que gastaste en el último mes.</p><div class=\"ds-cat\"><span>Arriendo</span><span class=\"ds-track\"><span style=\"width:100%\"></span></span><b>$1,2M</b></div><div class=\"ds-cat\"><span>Mercado</span><span class=\"ds-track\"><span style=\"width:61%\"></span></span><b>$729k</b></div><div class=\"ds-cat\"><span>Ocio</span><span class=\"ds-track\"><span style=\"width:41%\"></span></span><b>$488k</b></div><div class=\"ds-sum\"><span>Total gastado, con tarjetas</span><span>$2.978.000</span></div></div>",
-      "css": ".ds-cats{font-family:'Archivo Variable',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;max-width:420px;color:var(--foreground,#0f172a)}.ds-frase{margin:0 0 16px;font-size:15px;line-height:1.375}.ds-frase b{font-weight:600}.ds-cat{display:grid;grid-template-columns:7.5rem 1fr 4rem;align-items:center;gap:12px;padding:6px 8px;margin:0 -8px;border-radius:8px;font-size:14px;cursor:pointer;transition:background .15s}.ds-cat:hover{background:var(--muted,#f1f5f9)}.ds-cat b{text-align:right;font-weight:600}.ds-track{display:block;height:8px;border-radius:9999px;background:var(--muted,#f1f5f9);overflow:hidden}.ds-track span{display:block;height:100%;border-radius:9999px;background:color-mix(in oklab,var(--foreground,#0f172a) 75%,transparent)}.ds-sum{display:flex;justify-content:space-between;margin-top:12px;padding-top:8px;border-top:2px solid color-mix(in oklab,var(--foreground,#0f172a) 80%,transparent);font-size:15px;font-weight:600}"
+      "html": "<div class=\"ds-cats\"><p class=\"ds-frase\"><b>Arriendo</b> se lleva el <b>39%</b> de lo que gastaste en el último mes.</p><div class=\"ds-cat\"><span>Arriendo</span><span class=\"ds-track\"><span style=\"width:100%\"></span></span><b>$1.200.000</b></div><div class=\"ds-cat\"><span>Mercado</span><span class=\"ds-track\"><span style=\"width:61%\"></span></span><b>$729.000</b></div><div class=\"ds-cat\"><span>Ocio</span><span class=\"ds-track\"><span style=\"width:41%\"></span></span><b>$488.000</b></div><div class=\"ds-sum\"><span>Total gastado, con tarjetas</span><span>$2.978.000</span></div></div>",
+      "css": ".ds-cats{font-family:'Archivo Variable',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;max-width:420px;color:var(--foreground,#0f172a)}.ds-frase{margin:0 0 16px;font-size:15px;line-height:1.375}.ds-frase b{font-weight:600}.ds-cat{display:grid;grid-template-columns:7.5rem 1fr 6rem;align-items:center;gap:12px;padding:6px 8px;margin:0 -8px;border-radius:8px;font-size:14px;cursor:pointer;transition:background .15s}.ds-cat:hover{background:var(--muted,#f1f5f9)}.ds-cat b{text-align:right;font-weight:600}.ds-track{display:block;height:8px;border-radius:9999px;background:var(--muted,#f1f5f9);overflow:hidden}.ds-track span{display:block;height:100%;border-radius:9999px;background:color-mix(in oklab,var(--foreground,#0f172a) 75%,transparent)}.ds-sum{display:flex;justify-content:space-between;margin-top:12px;padding-top:8px;border-top:2px solid color-mix(in oklab,var(--foreground,#0f172a) 80%,transparent);font-size:15px;font-weight:600}"
     },
     {
       "name": "Composition strip",
       "kind": "custom",
       "refersTo": "composition-bar",
-      "description": "Patrimonio figure, four-domain stacked bar and labeled legend.",
-      "html": "<div class=\"ds-comp\"><div class=\"ds-head\"><span class=\"ds-t\">Patrimonio</span><span class=\"ds-big\">$319,1M</span></div><div class=\"ds-strip\"><span style=\"flex-grow:287;background:var(--activos,#d4961c)\"></span><span style=\"flex-grow:20;background:var(--inversiones,#16a34a)\"></span><span style=\"flex-grow:27;background:var(--cartera,#2563eb)\"></span><span style=\"flex-grow:15;background:var(--pasivos,#dc2626)\"></span></div><ul class=\"ds-leg\"><li><i style=\"background:var(--activos,#d4961c)\"></i>Activos<b style=\"color:var(--activos-text,#a16207)\">$287,0M</b></li><li><i style=\"background:var(--pasivos,#dc2626)\"></i>Pasivos<b style=\"color:var(--pasivos,#dc2626)\">−$15,3M</b></li></ul></div>",
+      "description": "Patrimonio figure, stacked bar by domain and labeled legend.",
+      "html": "<div class=\"ds-comp\"><div class=\"ds-head\"><span class=\"ds-t\">Patrimonio</span><span class=\"ds-big\">$319.100.000</span></div><div class=\"ds-strip\"><span style=\"flex-grow:287;background:var(--activos,#14532d)\"></span><span style=\"flex-grow:20;background:var(--inversiones,#1a7a41)\"></span><span style=\"flex-grow:27;background:var(--cartera,#2faa62)\"></span><span style=\"flex-grow:15;background:var(--pasivos,#b91c1c)\"></span></div><ul class=\"ds-leg\"><li><i style=\"background:var(--activos,#14532d)\"></i>Activos<b style=\"color:var(--inversiones-text,#166534)\">$287.000.000</b></li><li><i style=\"background:var(--pasivos,#b91c1c)\"></i>Pasivos<b style=\"color:var(--pasivos,#b91c1c)\">−$15.300.000</b></li></ul></div>",
       "css": ".ds-comp{font-family:'Archivo Variable',ui-sans-serif,system-ui,sans-serif;font-variant-numeric:tabular-nums;color:var(--foreground,#0f172a);max-width:520px}.ds-head{display:flex;align-items:baseline;gap:16px}.ds-t{font-size:14px;font-weight:600;color:var(--muted-foreground,#5b6b80)}.ds-big{font-size:36px;font-weight:600;letter-spacing:-.025em}.ds-strip{display:flex;gap:2px;height:12px;margin-top:16px;border-radius:9999px;overflow:hidden;background:var(--muted,#f1f5f9)}.ds-strip span{flex-basis:0}.ds-leg{display:grid;grid-template-columns:1fr 1fr;gap:12px 24px;margin:12px 0 0;padding:0;list-style:none;font-size:13px;color:var(--muted-foreground,#5b6b80)}.ds-leg i{display:inline-block;width:8px;height:8px;margin-right:6px;border-radius:2px}.ds-leg b{display:block;margin-top:2px;font-size:18px;font-weight:600}"
     },
     {
@@ -571,29 +587,29 @@
       "refersTo": "fab",
       "description": "Mobile-only create action, Ink circle with the floating shadow.",
       "html": "<button class=\"ds-fab\" aria-label=\"Agregar\"><svg width=\"24\" height=\"24\" viewBox=\"0 0 24 24\" fill=\"none\" stroke=\"currentColor\" stroke-width=\"2.25\" stroke-linecap=\"round\"><path d=\"M12 5v14M5 12h14\"/></svg></button>",
-      "css": ".ds-fab{display:grid;place-items:center;width:56px;height:56px;border:0;border-radius:9999px;background:var(--primary,#0f172a);color:var(--primary-foreground,#f6f8fa);box-shadow:0 10px 15px -3px rgb(0 0 0/.1),0 4px 6px -4px rgb(0 0 0/.1);cursor:pointer;transition:transform .15s}.ds-fab:hover{transform:scale(1.05)}.ds-fab:active{transform:scale(.95)}.ds-fab:focus-visible{outline:2px solid var(--ring,#94a3b8);outline-offset:2px}"
+      "css": ".ds-fab{display:grid;place-items:center;width:56px;height:56px;border:0;border-radius:9999px;background:var(--primary,#0f172a);color:var(--primary-foreground,#f6f8fa);box-shadow:0 10px 15px -3px rgb(0 0 0/.1),0 4px 6px -4px rgb(0 0 0/.1);cursor:pointer;transition:transform .15s}.ds-fab:hover{transform:scale(1.05)}.ds-fab:active{transform:scale(.95)}.ds-fab:focus-visible{outline:2px solid var(--ring,#64748b);outline-offset:2px}"
     }
   ],
   "narrative": {
     "northStar": "The Annotated Ledger",
-    "overview": "Moni is a compact card dashboard. Each card states its finding in one plain Spanish sentence (\"Subiste +$20,1M desde fin de jun.\", \"Arriendo se lleva el 39% de lo que gastaste en el último mes\"), then shows the chart, list or sum that backs it up. The cards use the shadcn neutral style: white panels on an off-white ground with hairline borders, or near-black panels on a cool charcoal ground in dark mode. The theme follows the system preference and the app has no theme toggle.\n\nThe density is set by the owner. The dashboard replaced an Isotype layout that was rejected for being empty and wasting space, so every block takes only the room its content needs. Color carries meaning, not decoration. Four fixed domain colors (activos ochre, inversiones green, cartera blue, pasivos red) are the only hues allowed, and they show up wherever those domains appear. Everything else is neutral. Sums are shown the way an adding machine would: entró, salió, a rule, then te quedó.\n\nArchivo sets every word and every number, with tabular figures across the whole document so amounts line up in columns. The app has no display face, no monospace and no decorative type.",
+    "overview": "Moni is a compact card dashboard. Each card states its finding in one plain Spanish sentence (\"Subiste +$20.100.000 desde fin de jun.\", \"Arriendo se lleva el 39% de lo que gastaste en el último mes\"), then shows the chart, list or sum that backs it up. The cards sit on slate neutrals: white panels on a faintly blue-gray ground with hairline borders, or blue-black panels on a night-slate ground in dark mode. The theme follows the system preference and the app has no theme toggle.\n\nThe density is set by the owner. The dashboard replaced an Isotype layout that was rejected for being empty and wasting space, so every block takes only the room its content needs. Color carries meaning, not decoration. Two hues carry it: green for what you have (activos, inversiones, cartera, each its own shade) and red for what you owe. Everything else is neutral. Sums are shown the way an adding machine would: entró, salió, a rule, then te quedó.\n\nArchivo sets every word and every number, with tabular figures across the whole document so amounts line up in columns. The app has no display face, no monospace and no decorative type.",
     "keyCharacteristics": [
       "One plain-language sentence at the top of every card, before any chart or list.",
-      "Compact cards: 16px padding (20px from 640px), 12 to 16px gaps between cards.",
-      "Four domain colors with fixed meanings; the rest is neutral.",
+      "Compact cards: 20px padding (24px from 640px), 12 to 16px gaps between cards.",
+      "Green for what you have, red for what you owe; the rest is neutral.",
       "Archivo only, with tabular figures everywhere.",
       "Flat surfaces with hairline borders; shadows only on floating or selected elements.",
       "Light and dark themes follow `prefers-color-scheme`."
     ],
     "rules": [
       {
-        "name": "The Four Meanings Rule",
-        "body": "Activos is ochre, inversiones is green, cartera is blue, pasivos is red, on every surface and in every chart. No fifth hue is ever introduced, and none of these colors is borrowed for decoration or for an unrelated meaning.",
+        "name": "The Two Meanings Rule",
+        "body": "Green is what you have, red is what you owe or what went out, on every surface and in every chart. Blue and ochre are not used, and neither color is borrowed for decoration.",
         "section": "colors"
       },
       {
-        "name": "The Text Variant Rule",
-        "body": "Green and ochre each have a fill value and a text value. Any figure or word set in those colors uses the `-text` token. Blue and red are AA on both grounds as they are.",
+        "name": "The One Text Green Rule",
+        "body": "The three green fills never color text; any figure or word in green uses `inversiones-text`, which passes AA on both grounds. Amber text uses `alerta-text` for the same reason. `web/src/styles/tests/contraste.test.ts` pins these contrasts.",
         "section": "colors"
       },
       {
@@ -608,7 +624,7 @@
       },
       {
         "name": "The Weight Over Size Rule",
-        "body": "Emphasis inside a sentence or list comes from weight (600) and domain color, not from larger type. Only the patrimonio figure is big.",
+        "body": "Emphasis inside a sentence or list comes from weight (600) and domain color, not from larger type. Only the hero figure is big.",
         "section": "typography"
       },
       {
@@ -618,7 +634,7 @@
       },
       {
         "name": "The Sentence First Rule",
-        "body": "Every card opens with one plain-language sentence that interprets its numbers, such as \"Te quedó el 63,4% de lo que entró\" or \"Tienes 1 pago vencido y $1.145.000 por pagar en 45 días\". The chart, list or sum that follows is the evidence. A card that only shows numbers is unfinished.",
+        "body": "Every dashboard card opens with one plain-language sentence that interprets its numbers, such as \"Te quedó el 63,4% de lo que entró\" or \"Tienes 1 pago vencido y $1.145.000 por pagar en 45 días, contando solo el próximo pago de cada cosa.\". The chart, list or sum that follows is the evidence. A card that only shows numbers is unfinished. The other tabs open differently: their header is a `Resumen` (below), not a sentence.",
         "section": "layout"
       },
       {
@@ -629,14 +645,15 @@
     ],
     "dos": [
       "Do open every card with one plain-language sentence that interprets its numbers, with the key figure semibold and colored by its sign.",
-      "Do keep layouts compact: 16 to 20px card padding, 12 to 16px gaps, height set by content.",
+      "Do keep layouts compact: 20 to 24px card padding, 12 to 16px gaps, height set by content.",
       "Do show sums as an adding machine would: the items, a 2px Ink rule, then the total.",
-      "Do use the `-text` variants for green and ochre whenever they color text.",
+      "Do use `inversiones-text` whenever green colors text.",
+      "Do show every amount in full; don't abbreviate with K or M.",
       "Do use a real minus sign (U+2212) and an explicit plus sign on signed amounts.",
-      "Do keep the four domain colors bound to activos, inversiones, cartera and pasivos everywhere."
+      "Do keep each green shade bound to its domain (activos, inversiones, cartera) and red to pasivos."
     ],
     "donts": [
-      "Don't add a fifth accent hue or use a domain color for decoration.",
+      "Don't add another accent hue or use a domain color for decoration.",
       "Don't put shadows on cards; shadows are for floating and selected elements only.",
       "Don't introduce a second typeface, a monospace for amounts, or proportional figures.",
       "Don't add decorative empty space, hero bands or fixed-height cards that leave room unused.",

@@ -9,7 +9,7 @@ HOY_ISO = HOY.isoformat()
 MES = HOY_ISO[:7]
 
 TX_KEYS = {"id", "fecha", "tipo", "categoria", "descripcion", "monto", "notas", "tarjeta_id"}
-TX_DERIVADOS = {"monto_firmado", "monto_signo", "tarjeta_nombre", "metodo_pago", "editable", "tono", "icono_url"}
+TX_DERIVADOS = {"monto_firmado", "monto_signo", "metodo_pago", "editable", "tono", "icono_url"}
 PASIVO_DERIVADOS = {
     "progreso_pct", "uso_pct", "modos_disponibles", "icono_url", "tono_progreso", "tono_uso",
 }
