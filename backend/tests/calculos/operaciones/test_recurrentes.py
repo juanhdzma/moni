@@ -59,6 +59,11 @@ def test_derivar_recurrente():
     assert op.derivar_recurrente(recurrente(frecuencia="x"), D(2026, 8, 1))["frecuencia_label"] == "x"
 
 
+@pytest.mark.parametrize("tipo,tono", [("ingreso", "cartera"), ("gasto", "gasto")])
+def test_el_tono_mensual_de_un_recurrente_sigue_su_tipo(tipo, tono):
+    assert op.derivar_recurrente(recurrente(tipo=tipo), D(2026, 8, 1))["mensual_tono"] == tono
+
+
 def test_opciones_frecuencia_en_orden_con_value_y_label():
     assert op.frecuencias.opciones_frecuencia() == [
         {"value": "semanal", "label": "Semanal"},

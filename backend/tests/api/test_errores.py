@@ -57,6 +57,12 @@ def test_404_y_405_responden_en_espanol(client, metodo, ruta, status, detalle):
     assert (r.status_code, r.json()) == (status, {"detail": detalle})
 
 
+def test_un_cuerpo_ilegible_responde_en_espanol(client):
+    cabeceras = {"Content-Type": "application/json", "X-Moni-Request": "1"}
+    r = client.post("/api/auth/login", content=b'{"clave":"\xff"}', headers=cabeceras)
+    assert (r.status_code, r.json()) == (400, {"detail": "No se pudo leer el cuerpo de la solicitud"})
+
+
 def test_los_errores_de_push_no_usan_nombres_internos(client):
     r = client.post("/api/push/subscribe", json={"endpoint": "https://malo.example/x", "keys": {"p256dh": "a", "auth": "b"}})
     assert r.json()["detail"][0]["msg"] == "Dirección de notificaciones: El servicio de notificaciones de este navegador no está permitido"

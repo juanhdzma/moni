@@ -67,6 +67,7 @@ describe('Seguridad', () => {
     await waitFor(() => expect(m.callsTo('DELETE', '/api/auth/passkeys/3')).toHaveLength(1))
     expect(m.callsTo('DELETE', '/api/auth/passkeys/3')[0]?.body).toEqual({ clave: 'secreta' })
     expect(m.callsTo('DELETE', '/api/auth/passkeys/3')[0]?.headers['X-Moni-Request']).toBe('1')
+    await waitFor(() => expect(m.callsTo('GET', '/api/auth/passkeys')).toHaveLength(2))
   })
 
   it('agregar passkey pide la clave en un modal y manda clave y nombre', async () => {
@@ -80,7 +81,7 @@ describe('Seguridad', () => {
     renderWithProviders(<Seguridad />)
     const campo = await screen.findByLabelText('Nombre del dispositivo')
     await user.clear(campo)
-    await user.type(campo, 'MacBook')
+    await user.type(campo, '  MacBook  ')
     await user.click(screen.getByRole('button', { name: 'Agregar passkey' }))
     expect(m.callsTo('POST', '/api/auth/passkey/registro/opciones')).toHaveLength(0)
     await user.type(await screen.findByLabelText('Clave'), 'secreta{Enter}')
@@ -90,6 +91,19 @@ describe('Seguridad', () => {
     expect(m.callsTo('POST', '/api/auth/passkey/registro/verificar')[0]?.body).toEqual({ ...credencial, nombre: 'MacBook' })
     expect(await screen.findByText('Passkey activada en este dispositivo')).toBeInTheDocument()
     await waitFor(() => expect(screen.queryByLabelText('Clave')).toBeNull())
+    await waitFor(() => expect(m.callsTo('GET', '/api/auth/passkeys')).toHaveLength(2))
+  })
+
+  it('con el nombre en blanco no abre la confirmación', async () => {
+    mockFetch()
+    const user = userEvent.setup()
+    renderWithProviders(<Seguridad />)
+    const campo = await screen.findByLabelText('Nombre del dispositivo')
+    await waitFor(() => expect(campo).toHaveValue(META.dispositivo))
+    await user.clear(campo)
+    await user.type(campo, '   ')
+    await user.click(screen.getByRole('button', { name: 'Agregar passkey' }))
+    expect(screen.queryByLabelText('Clave')).toBeNull()
   })
 
   it('una clave incorrecta (403) se muestra en el modal y no registra nada', async () => {

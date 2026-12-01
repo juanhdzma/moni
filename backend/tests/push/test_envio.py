@@ -1,6 +1,9 @@
 
+import json
 import logging
+from types import SimpleNamespace
 
+import pytest
 import requests
 
 from backend.core import db
@@ -40,27 +43,51 @@ def test_vapid_concurrente_genera_una_sola_clave(client):
     assert len(keys) == 1
 
 
-def test_enviar_no_hace_commit_si_hay_excepcion(client, monkeypatch):
-    conn = db.get_conn()
-    conn.execute("INSERT INTO push_subs (endpoint, p256dh, auth) VALUES ('https://fcm.googleapis.com/a', 'k', 'a')")
-    conn.commit()
-    conn.close()
+def _suscribir(*nombres):
+    with db.conexion() as conn:
+        for nombre in nombres:
+            conn.execute("INSERT INTO push_subs (endpoint, p256dh, auth) VALUES (?, 'k', 'a')", (f"https://fcm.googleapis.com/{nombre}",))
+        conn.commit()
 
-    class Resp:
-        status_code = 410
+
+def test_cada_suscripcion_recibe_el_payload_firmado_con_vapid(client, monkeypatch):
+    _suscribir("a", "b")
+    llamadas = []
+    clave = object()
+    monkeypatch.setattr(envio, "clave_privada", lambda: clave)
+    monkeypatch.setattr(envio, "webpush", lambda info, data, **kw: llamadas.append((info, data, kw)))
+    assert envio.enviar_a_todos("t", "b", "/pasivos", "aviso") == {"enviadas": 2, "eliminadas": 0}
+    info, data, kw = llamadas[0]
+    assert info == {"endpoint": "https://fcm.googleapis.com/a", "keys": {"p256dh": "k", "auth": "a"}}
+    assert json.loads(data) == {"title": "t", "body": "b", "url": "/pasivos", "tag": "aviso"}
+    sesion = kw.pop("requests_session")
+    assert sesion.max_redirects == 0
+    assert kw == {
+        "vapid_private_key": clave, "vapid_claims": {"sub": vapid.VAPID_SUBJECT},
+        "ttl": 86400, "timeout": 15,
+    }
+
+
+@pytest.mark.parametrize("status,borrada", [(404, True), (410, True), (405, False), (500, False), (None, False)])
+def test_solo_un_404_o_410_borra_la_suscripcion(client, monkeypatch, status, borrada):
+    _suscribir("a")
+    respuesta = None if status is None else SimpleNamespace(status_code=status)
 
     def falso(*a, **k):
-        raise envio.WebPushException("gone", response=Resp())
+        raise envio.WebPushException("fallo", response=respuesta)
 
     monkeypatch.setattr(envio, "webpush", falso)
-    monkeypatch.setattr(envio, "clave_privada", lambda: (_ for _ in ()).throw(RuntimeError("boom")))
-    try:
-        envio.enviar_a_todos("t", "b")
-    except RuntimeError:
-        pass
-    conn = db.get_conn()
-    assert conn.execute("SELECT COUNT(*) FROM push_subs").fetchone()[0] == 1
-    conn.close()
+    assert envio.enviar_a_todos("t", "b") == {"enviadas": 0, "eliminadas": int(borrada)}
+    with db.conexion() as conn:
+        assert conn.execute("SELECT COUNT(*) FROM push_subs").fetchone()[0] == int(not borrada)
+
+
+def test_el_aviso_de_prueba_manda_titulo_texto_y_tag(client, monkeypatch):
+    _suscribir("a")
+    enviados = []
+    monkeypatch.setattr(envio, "webpush", lambda info, data, **kw: enviados.append(json.loads(data)))
+    assert client.post("/api/push/test").status_code == 200
+    assert enviados == [{"title": "Moni", "body": "Las notificaciones funcionan.", "tag": "test"}]
 
 
 def test_el_log_de_un_fallo_no_incluye_el_endpoint(client, monkeypatch, caplog):

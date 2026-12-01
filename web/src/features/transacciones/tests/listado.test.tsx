@@ -153,6 +153,26 @@ describe('Transacciones tab', () => {
   })
 })
 
+describe('quitar pills', () => {
+  it.each([
+    ['mes', 'f-mes-filter', 'marzo de 2026', 'mes=2026-03&cat='],
+    ['cat', 'f-cat-filter', 'Comida', 'mes=&cat=Comida'],
+  ] as const)('quitar la pill de %s vuelve a pedir sin ese filtro', async (campo, id, opcion, query) => {
+    const f = mockFetch({
+      'GET /api/tx': (c: { url: string }) => (c.url.includes(query) ? listado({ filtros: { mes: campo === 'mes' ? '2026-03' : '', cat: campo === 'cat' ? 'Comida' : '' }, pills: [{ campo, label: opcion }] }) : listado()),
+    })
+    const user = userEvent.setup()
+    ui()
+    await screen.findByText('Abril - 2026')
+    await user.click(document.getElementById(id) as HTMLElement)
+    await user.click(screen.getByRole('option', { name: opcion }))
+    await user.click(await screen.findByRole('button', { name: 'Quitar filtro' }))
+    await waitFor(() => expect(f.callsTo('GET', URL_BASE)).toHaveLength(2))
+    await waitFor(() => expect(document.querySelector('.filter-pill')).toBeNull())
+    expect(document.getElementById(id)).not.toHaveTextContent(opcion)
+  })
+})
+
 describe('filtros obsoletos', () => {
   it('si el backend normaliza el filtro, la UI se resetea al valor devuelto', async () => {
     const f = mockFetch({

@@ -207,4 +207,17 @@ describe('forms', () => {
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
     expect(f.mutations()[0]?.body).not.toHaveProperty('tasa_tipo')
   })
+
+  it.each(['', '0'])('con MV elegido y la tasa en "%s" no manda tasa_tipo', async (tasa) => {
+    const user = userEvent.setup()
+    const f = conResumen(resumenCompleto, { 'POST /api/pasivo': {} })
+    renderWithProviders(<Pasivos active />)
+    await user.click(screen.getByText('Nuevo pasivo'))
+    await user.type(document.getElementById('m-saldo') as HTMLElement, '100')
+    if (tasa) await user.type(document.getElementById('m-tasa') as HTMLElement, tasa)
+    await user.click(within(dialog()).getByRole('button', { name: 'MV' }))
+    await user.click(screen.getByText('Agregar pasivo'))
+    await waitFor(() => expect(f.mutations()).toHaveLength(1))
+    expect(f.mutations()[0]?.body).not.toHaveProperty('tasa_tipo')
+  })
 })

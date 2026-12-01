@@ -1,4 +1,4 @@
-import { render, screen, waitFor } from '@testing-library/react'
+import { act, fireEvent, render, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as webauthn from '@simplewebauthn/browser'
@@ -16,6 +16,7 @@ vi.mock('@simplewebauthn/browser', () => ({
 const ESTADO_LOGIN = { configurado: true, autenticado: false, tiene_passkeys: false }
 
 beforeEach(() => {
+  vi.clearAllMocks()
   localStorage.clear()
   vi.mocked(webauthn.browserSupportsWebAuthn).mockReturnValue(true)
   vi.mocked(webauthn.platformAuthenticatorIsAvailable).mockResolvedValue(true)
@@ -98,6 +99,8 @@ describe('login con clave', () => {
     [429, 'Demasiados intentos. Intenta en un minuto'],
     [403, 'Falta la cabecera de la solicitud'],
     [413, 'La solicitud es demasiado grande'],
+    [500, 'Error interno del servidor'],
+    [503, 'El servidor no está disponible'],
   ])('un %i muestra el mensaje del backend', async (status, detalle) => {
     mockFetch({ 'GET /api/auth/estado': ESTADO_LOGIN, 'POST /api/auth/login': failure(status, detalle) })
     const user = userEvent.setup()
@@ -105,6 +108,41 @@ describe('login con clave', () => {
     await user.type(await screen.findByLabelText('Clave'), 'x')
     await user.click(screen.getByRole('button', { name: 'Entrar' }))
     expect(await screen.findByRole('alert')).toHaveTextContent(detalle)
+  })
+
+  it('un error que no es del backend muestra el texto genérico y vacía el campo', async () => {
+    const m = mockFetch({ 'GET /api/auth/estado': ESTADO_LOGIN })
+    const base = m.fn.getMockImplementation()!
+    m.fn.mockImplementation((input, init) => (input === '/api/auth/login' ? Promise.resolve(undefined as unknown as Response) : base(input, init)))
+    const user = userEvent.setup()
+    render(<App />)
+    await user.type(await screen.findByLabelText('Clave'), 'x')
+    await user.click(screen.getByRole('button', { name: 'Entrar' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo iniciar sesión. Intenta de nuevo.')
+    expect(screen.getByLabelText('Clave')).toHaveValue('')
+  })
+
+  it('enviar dos veces mientras responde hace un solo login, y sin clave ninguno', async () => {
+    let responder: (r: Response) => void = () => undefined
+    const m = mockFetch({ 'GET /api/auth/estado': ESTADO_LOGIN })
+    const base = m.fn.getMockImplementation()!
+    m.fn.mockImplementation((input, init) => {
+      const pedido = base(input, init)
+      return input === '/api/auth/login' ? new Promise<Response>((r) => (responder = r)) : pedido
+    })
+    render(<App />)
+    const clave = await screen.findByLabelText('Clave')
+    const form = clave.closest('form') as HTMLFormElement
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeDisabled()
+    expect(fireEvent.submit(form)).toBe(false)
+    expect(m.callsTo('POST', '/api/auth/login')).toHaveLength(0)
+    await userEvent.type(clave, 'x')
+    fireEvent.submit(form)
+    fireEvent.submit(form)
+    expect(m.callsTo('POST', '/api/auth/login')).toHaveLength(1)
+    expect(screen.getByRole('button', { name: 'Entrar' })).toBeDisabled()
+    await act(() => Promise.resolve(responder(failure(401, 'Credenciales inválidas'))))
+    expect(screen.getByRole('alert')).toHaveTextContent('Credenciales inválidas')
   })
 
   it('403 de bloqueo muestra el texto del backend sin reloj propio', async () => {
@@ -140,9 +178,10 @@ describe('login con clave', () => {
 describe('sesion vencida', () => {
   it('un 401 en un fetch de datos vuelve al login sin reintentar en bucle', async () => {
     const m = mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO, 'GET /api/bootstrap': failure(401, 'No autenticado') })
+    vi.useFakeTimers()
     render(<App />)
-    expect(await screen.findByLabelText('Clave')).toBeInTheDocument()
-    await new Promise((r) => setTimeout(r, 50))
+    await act(() => vi.advanceTimersByTimeAsync(60_000))
+    expect(screen.getByLabelText('Clave')).toBeInTheDocument()
     expect(m.callsTo('GET', '/api/bootstrap')).toHaveLength(1)
     expect(m.callsTo('GET', '/api/auth/estado')).toHaveLength(1)
   })
@@ -198,6 +237,20 @@ describe('login con passkey', () => {
     expect(m.callsTo('POST', '/api/auth/passkey/login/verificar')).toHaveLength(0)
   })
 
+  it('un doble clic con la passkey en curso pide las opciones una sola vez', async () => {
+    vi.mocked(webauthn.startAuthentication).mockReturnValue(new Promise(() => undefined))
+    const m = mockFetch({
+      'GET /api/auth/estado': { ...ESTADO_LOGIN, tiene_passkeys: true },
+      'POST /api/auth/passkey/login/opciones': { challenge: 'ch' },
+    })
+    const user = userEvent.setup()
+    render(<App />)
+    const boton = await screen.findByRole('button', { name: 'Entrar con passkey' })
+    await user.dblClick(boton)
+    expect(boton).toBeDisabled()
+    expect(m.callsTo('POST', '/api/auth/passkey/login/opciones')).toHaveLength(1)
+  })
+
   it('cancelar el prompt del sistema no muestra error', async () => {
     const cancelado = Object.assign(new Error('cancelado'), { name: 'NotAllowedError' })
     vi.mocked(webauthn.startAuthentication).mockRejectedValue(cancelado)
@@ -230,7 +283,8 @@ describe('login con passkey', () => {
     mockFetch({ 'GET /api/auth/estado': { ...ESTADO_LOGIN, tiene_passkeys: true } })
     render(<App />)
     await screen.findByLabelText('Clave')
-    await new Promise((r) => setTimeout(r, 20))
+    await waitFor(() => expect(webauthn.platformAuthenticatorIsAvailable).toHaveBeenCalled())
+    await act(async () => void (await vi.mocked(webauthn.platformAuthenticatorIsAvailable).mock.results.at(-1)?.value))
     expect(screen.queryByRole('button', { name: /passkey/ })).toBeNull()
   })
 })

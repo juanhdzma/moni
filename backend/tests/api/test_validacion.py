@@ -120,23 +120,24 @@ _CUERPO_ACTIVO = {"nombre": "X", "valor_inicial": 1}
 
 
 @pytest.mark.parametrize(
-    "metodo, ruta, cuerpo",
+    "metodo, ruta, cuerpo, detalle",
     [
-        ("delete", "/api/pasivo/9999", None),
-        ("delete", "/api/inv/999", None),
-        ("delete", "/api/activo/999", None),
-        ("put", "/api/inv/999", _CUERPO_INV),
-        ("put", "/api/activo/999", _CUERPO_ACTIVO),
-        ("post", "/api/inv/9999/rendimiento", {"monto": 100, "fecha": "2026-07-01"}),
-        ("get", "/api/tx/9999", None),
-        ("get", "/api/pasivo/9999", None),
-        ("get", "/api/inv/9999", None),
-        ("get", "/api/rec/9999", None),
+        ("delete", "/api/pasivo/9999", None, "Pasivo 9999 no encontrado"),
+        ("delete", "/api/inv/999", None, "Inversión 999 no encontrado"),
+        ("delete", "/api/activo/999", None, "Bien 999 no encontrado"),
+        ("put", "/api/inv/999", _CUERPO_INV, "Inversión 999 no encontrado"),
+        ("put", "/api/activo/999", _CUERPO_ACTIVO, "Bien 999 no encontrado"),
+        ("post", "/api/inv/9999/rendimiento", {"monto": 100, "fecha": "2026-07-01"}, "Inversión 9999 no encontrado"),
+        ("get", "/api/tx/9999", None, "Movimiento 9999 no encontrado"),
+        ("get", "/api/pasivo/9999", None, "Pasivo 9999 no encontrado"),
+        ("get", "/api/inv/9999", None, "Inversión 9999 no encontrado"),
+        ("get", "/api/rec/9999", None, "Recurrente 9999 no encontrado"),
     ],
 )
-def test_404_en_entidad_inexistente(client, metodo, ruta, cuerpo):
+def test_404_en_entidad_inexistente(client, metodo, ruta, cuerpo, detalle):
     kwargs = {} if cuerpo is None else {"json": cuerpo}
-    assert getattr(client, metodo)(ruta, **kwargs).status_code == 404
+    r = getattr(client, metodo)(ruta, **kwargs)
+    assert (r.status_code, r.json()) == (404, {"detail": detalle})
 
 
 def _errores(client, payload):

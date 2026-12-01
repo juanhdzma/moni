@@ -42,12 +42,10 @@ def insert_tx(conn, **campos):
 
 def update_row(conn, table, cols, row_id, values):
     set_clause = ", ".join(f"{c} = ?" for c in cols)
-    cur = conn.execute(
+    conn.execute(
         f"UPDATE {table} SET {set_clause} WHERE id = ?",
         [values.get(c) for c in cols] + [row_id],
     )
-    if cur.rowcount == 0:
-        raise _no_encontrado(table, row_id)
 
 
 def buscar_row(conn, table, row_id):

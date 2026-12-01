@@ -142,3 +142,14 @@ def test_bordes_de_cuota_cupo_e_intereses_de_un_peso():
 
 def test_una_tarjeta_trae_titulo_para_todo_modo_de_pago_que_la_api_acepta():
     assert frases_pasivo(derivada(es_tarjeta=1))["titulos_pago"]["cuota"] == "Pagar cuota · Pasivo"
+
+
+def test_el_resumen_calla_sin_cuotas_ni_intereses_y_dice_estas_al_dia():
+    assert frases_resumen({"total_cuotas": 0, "total_intereses": 0, "intereses_aproximado": False}) is None
+    assert partes({"total_cuotas": 1, "total_intereses": 0, "intereses_aproximado": False}) == [("$1", "fuerte"), ("/mes en cuotas", None)]
+    vacio = {"creditos": [], "tarjetas": [], "terminadas": [], "total_cuotas": 0, "total_intereses": 0, "intereses_aproximado": False}
+    assert con_frases({**vacio, "total": 0})["texto_cero"] == "Estás al día"
+    assert con_frases({**vacio, "total": 1})["texto_cero"] is None
+    assert con_frases({**vacio, "total": -5})["texto_cero"] == "Tienes $5 a favor"
+    assert con_frases({**vacio, "total": 0})["texto_vacio"] is not None
+    assert con_frases({**vacio, "total": 0, "terminadas": [derivada(saldo_actual=0)]})["texto_vacio"] is None

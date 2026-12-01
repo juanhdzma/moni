@@ -4,6 +4,7 @@ import pytest
 def test_calc_tasa(client):
     assert client.get("/api/calc/tasa", params={"valor": 12.68, "tipo": "ea"}).json() == {"texto": "Equivale a 1,00% MV"}
     assert client.get("/api/calc/tasa", params={"valor": 1, "tipo": "mv"}).json() == {"texto": "Equivale a 12,68% EA"}
+    assert client.get("/api/calc/tasa", params={"valor": 12.68}).json() == {"texto": "Equivale a 1,00% MV"}
     assert client.get("/api/calc/tasa", params={"valor": 0}).json() == {"texto": None}
     assert client.get("/api/calc/tasa", params={"valor": 1, "tipo": "x"}).status_code == 422
 

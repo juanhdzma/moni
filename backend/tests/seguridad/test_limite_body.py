@@ -129,9 +129,11 @@ def test_limites_por_defecto():
     assert LIMITE_BYTES == 1_000_000
 
 
-@pytest.mark.parametrize("cuerpo", [b"x" * (LIMITE_BYTES + 1), (b"x" * 600_000 for _ in range(2))], ids=["declarado", "en_trozos"])
-def test_el_413_de_la_app_sale_con_los_headers_de_seguridad(client, cuerpo):
-    r = client.post("/api/tx", content=cuerpo, headers={"Content-Type": "application/json"})
+@pytest.mark.parametrize(
+    "armar", [lambda: b"x" * (LIMITE_BYTES + 1), lambda: (b"x" * 600_000 for _ in range(2))], ids=["declarado", "en_trozos"]
+)
+def test_el_413_de_la_app_sale_con_los_headers_de_seguridad(client, armar):
+    r = client.post("/api/tx", content=armar(), headers={"Content-Type": "application/json"})
     assert r.status_code == 413 and r.json() == DETALLE
     assert r.headers["content-security-policy"] == CSP
     assert (r.headers["x-content-type-options"], r.headers["x-frame-options"], r.headers["cache-control"]) == ("nosniff", "DENY", "no-store")

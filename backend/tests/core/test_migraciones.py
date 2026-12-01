@@ -1,6 +1,10 @@
 import sqlite3
 
+import pytest
+
 from backend.core import db
+
+from .test_db import _base_vieja
 
 # esquema desplegado antes de dia_cuota, costo y el borrado lógico (user_version = 7)
 NUEVAS = 7
@@ -62,14 +66,21 @@ def test_una_base_nueva_trae_las_categorias_iniciales(entorno):
     ]
 
 
-def test_el_esquema_migrado_tiene_las_mismas_columnas_que_uno_nuevo(monkeypatch, tmp_path):
-    def columnas():
-        return {t: {c[0] for c in _filas(f"SELECT name FROM pragma_table_info('{t}')")} for t in ("transacciones", "pasivos")}
+def _esquema():
+    objetos = _filas("SELECT type, name FROM sqlite_master WHERE name NOT LIKE 'sqlite_%' ORDER BY name")
+    columnas = {
+        nombre: sorted(_filas(f"SELECT name, type, \"notnull\", dflt_value, pk FROM pragma_table_info('{nombre}')"), key=str)
+        for tipo, nombre in objetos if tipo == "table"
+    }
+    return objetos, columnas
 
+
+@pytest.mark.parametrize("base_vieja", [_base_anterior, _base_vieja])
+def test_el_esquema_migrado_es_igual_a_uno_nuevo(monkeypatch, tmp_path, base_vieja):
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "nueva.db")
     db.init_db()
-    nuevo = columnas()
-    _base_anterior(tmp_path / "anterior.db")
-    monkeypatch.setattr(db, "DB_PATH", tmp_path / "anterior.db")
+    nuevo = _esquema()
+    base_vieja(tmp_path / "vieja.db")
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "vieja.db")
     db.init_db()
-    assert columnas() == nuevo
+    assert _esquema() == nuevo

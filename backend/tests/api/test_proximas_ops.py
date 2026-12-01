@@ -72,16 +72,17 @@ def test_op_clave_no_oculta_si_la_mutacion_falla(client, prestamo):
     assert client.get("/api/ops-ocultas").json() == {"items": [], "texto_vacio": "Ninguna operación oculta."}
 
 
-def test_arranque_poda_ocultas_obsoletas(client):
-
+def test_la_poda_borra_las_obsoletas_y_conserva_las_vigentes(client):
+    vigente = "recurrente:1:2030-01-01"
     conn = db.get_conn()
+    conn.execute("INSERT INTO ops_ocultas (clave, tipo, fuente_id, fecha, creada_en) VALUES (?, 'recurrente', 1, '2030-01-01', 'x')", (vigente,))
     conn.execute("INSERT INTO ops_ocultas (clave, tipo, fuente_id, fecha, creada_en) VALUES ('pasivo:99:2030-01-01', 'pasivo', 99, '2030-01-01', 'x')")
     conn.execute("INSERT INTO recurrentes (nombre, tipo, monto, frecuencia, activo, fecha_inicio) VALUES ('r', 'gasto', 1, 'mensual', 1, '2030-01-01')")
     conn.commit()
     podar_ocultas(conn, datetime.date(2029, 12, 30))
-    n = conn.execute("SELECT COUNT(*) FROM ops_ocultas").fetchone()[0]
+    claves = [r["clave"] for r in conn.execute("SELECT clave FROM ops_ocultas")]
     conn.close()
-    assert n == 0
+    assert claves == [vigente]
 
 
 def test_poda_sin_operaciones_proximas_borra_todo(client):

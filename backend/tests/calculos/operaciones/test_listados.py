@@ -280,3 +280,9 @@ def test_en_el_mismo_dia_ordena_por_id_aunque_la_fila_vieja_traiga_hora():
     txs = [tx("gasto", "A", 1, id=1, fecha="2026-08-20T08:00"), tx("gasto", "A", 2, id=2, fecha="2026-08-20")]
     r = L.listar_transacciones(txs, "fecha", -1, hoy=HOY)
     assert [t["id"] for t in r["items"]] == [2, 1]
+
+
+def test_solo_transferencias_no_son_movimientos_y_un_neto_en_cero_se_explica():
+    r = L.listar_transacciones([tx("transfer", "Pago pasivo", 5)], hoy=HOY)
+    assert (r["hay_movimientos"], r["items"], r["resumen"]["texto_cero"]) == (False, [], None)
+    assert L.listar_transacciones([], hoy=HOY)["resumen"]["texto_cero"] == "Quedas a mano"

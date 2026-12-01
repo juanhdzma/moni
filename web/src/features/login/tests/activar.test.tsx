@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import * as webauthn from '@simplewebauthn/browser'
 import App from '@/app/App'
+import { ActivarDispositivo } from '@/features/login/ActivarDispositivo'
 import { failure, mockFetch } from '@/test/mockFetch'
 import { ESTADO_AUTENTICADO } from '@/test/render'
 
@@ -14,11 +15,26 @@ vi.mock('@simplewebauthn/browser', () => ({
 }))
 
 beforeEach(() => {
+  vi.clearAllMocks()
   localStorage.clear()
   vi.mocked(webauthn.browserSupportsWebAuthn).mockReturnValue(true)
   vi.mocked(webauthn.platformAuthenticatorIsAvailable).mockResolvedValue(true)
 })
-afterEach(() => vi.unstubAllGlobals())
+afterEach(() => {
+  vi.unstubAllGlobals()
+  Reflect.deleteProperty(navigator, 'serviceWorker')
+})
+
+function stubPush(permission = 'default', actual: unknown = null, fallo?: Error) {
+  const sub = { endpoint: 'https://fcm.googleapis.com/x', toJSON: () => ({ endpoint: 'https://fcm.googleapis.com/x' }) }
+  const reg = { pushManager: { subscribe: () => (fallo ? Promise.reject(fallo) : Promise.resolve(sub)), getSubscription: () => Promise.resolve(actual) } }
+  vi.stubGlobal('PushManager', class {})
+  vi.stubGlobal('Notification', { permission, requestPermission: () => Promise.resolve('granted') })
+  Object.defineProperty(navigator, 'serviceWorker', {
+    configurable: true,
+    value: { register: () => Promise.resolve(reg), ready: Promise.resolve(reg), getRegistration: () => Promise.resolve(reg) },
+  })
+}
 
 describe('activar en el dispositivo', () => {
   const dialogo = () => screen.queryByRole('dialog', { name: 'Activar en este dispositivo' })
@@ -45,6 +61,32 @@ describe('activar en el dispositivo', () => {
     await waitFor(() => expect(dialogo()).toBeNull())
     expect(localStorage.getItem('moni_faceid_dispositivo')).toBe('1')
     expect(localStorage.getItem('moni_faceid_oferta')).toBe('1')
+  })
+
+  it('un doble clic en Activar passkey pide el registro una sola vez', async () => {
+    vi.mocked(webauthn.startRegistration).mockReturnValue(new Promise(() => undefined))
+    const m = mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO, 'POST /api/auth/passkey/registro/opciones': { challenge: 'r', user: { id: 'u' } } })
+    const user = userEvent.setup()
+    render(<App />)
+    await user.type(await screen.findByLabelText('Clave para confirmar'), 'secreta')
+    const boton = screen.getByRole('button', { name: 'Activar passkey' })
+    await waitFor(() => expect(boton).toBeEnabled())
+    await user.dblClick(boton)
+    expect(boton).toBeDisabled()
+    expect(m.callsTo('POST', '/api/auth/passkey/registro/opciones')).toHaveLength(1)
+  })
+
+  it('un doble clic en Activar notificaciones suscribe una sola vez', async () => {
+    localStorage.setItem('moni_faceid_dispositivo', '1')
+    stubPush()
+    const m = mockFetch({ 'GET /api/push/key': () => new Response(new ReadableStream()) })
+    const user = userEvent.setup()
+    render(<ActivarDispositivo />)
+    const boton = await screen.findByRole('button', { name: 'Activar notificaciones' })
+    await user.dblClick(boton)
+    expect(boton).toBeDisabled()
+    await waitFor(() => expect(m.callsTo('GET', '/api/push/key')).not.toHaveLength(0))
+    expect(m.callsTo('GET', '/api/push/key')).toHaveLength(1)
   })
 
   it('cancelar el prompt no muestra error y deja el aviso, con el foco en el campo de clave', async () => {
@@ -107,21 +149,71 @@ describe('activar en el dispositivo', () => {
     expect(m.callsTo('POST', '/api/auth/passkey/registro/opciones')).toHaveLength(0)
   })
 
-  it('no vuelve a aparecer si ya se le pregunto antes', async () => {
+  it('no vuelve a aparecer si ya se le pregunto antes', () => {
     localStorage.setItem('moni_faceid_oferta', '1')
-    const m = mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO })
-    render(<App />)
-    await waitFor(() => expect(m.callsTo('GET', '/api/bootstrap')).toHaveLength(1))
-    await new Promise((r) => setTimeout(r, 20))
+    mockFetch()
+    render(<ActivarDispositivo />)
+    expect(webauthn.platformAuthenticatorIsAvailable).not.toHaveBeenCalled()
     expect(dialogo()).toBeNull()
   })
 
-  it('no aparece si el dispositivo ya tiene passkey', async () => {
+  it('si el dispositivo ya tiene passkey solo ofrece las notificaciones', async () => {
     localStorage.setItem('moni_faceid_dispositivo', '1')
-    const m = mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO })
-    render(<App />)
-    await waitFor(() => expect(m.callsTo('GET', '/api/bootstrap')).toHaveLength(1))
-    await new Promise((r) => setTimeout(r, 20))
-    expect(dialogo()).toBeNull()
+    stubPush()
+    mockFetch()
+    render(<ActivarDispositivo />)
+    expect(await screen.findByRole('button', { name: 'Activar notificaciones' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Activar passkey' })).toBeNull()
+  })
+
+  it('activar notificaciones suscribe el dispositivo y cierra el aviso', async () => {
+    localStorage.setItem('moni_faceid_dispositivo', '1')
+    stubPush()
+    const m = mockFetch({ 'GET /api/push/key': { key: 'AQID' }, 'POST /api/push/subscribe': { ok: true } })
+    render(<ActivarDispositivo />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Activar notificaciones' }))
+    await waitFor(() => expect(dialogo()).toBeNull())
+    expect(m.callsTo('POST', '/api/push/subscribe')).toHaveLength(1)
+  })
+
+  it('activar una opción deja pendiente la otra', async () => {
+    stubPush()
+    mockFetch({ 'GET /api/push/key': { key: 'AQID' }, 'POST /api/push/subscribe': { ok: true } })
+    render(<ActivarDispositivo />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Activar notificaciones' }))
+    await waitFor(() => expect(screen.queryByRole('button', { name: 'Activar notificaciones' })).toBeNull())
+    expect(screen.getByRole('button', { name: 'Activar passkey' })).toBeInTheDocument()
+    expect(dialogo()).not.toBeNull()
+  })
+
+  it('un error que no viene del backend muestra el texto genérico, no el mensaje crudo', async () => {
+    localStorage.setItem('moni_faceid_dispositivo', '1')
+    stubPush('default', null, new Error('AbortError: push service not available'))
+    mockFetch({ 'GET /api/push/key': { key: 'AQID' } })
+    render(<ActivarDispositivo />)
+    await userEvent.click(await screen.findByRole('button', { name: 'Activar notificaciones' }))
+    expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo activar. Puedes hacerlo desde Ajustes.')
+    expect(screen.queryByText(/push service/)).toBeNull()
+    expect(dialogo()).not.toBeNull()
+  })
+
+  it('sin autenticador de plataforma no ofrece la passkey', async () => {
+    vi.mocked(webauthn.platformAuthenticatorIsAvailable).mockResolvedValue(false)
+    stubPush()
+    mockFetch()
+    render(<ActivarDispositivo />)
+    expect(await screen.findByRole('button', { name: 'Activar notificaciones' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Activar passkey' })).toBeNull()
+  })
+
+  it.each([
+    ['con el permiso denegado', 'denied', null],
+    ['ya suscrito', 'granted', { endpoint: 'x' }],
+  ])('no ofrece notificaciones %s', async (_, permiso, suscripcion) => {
+    stubPush(permiso, suscripcion)
+    mockFetch()
+    render(<ActivarDispositivo />)
+    expect(await screen.findByRole('button', { name: 'Activar passkey' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Activar notificaciones' })).toBeNull()
   })
 })

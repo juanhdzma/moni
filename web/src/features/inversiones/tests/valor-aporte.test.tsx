@@ -17,6 +17,7 @@ describe('actualizar valor (variable)', () => {
     expect(document.getElementById('inv-value-preview')).not.toHaveClass('visible')
     await typeMoney(user, 'm-nuevo-valor', '600000')
     await waitFor(() => expect(document.getElementById('inv-delta')).toHaveTextContent('+$150.000'))
+    expect(document.getElementById('inv-value-preview')).toHaveClass('visible')
     expect(f.callsTo('POST', '/api/inv/6/valor/preview').at(-1)).toMatchObject({ headers: H, body: { nuevo_valor: 600000 } })
     expect(document.getElementById('inv-total-gain')).toHaveTextContent('+$100.000 (+20,0%)')
     await user.click(modal().getByRole('button', { name: 'Actualizar' }))
@@ -36,6 +37,18 @@ describe('actualizar valor (variable)', () => {
 })
 
 describe('aporte', () => {
+  it('el panel muestra el valor actual y lo invertido', async () => {
+    const user = userEvent.setup()
+    mockInv()
+    await setup()
+    await clickInGrid(user, 'variable', '+ Más')
+    await waitFor(() => expect(document.querySelectorAll('.modal-panel-col')).toHaveLength(2))
+    const [actual, invertido] = [...document.querySelectorAll('.modal-panel-col')]
+    expect(actual).toHaveTextContent('Valor actual$450.000')
+    expect(actual?.querySelector('.modal-panel-value')).toHaveClass('text-inversiones-text')
+    expect(invertido).toHaveTextContent('Invertido$500.000')
+  })
+
   it('usa valor actual + aporte si no se da nuevo valor', async () => {
     const user = userEvent.setup()
     const f = mockInv({ 'POST /api/inv/6/aporte': {}, 'POST /api/inv/6/aporte/preview': { nuevo_valor_estimado: 500000, texto_estimado: 'Estimado: $500.000. Ajusta si el mercado se movió.' } })

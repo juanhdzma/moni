@@ -122,6 +122,14 @@ def test_no_se_cambia_el_tipo_de_un_pasivo_con_movimientos_ligados(client, tarje
     assert client.get(f"/api/pasivo/{tarjeta['id']}").json()["clase_pasivo"] == "tarjeta"
 
 
+def test_editar_una_tarjeta_con_gastos_ligados_guarda_nombre_y_cupo(client, tarjeta):
+    _gasto(client, tarjeta["id"], 500)
+    cuerpo = {"nombre": "Visa Oro", "saldo_actual": 500, "clase_pasivo": "tarjeta", "cupo": 2_000_000}
+    r = client.put(f"/api/pasivo/{tarjeta['id']}", json=cuerpo)
+    assert r.status_code == 200, r.text
+    assert (r.json()["nombre"], r.json()["cupo"], r.json()["saldo_actual"]) == ("Visa Oro", 2_000_000, 500)
+
+
 def test_se_cambia_el_tipo_de_un_pasivo_sin_movimientos(client, tarjeta):
     cuerpo = {"nombre": "Visa", "saldo_actual": 500, "monto_inicial": 500, "clase_pasivo": "prestamo"}
     r = client.put(f"/api/pasivo/{tarjeta['id']}", json=cuerpo)

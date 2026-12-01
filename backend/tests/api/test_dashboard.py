@@ -115,3 +115,10 @@ def test_resumen_sin_datos_trae_un_solo_vacio_y_con_datos_ninguno(client):
 def test_solo_un_recurrente_deja_el_dashboard_vacio(client):
     client.post("/api/rec", json={"nombre": "Netflix", "tipo": "gasto", "monto": 10, "frecuencia": "mensual"})
     assert client.get("/api/dashboard/resumen").json()["texto_vacio"]["titulo"] == "Todavía no hay datos"
+
+
+def test_el_saldo_en_cartera_y_los_prestamos_cuentan_en_el_resumen_y_la_evolucion(client):
+    client.put("/api/cartera", json={"saldo": 500_000})
+    client.post("/api/cobrar", json={"nombre": "Ana", "monto_prestado": 70_000})
+    assert client.get("/api/dashboard/resumen").json()["patrimonio"] == 570_000
+    assert client.get("/api/dashboard/evolucion").json()["puntos"][-1]["valor"] == 570_000

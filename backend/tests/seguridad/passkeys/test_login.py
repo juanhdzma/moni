@@ -1,5 +1,12 @@
+import asyncio
+
+import httpx2
 from webauthn.helpers import bytes_to_base64url
+
+from backend import main
 from backend.core import db
+from backend.seguridad.passkeys import rutas
+from backend.tests.seguridad.helpers_seguridad import H, cliente
 from backend.tests.seguridad.passkeys.helpers_passkeys import Autenticador, alta, intento_login, fallos, OPCIONES_LOGIN, VERIFICAR_LOGIN
 
 
@@ -93,6 +100,29 @@ def test_tres_fallos_de_passkey_bloquean_la_ip(anon_client, client):
     r = client.post(OPCIONES_LOGIN)
     assert r.status_code == 403 and r.json()["detail"] == "IP bloqueada"
     assert client.post(VERIFICAR_LOGIN, json={}).status_code == 403
+
+
+def test_rafaga_concurrente_de_passkeys_malas_no_evalua_mas_de_3(entorno, monkeypatch):
+    evaluadas = []
+    monkeypatch.setattr(rutas, "consumir_challenge", lambda *a: evaluadas.append(a))
+
+    async def rafaga():
+        transport = httpx2.ASGITransport(app=main.app, client=("203.0.113.50", 1))
+        async with httpx2.AsyncClient(transport=transport, base_url="http://t", headers=H) as c:
+            rs = await asyncio.gather(*[c.post(VERIFICAR_LOGIN, json={"id": "a", "rawId": "a", "type": "public-key", "response": {}}) for _ in range(30)])
+        return [r.status_code for r in rs]
+
+    codigos = asyncio.run(rafaga())
+    assert len(evaluadas) == 3
+    assert (codigos.count(401), codigos.count(403)) == (3, 27)
+
+
+def test_el_limite_de_opciones_es_por_ip(entorno):
+    una, otra = cliente(("203.0.113.1", 1)), cliente(("203.0.113.2", 1))
+    rs = [una.post(OPCIONES_LOGIN) for _ in range(11)]
+    assert [r.status_code for r in rs] == [404] * 10 + [429]
+    assert rs[-1].json() == {"detail": "Demasiados intentos"}
+    assert otra.post(OPCIONES_LOGIN).status_code == 404
 
 
 def test_basura_en_verificar_login_no_rompe(client):

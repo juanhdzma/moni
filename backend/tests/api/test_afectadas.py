@@ -3,6 +3,7 @@ import pytest
 from backend.core.afectadas import HEADER_AFECTADAS, TODAS
 from backend.main import app
 from .helpers_api import HOY_ISO
+from .test_truncate import truncar
 
 TX = {"fecha": HOY_ISO, "tipo": "gasto", "categoria": "Comida", "descripcion": "x", "monto": 1000}
 INV = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1_000_000, "valor_actual": 1_000_000,
@@ -11,6 +12,7 @@ ACTIVO = {"nombre": "Casa", "valor_inicial": 100, "valor_actual": 100}
 REC = {"nombre": "Arriendo", "tipo": "gasto", "monto": 800_000, "frecuencia": "mensual", "fecha_inicio": "2026-01-05"}
 PAGO = {"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100_000, "fecha": "2026-07-01"}
 CLAVE = "recurrente:1:2026-07-01"
+COBRAR = {"nombre": "Ana", "monto_prestado": 1000}
 
 
 def afectadas(r):
@@ -158,16 +160,44 @@ def test_categorias_y_ops_ocultas(client):
     assert afectadas(client.delete("/api/ops-ocultas")) == ["opsOcultas"]
 
 
-from backend.tests.api.test_truncate import truncar
-
 
 def test_truncate_afecta_todo(client):
     assert afectadas(truncar(client)) == list(TODAS)
 
 
-def test_error_no_trae_header(client):
-    r = client.put("/api/tx/999", json=TX)
-    assert r.status_code == 404 and HEADER_AFECTADAS not in r.headers
+@pytest.mark.parametrize("crear_tx,esperado", [(True, ["porCobrar", "transacciones"]), (False, ["porCobrar"])])
+def test_crear_por_cobrar_segun_crear_tx(client, crear_tx, esperado):
+    assert afectadas(client.post("/api/cobrar", json={**COBRAR, "crear_tx": crear_tx})) == esperado
+
+
+@pytest.mark.parametrize("accion", ["cobro", "prestar"])
+@pytest.mark.parametrize("registrar,esperado", [(True, ["porCobrar", "transacciones"]), (False, ["porCobrar"])])
+def test_cobro_y_prestar_segun_registrar_tx(client, accion, registrar, esperado):
+    fila = client.post("/api/cobrar", json=COBRAR).json()
+    r = client.post(f"/api/cobrar/{fila['id']}/{accion}", json={"monto": 10, "registrar_tx": registrar})
+    assert afectadas(r) == esperado
+
+
+def test_cobro_con_op_clave_y_edicion_de_por_cobrar(client):
+    fila = client.post("/api/cobrar", json=COBRAR).json()
+    r = client.post(f"/api/cobrar/{fila['id']}/cobro", json={"monto": 10, "op_clave": f"cobro:{fila['id']}:{HOY_ISO}"})
+    assert afectadas(r) == ["porCobrar", "transacciones", "opsOcultas"]
+    assert afectadas(client.put(f"/api/cobrar/{fila['id']}", json=COBRAR)) == ["porCobrar"]
+    assert afectadas(client.delete(f"/api/cobrar/{fila['id']}")) == ["porCobrar"]
+
+
+def test_editar_inversion_y_bien(client, inv, activo):
+    assert afectadas(client.put(f"/api/inv/{inv['id']}", json=INV)) == ["inversiones"]
+    assert afectadas(client.put(f"/api/activo/{activo['id']}", json=ACTIVO)) == ["activos"]
+
+
+@pytest.mark.parametrize("ruta,cuerpo,status", [
+    ("/api/tx/999", TX, 404),
+    ("/api/tx", {**TX, "tarjeta_id": 999}, 400),
+])
+def test_error_no_trae_header(client, ruta, cuerpo, status):
+    r = client.request("PUT" if status == 404 else "POST", ruta, json=cuerpo)
+    assert r.status_code == status and HEADER_AFECTADAS not in r.headers
 
 
 def test_preview_y_lecturas_no_traen_header(client, prestamo):

@@ -8,6 +8,7 @@ installFakeClock()
 const casos: { nombre: string; tipo: 'fija' | 'variable'; boton: string; id: number; ruta: string; guardar: string; llenar?: (user: User) => Promise<void> }[] = [
   { nombre: 'aporte', tipo: 'variable', boton: '+ Más', id: 6, ruta: 'aporte', guardar: 'Agregar aporte', llenar: (user) => typeMoney(user, 'm-monto', '50000') },
   { nombre: 'rendimiento', tipo: 'fija', boton: 'Rendimiento', id: 5, ruta: 'rendimiento', guardar: 'Registrar' },
+  { nombre: 'valor', tipo: 'variable', boton: 'Actualizar', id: 6, ruta: 'valor', guardar: 'Actualizar' },
   { nombre: 'retiro', tipo: 'fija', boton: 'Retirar', id: 5, ruta: 'retiro', guardar: 'Confirmar retiro' },
 ]
 

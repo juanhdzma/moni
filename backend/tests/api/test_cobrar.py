@@ -72,3 +72,19 @@ def test_resumen_mis_activos_sin_nada_pide_un_solo_vacio_y_sin_posiciones(client
     r = client.get("/api/mis-activos/resumen").json()
     assert r["texto_posiciones"] is None and r["texto_vacio"]["titulo"] == "Todavía no registraste activos"
     assert client.get("/api/tx").json()["hay_movimientos"] is False
+
+
+def test_cobrar_exactamente_el_saldo_lo_deja_saldado(client):
+    fila = _crear(client)
+    r = client.post(f"/api/cobrar/{fila['id']}/cobro", json={"monto": 1000})
+    assert (r.status_code, r.json()["saldo_actual"]) == (200, 0)
+    resumen = client.get("/api/por-cobrar/resumen").json()
+    assert resumen["items"] == [] and [f["id"] for f in resumen["terminados"]] == [fila["id"]]
+
+
+def test_el_saldo_puede_ser_igual_a_lo_prestado_al_crear_y_al_editar(client):
+    fila = _crear(client, saldo_actual=1000)
+    r = client.put(f"/api/cobrar/{fila['id']}", json={**PRESTAMO, "saldo_actual": 1000})
+    assert (r.status_code, r.json()["saldo_actual"]) == (200, 1000)
+    r = client.put(f"/api/cobrar/{fila['id']}", json={"nombre": "Amigo", "monto_prestado": 1000})
+    assert r.status_code == 200

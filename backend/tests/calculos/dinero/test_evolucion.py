@@ -1,4 +1,4 @@
-from backend.calculos.dinero.resumen import evolucion
+from backend.calculos.dinero.resumen import evolucion, resumen_dashboard
 
 from backend.tests.helpers_frases import texto_de
 
@@ -79,3 +79,14 @@ def test_evolucion_con_cambio_menor_a_un_peso_sigue_siendo_una_subida():
     r = evolucion(estado(transacciones=[tx("ingreso", "Salario", 0.5, fecha="2026-08-02")]), "patrimonio", "3M", HOY)
     assert texto_de(r["frase"]) == "Subiste +$1 desde fin de jun.: de $0 a $1."
     assert [p["tono"] for p in r["frase"]["partes"]] == [None, None, "positivo", None, "fuerte", None]
+
+
+def test_la_base_de_cartera_y_lo_que_deben_llegan_al_resumen_y_al_punto_final():
+    e = estado(
+        transacciones=[tx("ingreso", "Salario", 100_000, fecha="2026-08-02")],
+        cartera=[{"base": 500_000}],
+        por_cobrar=[{"saldo_actual": 70_000, "activa": True}],
+    )
+    resumen = resumen_dashboard(e, HOY)
+    assert (resumen["efectivo"], resumen["patrimonio"]) == (600_000, 670_000)
+    assert evolucion(e, "patrimonio", "3M", HOY)["puntos"][-1]["valor"] == 670_000

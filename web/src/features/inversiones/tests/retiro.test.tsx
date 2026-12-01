@@ -60,6 +60,23 @@ describe('retiro', () => {
     expect(f.mutations()[0]?.body).not.toHaveProperty('saldo_queda')
   })
 
+  it('cambiar de tipo descarta el monto escrito y vuelve al prellenado de ese tipo', async () => {
+    const user = userEvent.setup()
+    const f = mockInv({ 'POST /api/inv/5/retiro': {} })
+    await abrir(user)
+    await user.click(modal().getByRole('button', { name: 'Parcial' }))
+    await typeMoney(user, 'm-monto-parcial', '200000')
+    await user.click(modal().getByRole('button', { name: 'Total' }))
+    expect(document.getElementById('m-monto-total')).toHaveValue('1.010.000')
+    await typeMoney(user, 'm-monto-total', '999000')
+    await user.click(modal().getByRole('button', { name: 'Parcial' }))
+    expect(document.getElementById('m-monto-parcial')).toHaveValue('')
+    await user.click(modal().getByRole('button', { name: 'Total' }))
+    await user.click(modal().getByRole('button', { name: 'Confirmar retiro' }))
+    await waitFor(() => expect(f.mutations()).toHaveLength(1))
+    expect(f.mutations()[0]?.body).toMatchObject({ tipo: 'total', monto: 1010000 })
+  })
+
   it('error del backend', async () => {
     const user = userEvent.setup()
     mockInv({ 'POST /api/inv/5/retiro': failure(400, 'no') })

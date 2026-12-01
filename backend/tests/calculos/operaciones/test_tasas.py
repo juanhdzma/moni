@@ -1,4 +1,6 @@
+from backend.calculos.catalogo.constantes import TASA_MAX
 from backend.calculos.operaciones.tasas import equivalencia_tasa, normalizar_tasa
+from ..helpers_operaciones import mensaje_de_error
 
 
 def test_normalizar_tasa_ea_se_redondea_a_dos_decimales():
@@ -28,3 +30,10 @@ def test_equivalencia_tasa_mv_a_ea():
 
 def test_equivalencia_tasa_invalida():
     assert equivalencia_tasa(0, "ea") == equivalencia_tasa(-1, "mv") == {"texto": None}
+
+
+def test_una_tasa_justo_en_el_tope_se_admite_y_una_mayor_se_explica():
+    assert normalizar_tasa({"tasa_ea": TASA_MAX, "tasa_tipo": "ea"})["tasa_ea"] == TASA_MAX
+    assert mensaje_de_error(normalizar_tasa, {"tasa_ea": TASA_MAX + 1, "tasa_tipo": "ea"}) == (
+        "La tasa efectiva anual no puede superar 1000%", 422
+    )

@@ -1,5 +1,4 @@
-import pathlib
-import tempfile
+import datetime
 
 import pytest
 from fastapi.testclient import TestClient
@@ -19,13 +18,13 @@ def hash_test():
 
 
 @pytest.fixture
-def entorno(monkeypatch):
+def entorno(monkeypatch, tmp_path):
     from backend.core import db
     from backend.seguridad import bloqueo
     from backend.seguridad.passkeys import rutas as rutas_passkeys
 
     rutas_passkeys._opciones.clear()
-    monkeypatch.setattr(db, "DB_PATH", pathlib.Path(tempfile.mkdtemp()) / "test.db")
+    monkeypatch.setattr(db, "DB_PATH", tmp_path / "test.db")
     monkeypatch.setenv("MONI_PASSWORD_HASH", hash_test())
     for nombre in ("MONI_TRUSTED_PROXIES", "MONI_BLOCK_HOURS", "MONI_PUSH_TOKEN"):
         monkeypatch.delenv(nombre, raising=False)
@@ -54,7 +53,7 @@ def client(anon_client):
     try:
         conn.execute(
             "INSERT INTO sesiones (token_hash, creada, expira, ultimo_uso, ip, user_agent, metodo) VALUES (?, ?, ?, ?, '', '', 'clave')",
-            (sesiones.hash_token(token), tiempo.iso(t), tiempo.iso(t.replace(year=t.year + 1)), tiempo.iso(t)),
+            (sesiones.hash_token(token), tiempo.iso(t), tiempo.iso(t + datetime.timedelta(days=365)), tiempo.iso(t)),
         )
         conn.commit()
     finally:

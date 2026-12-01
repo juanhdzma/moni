@@ -56,6 +56,7 @@ describe('categorias', () => {
   })
 
   it('las categorias de sistema no tienen boton de eliminar', async () => {
+    mockFetch()
     renderWithProviders(<Settings active />)
     expect(await screen.findByText('Intereses')).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Eliminar Intereses' })).toBeNull()
@@ -158,6 +159,7 @@ describe('teclado', () => {
 
 describe('labels', () => {
   it('la confirmación de borrado se encuentra por su label', async () => {
+    mockFetch()
     renderWithProviders(<Settings active />)
     await userEvent.click(await screen.findByRole('button', { name: 'Borrar todos los datos' }))
     expectLabels(modalBody(), { 'Escribe BORRAR para confirmar': 'm-confirm-truncate', Clave: 'm-clave' })

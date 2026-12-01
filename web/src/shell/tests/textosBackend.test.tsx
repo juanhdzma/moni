@@ -1,6 +1,5 @@
-import { screen, waitFor } from '@testing-library/react'
+import { render, screen, waitFor } from '@testing-library/react'
 import { afterEach, describe, expect, it, vi } from 'vitest'
-import { Monto } from '@/components/Monto'
 import { PorCobrar } from '@/features/cobrar'
 import { META } from '@/test/meta'
 import { mockFetch } from '@/test/mockFetch'
@@ -11,7 +10,9 @@ afterEach(() => vi.unstubAllGlobals())
 describe('lo que depende del backend', () => {
   it('el símbolo de moneda sale de meta', async () => {
     mockFetch({ 'GET /api/meta': { ...META, moneda: { codigo: 'USD', simbolo: 'US$' } } })
-    renderWithProviders(<Monto valor={1500} tono="neutro" signo="" />)
+    vi.resetModules()
+    const { Monto } = await import('@/components/Monto')
+    render(<Monto valor={1500} tono="neutro" signo="" />)
     await waitFor(() => expect(screen.getByText('US$1.500')).toBeInTheDocument())
   })
 

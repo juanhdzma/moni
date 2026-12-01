@@ -54,6 +54,30 @@ describe('rendimiento', () => {
     expect(f.mutations()[0]?.body).toMatchObject({ capitaliza: false, registrar_tx: false })
   })
 
+  it('cambiar el destino a capitalizar y volver manda lo elegido', async () => {
+    const user = userEvent.setup()
+    const f = mockInv({ 'POST /api/inv/5/rendimiento': {} })
+    await abrir(user, { ...CDT, capitaliza_default: false })
+    await waitFor(() => expect(document.getElementById('rend-hint')).toHaveTextContent('Entra como ingreso'))
+    await user.click(document.getElementById('rend-capitaliza') as HTMLElement)
+    expect(document.getElementById('rend-hint')).toHaveTextContent('Sube el valor de la inversión')
+    expect(document.getElementById('m-es-nueva')).toBeNull()
+    await user.click(modal().getByRole('button', { name: 'Registrar' }))
+    await waitFor(() => expect(f.mutations()).toHaveLength(1))
+    expect(f.mutations()[0]?.body).toMatchObject({ capitaliza: true })
+  })
+
+  it('un CDT que capitaliza se puede pasar a cuenta y de vuelta', async () => {
+    const user = userEvent.setup()
+    mockInv()
+    await abrir(user)
+    await waitFor(() => expect(document.getElementById('rend-capitaliza')).toHaveAttribute('aria-pressed', 'true'))
+    await user.click(document.getElementById('rend-cuenta') as HTMLElement)
+    expect(document.getElementById('rend-cuenta')).toHaveAttribute('aria-pressed', 'true')
+    await user.click(document.getElementById('rend-capitaliza') as HTMLElement)
+    expect(document.getElementById('rend-capitaliza')).toHaveAttribute('aria-pressed', 'true')
+  })
+
   it('el monto inválido lo rechaza el backend y se muestra el error', async () => {
     const user = userEvent.setup()
     mockInv({ 'POST /api/inv/5/rendimiento': failure(422, [{ msg: 'rechazado' }]) })

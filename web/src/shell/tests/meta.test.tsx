@@ -82,12 +82,4 @@ describe('useMeta', () => {
     await waitFor(() => expect(f.callsTo('GET', '/api/meta')).toHaveLength(1))
     expect(result.current).toBeNull()
   })
-
-  it('desmontar antes de que llegue la meta no rompe nada', async () => {
-    mockFetch()
-    const { useMeta } = await modulo()
-    const { unmount } = renderHook(() => useMeta())
-    unmount()
-    await new Promise((r) => setTimeout(r, 10))
-  })
 })

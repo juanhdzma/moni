@@ -223,3 +223,13 @@ def test_este_mes_objeto_completo():
 def test_este_mes_sin_movimientos_tiene_tonos_neutros():
     r = este_mes(estado(), HOY)
     assert (r["tono_ingresos"], r["tono_quedo"], r["quedo"], r["gastos_firmado"]) == ("neutro", "neutro", 0, 0)
+
+
+@pytest.mark.parametrize("deudores,detalle", [(1, "1 préstamo"), (2, "2 préstamos")])
+def test_lo_que_deben_es_una_parte_tras_las_inversiones_solo_con_deudores_activos(deudores, detalle):
+    filas = [{"saldo_actual": 100, "activa": True}] * deudores + [{"saldo_actual": 0, "activa": False}]
+    partes = partes_patrimonio(resumen_dashboard(estado(por_cobrar=filas), HOY), {"activos": 0, "inversiones": 0})
+    assert [p["id"] for p in partes] == ["activos", "inversiones", "porCobrar", "cartera", "pasivos"]
+    assert (partes[2]["nombre"], partes[2]["valor_firmado"], partes[2]["valor_signo"], partes[2]["detalle"], partes[2]["tono"]) == (
+        "Me deben", 100 * deudores, "+", detalle, "cartera"
+    )

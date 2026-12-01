@@ -40,6 +40,21 @@ def test_listar_tx_filtros_y_orden(client):
     assert client.get("/api/tx", params={"dir": 2}).status_code == 422
 
 
+def test_listar_tx_filtra_por_mes_y_respeta_la_direccion(client):
+    junio = tx(client, fecha="2026-06-10")["id"]
+    julio_1 = tx(client, fecha="2026-07-01")["id"]
+    julio_2 = tx(client, fecha="2026-07-09")["id"]
+
+    def ids(**params):
+        return [t["id"] for t in client.get("/api/tx", params=params).json()["items"]]
+
+    assert ids() == [julio_2, julio_1, junio]
+    assert ids(dir=1) == [junio, julio_1, julio_2]
+    assert ids(mes="2026-07", dir=1) == [julio_1, julio_2]
+    assert ids(mes="2026-06") == [junio]
+    assert client.get("/api/tx", params={"mes": "2026-06"}).json()["filtros"] == {"mes": "2026-06", "cat": ""}
+
+
 def test_listado_tolera_tx_con_fecha_vacia_legacy(client):
     client.post("/api/tx", json={"fecha": "2026-07-01", "tipo": "gasto", "categoria": "Mercado", "monto": 100})
     conn = db.get_conn()

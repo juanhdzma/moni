@@ -221,3 +221,30 @@ def test_la_ultima_cuota_muestra_el_saldo_igual_que_la_sugerencia_del_formulario
     ultima = pasivo(saldo_actual=300, cuota_mensual=1_000, proxima_cuota="2026-08-20")
     (operacion,) = op.calcular_proximas_operaciones([ultima], [], [], HOY)
     assert operacion["monto"] == -300 == -sugerencia_pago(300, 1_000)["cuota"]["monto"]
+
+
+def test_cobros_en_el_borde_de_la_ventana_y_uno_sin_fecha_no_corta_los_siguientes():
+    limite = HOY + datetime.timedelta(days=45)
+
+    def cobro(id, fecha, saldo=100):
+        return {"id": id, "nombre": "Ana", "saldo_actual": saldo, "fecha_cobro": fecha}
+
+    ops = op.calcular_proximas_operaciones([], [], [], HOY, [
+        cobro(1, ""),
+        cobro(2, limite.isoformat()),
+        cobro(3, (limite + datetime.timedelta(days=1)).isoformat()),
+        cobro(4, HOY.isoformat(), saldo=0),
+        cobro(5, "fecha-mala"),
+        cobro(6, HOY.isoformat()),
+    ])
+    assert [o["fuente_id"] for o in ops] == [6, 2]
+
+
+def test_lo_de_hoy_no_esta_vencido_y_lo_vencido_sin_monto_cuenta_como_pago():
+    ayer = (HOY - datetime.timedelta(days=1)).isoformat()
+    ops = op.calcular_proximas_operaciones(
+        [pasivo(1, "Sin cuota", 100, 0, ayer), pasivo(2, "Hoy", 100, 10, HOY.isoformat())], [], [], HOY
+    )
+    r = op.armar_proximas(ops, HOY)
+    assert [i["vencida"] for i in r["items"]] == [True, False]
+    assert texto_de(r["frase"]).startswith("Tienes 1 pago vencido y $10 por pagar")

@@ -67,6 +67,16 @@ def test_payload_demasiado_grande(client, enviados):
     assert enviados == []
 
 
+def test_el_tope_del_payload_es_inclusivo(client, enviados, monkeypatch):
+    tamano = envio.tamano_payload(envio.armar_payload(OK["title"], OK["body"], OK["url"], OK["tag"]))
+    monkeypatch.setattr(rutas, "MAX_PAYLOAD_BYTES", tamano)
+    assert client.post("/api/push/enviar", json=OK).status_code == 200
+    monkeypatch.setattr(rutas, "MAX_PAYLOAD_BYTES", tamano - 1)
+    r = client.post("/api/push/enviar", json=OK)
+    assert (r.status_code, r.json()) == (413, {"detail": "El aviso es demasiado grande"})
+    assert len(enviados) == 1
+
+
 @pytest.mark.parametrize("url", ["https://evil.com", "//evil.com", "/\\evil.com", "javascript:alert(1)", "pasivos", "/" + "a" * 200])
 def test_url_externa_o_invalida_rechazada(client, enviados, url):
     assert client.post("/api/push/enviar", json={**OK, "url": url}).status_code == 422
@@ -79,9 +89,9 @@ def test_limites_de_campos(client, campo):
 
 
 def test_rate_limit(client, enviados):
-    codigos = [client.post("/api/push/enviar", json=OK).status_code for _ in range(21)]
-    assert codigos[:20] == [200] * 20
-    assert codigos[20] == 429
+    rs = [client.post("/api/push/enviar", json=OK) for _ in range(21)]
+    assert [r.status_code for r in rs[:20]] == [200] * 20
+    assert (rs[20].status_code, rs[20].json()) == (429, {"detail": "Demasiados envíos"})
 
 
 def test_test_y_key_exigen_sesion(anon_client):
@@ -103,6 +113,6 @@ def test_limitar_purga_ips_vencidas(monkeypatch):
 
 
 def test_push_test_comparte_rate_limit(client, enviados):
-    codigos = [client.post("/api/push/test").status_code for _ in range(21)]
-    assert codigos[:20] == [200] * 20
-    assert codigos[20] == 429
+    rs = [client.post("/api/push/test") for _ in range(21)]
+    assert [r.status_code for r in rs[:20]] == [200] * 20
+    assert (rs[20].status_code, rs[20].json()) == (429, {"detail": "Demasiados envíos"})

@@ -1,10 +1,10 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { afterEach, describe, expect, it, vi } from 'vitest'
+import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
 import { META } from '@/test/meta'
 import { mockFetch } from '@/test/mockFetch'
-import { renderWithProviders } from '@/test/render'
+import { precargarMeta, renderWithProviders } from '@/test/render'
 import { CrearTxToggle, RegistrarToggle } from '@/controls/inputs/OpcionesRegistro'
 import { Campo, NumeroField } from '@/controls/inputs/Campo'
 import { FechaNotas } from '@/controls/forms/FormFields'
@@ -17,6 +17,7 @@ import { ModalPanel } from '@/controls/forms/ModalPanel'
 import { NombreField } from '@/controls/inputs/NombreField'
 import { TipoToggle } from '@/controls/inputs/TipoToggle'
 
+beforeAll(precargarMeta)
 afterEach(() => vi.unstubAllGlobals())
 
 describe('Campo y NumeroField', () => {

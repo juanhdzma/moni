@@ -25,6 +25,7 @@ export default defineConfig({
   },
   test: {
     environment: 'jsdom',
+    sequence: { shuffle: true },
     globals: true,
     setupFiles: ['./src/test/setup.ts'],
     env: { TZ: 'America/Bogota' },

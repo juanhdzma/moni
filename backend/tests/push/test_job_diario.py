@@ -82,6 +82,10 @@ def test_el_aviso_sin_monto_no_muestra_cero_ni_signo():
     assert job_diario.armar_mensaje(ops, HOY)["body"] == "Hoy: Credito\nHoy: CDT\nHoy: Arriendo −$1"
 
 
+def test_con_una_sola_operacion_el_titulo_no_la_cuenta():
+    assert job_diario.armar_mensaje([(HOY, "CDT", 5)], HOY) == {"title": "Moni", "body": "Hoy: CDT +$5"}
+
+
 def test_segundos_hasta_aviso():
     tz = TZ
     assert job_diario.segundos_hasta_aviso(datetime.datetime(2026, 6, 15, 7, 0, tzinfo=tz)) == 3600

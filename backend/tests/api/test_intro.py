@@ -58,6 +58,11 @@ def test_los_pasos_usan_pasivos_bienes_y_las_mismas_llaves_del_resto(client):
     assert not any(palabra in str(pasos).lower() for palabra in ("deuda", "posesi"))
 
 
+def test_la_intro_muestra_el_saldo_en_cartera_registrado(client):
+    client.put("/api/cartera", json={"saldo": 20})
+    assert client.get("/api/intro").json()["pasos"][0]["items"] == [{"id": 1, "nombre": "Efectivo y cuentas", "valor": "$20"}]
+
+
 def test_el_resumen_de_activos_usa_las_llaves_de_por_cobrar_y_cartera(client):
     client.post("/api/cobrar", json={"nombre": "Ana", "monto_prestado": 10})
     client.put("/api/cartera", json={"saldo": 20})

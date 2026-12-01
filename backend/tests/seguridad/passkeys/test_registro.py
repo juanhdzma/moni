@@ -31,7 +31,7 @@ def test_registro_sin_uv_rechazado(client):
     auten = Autenticador()
     opciones = client.post(OPCIONES_REGISTRO, json={"clave": CLAVE_TEST}).json()
     r = client.post(VERIFICAR_REGISTRO, json={**auten.registrar(opciones, uv=False), "nombre": "x"})
-    assert r.status_code == 400
+    assert (r.status_code, r.json()) == (400, {"detail": "Registro inválido"})
 
 
 def test_registro_duplicado_y_exclude_credentials(client):

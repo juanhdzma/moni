@@ -1,6 +1,7 @@
-import { screen, waitFor } from '@testing-library/react'
+import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
+import { tx } from '@/test/factories'
 import { failure, mockFetch } from '@/test/mockFetch'
 import { META } from '@/test/meta'
 import { renderWithProviders } from '@/test/render'
@@ -20,6 +21,27 @@ describe('CamposTx', () => {
     mockFetch()
     renderWithProviders(<TxForm tx={null} />)
     await waitFor(() => expect(document.getElementById('m-desc')).toHaveAttribute('maxlength', String(META.limites.descripcion)))
+  })
+
+  it('al editar, la fecha y las notas cambiadas llegan en el PUT', async () => {
+    const f = mockFetch({
+      'PUT /api/tx/9': {},
+      'GET /api/tx/opciones': {
+        tarjetas: [], categorias: { gasto: ['Mercado'], ingreso: [] }, categoria_default: { gasto: 'Mercado', ingreso: '' },
+        inicial: { tipo: 'gasto', categoria: 'Mercado', tarjeta_id: null, fecha: '2026-03-10' },
+      },
+    })
+    const user = userEvent.setup()
+    renderWithProviders(<TxForm tx={tx('gasto', 'Mercado', 100, { id: 9, fecha: '2026-03-10' })} />)
+    await screen.findByRole('button', { name: 'Guardar cambios' })
+    fireEvent.change(document.querySelector('.cdp-native') as HTMLElement, { target: { value: '2026-02-01' } })
+    await user.type(document.getElementById('m-notas') as HTMLElement, ' nueva ')
+    await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(f.mutations()).toHaveLength(1))
+    expect(f.mutations()[0]).toMatchObject({ method: 'PUT', url: '/api/tx/9' })
+    expect(f.mutations()[0]?.body).toEqual({
+      fecha: '2026-02-01', tipo: 'gasto', categoria: 'Mercado', descripcion: '', monto: 100, notas: 'nueva', tarjeta_id: null,
+    })
   })
 
   it('Enter al crear una categoría solo la crea: no guarda el movimiento', async () => {
