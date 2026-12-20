@@ -44,6 +44,17 @@ describe('Campo y NumeroField', () => {
     expect(onChange).toHaveBeenCalledWith('5')
   })
 
+  it('NumeroField decimal es texto con inputMode decimal y cambia la coma por punto', async () => {
+    const user = userEvent.setup()
+    const onChange = vi.fn()
+    renderWithProviders(<NumeroField id="d" label="Tasa" value="" onChange={onChange} decimal />)
+    const input = screen.getByLabelText('Tasa')
+    expect(input).toHaveAttribute('type', 'text')
+    expect(input).toHaveAttribute('inputmode', 'decimal')
+    await user.type(input, ',')
+    expect(onChange).toHaveBeenCalledWith('.')
+  })
+
   it('NumeroField acepta un control a la derecha, como el toggle EA/MV', async () => {
     const user = userEvent.setup()
     const onTipo = vi.fn()

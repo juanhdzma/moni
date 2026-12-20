@@ -20,6 +20,7 @@ cd web && npm ci && npm run dev          # http://localhost:5173, proxies /api t
 docker compose up --build                # http://localhost:8080
 python -m backend.seguridad hash         # also: blocked | unblock <ip>
 python -m backend.scripts.seed_demo --db <new file> --password <pw>   # fictional data
+python -m backend.respaldo --out <dir>   # hot backup: moni.db via sqlite3 backup + vapid_private.pem; never overwrites
 ```
 
 Checks:
@@ -72,6 +73,7 @@ cd web && PYTHON="$PWD/../.venv/bin/python" npm run gen:types
 - Mutations declare what they really touched with `afectar(response, ...)` (`core/afectadas.py` lists the entities; undeclared means all; `/api/auth`, `/api/push` and `*/preview` get none). The frontend must not re-derive it.
 - `op_clave` is accepted only where consumed (`POST /api/tx`, `/api/pasivo/{id}/pago`, `/api/inv/{id}/rendimiento`, `/api/cobrar/{id}/cobro`); elsewhere it is a 422.
 - Derived fields are read-only. Signed figures ship with `*_tono` and `*_signo`; phrases with names, amounts, dates or state come on the row. Static option lists, their form rules, defaults and limits go in `GET /api/meta`, not as React constants. `/api/bootstrap` carries only session context (`hoy`, `categorias`, `alertas`, `mostrar_intro`); each tab reads its own calculated view.
+- URL convention: singular for one resource (`/api/tx`, `/api/pasivo/{id}`, `/api/inv/{id}`, `/api/rec/{id}`), plural for listings and summaries. Don't rename existing routes to "fix" it.
 - `GET /api/tx` is paginated (50, `limite`/`siguiente_limite`); the summary covers everything filtered. `mes` (`YYYY-MM`) and `cat` are validated (422); the response says whether it is `agrupado` by date. Rows carry `fecha_formulario` (day-only date, already defaulted to today where the form needs it); `inv/resumen` returns `secciones` with their subtitles and `proximas-operaciones` returns `todas`.
 - `POST /api/rec/{id}/pausar` takes `{activo}` and is idempotent. `rendimiento` with `capitaliza` rejects an explicit `registrar_tx: true`. `tasa_tipo` is always sent by both rate forms (`normalizar_tasa` documents the rule).
 - `pasivos.total_intereses` is the running sum of the `costo` of payment movements; those movements carry `transacciones.pasivo_id` so editing or deleting one adjusts it (`core/pasivos.ajustar_intereses_de_pago`).

@@ -152,6 +152,7 @@ Copy `.env.example` to `.env`. Only `MONI_PASSWORD_HASH` is required; the rest m
 |---|---|
 | [Architecture](docs/ARCHITECTURE.md) | You want to know how it works and why it's built this way |
 | [Deployment](docs/DEPLOYMENT.md) | You're running it on a server, upgrading or backing it up |
+| [Security](SECURITY.md) | You found a vulnerability or want to know what is in scope |
 | [Development](docs/DEVELOPMENT.md) | You're changing code: setup, tests, conventions |
 | [Design context](docs/design/PRODUCT.md) | You're doing UI work: product context in `PRODUCT.md`, visual system in `DESIGN.md` (internal, for contributors) |
 

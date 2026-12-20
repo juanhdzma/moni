@@ -123,7 +123,7 @@ export function Select<T extends string>({ value, onChange, options, compact = f
         onClick={() => (open ? close() : abrir())}
         onKeyDown={enTrigger}
       >
-        <span id={`${baseId}-valor`} className="cdd-label">{(selected ?? options[0])?.label ?? ''}</span>
+        <span id={`${baseId}-valor`} className="cdd-label">{selected?.label ?? (value || options[0]?.label) ?? ''}</span>
         <ChevronDown aria-hidden="true" className="cdd-arrow size-3.5" />
       </button>
       <div

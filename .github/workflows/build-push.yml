@@ -102,7 +102,7 @@ jobs:
 
     steps:
       # Quedan 10 imágenes: latest (excluida de las reglas) y las 9 anteriores
-      - uses: dataaxiom/ghcr-cleanup-action@v1
+      - uses: dataaxiom/ghcr-cleanup-action@ac45a8c04b1eb4b27974ca79a0a74f344c93664b # v1.3.0
         with:
           exclude-tags: latest
           keep-n-tagged: 9

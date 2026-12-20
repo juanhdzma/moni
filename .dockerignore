@@ -6,10 +6,7 @@
 **/.pytest_cache/
 **/.ruff_cache/
 **/.mypy_cache/
-**/mutants/
 **/.coverage
-**/htmlcov/
-**/coverage/
 
 # Estado local: la db de dev NO va dentro de la imagen
 data/
@@ -34,7 +31,6 @@ datos-locales.md
 # Frontend: la etapa de build parte de web/ sin node_modules ni dist
 web/node_modules/
 web/dist/
-web/coverage/
 
 # Docs y tests: no se sirven ni se corren en runtime
 docs/

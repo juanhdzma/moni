@@ -66,6 +66,15 @@ docker run --rm -v "$VOLUME":/data:ro -v "$PWD":/backup alpine:3.25.1 \
 docker compose start moni-page
 ```
 
+To copy the data without stopping the app, run the hot backup inside the container. It uses SQLite's online backup API (consistent even with the `-wal` file in use) and copies `vapid_private.pem` when it exists. It refuses to overwrite files already in the destination:
+
+```bash
+docker compose exec moni-page python -m backend.respaldo --out /app/backend/data/respaldo-$(date +%F)
+docker compose cp moni-page:/app/backend/data/respaldo-$(date +%F) ./
+```
+
+The copy has mode 600. Delete the folder from the volume once you have moved it elsewhere. It is not a substitute for testing a restore with the tarball procedure below.
+
 Restore replaces everything in the volume:
 
 1. Pick the file and check that it opens and contains `moni.db`:
@@ -97,6 +106,15 @@ Restore replaces everything in the volume:
    docker compose start moni-page
    docker compose ps moni-page   # should become healthy
    ```
+
+## Known security decisions
+
+- **Plain HTTP on the LAN by default.** The compose file publishes `0.0.0.0:8080` without TLS, so the password and the session cookie travel in clear text on your network. For anything beyond a trusted LAN, put an HTTPS reverse proxy in front, set `MONI_BIND=127.0.0.1` if it runs on the same host, and list the proxy's exact address in `MONI_TRUSTED_PROXIES`. Without it the cookie is not `Secure` and HSTS is not sent.
+- **`GET /api/auth/estado` is public.** The login screen and the healthcheck need it before there is a session. It only says whether you are signed in and whether the server has a password configured.
+- **CSP keeps `style-src 'unsafe-inline'`.** Recharts and Radix set inline `style` attributes at runtime, and scripts stay restricted to `'self'`. Dropping it would break charts and popups.
+- **Images are pulled by tag, not by digest.** `ghcr.io/<owner>/moni:latest` moves with every push to `main`. If you need reproducible deploys, pin the digest in your compose file (`image: ghcr.io/<owner>/moni@sha256:...`) and bump it by hand.
+
+To report a vulnerability, see [SECURITY.md](../SECURITY.md).
 
 ## Upgrades and migrations
 

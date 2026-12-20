@@ -1,6 +1,6 @@
 import { TEXTOS } from '@/lib/textos'
 
-function mediodia(s: string): Date {
+export function mediodia(s: string): Date {
   const m = String(s).trim().slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/)
   if (!m) return new Date(NaN)
   const month = +(m[2] ?? 0)

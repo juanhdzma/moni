@@ -25,7 +25,7 @@ export function TasaField({ label, value, onChange, tipo, onTipo, placeholder }:
       label={label}
       value={value}
       onChange={onChange}
-      step="0.0001"
+      decimal
       placeholder={placeholder}
       hint={equivalencia?.texto}
       hintId="tasa-equiv"

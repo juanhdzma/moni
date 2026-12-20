@@ -151,7 +151,7 @@ describe('crear / editar / eliminar', () => {
     await setup()
     await clickInGrid(user, 'fija', 'Editar')
     expect(modal().queryByText('Opciones de registro')).toBeNull()
-    expect(document.getElementById('m-tasa')).toHaveValue(12)
+    expect(document.getElementById('m-tasa')).toHaveValue('12')
     await user.clear(document.getElementById('m-nombre') as HTMLElement)
     await user.type(document.getElementById('m-nombre') as HTMLElement, 'CDT Dos')
     await user.click(modal().getByRole('button', { name: 'Guardar cambios' }))

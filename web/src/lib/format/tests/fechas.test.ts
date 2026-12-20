@@ -1,5 +1,13 @@
 import { describe, expect, it } from 'vitest'
 import { fmtDate, fmtDateShort } from '@/lib/format'
+import { mediodia } from '@/lib/format/fechas'
+
+describe('mediodia', () => {
+  it('fija las 12:00 locales para que ningún huso corra el día', () => {
+    const d = mediodia('2026-08-15')
+    expect([d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()]).toEqual([2026, 7, 15, 12, 0])
+  })
+})
 
 describe('fmtDate: entradas', () => {
   it('recorta espacios alrededor', () => {

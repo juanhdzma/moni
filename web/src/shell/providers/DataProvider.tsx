@@ -29,6 +29,8 @@ interface DataApi {
 
 const DataContext = createContext<DataApi | null>(null)
 
+const REFRESCO_MIN_MS = 30_000
+
 const debeRecargar = (err: unknown): boolean => !(err instanceof ApiError) || err.status < 400 || err.status >= 500
 
 export function useData(): DataApi {
@@ -50,6 +52,7 @@ export function DataProvider({ children, initialEstado, initialLoaded }: Props) 
   const [banner, setBanner] = useState<string | null>(null)
   const [sinBootstrap, setSinBootstrap] = useState(false)
   const lastRequest = useRef(0)
+  const ultimaCarga = useRef(0)
 
   const showBanner = useCallback((msg: string) => setBanner(msg), [])
   const cerrarBanner = useCallback(() => setBanner(null), [])
@@ -75,6 +78,7 @@ export function DataProvider({ children, initialEstado, initialLoaded }: Props) 
 
   const reload = useCallback(
     async (afectadas?: Entidad[]) => {
+      ultimaCarga.current = Date.now()
       const entidades = afectadas ?? (await cargarMetaUnaVez()).entidades
       setVersiones((v) => subirVersiones(v, entidades))
       if (await afectaAlBootstrap(entidades)) await cargarEstado()
@@ -124,7 +128,7 @@ export function DataProvider({ children, initialEstado, initialLoaded }: Props) 
 
   useEffect(() => {
     const alVolver = () => {
-      if (document.visibilityState === 'visible') reload().catch((err: unknown) => showBanner(errMsg(err)))
+      if (document.visibilityState === 'visible' && Date.now() - ultimaCarga.current > REFRESCO_MIN_MS) reload().catch((err: unknown) => showBanner(errMsg(err)))
     }
     document.addEventListener('visibilitychange', alVolver)
     return () => document.removeEventListener('visibilitychange', alVolver)

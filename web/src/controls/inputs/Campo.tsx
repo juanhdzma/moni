@@ -58,21 +58,23 @@ interface NumeroFieldProps {
   hint?: ReactNode
   hintId?: string
   derecha?: ReactNode
+  decimal?: boolean
 }
 
-export function NumeroField({ id, label, value, onChange, step, min, max, placeholder, hint, hintId, derecha }: NumeroFieldProps) {
+export function NumeroField({ id, label, value, onChange, step, min, max, placeholder, hint, hintId, derecha, decimal }: NumeroFieldProps) {
   const input = (
     <input
       className={cn('form-input', derecha && 'flex-1')}
-      type="number"
+      type={decimal ? 'text' : 'number'}
+      inputMode={decimal ? 'decimal' : undefined}
       id={id}
-      step={step}
-      min={min}
-      max={max}
+      step={decimal ? undefined : step}
+      min={decimal ? undefined : min}
+      max={decimal ? undefined : max}
       value={value}
       placeholder={placeholder}
       aria-describedby={hint ? idDeHint(id, hintId) : undefined}
-      onChange={(e) => onChange(e.target.value)}
+      onChange={(e) => onChange(decimal ? e.target.value.replace(',', '.') : e.target.value)}
     />
   )
   return (

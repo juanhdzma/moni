@@ -25,10 +25,10 @@ function SelectHarness() {
 }
 
 describe('Select', () => {
-  it('con un valor desconocido muestra la primera opción y no llama a onChange', () => {
+  it('con un valor desconocido muestra el valor crudo y no llama a onChange', () => {
     const onChange = vi.fn()
     renderWithProviders(<Select value="zzz" onChange={onChange} options={OPTS} id="s" />)
-    expect(document.getElementById('s')).toHaveTextContent('Alfa')
+    expect(document.getElementById('s')).toHaveTextContent('zzz')
     expect(onChange).not.toHaveBeenCalled()
   })
 

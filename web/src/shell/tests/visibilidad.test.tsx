@@ -33,4 +33,24 @@ describe('volver a la app', () => {
     await waitFor(() => expect(f.callsTo('GET', '/api/cartera')).toHaveLength(2))
     await waitFor(() => expect(f.callsTo('GET', '/api/bootstrap')).toHaveLength(1))
   })
+
+  it('solo recarga si pasaron más de 30 s desde la última carga', async () => {
+    vi.useFakeTimers({ toFake: ['Date'], now: Date.UTC(2026, 7, 10, 12) })
+    try {
+      const f = mockFetch()
+      renderWithProviders(<Vista />)
+      await waitFor(() => expect(f.callsTo('GET', '/api/cartera')).toHaveLength(1))
+      visibilidad('visible')
+      await waitFor(() => expect(f.callsTo('GET', '/api/cartera')).toHaveLength(2))
+      vi.setSystemTime(Date.UTC(2026, 7, 10, 12, 0, 20))
+      visibilidad('visible')
+      await act(() => new Promise((r) => setTimeout(r, 20)))
+      expect(f.callsTo('GET', '/api/cartera')).toHaveLength(2)
+      vi.setSystemTime(Date.UTC(2026, 7, 10, 12, 0, 40))
+      visibilidad('visible')
+      await waitFor(() => expect(f.callsTo('GET', '/api/cartera')).toHaveLength(3))
+    } finally {
+      vi.useRealTimers()
+    }
+  })
 })
