@@ -83,7 +83,7 @@ def test_aporte_segun_registrar_tx(client, inv, registrar, esperado):
 @pytest.mark.parametrize("capitaliza,registrar,esperado", [
     (False, True, ["inversiones", "transacciones"]),
     (False, False, ["inversiones"]),
-    (True, True, ["inversiones"]),
+    (True, False, ["inversiones"]),
 ])
 def test_rendimiento(client, inv, capitaliza, registrar, esperado):
     r = client.post(f"/api/inv/{inv['id']}/rendimiento",
@@ -115,7 +115,7 @@ def test_venta_con_tx(client, activo):
 
 def test_pausar_recurrente(client):
     rec = client.post("/api/rec", json=REC).json()
-    assert afectadas(client.post(f"/api/rec/{rec['id']}/pausar")) == ["recurrentes"]
+    assert afectadas(client.post(f"/api/rec/{rec['id']}/pausar", json={"activo": False})) == ["recurrentes"]
 
 
 @pytest.mark.parametrize("crear_tx,esperado", [(True, ["inversiones", "transacciones"]), (False, ["inversiones"])])
@@ -138,7 +138,7 @@ def test_editar_pasivo_y_borrados(client, prestamo, inv, activo):
     assert afectadas(client.put(f"/api/pasivo/{prestamo['id']}", json={
         "nombre": "Credito", "monto_inicial": 1_000_000, "saldo_actual": 1_000_000, "tasa_ea": 24,
         "cuota_mensual": 100_000})) == ["pasivos"]
-    assert afectadas(client.delete(f"/api/pasivo/{prestamo['id']}")) == ["pasivos", "transacciones"]
+    assert afectadas(client.delete(f"/api/pasivo/{prestamo['id']}")) == ["pasivos"]
     assert afectadas(client.delete(f"/api/inv/{inv['id']}")) == ["inversiones"]
     assert afectadas(client.delete(f"/api/activo/{activo['id']}")) == ["activos"]
     rec = client.post("/api/rec", json=REC).json()

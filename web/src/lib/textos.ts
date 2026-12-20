@@ -184,8 +184,6 @@ export const TEXTOS = {
     titulo_edicion: 'Editar inversión',
     titulo_nueva: 'Nueva inversión',
     seccion: 'Inversiones',
-    fijas: 'Fijas',
-    variables: 'Variables',
     rendimiento: 'Rendimiento',
     mas: '+ Más',
     retirar: 'Retirar',

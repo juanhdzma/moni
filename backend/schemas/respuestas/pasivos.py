@@ -57,6 +57,7 @@ class FrasesPasivo(BaseModel):
 
 
 class Pasivo(PasivoCruda):
+    fecha_formulario: str
     progreso_pct: float
     tono_progreso: Tono
     tiene_cupo: bool
@@ -87,3 +88,4 @@ class PreviewPago(BaseModel):
 class PreviewAdelanto(BaseModel):
     nuevo_saldo: float
     comision: float
+    hay_comision: bool

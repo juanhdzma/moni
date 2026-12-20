@@ -16,7 +16,7 @@ describe('adelanto', () => {
 
   it('tarjeta con cupo: manda el disponible y el backend deriva el saldo', async () => {
     const user = userEvent.setup()
-    const f = conResumen(resumenCompleto, { 'POST /api/pasivo/2/adelanto': {}, 'POST /api/pasivo/2/adelanto/preview': { comision: 50000, nuevo_saldo: 1550000 } })
+    const f = conResumen(resumenCompleto, { 'POST /api/pasivo/2/adelanto': {}, 'POST /api/pasivo/2/adelanto/preview': { comision: 50000, nuevo_saldo: 1550000, hay_comision: true } })
     renderWithProviders(<Pasivos active />, { estado: full() })
     await abrir(user)
     expect(dialog()).toHaveTextContent('Pedir adelanto · Visa Oro')

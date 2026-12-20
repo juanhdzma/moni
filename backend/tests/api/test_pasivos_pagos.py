@@ -182,7 +182,7 @@ def test_adelanto_deriva_saldo_desde_el_disponible(client, tarjeta):
     r = client.post(
         f"/api/pasivo/{tarjeta['id']}/adelanto/preview", json={"monto": 100_000, "disponible_nuevo": 890_000}
     )
-    assert r.json() == {"nuevo_saldo": 110_000, "comision": 10_000}
+    assert r.json() == {"nuevo_saldo": 110_000, "comision": 10_000, "hay_comision": True}
     r = client.post(f"/api/pasivo/{tarjeta['id']}/adelanto", json={"monto": 100_000, "disponible_nuevo": 890_000})
     assert r.status_code == 200 and r.json()["saldo_actual"] == 110_000
     assert _pasivo(tarjeta["id"])["saldo_actual"] == 110_000
@@ -198,12 +198,12 @@ def test_adelanto_sin_saldo_ni_disponible_es_422(client, tarjeta):
 def test_adelanto_por_disponible_exige_cupo(client):
     t = client.post("/api/pasivo", json={"nombre": "Sin cupo", "clase_pasivo": "tarjeta"}).json()
     r = client.post(f"/api/pasivo/{t['id']}/adelanto", json={"monto": 100, "disponible_nuevo": 50})
-    assert r.status_code == 400
+    assert r.status_code == 409
 
 
 def test_adelanto_a_un_prestamo_se_rechaza(client, prestamo):
     r = client.post(f"/api/pasivo/{prestamo['id']}/adelanto", json={"monto": 100, "nuevo_saldo": 2_000_000})
-    assert r.status_code == 400 and "tarjetas" in r.json()["detail"]
+    assert r.status_code == 409 and "tarjetas" in r.json()["detail"]
 
 
 @pytest.mark.parametrize("extra", [{}, {"nuevo_saldo": None}])

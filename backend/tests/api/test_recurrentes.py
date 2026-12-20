@@ -9,16 +9,23 @@ def _crear(client, **extra):
     return r.json()
 
 
-def test_pausar_alterna_y_devuelve_el_nuevo_estado(client):
+def test_pausar_fija_el_estado_y_es_idempotente(client):
     rec = _crear(client)
     assert rec["activo"] is True
-    r = client.post(f"/api/rec/{rec['id']}/pausar")
-    assert r.json() == {"id": rec["id"], "activo": False}
-    assert client.post(f"/api/rec/{rec['id']}/pausar").json()["activo"] is True
+    url = f"/api/rec/{rec['id']}/pausar"
+    for _ in range(2):
+        assert client.post(url, json={"activo": False}).json() == {"id": rec["id"], "activo": False}
+    assert client.post(url, json={"activo": True}).json()["activo"] is True
+
+
+def test_pausar_exige_activo_y_rechaza_extras(client):
+    url = f"/api/rec/{_crear(client)['id']}/pausar"
+    assert client.post(url, json={}).status_code == 422
+    assert client.post(url, json={"activo": False, "otro": 1}).status_code == 422
 
 
 def test_pausar_inexistente_da_404(client):
-    assert client.post("/api/rec/999/pausar").status_code == 404
+    assert client.post("/api/rec/999/pausar", json={"activo": False}).status_code == 404
 
 
 def test_editar_sin_activo_conserva_el_estado(client):
@@ -55,7 +62,7 @@ def test_activo_por_defecto_y_update_sin_activo_lo_conserva(client):
     body = {"nombre": "Netflix", "tipo": "gasto", "monto": 10, "frecuencia": "mensual"}
     rec = client.post("/api/rec", json=body).json()
     assert rec["activo"] == 1 or rec["activo"] is True
-    client.post(f"/api/rec/{rec['id']}/pausar")
+    client.post(f"/api/rec/{rec['id']}/pausar", json={"activo": False})
     editado = client.put(f"/api/rec/{rec['id']}", json={**body, "monto": 20}).json()
     assert editado["monto"] == 20 and not editado["activo"]
 

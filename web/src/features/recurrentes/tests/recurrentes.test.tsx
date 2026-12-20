@@ -126,19 +126,19 @@ describe('render', () => {
 })
 
 describe('toggle', () => {
-  it('POSTs to /pausar with no body and the backend decides the new state', async () => {
+  it('POSTs to /pausar with the target state', async () => {
     const f = view(items, resumen(), { 'POST /api/rec/2/pausar': { id: 2, activo: false } })
     await userEvent.click((await screen.findAllByTitle('Pausar'))[1] as HTMLElement)
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
     expect(f.mutations()[0]).toMatchObject({ method: 'POST', url: '/api/rec/2/pausar', headers: H })
-    expect(f.mutations()[0]?.body).toBeUndefined()
+    expect(f.mutations()[0]?.body).toEqual({ activo: false })
   })
 
   it('activating a paused item hits the same endpoint', async () => {
     const f = view(items, resumen(), { 'POST /api/rec/3/pausar': { id: 3, activo: true } })
     await userEvent.click(await screen.findByTitle('Activar'))
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
-    expect(f.mutations()[0]).toMatchObject({ method: 'POST', url: '/api/rec/3/pausar' })
+    expect(f.mutations()[0]).toMatchObject({ method: 'POST', url: '/api/rec/3/pausar', body: { activo: true } })
   })
 
   it('failure shows the banner and refetches', async () => {

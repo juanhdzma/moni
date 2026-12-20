@@ -6,7 +6,7 @@ import { MoneyField } from '@/controls/inputs/MoneyField'
 import { NombreField } from '@/controls/inputs/NombreField'
 import { Select } from '@/controls/inputs/Select'
 import { TipoToggle } from '@/controls/inputs/TipoToggle'
-import { entero, parseMoney, soloFecha } from '@/lib/format'
+import { entero, parseMoney } from '@/lib/format'
 import { useGuardarEntidad } from '@/shell/hooks/acciones/useGuardarEntidad'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import type { RecIn, Recurrente, TipoRec } from '@/types'
@@ -20,7 +20,7 @@ export function RecurrenteForm({ item }: { item: Recurrente | null }) {
   const [tipo, setTipo] = useState<TipoRec>(item?.tipo ?? meta.defaults.tipo_tx)
   const [monto, setMonto] = useState(item ? entero(item.monto) : '')
   const [frecuencia, setFrecuencia] = useState<RecIn['frecuencia']>(item?.frecuencia || meta.defaults.frecuencia_recurrente)
-  const [fecha, setFecha] = useState(soloFecha(item?.fecha_inicio))
+  const [fecha, setFecha] = useState(item?.fecha_formulario ?? '')
   const [notas, setNotas] = useState(item?.notas || '')
 
   const save = async () => {

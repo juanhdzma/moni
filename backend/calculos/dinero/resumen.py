@@ -184,7 +184,6 @@ def este_mes(estado, hoy: datetime.date) -> dict:
     etiquetas = etiquetas_meses(MESES_ESTE_MES, hoy)
     return {
         "ingresos": mes["ingresos"],
-        "gastos": mes["gastos"],
         "gastos_firmado": -mes["gastos"],
         "quedo": mes["quedo"],
         "tono_ingresos": tono_de_valor(mes["ingresos"]),

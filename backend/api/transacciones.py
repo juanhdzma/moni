@@ -13,10 +13,11 @@ from ..core.sql import (
     TX_COLS, buscar_row, delete_row, get_row, guardar_y_leer, iniciar_escritura, iniciar_lectura,
     insert_row, update_row,
 )
+from ..core.pasivos import ajustar_intereses_de_pago
 from ..core.tarjetas import aplicar_efecto_en_tarjeta, deshacer_efecto_en_tarjeta, exigir_tarjeta
 from ..schemas.respuestas.transacciones import ListadoTx, OpcionesTx, Tx, TxCruda
 from ..schemas.transaccion import TxCrear, TxIn
-from ..schemas.validadores import ColumnaTx, DireccionOrden, Id, TipoTx
+from ..schemas.validadores import CategoriaFiltro, ColumnaTx, DireccionOrden, Id, MesFiltro, TipoTx
 from .lecturas import register_lectura
 
 router = APIRouter()
@@ -51,7 +52,9 @@ def update_tx(row_id: Id, body: TxIn, response: Response):
         operaciones.validar_tx_manual(data["tipo"], data["categoria"], categorias(conn), anterior)
         exigir_tarjeta(conn, data["tarjeta_id"], ya_ligada=anterior["tarjeta_id"])
         deshacer_efecto_en_tarjeta(conn, anterior)
-        update_row(conn, "transacciones", [*TX_COLS, "costo"], row_id, {**data, "costo": movimientos.costo_tras_editar(anterior, data)})
+        costo = movimientos.costo_tras_editar(anterior, data)
+        update_row(conn, "transacciones", [*TX_COLS, "costo"], row_id, {**data, "costo": costo})
+        ajustar_intereses_de_pago(conn, anterior, costo)
         aplicar_efecto_en_tarjeta(conn, data)
         afectar_tx(response, (anterior["tarjeta_id"], data["tarjeta_id"]))
         return guardar_y_leer(conn, "transacciones", row_id)
@@ -63,6 +66,7 @@ def delete_tx(row_id: Id, response: Response):
         iniciar_escritura(conn)
         anterior = get_row(conn, "transacciones", row_id)
         deshacer_efecto_en_tarjeta(conn, anterior)
+        ajustar_intereses_de_pago(conn, anterior, 0)
         delete_row(conn, "transacciones", row_id)
         conn.commit()
         afectar_tx(response, (anterior["tarjeta_id"],))
@@ -85,8 +89,8 @@ def listar_tx(
     col: ColumnaTx = "fecha",
     dir: DireccionOrden = -1,
     tipo: TipoTx | Literal[""] = "",
-    mes: str = "",
-    cat: str = "",
+    mes: MesFiltro = "",
+    cat: CategoriaFiltro = "",
     limite: Annotated[int, Query(ge=1, le=ID_MAX)] = listados.PAGINA_TX,
 ):
     with conexion() as conn:

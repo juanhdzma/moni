@@ -1,6 +1,6 @@
 from typing import Literal
 
-from pydantic import Field, field_validator
+from pydantic import Field, field_validator, model_validator
 
 from ..calculos.operaciones.defaults import DIA_PAGO_REQUERIDO, TASA_REQUERIDA
 from ..calculos.catalogo.constantes import PAGOS_INVERSION, TIPOS_INVERSION, TIPOS_RETIRO, valores
@@ -49,6 +49,15 @@ class InvCrear(InvIn):
 class InvRendimiento(ConOpClave, Movimiento):
     monto: MontoPesos
     capitaliza: bool = False
+
+    @model_validator(mode="after")
+    def capitalizar_no_registra_tx(self):
+        if not self.capitaliza:
+            return self
+        if "registrar_tx" in self.model_fields_set and self.registrar_tx:
+            raise ValueError("Al capitalizar el rendimiento no se registra un movimiento")
+        self.registrar_tx = False
+        return self
 
 
 class InvAporte(Movimiento):

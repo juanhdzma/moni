@@ -27,7 +27,7 @@ class OperacionProxima(BaseModel):
 
 class ProximasOperaciones(BaseModel):
     items: list[OperacionProxima]
-    extra: list[OperacionProxima]
+    todas: list[OperacionProxima]
     texto_ver_todas: str | None
     texto_ver_menos: str | None
     frase: Frase | None

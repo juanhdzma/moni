@@ -79,8 +79,8 @@ def test_crear_la_misma_categoria_a_la_vez_da_un_201_y_el_resto_409(client):
 
 def test_alternar_un_recurrente_a_la_vez_no_pierde_ningun_cambio(client):
     rec = client.post("/api/rec", json={"nombre": "R", "tipo": "gasto", "monto": 1, "frecuencia": "mensual"}).json()
-    respuestas = _en_paralelo(lambda _: client.post(f"/api/rec/{rec['id']}/pausar").json()["activo"])
-    assert respuestas.count(True) == respuestas.count(False) == PETICIONES // 2
+    respuestas = _en_paralelo(lambda i: client.post(f"/api/rec/{rec['id']}/pausar", json={"activo": i % 2 == 0}).json()["activo"])
+    assert sorted(respuestas) == sorted(i % 2 == 0 for i in range(PETICIONES))
 
 
 @pytest.mark.parametrize(
@@ -92,7 +92,7 @@ def test_alternar_un_recurrente_a_la_vez_no_pierde_ningun_cambio(client):
         (activos, "get_row", "put", "/api/activo/1", {"nombre": "X", "valor_inicial": 1}),
         (categorias, "nombres_categorias", "post", "/api/categorias", {"tipo": "gasto", "nombre": "Viajes"}),
         (recurrentes, "get_row", "put", "/api/rec/1", {"nombre": "X", "tipo": "gasto", "monto": 1, "frecuencia": "mensual"}),
-        (recurrentes, "get_row", "post", "/api/rec/1/pausar", None),
+        (recurrentes, "get_row", "post", "/api/rec/1/pausar", {"activo": False}),
         (pasivos, "get_row", "post", "/api/pasivo/PRESTAMO/pago", {"modo": "abono", "nuevo_saldo": 999_000, "total_pagado": 1000, "registrar_tx": False}),
         (pasivos, "get_row", "post", "/api/pasivo/TARJETA/adelanto", {"monto": 1000, "nuevo_saldo": 1000, "registrar_tx": False}),
         (cobrar, "get_row", "post", "/api/cobrar/1/cobro", {"monto": 100, "registrar_tx": False}),

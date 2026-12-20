@@ -10,7 +10,7 @@ from ..core.estado import categorias, coleccion, detalle
 from ..core.sql import (
     REC_COLS, actualizar_columnas, get_row, guardar_y_leer, iniciar_escritura, insert_row, update_row,
 )
-from ..schemas.recurrente import RecIn
+from ..schemas.recurrente import RecIn, RecPausa
 from ..schemas.respuestas.recurrentes import Pausa, RecCruda, Recurrente, ResumenRecurrentes
 from ..schemas.validadores import Id
 from .lecturas import register_borrado
@@ -48,11 +48,11 @@ def actualizar_rec(row_id: Id, body: RecIn, response: Response):
 
 
 @router.post("/api/rec/{row_id:int}/pausar", response_model=Pausa)
-def pausar_rec(row_id: Id, response: Response):
+def pausar_rec(row_id: Id, body: RecPausa, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
-        actual = get_row(conn, "recurrentes", row_id)
-        activo = not actual["activo"]
+        get_row(conn, "recurrentes", row_id)
+        activo = body.activo
         actualizar_columnas(conn, "recurrentes", row_id, {"activo": int(activo)})
         conn.commit()
         afectar(response, RECURRENTES)

@@ -5,7 +5,7 @@ import { FormModal } from '@/controls/forms/FormModal'
 import { CrearTxToggle } from '@/controls/inputs/OpcionesRegistro'
 import { MoneyField } from '@/controls/inputs/MoneyField'
 import { NombreField } from '@/controls/inputs/NombreField'
-import { entero, parseMoney, soloFecha } from '@/lib/format'
+import { entero, parseMoney } from '@/lib/format'
 import { useGuardarEntidad } from '@/shell/hooks/acciones/useGuardarEntidad'
 import { useData } from '@/shell/providers/DataProvider'
 import type { CobrarIn, PorCobrar } from '@/types'
@@ -23,8 +23,8 @@ export function PorCobrarForm({ fila, yaExistia = false }: { fila: PorCobrar | n
   const [nombre, setNombre] = useState(fila?.nombre ?? '')
   const [prestado, setPrestado] = useState(fila ? entero(fila.monto_prestado) : '')
   const [saldo, setSaldo] = useState(fila ? entero(fila.saldo_actual) : '')
-  const [fecha, setFecha] = useState(soloFecha(fila?.fecha) || hoy)
-  const [fechaCobro, setFechaCobro] = useState(soloFecha(fila?.fecha_cobro) || '')
+  const [fecha, setFecha] = useState(fila?.fecha_formulario ?? hoy)
+  const [fechaCobro, setFechaCobro] = useState(fila?.fecha_cobro_formulario ?? '')
   const [notas, setNotas] = useState(fila?.notas ?? '')
 
   const save = async () => {

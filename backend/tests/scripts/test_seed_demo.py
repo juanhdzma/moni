@@ -1,5 +1,6 @@
 from backend.scripts.seed_demo import payload, sembrar
 from backend.core.reloj import hoy_bogota
+from backend.tests.api.helpers_api import inv_resumen
 
 
 def test_sembrar_llena_la_base_y_todas_las_vistas_responden(client):
@@ -10,7 +11,7 @@ def test_sembrar_llena_la_base_y_todas_las_vistas_responden(client):
     resumen = client.get("/api/pasivos/resumen").json()
     assert (len(resumen["creditos"]), len(resumen["tarjetas"])) == (1, 1)
     assert client.get("/api/bootstrap").json()["alertas"]["activos"] is True
-    assert len(client.get("/api/inv/resumen").json()["fijas"]) == len([i for i in payload(hoy_bogota())["inversiones"] if i["tipo"] == "fija"])
+    assert len(inv_resumen(client)["fija"]) == len([i for i in payload(hoy_bogota())["inversiones"] if i["tipo"] == "fija"])
     boot = client.get("/api/bootstrap").json()
     assert boot["mostrar_intro"] is False
     for tx in payload(hoy_bogota())["transacciones"]:

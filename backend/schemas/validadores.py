@@ -35,6 +35,8 @@ def _entero_si_se_puede(v):
         return v
 
 
+MesFiltro = Annotated[str, StringConstraints(pattern=r"^(\d{4}-(0[1-9]|1[0-2]))?$")]
+CategoriaFiltro = Annotated[str, StringConstraints(max_length=CATEGORIA_LARGO_MAX)]
 DireccionOrden = Annotated[Literal[1, -1], BeforeValidator(_entero_si_se_puede)]
 TasaTipo = Literal[valores(TIPOS_TASA)]
 SerieEvolucion = Literal[valores(SERIES_EVOLUCION)]

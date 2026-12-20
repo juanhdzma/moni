@@ -4,7 +4,7 @@ import { FechaField } from '@/controls/forms/FormFields'
 import { FormFooter } from '@/controls/forms/FormFooter'
 import { MoneyField } from '@/controls/inputs/MoneyField'
 import { NombreField } from '@/controls/inputs/NombreField'
-import { entero, parseMoney, soloFecha } from '@/lib/format'
+import { entero, parseMoney } from '@/lib/format'
 import { useGuardarEntidad } from '@/shell/hooks/acciones/useGuardarEntidad'
 import { useData } from '@/shell/providers/DataProvider'
 import type { Activo, ActivoIn } from '@/types'
@@ -18,7 +18,7 @@ export function ActivoForm({ activo, yaExistia = false }: { activo: Activo | nul
   const [nombre, setNombre] = useState(activo?.nombre ?? '')
   const [valIni, setValIni] = useState(activo ? entero(activo.valor_inicial) : '')
   const [valAct, setValAct] = useState(activo ? entero(activo.valor_actual) : '')
-  const [fechaAdq, setFechaAdq] = useState(soloFecha(activo?.fecha_adquisicion) || hoy)
+  const [fechaAdq, setFechaAdq] = useState(activo?.fecha_formulario ?? hoy)
   const [esNueva, setEsNueva] = useState(!yaExistia)
 
   const save = async () => {

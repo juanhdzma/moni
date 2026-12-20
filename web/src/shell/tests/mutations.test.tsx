@@ -23,7 +23,7 @@ function Harness() {
       <output data-testid="transacciones">{versiones.transacciones ?? 0}</output>
       <button onClick={() => void crudOp('pasivo', 'update', { ...pasivo({ id: 7, nombre: 'X' }), clase_pasivo: 'prestamo', crear_tx: false } as never)}>upd</button>
       <button onClick={() => void accion((o) => pagarPasivo(3, PAGO, o)).catch(err)}>act</button>
-      <button onClick={() => void accionOrBanner((o) => pausarRecurrente(2, o))}>actb</button>
+      <button onClick={() => void accionOrBanner((o) => pausarRecurrente(2, false, o))}>actb</button>
       <button onClick={() => void crudOp('tx', 'delete', { id: 9 })}>del</button>
       <button onClick={() => void crudOpOrBanner('rec', 'delete', { id: 2 })}>delb</button>
       <button
@@ -193,7 +193,7 @@ describe('op_clave pendiente', () => {
       <>
         <button onClick={abrir(() => crudOp('tx', 'add', { fecha: '2026-08-01', tipo: 'gasto', categoria: 'c', descripcion: '', monto: 1, notas: '', tarjeta_id: null }))}>tx</button>
         <button onClick={abrir(() => accion((o) => registrarRendimiento(1, { monto: 3, capitaliza: false, notas: '', registrar_tx: true }, o)))}>rend</button>
-        <button onClick={abrir(() => accion((o) => pausarRecurrente(2, o)))}>sinbody</button>
+        <button onClick={abrir(() => accion((o) => pausarRecurrente(2, false, o)))}>sinbody</button>
         <button onClick={abrir(() => crudOp('pasivo', 'add', { nombre: 'D' } as never))}>pasivoadd</button>
       </>
     )
@@ -211,7 +211,7 @@ describe('op_clave pendiente', () => {
     expect(f.mutations()[1]?.body).toEqual({ monto: 3, capitaliza: false, notas: '', registrar_tx: true, op_clave: 'pasivo:1:2026-08-20' })
   })
 
-  it('sin clave pendiente no agrega nada, y una acción sin body queda sin body', async () => {
+  it('sin clave pendiente no agrega nada, y una acción de pausa no lleva op_clave', async () => {
     const user = userEvent.setup()
     const f = mockFetch({ 'POST /api/tx': {}, 'POST /api/rec/2/pausar': {} })
     renderWithProviders(<Pendiente clave={null} />)
@@ -219,7 +219,7 @@ describe('op_clave pendiente', () => {
     await user.click(screen.getByText('sinbody'))
     await waitFor(() => expect(f.mutations()).toHaveLength(2))
     expect(f.mutations()[0]?.body).not.toHaveProperty('op_clave')
-    expect(f.mutations()[1]?.body).toBeUndefined()
+    expect(f.mutations()[1]?.body).toEqual({ activo: false })
   })
 
   it('op_clave solo viaja en tx, pago y rendimiento: nunca en el alta de otras entidades ni en pausar', async () => {
@@ -231,6 +231,6 @@ describe('op_clave pendiente', () => {
     await user.click(screen.getByText('sinbody'))
     await waitFor(() => expect(f.mutations()).toHaveLength(2))
     expect(f.mutations()[0]?.body).toEqual({ nombre: 'D' })
-    expect(f.mutations()[1]?.body).toBeUndefined()
+    expect(f.mutations()[1]?.body).toEqual({ activo: false })
   })
 })

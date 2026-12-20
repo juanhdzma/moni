@@ -59,14 +59,14 @@ def test_proximas_juntan_ventana_y_orden():
 def test_armar_proximas_filtra_ocultas_y_arma_textos():
     ops = candidatas_mixtas()
     r = op.armar_proximas(sin_ocultas(ops, {"pasivo:1:2026-08-25", "pasivo:9:2026-01-01"}), HOY)
-    assert [i["clave"] for i in r["items"] + r["extra"]] == [
+    assert [i["clave"] for i in r["todas"]] == [
         "pasivo:3:2026-07-01",
         "pasivo:4:2026-08-10",
         "recurrente:8:2026-08-15",
         "recurrente:7:2026-08-18",
         "inversion:5:2026-08-20",
     ]
-    assert r["extra"] == [] and r["texto_ver_todas"] is None
+    assert r["todas"] == r["items"] and r["texto_ver_todas"] is None
     r["items"] = r["items"][1:]
     assert "hoy" not in r
     assert "vencidas" not in r and "visibles" not in r and "dias" not in r["items"][0]
@@ -116,9 +116,10 @@ def test_armar_proximas_plural_vencidas_y_vacio():
 def test_armar_proximas_corta_a_20_pero_cuenta_todas():
     pasivos = [pasivo(i, proxima_cuota="2026-08-20") for i in range(1, 26)]
     r = op.armar_proximas(op.calcular_proximas_operaciones(pasivos, [], [], HOY), HOY)
-    assert len(r["items"]) == 5 and len(r["extra"]) == 15
+    assert len(r["items"]) == 5 and len(r["todas"]) == 20
+    assert r["todas"][:5] == r["items"]
     assert r["texto_ver_todas"] == "Ver las 20" and r["texto_ver_menos"] == "Ver menos"
-    assert r["items"][0]["clave"] != r["extra"][0]["clave"]
+    assert r["items"][0]["clave"] != r["todas"][5]["clave"]
 
 
 def test_armar_proximas_marca_sin_monto_y_oculta_ver_menos_si_no_hay_extra():

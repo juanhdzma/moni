@@ -8,11 +8,19 @@ def test_aporte_sin_nuevo_valor_suma_el_monto_al_valor_actual(client):
     assert (i["monto_invertido"], i["valor_actual"]) == (1300, 1500)
 
 
-def test_rendimiento_que_capitaliza_ignora_registrar_tx(client):
+def test_rendimiento_que_capitaliza_rechaza_registrar_tx_explicito(client):
     inv = crear_inv(client, valor_actual=1000)
-    client.post(f"/api/inv/{inv['id']}/rendimiento", json={
+    r = client.post(f"/api/inv/{inv['id']}/rendimiento", json={
         "monto": 50, "fecha": "2026-05-01", "capitaliza": True, "registrar_tx": True,
     })
+    assert r.status_code == 422
+    assert "no se registra un movimiento" in r.json()["detail"][0]["msg"]
+    assert fila_guardada("inversiones", inv["id"])["valor_actual"] == 1000
+
+
+def test_rendimiento_que_capitaliza_sin_registrar_tx_no_crea_movimiento(client):
+    inv = crear_inv(client, valor_actual=1000)
+    client.post(f"/api/inv/{inv['id']}/rendimiento", json={"monto": 50, "fecha": "2026-05-01", "capitaliza": True})
     assert guardadas("transacciones") == []
     assert fila_guardada("inversiones", inv["id"])["valor_actual"] == 1050
     assert fila_guardada("inversiones", inv["id"])["valor_actualizado_en"] == "2026-05-01"

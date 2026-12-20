@@ -5,6 +5,8 @@ from .finanzas import intereses_pagados
 from .textos import categoria_sugerida, con_textos_activo, con_textos_inversion, con_textos_recurrente
 
 TEXTO_VACIO_RECURRENTES = {"titulo": "No registraste recurrentes", "texto": "Con el botón Nuevo agregas ingresos o gastos fijos."}
+TITULO_FIJAS = "Fijas"
+TITULO_VARIABLES = "Variables"
 DETALLE_CARTERA = "Efectivo y cuentas"
 
 
@@ -29,10 +31,16 @@ def resumen_pasivos(filas: list[dict]) -> dict:
 
 def resumen_inversiones(filas: list[dict]) -> dict:
     filas = [con_textos_inversion(i) for i in filas]
+    fijas = [i for i in filas if i["tipo"] == "fija"]
+    variables = [i for i in filas if i["tipo"] == "variable"]
+    separar = bool(fijas and variables)
+    secciones = [
+        {"id": "fija", "titulo": TITULO_FIJAS if separar else None, "filas": fijas},
+        {"id": "variable", "titulo": TITULO_VARIABLES if separar else None, "filas": variables},
+    ]
     return {
         "total_actual": sum(i["valor_actual"] for i in filas),
-        "fijas": [i for i in filas if i["tipo"] == "fija"],
-        "variables": [i for i in filas if i["tipo"] == "variable"],
+        "secciones": [s for s in secciones if s["filas"]],
     }
 
 

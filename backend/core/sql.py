@@ -37,7 +37,7 @@ def insert_row(conn, table, cols, values):
 
 
 def insert_tx(conn, **campos):
-    return insert_row(conn, "transacciones", [*TX_COLS, "costo"], {"costo": 0, **campos})
+    return insert_row(conn, "transacciones", [*TX_COLS, "costo", "pasivo_id"], {"costo": 0, **campos})
 
 
 def update_row(conn, table, cols, row_id, values):

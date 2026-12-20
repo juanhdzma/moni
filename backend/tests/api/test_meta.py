@@ -168,3 +168,7 @@ def test_permite_tarjeta_sale_de_tipos_tx_y_coincide_con_meta(client):
         "transfer": False,
         "otro": False,
     }
+
+
+def test_el_tope_de_clave_de_estado_y_meta_sale_de_la_misma_constante(client, anon_client):
+    assert anon_client.get("/api/auth/estado").json()["clave_largo_max"] == client.get("/api/meta").json()["limites"]["clave"]

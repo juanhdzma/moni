@@ -7,7 +7,7 @@ import { MoneyField } from '@/controls/inputs/MoneyField'
 import { NombreField } from '@/controls/inputs/NombreField'
 import { TasaField } from '@/controls/inputs/TasaField'
 import { TipoToggle } from '@/controls/inputs/TipoToggle'
-import { entero, montoOpcional, numeroEscrito, parseMoney, soloFecha } from '@/lib/format'
+import { entero, montoOpcional, numeroEscrito, parseMoney } from '@/lib/format'
 import { useGuardarEntidad } from '@/shell/hooks/acciones/useGuardarEntidad'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useData } from '@/shell/providers/DataProvider'
@@ -34,7 +34,7 @@ export function InversionForm({ inv, yaExistia = false }: { inv: Inversion | nul
   const [pagoElegido, setPago] = useState<NonNullable<InvIn['pago']> | null>(null)
   const pago = pagoElegido ?? inv?.pago ?? meta.defaults.pago_inversion
   const [diaPago, setDiaPago] = useState(inv?.dia_pago ? String(inv.dia_pago) : '')
-  const [fecha, setFecha] = useState(soloFecha(inv?.fecha_inicio) || estado.hoy)
+  const [fecha, setFecha] = useState(inv?.fecha_formulario ?? estado.hoy)
   const [esNueva, setEsNueva] = useState(!yaExistia)
 
   const campos = meta.tipos_inversion.find((t) => t.value === tipo)?.campos ?? []
@@ -55,7 +55,7 @@ export function InversionForm({ inv, yaExistia = false }: { inv: Inversion | nul
       fecha_inicio: fecha,
       pago,
       dia_pago: numeroEscrito(diaPago),
-      ...(tasa_ea !== null ? { tasa_tipo: tipoTasa } : {}),
+      tasa_tipo: tipoTasa,
     }
 
     await guardar(data)

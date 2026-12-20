@@ -35,6 +35,7 @@ describe('forms', () => {
       fecha_inicio: '',
       dia_cuota: 15,
       clase_pasivo: 'prestamo',
+      tasa_tipo: 'ea',
       crear_tx: true,
     })
     await waitFor(() => expect(f.callsTo('GET', '/api/pasivos/resumen').length).toBeGreaterThan(1))
@@ -65,7 +66,7 @@ describe('forms', () => {
     await user.click(screen.getByText('Agregar pasivo'))
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
     expect(f.mutations()[0]).toMatchObject({ method: 'POST', url: '/api/pasivo', headers: hdr })
-    expect(f.mutations()[0]?.body).toEqual({ nombre: 'Visa', fecha_inicio: '', clase_pasivo: 'tarjeta', cupo: 3000000, franquicia: 'Visa', crear_tx: true })
+    expect(f.mutations()[0]?.body).toEqual({ nombre: 'Visa', fecha_inicio: '', clase_pasivo: 'tarjeta', cupo: 3000000, franquicia: 'Visa', tasa_tipo: 'ea', crear_tx: true })
   })
 
   it('no valida reglas de negocio: manda el payload y muestra el 422 del backend', async () => {
@@ -118,6 +119,7 @@ describe('forms', () => {
       dia_cuota: 5,
       clase_pasivo: 'prestamo',
       cupo: 0,
+      tasa_tipo: 'ea',
     })
     expect(m?.body).not.toHaveProperty('crear_tx')
     expect(m?.body).not.toHaveProperty('id')
@@ -150,7 +152,7 @@ describe('forms', () => {
     for (const id of ['m-saldo', 'm-cuota', 'm-monto-ini', 'm-tasa', 'm-dia-cuota']) await user.clear(document.getElementById(id) as HTMLElement)
     await user.click(screen.getByText('Guardar cambios'))
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
-    expect(f.mutations()[0]?.body).toEqual({ nombre: 'Crédito carro', fecha_inicio: '', dia_cuota: null, clase_pasivo: 'prestamo', cupo: 0 })
+    expect(f.mutations()[0]?.body).toEqual({ nombre: 'Crédito carro', fecha_inicio: '', dia_cuota: null, clase_pasivo: 'prestamo', cupo: 0, tasa_tipo: 'ea' })
   })
 
   it('editar una tarjeta con saldo a favor y sin franquicia conserva ambos', async () => {
@@ -198,7 +200,7 @@ describe('forms', () => {
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
     await waitFor(() => expect(f.callsTo('GET', '/api/pasivos/resumen').length).toBeGreaterThan(1))
   })
-  it('ofrece tasa MV: muestra la equivalencia y manda tasa_tipo solo cuando no es el default', async () => {
+  it('ofrece tasa MV: muestra la equivalencia y manda el tipo de tasa elegido', async () => {
     const user = userEvent.setup()
     const f = conResumen(resumenCompleto, {
       'POST /api/pasivo': {},
@@ -217,7 +219,7 @@ describe('forms', () => {
     expect(f.mutations()[0]?.body).toMatchObject({ tasa_ea: 2, tasa_tipo: 'mv' })
   })
 
-  it('con la tasa en EA no manda tasa_tipo', async () => {
+  it('con la tasa en EA manda tasa_tipo ea', async () => {
     const user = userEvent.setup()
     const f = conResumen(resumenCompleto, { 'POST /api/pasivo': {} })
     renderWithProviders(<Pasivos active />)
@@ -226,10 +228,10 @@ describe('forms', () => {
     await user.type(document.getElementById('m-tasa') as HTMLElement, '24')
     await user.click(screen.getByText('Agregar pasivo'))
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
-    expect(f.mutations()[0]?.body).not.toHaveProperty('tasa_tipo')
+    expect(f.mutations()[0]?.body).toMatchObject({ tasa_tipo: 'ea' })
   })
 
-  it.each(['', '0'])('con MV elegido y la tasa en "%s" no manda tasa_tipo', async (tasa) => {
+  it.each(['', '0'])('con MV elegido y la tasa en "%s" manda el tipo de tasa elegido', async (tasa) => {
     const user = userEvent.setup()
     const f = conResumen(resumenCompleto, { 'POST /api/pasivo': {} })
     renderWithProviders(<Pasivos active />)
@@ -239,7 +241,7 @@ describe('forms', () => {
     await user.click(within(dialog()).getByRole('button', { name: 'MV' }))
     await user.click(screen.getByText('Agregar pasivo'))
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
-    expect(f.mutations()[0]?.body).not.toHaveProperty('tasa_tipo')
+    expect(f.mutations()[0]?.body).toMatchObject({ tasa_tipo: 'mv' })
   })
 
   it('el form de pasivo se encuentra por sus labels', async () => {

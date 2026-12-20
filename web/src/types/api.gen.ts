@@ -1197,6 +1197,8 @@ export interface components {
             valor_actual: number;
             /** Fecha Adquisicion */
             fecha_adquisicion: string;
+            /** Fecha Formulario */
+            fecha_formulario: string;
             textos: components["schemas"]["TextosFilaActivo"];
             /** Cambio */
             cambio: number;
@@ -1686,8 +1688,6 @@ export interface components {
         EsteMes: {
             /** Ingresos */
             ingresos: number;
-            /** Gastos */
-            gastos: number;
             /** Gastos Firmado */
             gastos_firmado: number;
             /** Quedo */
@@ -2060,6 +2060,8 @@ export interface components {
             pago: ("mensual" | "vencimiento") | null;
             /** Dia Pago */
             dia_pago: number | null;
+            /** Fecha Formulario */
+            fecha_formulario: string;
             textos: components["schemas"]["TextosFilaInversion"];
             /** Capitaliza Default */
             capitaliza_default: boolean;
@@ -2112,6 +2114,8 @@ export interface components {
         ListadoTx: {
             /** Items */
             items: components["schemas"]["FilaTx"][];
+            /** Agrupado */
+            agrupado: boolean;
             /** Siguiente Limite */
             siguiente_limite: number | null;
             /** Texto Ver Mas */
@@ -2592,6 +2596,8 @@ export interface components {
              * @enum {string}
              */
             clase_pasivo: "prestamo" | "tarjeta";
+            /** Fecha Formulario */
+            fecha_formulario: string;
             /** Progreso Pct */
             progreso_pct: number;
             tono_progreso: components["schemas"]["Tono"];
@@ -2890,6 +2896,10 @@ export interface components {
             fecha_cobro: string;
             /** Notas */
             notas: string;
+            /** Fecha Formulario */
+            fecha_formulario: string;
+            /** Fecha Cobro Formulario */
+            fecha_cobro_formulario: string;
             textos: components["schemas"]["TextosFilaCobrar"];
         };
         /** PrecioPreview */
@@ -2923,6 +2933,8 @@ export interface components {
             nuevo_saldo: number;
             /** Comision */
             comision: number;
+            /** Hay Comision */
+            hay_comision: boolean;
         };
         /** PreviewAporte */
         PreviewAporte: {
@@ -2966,8 +2978,8 @@ export interface components {
         ProximasOperaciones: {
             /** Items */
             items: components["schemas"]["OperacionProxima"][];
-            /** Extra */
-            extra: components["schemas"]["OperacionProxima"][];
+            /** Todas */
+            todas: components["schemas"]["OperacionProxima"][];
             /** Texto Ver Todas */
             texto_ver_todas: string | null;
             /** Texto Ver Menos */
@@ -3091,6 +3103,11 @@ export interface components {
              */
             notas?: string;
         };
+        /** RecPausa */
+        RecPausa: {
+            /** Activo */
+            activo: boolean;
+        };
         /** Recurrente */
         Recurrente: {
             /** Id */
@@ -3115,6 +3132,8 @@ export interface components {
             fecha_inicio: string;
             /** Notas */
             notas: string;
+            /** Fecha Formulario */
+            fecha_formulario: string;
             textos: components["schemas"]["TextosFilaRecurrente"];
             mensual_tono: components["schemas"]["Tono"];
             /** Mensual */
@@ -3150,10 +3169,8 @@ export interface components {
         ResumenInversiones: {
             /** Total Actual */
             total_actual: number;
-            /** Fijas */
-            fijas: components["schemas"]["Inversion"][];
-            /** Variables */
-            variables: components["schemas"]["Inversion"][];
+            /** Secciones */
+            secciones: components["schemas"]["SeccionInversiones"][];
         };
         /** ResumenMisActivos */
         ResumenMisActivos: {
@@ -3238,6 +3255,18 @@ export interface components {
             name: string;
             /** Id */
             id: string;
+        };
+        /** SeccionInversiones */
+        SeccionInversiones: {
+            /**
+             * Id
+             * @enum {string}
+             */
+            id: "fija" | "variable";
+            /** Titulo */
+            titulo: string | null;
+            /** Filas */
+            filas: components["schemas"]["Inversion"][];
         };
         /** Segmento */
         Segmento: {
@@ -5497,7 +5526,11 @@ export interface operations {
             };
             cookie?: never;
         };
-        requestBody?: never;
+        requestBody: {
+            content: {
+                "application/json": components["schemas"]["RecPausa"];
+            };
+        };
         responses: {
             /** @description Successful Response */
             200: {

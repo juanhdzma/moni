@@ -58,5 +58,6 @@ export const registrarCobro = (id: number, body: Cobro, o: OpcionesMutacion = {}
   post(`/api/cobrar/${id}/cobro`, conOpClave(body, o.opClave), o)
 export const prestarMas = (id: number, body: Prestamo, o: OpcionesMutacion = {}) => post(`/api/cobrar/${id}/prestar`, body, o)
 
-export const pausarRecurrente = (id: number, o: OpcionesMutacion = {}) => post(`/api/rec/${id}/pausar`, undefined, o)
+export const pausarRecurrente = (id: number, activo: boolean, o: OpcionesMutacion = {}) =>
+  post(`/api/rec/${id}/pausar`, { activo }, o)
 export const ocultarOperacion = (clave: string, o: OpcionesMutacion = {}) => post('/api/ops-ocultas', { clave }, o)

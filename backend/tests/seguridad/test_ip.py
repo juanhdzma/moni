@@ -244,3 +244,5 @@ def test_dockerfile_desactiva_los_proxy_headers_de_uvicorn():
 
     cmd = (Path(__file__).resolve().parents[3] / "Dockerfile").read_text().splitlines()[-1]
     assert "--no-proxy-headers" in cmd
+    assert "--no-server-header" in cmd and "--timeout-keep-alive" in cmd
+    assert "--limit-concurrency" not in cmd

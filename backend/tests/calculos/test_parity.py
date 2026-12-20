@@ -88,7 +88,7 @@ def test_resumen_dashboard():
     assert mes.isdisjoint(r)
     este = resumen.este_mes(ESTADO, HOY)
     assert este["ingresos"] == esperado["ingresos_mes"]
-    assert este["gastos"] == esperado["gastos_mes"]
+    assert -este["gastos_firmado"] == esperado["gastos_mes"]
     # la frase ya no expone pct (nadie lo leía): se compara el porcentaje que se pinta
     assert porcentaje_texto(abs(esperado["ahorro_pct"])) + "%" in [p["texto"] for p in este["frase"]["partes"]]
 
@@ -127,7 +127,7 @@ def test_gastos(periodo):
 def test_proximas_operaciones():
     cands = operaciones.calcular_proximas_operaciones(PASIVOS, INVS, RECS, HOY)
     items = operaciones.armar_proximas(cands, HOY)
-    items = items["items"] + items["extra"]
+    items = items["todas"]
     obtenido = [
         {
             "clave": i["clave"], "tipo": i["tipo"], "fuente_id": i["fuente_id"], "fecha": i["fecha"],

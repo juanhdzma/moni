@@ -119,5 +119,9 @@ def sembrar(client):
     return {"pasivo": pasivo, "inv": inv, "var": var, "activo": activo, "rec": rec}
 
 
+def inv_resumen(client) -> dict:
+    return {s["id"]: s["filas"] for s in client.get("/api/inv/resumen").json()["secciones"]}
+
+
 def truncar(client):
     return client.post("/api/truncate", json={"clave": CLAVE_TEST})

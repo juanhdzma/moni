@@ -72,11 +72,11 @@ def test_el_aporte_sin_nuevo_valor_redondea_el_estimado():
 def test_mensajes_exactos_de_validaciones():
     assert mensaje_de_error(validar_pago, 100, 101) == ("El saldo después del pago no puede superar el saldo actual", 400)
     assert mensaje_de_error(validar_pago, 100, 5, True) == ("Para liquidar, el saldo después del pago debe ser 0", 400)
-    assert mensaje_de_error(validar_adelanto, False, 1, 2, 1) == ("Solo las tarjetas admiten adelantos", 400)
+    assert mensaje_de_error(validar_adelanto, False, 1, 2, 1) == ("Solo las tarjetas admiten adelantos", 409)
     assert mensaje_de_error(validar_adelanto, True, 100, 99, 1) == ("El saldo después del adelanto no puede ser menor al saldo actual", 400)
-    assert mensaje_de_error(saldo_tras_adelanto, None, None, 5) == ("La tarjeta no tiene cupo definido", 400)
+    assert mensaje_de_error(saldo_tras_adelanto, None, None, 5) == ("La tarjeta no tiene cupo definido", 409)
     assert mensaje_de_error(validar_cambio_de_tipo, True, False, True) == (
-        "No se puede cambiar el tipo de un pasivo que tiene movimientos ligados", 400,
+        "No se puede cambiar el tipo de un pasivo que tiene movimientos ligados", 409,
     )
 
 
@@ -85,7 +85,7 @@ def test_validar_cambio_de_tipo_solo_falla_si_cambia_y_hay_tx():
     validar_cambio_de_tipo(False, False, True)
     validar_cambio_de_tipo(True, False, False)
     validar_cambio_de_tipo(False, True, False)
-    assert mensaje_de_error(validar_cambio_de_tipo, False, True, True)[1] == 400
+    assert mensaje_de_error(validar_cambio_de_tipo, False, True, True)[1] == 409
 
 
 def test_el_capital_nunca_baja_del_saldo_minimo():

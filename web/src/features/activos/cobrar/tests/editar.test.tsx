@@ -11,7 +11,7 @@ import type { PorCobrar as Fila } from '@/types'
 afterEach(() => vi.unstubAllGlobals())
 
 const fila = (extra: Partial<Fila> = {}): Fila => ({
-  id: 3, nombre: 'Amigo', monto_prestado: 1000, saldo_actual: 600, fecha: '2026-06-01', fecha_cobro: '2026-07-01', notas: 'ojo',
+  id: 3, nombre: 'Amigo', monto_prestado: 1000, saldo_actual: 600, fecha: '2026-06-01', fecha_cobro: '2026-07-01', fecha_formulario: '2026-06-01', fecha_cobro_formulario: '2026-07-01', notas: 'ojo',
   textos: { detalle: 'Prestado $1.000', cobrado: '', progreso: '', fecha_cobro: null, titulo_cobro: '', titulo_prestar: '', confirmar_eliminar: '¿Eliminar "Amigo"?' },
   ...extra,
 })

@@ -173,6 +173,7 @@ def listar_transacciones(txs, col="fecha", dir=-1, tipo="", mes="", cat="", *, h
         pills.append({"campo": "cat", "label": cat})
     return {
         "items": items,
+        "agrupado": col == "fecha",
         "siguiente_limite": limite + PAGINA_TX if hay_mas else None,
         "texto_ver_mas": TEXTO_VER_MAS if hay_mas else None,
         "hay_movimientos": any(t["tipo"] != "transfer" for t in txs),

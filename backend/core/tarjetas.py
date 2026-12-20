@@ -16,10 +16,7 @@ def ajustar_saldo_tarjeta(conn, tarjeta_id, delta):
         return
     nuevo_saldo = tarjetas.saldo_tras_delta(tarjeta, delta)
     fijar_saldo(conn, tarjeta_id, nuevo_saldo)
-    logger.info(
-        "tarjeta %s: saldo_actual %.2f -> %.2f (delta %.2f)",
-        tarjeta_id, tarjeta["saldo_actual"], nuevo_saldo, delta,
-    )
+    logger.info("saldo de tarjeta ajustado tarjeta=%s", tarjeta_id)
 
 
 def exigir_tarjeta(conn, tarjeta_id, ya_ligada=None):

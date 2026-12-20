@@ -56,10 +56,20 @@ export function installFakeClock() {
   })
 }
 
-const RESUMEN: ResumenInversiones = { total_actual: 1_460_000, fijas: [CDT], variables: [FONDO] }
+const seccionesDe = (invs: Inversion[]): ResumenInversiones['secciones'] => {
+  const fijas = invs.filter((i) => i.tipo === 'fija')
+  const variables = invs.filter((i) => i.tipo === 'variable')
+  const separar = fijas.length > 0 && variables.length > 0
+  return [
+    { id: 'fija' as const, titulo: separar ? 'Fijas' : null, filas: fijas },
+    { id: 'variable' as const, titulo: separar ? 'Variables' : null, filas: variables },
+  ].filter((s) => s.filas.length > 0)
+}
+
+const RESUMEN: ResumenInversiones = { total_actual: 1_460_000, secciones: seccionesDe([CDT, FONDO]) }
 
 const resumenDe = (invs: Inversion[]): ResumenInversiones =>
-  invs === DEFAULT ? RESUMEN : { total_actual: 0, fijas: invs.filter((i) => i.tipo === 'fija'), variables: invs.filter((i) => i.tipo === 'variable') }
+  invs === DEFAULT ? RESUMEN : { total_actual: 0, secciones: seccionesDe(invs) }
 
 export const DEFAULT = [CDT, FONDO]
 let actual: Inversion[] = DEFAULT

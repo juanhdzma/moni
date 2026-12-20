@@ -20,6 +20,7 @@ class TextosFilaActivo(BaseModel):
 
 
 class Activo(ActivoCrudo):
+    fecha_formulario: str
     textos: TextosFilaActivo
     cambio: float
     cambio_tono: Tono

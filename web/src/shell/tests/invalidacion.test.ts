@@ -107,7 +107,7 @@ describe('DEPENDENCIAS_DE_VISTA', () => {
       movimientos: ['transacciones'],
       proximasOperaciones: ['pasivos', 'inversiones', 'recurrentes', 'porCobrar', 'opsOcultas'],
       opsOcultas: ['opsOcultas', 'pasivos', 'inversiones', 'recurrentes', 'porCobrar'],
-      listadoTransacciones: ['transacciones', 'pasivos', 'categorias'],
+      listadoTransacciones: ['transacciones', 'pasivos'],
       opcionesTransaccion: ['pasivos', 'categorias'],
       resumenPasivos: ['pasivos'],
       resumenInversiones: ['inversiones'],
@@ -127,8 +127,8 @@ describe('DEPENDENCIAS_DE_VISTA', () => {
     }
   })
 
-  it('el listado de transacciones depende de categorias y de pasivos (nombre de tarjeta)', () => {
-    expect(DEPENDENCIAS_DE_VISTA.listadoTransacciones).toContain('categorias')
+  it('el listado de transacciones depende de pasivos (nombre de tarjeta) y no de categorias', () => {
+    expect(DEPENDENCIAS_DE_VISTA.listadoTransacciones).not.toContain('categorias')
     expect(DEPENDENCIAS_DE_VISTA.listadoTransacciones).toContain('pasivos')
   })
 

@@ -180,7 +180,7 @@ export function Transacciones({ active }: TabProps) {
                   })}
                 </tr>
               </thead>
-              <tbody id="tx-tbody"><FilasTx items={data ? list : null} columnas={columnas} textoVacio={data?.texto_vacio} agrupar={sort.col === 'fecha'} onEdit={onEdit} /></tbody>
+              <tbody id="tx-tbody"><FilasTx items={data ? list : null} columnas={columnas} textoVacio={data?.texto_vacio} agrupar={data?.agrupado ?? false} onEdit={onEdit} /></tbody>
             </table>
           </div>
           {siguiente && (

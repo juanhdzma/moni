@@ -1,11 +1,13 @@
 import pytest
 
+from .helpers_api import inv_resumen
+
 
 def test_previews_de_pasivo(client, prestamo, tarjeta):
     r = client.post(f"/api/pasivo/{prestamo['id']}/pago/preview", json={"total_pagado": 150_000, "nuevo_saldo": 900_000})
     assert r.status_code == 200 and r.json() == {"capital": 100_000, "intereses": 50_000}
     r = client.post(f"/api/pasivo/{tarjeta['id']}/adelanto/preview", json={"monto": 100_000, "nuevo_saldo": 110_000})
-    assert r.json() == {"comision": 10_000, "nuevo_saldo": 110_000}
+    assert r.json() == {"comision": 10_000, "nuevo_saldo": 110_000, "hay_comision": True}
     assert client.post("/api/pasivo/999/pago/preview", json={"total_pagado": 1, "nuevo_saldo": 0}).status_code == 404
     assert client.get("/api/pasivos/resumen").json()["creditos"][0]["saldo_actual"] == 1_000_000
 
@@ -20,7 +22,7 @@ def test_previews_de_inversion(client):
     r = client.post(f"/api/inv/{inv['id']}/aporte/preview", json={"monto": 300})
     assert r.json() == {"nuevo_valor_estimado": 1500, "texto_estimado": "Estimado: $1.500. Ajusta si el mercado se movió."}
     assert client.post("/api/inv/999/valor/preview", json={"nuevo_valor": 1}).status_code == 404
-    assert client.get("/api/inv/resumen").json()["variables"][0]["valor_actual"] == 1200
+    assert inv_resumen(client)["variable"][0]["valor_actual"] == 1200
 
 
 def test_previews_de_activo(client):

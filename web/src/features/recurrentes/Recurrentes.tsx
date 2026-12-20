@@ -25,7 +25,7 @@ function RecCard({ r }: { r: Recurrente }) {
   const { accionOrBanner } = useMutations()
   const nextStr = r.proximo_pago?.texto ?? null
   const nombreId = useId()
-  const toggle = () => accionOrBanner((o) => pausarRecurrente(r.id, o))
+  const toggle = () => accionOrBanner((o) => pausarRecurrente(r.id, !r.activo, o))
   const Icono = r.activo ? Pause : Play
   return (
     <li data-rec={r.id} data-inactive={r.activo ? undefined : ''} className="flex flex-wrap items-center gap-x-3 gap-y-1 py-2.5">

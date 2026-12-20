@@ -8,7 +8,7 @@ import { NombreField } from '@/controls/inputs/NombreField'
 import { Select } from '@/controls/inputs/Select'
 import { TasaField } from '@/controls/inputs/TasaField'
 import { TipoToggle } from '@/controls/inputs/TipoToggle'
-import { entero, montoOpcional, numeroEscrito, soloFecha } from '@/lib/format'
+import { entero, montoOpcional, numeroEscrito } from '@/lib/format'
 import { useGuardarEntidad } from '@/shell/hooks/acciones/useGuardarEntidad'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import type { Pasivo, PasivoIn, TasaTipo } from '@/types'
@@ -34,13 +34,11 @@ export function PasivoForm({ d, yaExistia = false }: { d: Pasivo | null; yaExist
   const [tasa, setTasa] = useState(d?.tasa_ea ? String(d.tasa_ea) : '')
   const [tipoTasa, setTipoTasa] = useState<TasaTipo>(meta.defaults.tipo_tasa)
   const [cuota, setCuota] = useState(d ? entero(d.cuota_mensual) : '')
-  const [fechaIni, setFechaIni] = useState(soloFecha(d?.fecha_inicio))
+  const [fechaIni, setFechaIni] = useState(d?.fecha_formulario ?? '')
   const [diaCuota, setDiaCuota] = useState(d?.dia_cuota ? String(d.dia_cuota) : '')
   const [esNueva, setEsNueva] = useState(!yaExistia)
 
   const franquiciaActual = franquicia ?? meta.defaults.franquicia
-  const tasaVal = parseFloat(tasa)
-  const tasaNoDefault = tasaVal > 0 && tipoTasa !== meta.defaults.tipo_tasa
 
   const save = async () => {
     const tasaEscrita = numeroEscrito(tasa)
@@ -54,7 +52,7 @@ export function PasivoForm({ d, yaExistia = false }: { d: Pasivo | null; yaExist
       clase_pasivo: clase,
       cupo: montoOpcional(cupo),
       ...(esTarjeta ? { franquicia: franquiciaActual } : { dia_cuota: numeroEscrito(diaCuota) }),
-      ...(tasaNoDefault && { tasa_tipo: tipoTasa }),
+      tasa_tipo: tipoTasa,
     }
     await guardar(data)
   }

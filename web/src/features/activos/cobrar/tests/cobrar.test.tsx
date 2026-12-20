@@ -9,7 +9,7 @@ import { renderWithProviders } from '@/test/render'
 import type { PorCobrar as Fila } from '@/types'
 
 const FILA: Fila = {
-  id: 3, nombre: 'Amigo', monto_prestado: 1000, saldo_actual: 600, fecha: '2026-06-01', fecha_cobro: '', notas: '',
+  id: 3, nombre: 'Amigo', monto_prestado: 1000, saldo_actual: 600, fecha: '2026-06-01', fecha_cobro: '', fecha_formulario: '2026-06-01', fecha_cobro_formulario: '', notas: '',
   textos: {
     detalle: 'Prestado $1.000', cobrado: 'Cobrado $400', progreso: '40,0% cobrado', fecha_cobro: null,
     titulo_cobro: 'Registrar cobro · Amigo', titulo_prestar: 'Prestar más · Amigo', confirmar_eliminar: '¿Eliminar "Amigo"?',

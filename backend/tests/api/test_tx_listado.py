@@ -11,7 +11,7 @@ def test_listar_tx(client):
     tx(client, categoria="Mercado", monto=200)
     tx_directa(tipo="transfer", categoria="Pago pasivo", monto=50)
     r = client.get("/api/tx").json()
-    assert set(r) == {"items", "hay_movimientos", "filtros", "opciones", "pills", "resumen", "texto_vacio", "siguiente_limite", "texto_ver_mas"}
+    assert set(r) == {"items", "agrupado", "hay_movimientos", "filtros", "opciones", "pills", "resumen", "texto_vacio", "siguiente_limite", "texto_ver_mas"}
     assert len(r["items"]) == 2
     assert set(r["items"][0]) == TX_KEYS - {"monto", "notas", "tarjeta_id"} | TX_DERIVADOS | {"grupo", "tipo_label", "aria_editar"}
     assert r["items"][0]["grupo"] == "Hoy"
@@ -90,6 +90,12 @@ def test_justo_una_pagina_no_ofrece_ver_mas(client):
     assert len(r["items"]) == 50 and r["siguiente_limite"] is None
 
 
+def test_mes_y_cat_invalidos_dan_422_en_espanol(client):
+    rechazado(client.get("/api/tx", params={"mes": "2026-13"}), ["query", "mes"], "Mes: Formato inválido")
+    rechazado(client.get("/api/tx", params={"mes": "mayo"}), ["query", "mes"], "Mes: Formato inválido")
+    rechazado(client.get("/api/tx", params={"cat": "x" * 500}), ["query", "cat"], "Categoría: Es demasiado largo (máximo 25 caracteres)")
+
+
 def test_el_limite_debe_ser_positivo(client):
     r = client.get("/api/tx", params={"limite": 0})
     assert r.status_code == 422 and r.json()["detail"][0]["msg"] == "Cantidad a mostrar: Debe ser mayor o igual que 1"
@@ -99,3 +105,8 @@ def test_el_limite_debe_ser_positivo(client):
 def test_una_direccion_invalida_se_rechaza_en_espanol(client, valor):
     r = client.get("/api/tx", params={"dir": valor})
     assert r.status_code == 422 and r.json()["detail"][0]["msg"] == "Dirección: Opción inválida"
+
+
+def test_el_listado_dice_si_va_agrupado_por_fecha(client):
+    assert client.get("/api/tx").json()["agrupado"] is True
+    assert client.get("/api/tx", params={"col": "monto"}).json()["agrupado"] is False

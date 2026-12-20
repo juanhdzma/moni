@@ -31,6 +31,7 @@ def estado(request: Request):
         "configurado": password.configurado(),
         "autenticado": sesiones.requiere_sesion(request) is not None,
         "tiene_passkeys": passkeys.contar() > 0,
+        # el login pinta este tope antes de tener sesion (meta.limites.clave la exige); misma constante
         "clave_largo_max": CLAVE_LARGO_MAX,
     }
 
@@ -86,7 +87,7 @@ async def revocar_sesion(sesion_id: Id, request: Request, body: ConClave | None 
     if rechazo:
         return rechazo
     if sesion_id == actual["id"]:
-        raise ErrorDeDominio(SESION_ACTUAL_NO_SE_REVOCA)
+        raise ErrorDeDominio(SESION_ACTUAL_NO_SE_REVOCA, 409)
     if not await run_in_threadpool(sesiones.borrar_sesion, sesion_id):
         raise ErrorDeDominio(SESION_NO_ENCONTRADA, 404)
     logger.info("sesion revocada id=%d", sesion_id)

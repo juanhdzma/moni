@@ -47,7 +47,6 @@ class MesEntroSalio(BaseModel):
 
 class EsteMes(BaseModel):
     ingresos: float
-    gastos: float
     gastos_firmado: float
     quedo: float
     tono_ingresos: Tono

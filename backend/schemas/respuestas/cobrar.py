@@ -24,6 +24,8 @@ class TextosFilaCobrar(BaseModel):
 
 
 class PorCobrar(CobrarCrudo):
+    fecha_formulario: str
+    fecha_cobro_formulario: str
     textos: TextosFilaCobrar
 
 

@@ -6,6 +6,8 @@ from .finanzas import convertir_tasa, ea_a_mv
 
 
 def normalizar_tasa(datos: dict) -> dict:
+    # unica regla de tasa_tipo (pasivos e inversiones): los formularios siempre lo envian ("ea" por defecto)
+    # y solo importa si hay tasa; "mv" se convierte a EA aqui y nunca se guarda
     tipo = datos.pop("tasa_tipo", None)
     if datos.get("tasa_ea"):
         ea = convertir_tasa(datos["tasa_ea"], tipo)

@@ -55,7 +55,7 @@ def validar_saldo_negativo(es_tarjeta: bool, nuevo_saldo: float) -> None:
 
 def validar_adelanto(es_tarjeta: bool, saldo_actual: float, nuevo_saldo: float, monto: float) -> None:
     if not es_tarjeta:
-        raise ErrorDeDominio("Solo las tarjetas admiten adelantos")
+        raise ErrorDeDominio("Solo las tarjetas admiten adelantos", 409)
     saldo_actual = pesos(saldo_actual)
     if nuevo_saldo < saldo_actual:
         raise ErrorDeDominio("El saldo después del adelanto no puede ser menor al saldo actual")
@@ -67,7 +67,8 @@ def preview_adelanto(
     pasivo: dict, monto: float, nuevo_saldo: float | None, disponible_nuevo: float | None
 ) -> dict:
     nuevo = saldo_tras_adelanto(pasivo["cupo"], nuevo_saldo, disponible_nuevo)
-    return {"nuevo_saldo": nuevo, "comision": comision_adelanto(pasivo["saldo_actual"], monto, nuevo)}
+    comision = comision_adelanto(pasivo["saldo_actual"], monto, nuevo)
+    return {"nuevo_saldo": nuevo, "comision": comision, "hay_comision": comision > 0}
 
 
 def proxima_cuota_tras_pago(
@@ -120,7 +121,7 @@ def saldo_tras_adelanto(
     if nuevo_saldo is not None:
         return nuevo_saldo
     if not cupo:
-        raise ErrorDeDominio("La tarjeta no tiene cupo definido")
+        raise ErrorDeDominio("La tarjeta no tiene cupo definido", 409)
     return cupo - disponible_nuevo
 
 
@@ -148,7 +149,7 @@ tx_credito_recibido = asientos.tx_credito_recibido
 
 def validar_cambio_de_tipo(es_tarjeta_actual: bool, es_tarjeta_nuevo: bool, tiene_tx_ligadas: bool) -> None:
     if es_tarjeta_actual != es_tarjeta_nuevo and tiene_tx_ligadas:
-        raise ErrorDeDominio("No se puede cambiar el tipo de un pasivo que tiene movimientos ligados")
+        raise ErrorDeDominio("No se puede cambiar el tipo de un pasivo que tiene movimientos ligados", 409)
 
 
 @dataclass(frozen=True)

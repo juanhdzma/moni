@@ -6,6 +6,7 @@ from .helpers_api import (
     REC_DERIVADOS,
     TX_DERIVADOS,
     guardadas,
+    inv_resumen,
     sembrar,
 )
 
@@ -29,7 +30,7 @@ def test_detalle_devuelve_la_fila_con_derivados(client):
 
 
 def test_detalle_no_pisa_rutas_fijas(client):
-    assert "fijas" in client.get("/api/inv/resumen").json()
+    assert "secciones" in client.get("/api/inv/resumen").json()
     assert "neto_mensual" in client.get("/api/rec/resumen").json()
     assert {"categorias", "inicial"} <= set(client.get("/api/tx/opciones").json())
 
@@ -58,8 +59,7 @@ def test_las_filas_traen_sus_textos_en_resumen_y_detalle(client):
     activo = client.get("/api/activos/resumen").json()["items"][0]
     assert activo["textos"]["compra"].startswith("Compra $")
     assert client.get(f"/api/activo/{activo['id']}").json()["textos"] == activo["textos"]
-    resumen = client.get("/api/inv/resumen").json()
-    inv = (resumen["fijas"] + resumen["variables"])[0]
+    inv = next(iter(inv_resumen(client).values()))[0]
     assert client.get(f"/api/inv/{inv['id']}").json()["textos"] == inv["textos"]
     recurrentes = client.get("/api/rec/resumen").json()
     for rec in recurrentes["ingresos"] + recurrentes["gastos"]:

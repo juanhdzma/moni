@@ -92,6 +92,7 @@ describe('crear / editar / eliminar', () => {
       fecha_inicio: '2026-08-20',
       pago: 'vencimiento',
       dia_pago: null,
+      tasa_tipo: 'ea',
       crear_tx: false,
     })
   })

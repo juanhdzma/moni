@@ -1,5 +1,7 @@
+import datetime
+
 from ..base.errores import ErrorDeDominio
-from ..base.fechas import fecha_dma
+from ..base.fechas import fecha_dma, solo_fecha
 from ..base.formato import cop, plural, porcentaje_texto, signo_de, texto_ganancia, tono_de_valor, top_segmentos
 from ..base.numeros import pesos, porcentaje
 from ..catalogo.constantes import ID_POR_COBRAR, tiene_saldo
@@ -15,8 +17,13 @@ TEXTO_VACIO_MIS_ACTIVOS = {
 }
 
 
-def derivar_cobrar(fila: dict) -> dict:
-    return {**fila, "activa": tiene_saldo(fila)}
+def derivar_cobrar(fila: dict, hoy: datetime.date) -> dict:
+    return {
+        **fila,
+        "fecha_formulario": solo_fecha(fila.get("fecha"), hoy.isoformat()),
+        "fecha_cobro_formulario": solo_fecha(fila.get("fecha_cobro")),
+        "activa": tiene_saldo(fila),
+    }
 
 
 def aplicar_cobro(fila: dict, monto: float, fecha: str, notas: str, registrar_tx: bool) -> Cambio:

@@ -25,6 +25,7 @@ class TextosFilaRecurrente(BaseModel):
 
 
 class Recurrente(RecCruda):
+    fecha_formulario: str
     textos: TextosFilaRecurrente
     mensual_tono: Tono
     mensual: float

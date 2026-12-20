@@ -59,6 +59,7 @@ export const opciones = {
 }
 export const listado = (extra: Partial<ListadoTx> = {}): ListadoTx => ({
   items: [salario, mercado],
+  agrupado: true,
   hay_movimientos: true,
   filtros: { mes: '', cat: '' },
   opciones,

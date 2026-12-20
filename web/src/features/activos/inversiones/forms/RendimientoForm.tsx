@@ -34,6 +34,7 @@ export function RendimientoForm({ inv }: { inv: Inversion }) {
       monto: parseMoney(monto),
       capitaliza,
       ...campos.cuerpo(),
+      ...(capitaliza && { registrar_tx: false }),
     }
     await enviarAccion((o) => registrarRendimiento(inv.id, body, o))
   }

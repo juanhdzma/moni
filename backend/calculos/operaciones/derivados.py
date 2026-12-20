@@ -1,6 +1,6 @@
 import datetime
 
-from ..base.fechas import parse_fecha, texto_dias_corto
+from ..base.fechas import parse_fecha, solo_fecha, texto_dias_corto
 from ..catalogo.constantes import DIAS_DESACTUALIZADO, TEXTO_DESACTUALIZADO, con_clase, icono_url, tiene_saldo
 from ..base.formato import con_variacion, porcentaje_texto
 from ..base.numeros import porcentaje
@@ -52,6 +52,7 @@ def derivar_pasivo(fila: dict) -> dict:
     progreso = min(100, max(0, (1 - saldo / inicial) * 100)) if inicial > 0 else 0
     return {
         **con_clase(fila),
+        "fecha_formulario": solo_fecha(fila.get("fecha_inicio")),
         "activa": tiene_saldo(fila),
         "vigente": es_vigente(fila),
         "progreso_pct": progreso,
@@ -73,6 +74,7 @@ def derivar_inversion(fila: dict, hoy: datetime.date) -> dict:
     tasa_mv = ea_a_mv(tasa) if fija and tasa else None
     return con_variacion({
         **fila,
+        "fecha_formulario": solo_fecha(fila.get("fecha_inicio"), hoy.isoformat()),
         "capitaliza_default": fila.get("pago") == "vencimiento",
         "accion_principal": "rendimiento" if fija else "valor",
         "ganancia": ganancia,
@@ -89,6 +91,7 @@ def derivar_activo(fila: dict, hoy: datetime.date) -> dict:
     cambio = fila["valor_actual"] - fila["valor_inicial"]
     return con_variacion({
         **fila,
+        "fecha_formulario": solo_fecha(fila.get("fecha_adquisicion"), hoy.isoformat()),
         "cambio": cambio,
         "cambio_pct": porcentaje(cambio, fila["valor_inicial"]),
         "desactualizado": TEXTO_DESACTUALIZADO if es_desactualizado(fila.get("valor_actualizado_en"), hoy) else None,
@@ -101,6 +104,7 @@ def derivar_recurrente(fila: dict, hoy: datetime.date) -> dict:
     return {
         **fila,
         "activo": activo,
+        "fecha_formulario": solo_fecha(fila.get("fecha_inicio")),
         "mensual": to_mensual(fila["monto"], fila["frecuencia"]),
         "mensual_tono": "cartera" if fila["tipo"] == "ingreso" else "gasto",
         "proximo_pago": _proximo_pago(prox, hoy) if prox else None,

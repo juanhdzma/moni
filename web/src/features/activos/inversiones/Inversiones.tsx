@@ -76,15 +76,15 @@ function Grupo({ id, titulo, filas }: { id: string; titulo: string | null; filas
 
 export function Inversiones() {
   const { data, error } = useVista('inv-resumen', cargarResumenInversiones, DEPENDENCIAS_DE_VISTA.resumenInversiones)
-  if (data && !data.fijas.length && !data.variables.length) return null
-  const separar = !!data?.fijas.length && !!data.variables.length
+  if (data && !data.secciones.length) return null
 
   return (
     <Seccion id="seccion-inversiones" titulo={TEXTOS.inversion.seccion} tono="inversiones" total={data?.total_actual} error={error}>
       {data && (
         <>
-          <Grupo id="inv-grid-fija" titulo={separar ? TEXTOS.inversion.fijas : null} filas={data.fijas} />
-          <Grupo id="inv-grid-variable" titulo={separar ? TEXTOS.inversion.variables : null} filas={data.variables} />
+          {data.secciones.map((s) => (
+            <Grupo key={s.id} id={`inv-grid-${s.id}`} titulo={s.titulo} filas={s.filas} />
+          ))}
         </>
       )}
     </Seccion>

@@ -17,7 +17,8 @@ CREATE TABLE IF NOT EXISTS transacciones (
   monto REAL NOT NULL,
   notas TEXT NOT NULL DEFAULT '',
   tarjeta_id INTEGER,
-  costo REAL NOT NULL DEFAULT 0
+  costo REAL NOT NULL DEFAULT 0,
+  pasivo_id INTEGER
 );
 
 CREATE TABLE IF NOT EXISTS pasivos (
@@ -222,6 +223,7 @@ MIGRATIONS = [
     "SELECT 1",  # posición ya usada: quitarla correría las siguientes en bases con este user_version
     "ALTER TABLE push_subs ADD COLUMN user_agent TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE push_subs ADD COLUMN creada TEXT NOT NULL DEFAULT ''",
+    "ALTER TABLE transacciones ADD COLUMN pasivo_id INTEGER",
 ]
 
 

@@ -1,6 +1,6 @@
 from backend.schemas.activo import ActivoIn
 
-from .helpers_api import ACTIVO_DERIVADOS, PASIVO_DERIVADOS, sembrar
+from .helpers_api import ACTIVO_DERIVADOS, PASIVO_DERIVADOS, inv_resumen, sembrar
 from backend.tests.calculos.helpers_calculos import texto_de
 
 
@@ -43,12 +43,14 @@ def test_pasivos_resumen(client, tarjeta):
 def test_inv_resumen(client):
     s = sembrar(client)
     r = client.get("/api/inv/resumen").json()
-    assert set(r) == {"total_actual", "fijas", "variables"}
+    assert set(r) == {"total_actual", "secciones"}
     assert r["total_actual"] == 1_500_000
-    assert [i["id"] for i in r["fijas"]] == [s["inv"]["id"]] and [i["id"] for i in r["variables"]] == [s["var"]["id"]]
-    assert r["fijas"][0]["desactualizado"] is None
-    assert r["variables"][0]["desactualizado"] == "Valor sin actualizar hace más de 1 mes"
-    assert r["fijas"][0]["texto_tasa"] == "12,00% EA · 0,95% MV" and r["variables"][0]["texto_tasa"] is None
+    fijas, variables = inv_resumen(client)["fija"], inv_resumen(client)["variable"]
+    assert [i["id"] for i in fijas] == [s["inv"]["id"]] and [i["id"] for i in variables] == [s["var"]["id"]]
+    assert [(x["id"], x["titulo"]) for x in r["secciones"]] == [("fija", "Fijas"), ("variable", "Variables")]
+    assert fijas[0]["desactualizado"] is None
+    assert variables[0]["desactualizado"] == "Valor sin actualizar hace más de 1 mes"
+    assert fijas[0]["texto_tasa"] == "12,00% EA · 0,95% MV" and variables[0]["texto_tasa"] is None
 
 
 def test_activos_resumen(client):

@@ -38,7 +38,7 @@ def test_derivar_pasivo_objeto_completo():
     assert op.derivar_pasivo(pasivo(saldo_actual=250, monto_inicial=1000, cuota_mensual=100)) == {
         "id": 1, "nombre": "Pasivo", "saldo_actual": 250, "cuota_mensual": 100, "proxima_cuota": "", "monto_inicial": 1000,
         "total_intereses": 0, "tasa_ea": 0, "es_tarjeta": False, "clase_pasivo": "prestamo", "activa": True, "vigente": True,
-        "progreso_pct": 75.0, "tono_progreso": "positivo",
+        "fecha_formulario": "", "progreso_pct": 75.0, "tono_progreso": "positivo",
         "tiene_cupo": False, "uso_pct": 0, "tono_uso": "positivo",
         "modos_disponibles": ["cuota", "abono", "liquidar"],
         "icono_url": "/assets/franquicias/otra.svg",
@@ -107,6 +107,7 @@ def test_derivar_pasivo_trae_la_sugerencia_de_pago_con_su_saldo_y_cuota():
 def test_derivar_inversion_fija_objeto_completo():
     assert op.derivar_inversion(inversion(), HOY) == {
         "id": 1, "nombre": "Inv", "tipo": "fija", "pago": "mensual", "dia_pago": 20, "tasa_ea": 12,
+        "fecha_formulario": "2026-08-15",
         "monto_invertido": 1_000_000, "valor_actual": 1_000_000, "capitaliza_default": False, "ganancia": 0,
         "ganancia_pct": 0.0, "texto_tasa": "12,00% EA · 0,95% MV", "proximo_pago": {"texto": "en 5d"},
         "rendimiento_esperado": 9489, "desactualizado": None, "monto_retiro_total": 1_000_000,
@@ -149,7 +150,7 @@ def test_derivar_activo():
     base = {"valor_actual": 1200, "valor_inicial": 1000}
     assert op.derivar_activo({**base, "valor_actualizado_en": "2026-06-01"}, HOY) == {
         **base, "valor_actualizado_en": "2026-06-01", "cambio": 200, "cambio_pct": 20.0, "desactualizado": TEXTO,
-        "cambio_tono": "positivo", "cambio_signo": "+",
+        "cambio_tono": "positivo", "cambio_signo": "+", "fecha_formulario": "2026-08-15",
     }
     assert op.derivar_activo({**base, "valor_actualizado_en": "2026-08-01"}, HOY)["desactualizado"] is None
     assert op.derivar_activo(base, HOY)["desactualizado"] is None
@@ -192,3 +193,13 @@ def test_derivar_recurrente():
 @pytest.mark.parametrize("tipo,tono", [("ingreso", "cartera"), ("gasto", "gasto")])
 def test_el_tono_mensual_de_un_recurrente_sigue_su_tipo(tipo, tono):
     assert op.derivar_recurrente(recurrente(tipo=tipo), D(2026, 8, 1))["mensual_tono"] == tono
+
+
+def test_fecha_formulario_es_solo_dia_y_cae_en_hoy_donde_el_formulario_lo_pide():
+    assert op.derivar_pasivo(pasivo(fecha_inicio="2026-03-04T10:30"))["fecha_formulario"] == "2026-03-04"
+    assert op.derivar_recurrente(recurrente(fecha_inicio=""), HOY)["fecha_formulario"] == ""
+    assert op.derivar_inversion(inversion(fecha_inicio="2026-03-04 09:00"), HOY)["fecha_formulario"] == "2026-03-04"
+    assert op.derivar_inversion(inversion(fecha_inicio=""), HOY)["fecha_formulario"] == "2026-08-15"
+    assert op.derivar_activo({"valor_actual": 1, "valor_inicial": 1, "fecha_adquisicion": ""}, HOY)["fecha_formulario"] == "2026-08-15"
+    cobro = op.derivar_cobrar({"saldo_actual": 5, "fecha": "", "fecha_cobro": "2026-09-01T08:00"}, HOY)
+    assert (cobro["fecha_formulario"], cobro["fecha_cobro_formulario"]) == ("2026-08-15", "2026-09-01")

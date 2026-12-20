@@ -33,7 +33,6 @@ export function AdelantoForm({ d }: { d: Pasivo }) {
   const preview = usePreview(hayDato ? `${montoV}:${saldoEscrito}` : null, () =>
     previewAdelanto(d.id, { monto: montoV, ...saldoBody() }),
   )
-  const comision = preview?.comision ?? 0
 
   const save = async () => {
     const body: Pick<PasivoAdelanto, 'monto'> & Partial<PasivoAdelanto> = {
@@ -73,9 +72,9 @@ export function AdelantoForm({ d }: { d: Pasivo }) {
         <BreakdownRow id="adelanto-pasivo" label={t.label_pasivo_total}>
           <span className="text-pasivos">{preview ? cop(preview.nuevo_saldo) : TEXTOS.sin_dato}</span>
         </BreakdownRow>
-        {comision > 0 && (
+        {preview?.hay_comision && (
           <BreakdownRow id="adelanto-comision" label={t.label_comision}>
-            <span className="text-pasivos">{cop(comision)}</span>
+            <span className="text-pasivos">{cop(preview.comision)}</span>
           </BreakdownRow>
         )}
       </Breakdown>

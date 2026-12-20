@@ -29,6 +29,7 @@ class TextosFilaInversion(BaseModel):
 
 
 class Inversion(InvCruda):
+    fecha_formulario: str
     textos: TextosFilaInversion
     capitaliza_default: bool
     accion_principal: Literal["rendimiento", "valor"]
@@ -43,10 +44,15 @@ class Inversion(InvCruda):
     desactualizado: str | None
 
 
+class SeccionInversiones(BaseModel):
+    id: Literal["fija", "variable"]
+    titulo: str | None
+    filas: list[Inversion]
+
+
 class ResumenInversiones(BaseModel):
     total_actual: float
-    fijas: list[Inversion]
-    variables: list[Inversion]
+    secciones: list[SeccionInversiones]
 
 
 class PreviewAporte(BaseModel):

@@ -11,7 +11,7 @@ from .helpers_api import HOY, HOY_ISO, guardadas, post_rechazado, sembrar
 def test_proximas_operaciones_forma_y_no_poda(client):
     s = sembrar(client)
     r = client.get("/api/proximas-operaciones").json()
-    assert set(r) == {"items", "extra", "texto_ver_todas", "texto_ver_menos", "frase", "texto_vacio"}
+    assert set(r) == {"items", "todas", "texto_ver_todas", "texto_ver_menos", "frase", "texto_vacio"}
     pasivo = next(i for i in r["items"] if i["tipo"] == "pasivo")
     assert set(pasivo) == {
         "clave", "tipo", "fuente_id", "fecha", "dia", "mes_corto", "etiqueta", "sub", "monto", "sin_monto", "monto_tono", "monto_signo", "texto_dias", "vencida", "aria_omitir", "aria_registrar",

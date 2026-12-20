@@ -27,6 +27,10 @@ def normalizar_fecha(s: str | None) -> str:
     return s
 
 
+def solo_fecha(s: str | None, por_defecto: str = "") -> str:
+    return (normalizar_fecha(s)[:10]) or por_defecto
+
+
 def parse_fecha(s: str | None) -> datetime.date | None:
     try:
         return datetime.date.fromisoformat(normalizar_fecha(s)[:10])

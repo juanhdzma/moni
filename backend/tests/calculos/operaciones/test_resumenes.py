@@ -56,8 +56,13 @@ def fila_inv(id, tipo, invertido, actual):
 def test_resumen_inversiones_total_y_separadas_por_tipo():
     fija, variable = fila_inv(1, "fija", 1000, 1300), fila_inv(2, "variable", 500, 450)
     assert resumen_inversiones([fija, variable]) == {
-        "total_actual": 1750, "fijas": [con_textos_inversion(fija)], "variables": [con_textos_inversion(variable)],
+        "total_actual": 1750,
+        "secciones": [
+            {"id": "fija", "titulo": "Fijas", "filas": [con_textos_inversion(fija)]},
+            {"id": "variable", "titulo": "Variables", "filas": [con_textos_inversion(variable)]},
+        ],
     }
+    assert [(s["id"], s["titulo"]) for s in resumen_inversiones([fija])["secciones"]] == [("fija", None)]
 
 
 def test_segmentos_agrupan_en_otros_a_partir_del_sexto():

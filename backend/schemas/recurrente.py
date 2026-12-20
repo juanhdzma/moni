@@ -14,3 +14,7 @@ class RecIn(Entrada):
     activo: bool = True
     fecha_inicio: FechaOpcional = ""
     notas: Notas = ""
+
+
+class RecPausa(Entrada):
+    activo: bool

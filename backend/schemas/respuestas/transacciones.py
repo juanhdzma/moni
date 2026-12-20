@@ -68,6 +68,7 @@ class ResumenTx(BaseModel):
 
 class ListadoTx(BaseModel):
     items: list[FilaTx]
+    agrupado: bool
     siguiente_limite: int | None
     texto_ver_mas: str | None
     hay_movimientos: bool

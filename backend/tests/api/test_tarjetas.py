@@ -108,7 +108,7 @@ def test_no_se_cambia_el_tipo_de_un_pasivo_con_movimientos_ligados(client, tarje
     _gasto(client, tarjeta["id"], 500)
     cuerpo = {"nombre": "Visa", "saldo_actual": 500, "monto_inicial": 500, "clase_pasivo": "prestamo"}
     r = client.put(f"/api/pasivo/{tarjeta['id']}", json=cuerpo)
-    assert r.status_code == 400 and "movimientos ligados" in r.json()["detail"]
+    assert r.status_code == 409 and "movimientos ligados" in r.json()["detail"]
     assert client.get(f"/api/pasivo/{tarjeta['id']}").json()["clase_pasivo"] == "tarjeta"
 
 

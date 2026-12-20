@@ -37,8 +37,8 @@ def test_dashboard_evolucion_rechaza_parametros(client, params, campo, msg):
 def test_dashboard_este_mes(client):
     sembrar(client)
     r = client.get("/api/dashboard/este-mes").json()
-    assert set(r) == {"ingresos", "gastos", "gastos_firmado", "quedo", "tono_ingresos", "tono_gastos", "tono_quedo", "signo_ingresos", "signo_gastos", "signo_quedo", "titulo", "etiqueta_ingresos", "etiqueta_gastos", "titulo_quedo", "texto_tarjeta", "frase", "descripcion_grafico", "meses"}
-    assert (r["ingresos"], r["gastos"], r["quedo"]) == (4_000_000, 1_000_000, 3_000_000)
+    assert set(r) == {"ingresos", "gastos_firmado", "quedo", "tono_ingresos", "tono_gastos", "tono_quedo", "signo_ingresos", "signo_gastos", "signo_quedo", "titulo", "etiqueta_ingresos", "etiqueta_gastos", "titulo_quedo", "texto_tarjeta", "frase", "descripcion_grafico", "meses"}
+    assert (r["ingresos"], -r["gastos_firmado"], r["quedo"]) == (4_000_000, 1_000_000, 3_000_000)
     assert texto_de(r["frase"]) == "Te quedó el 75,0% de lo que entró."
     assert r["titulo_quedo"] == "Te quedó"
     assert (r["gastos_firmado"], r["tono_ingresos"], r["tono_gastos"], r["tono_quedo"]) == (-1_000_000, "positivo", "pasivos", "positivo")
@@ -106,7 +106,7 @@ def test_te_quedo_es_la_misma_cifra_en_el_dashboard_y_en_transacciones(client, p
     assert dashboard["quedo"] == pestana["neto"] == 5_000 - 700 - 1_000
     resumen_tx = client.get("/api/tx", params={"mes": HOY_ISO[:7]}).json()["resumen"]
     assert texto_de(resumen_tx["dato"]) == "entró $5.000 · salió $700"
-    assert (dashboard["ingresos"], dashboard["gastos"]) == (5_000, 700)
+    assert (dashboard["ingresos"], -dashboard["gastos_firmado"]) == (5_000, 700)
 
 
 def test_resumen_sin_datos_trae_un_solo_vacio_y_con_datos_ninguno(client):

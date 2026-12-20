@@ -109,7 +109,7 @@ describe('op_clave: alcance y orden', () => {
     const f = mockFetch({
       'GET /api/proximas-operaciones': {
         items: [{ clave: 'pasivo:1:2026-08-20', tipo: 'pasivo', fuente_id: 1, fecha: '2026-08-20', dia: 20, mes_corto: 'ago', etiqueta: 'Banco', aria_omitir: 'Omitir Banco', aria_registrar: 'Registrar Banco', sub: 'Cuota', monto: -1, monto_tono: 'negativo', monto_signo: '−', sin_monto: false, texto_dias: 'hoy', vencida: false }],
-        extra: [], texto_ver_todas: null, texto_ver_menos: null, frase: null, texto_vacio: '',
+        todas: [], texto_ver_todas: null, texto_ver_menos: null, frase: null, texto_vacio: '',
       },
       'GET /api/pasivo/1': failure(500, 'boom'),
     })

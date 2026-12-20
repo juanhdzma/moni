@@ -102,7 +102,7 @@ describe('Próximas operaciones', () => {
   it('muestra items y despliega extra con el texto del backend', async () => {
     const op = (i: number) => ({ ...(PROXIMAS.items[0] as OperacionProxima), clave: `recurrente:${i}:2026-08-17`, fuente_id: i, etiqueta: `R${i}` })
     const items = [1, 2, 3, 4, 5].map(op)
-    mockFetch(rutas({ 'GET /api/proximas-operaciones': { ...PROXIMAS, items, extra: [op(6), op(7)], texto_ver_todas: 'Ver las 7', texto_ver_menos: 'Ver menos' } }))
+    mockFetch(rutas({ 'GET /api/proximas-operaciones': { ...PROXIMAS, items, todas: [...items, op(6), op(7)], texto_ver_todas: 'Ver las 7', texto_ver_menos: 'Ver menos' } }))
     renderWithProviders(<Dashboard active />)
     await screen.findByText('Ver las 7')
     expect(list().querySelectorAll('.prox-op-row')).toHaveLength(5)

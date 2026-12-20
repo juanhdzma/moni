@@ -44,7 +44,7 @@ const EVOLUCION: Evolucion = {
   frase: { partes: [] },
 }
 
-const ESTE_MES: EsteMes = { ingresos: 0, gastos: 0, gastos_firmado: 0, quedo: 0, tono_ingresos: 'neutro', tono_gastos: 'pasivos', tono_quedo: 'neutro', signo_ingresos: '', signo_gastos: '', signo_quedo: '', titulo: 'titulo-mes', etiqueta_ingresos: 'Entró', etiqueta_gastos: 'Salió', titulo_quedo: 'Te quedó', texto_tarjeta: 'Lo pagado con tarjeta no sale de la cartera.', frase: FRASE_SIN_INGRESOS, descripcion_grafico: 'Entró y salió por mes, últimos 6 meses', meses: [] }
+const ESTE_MES: EsteMes = { ingresos: 0, gastos_firmado: 0, quedo: 0, tono_ingresos: 'neutro', tono_gastos: 'pasivos', tono_quedo: 'neutro', signo_ingresos: '', signo_gastos: '', signo_quedo: '', titulo: 'titulo-mes', etiqueta_ingresos: 'Entró', etiqueta_gastos: 'Salió', titulo_quedo: 'Te quedó', texto_tarjeta: 'Lo pagado con tarjeta no sale de la cartera.', frase: FRASE_SIN_INGRESOS, descripcion_grafico: 'Entró y salió por mes, últimos 6 meses', meses: [] }
 
 const GASTOS: GastosPeriodo = {
   total: 0,
@@ -56,10 +56,11 @@ const GASTOS: GastosPeriodo = {
 
 const MOVIMIENTOS: Movimientos = { items: [], texto_vacio: { titulo: 'Sin transacciones', texto: 'Registra un ingreso o gasto y aparece aquí.' } }
 
-const PROXIMAS: ProximasOperaciones = { items: [], extra: [], texto_ver_todas: null, texto_ver_menos: null, frase: null, texto_vacio: 'Sin operaciones en los próximos 45 días.' }
+const PROXIMAS: ProximasOperaciones = { items: [], todas: [], texto_ver_todas: null, texto_ver_menos: null, frase: null, texto_vacio: 'Sin operaciones en los próximos 45 días.' }
 
 const LISTADO_TX: ListadoTx = {
   items: [],
+  agrupado: true,
   hay_movimientos: false,
   filtros: { mes: '', cat: '' },
   opciones: { meses: [], categorias: [], tipos: [] },
@@ -99,7 +100,7 @@ const VISTAS_VACIAS: Record<string, Handler> = {
     texto_vacio: { titulo: 'No registraste pasivos', texto: 'Con el botón Nuevo pasivo agregas un crédito o una tarjeta.' },
     texto_cero: 'Estás al día',
   } satisfies ResumenPasivos,
-  'GET /api/inv/resumen': { total_actual: 0, fijas: [], variables: [] } satisfies ResumenInversiones,
+  'GET /api/inv/resumen': { total_actual: 0, secciones: [] } satisfies ResumenInversiones,
   'GET /api/activos/resumen': { total_actual: 0, items: [] } satisfies ResumenActivos,
   'GET /api/por-cobrar/resumen': {
     total_actual: 0,

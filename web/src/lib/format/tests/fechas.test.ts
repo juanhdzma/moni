@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fmtDate, fmtDateShort, soloFecha } from '@/lib/format'
+import { fmtDate, fmtDateShort } from '@/lib/format'
 
 describe('fmtDate: entradas', () => {
   it('recorta espacios alrededor', () => {
@@ -57,25 +57,9 @@ describe('bordes de mes y día (mediodia)', () => {
   })
 })
 
-describe('soloFecha', () => {
-  it('toma lo anterior a la primera T y deja pasar otras cosas', () => {
-    expect(soloFecha('2026-08-15T10:30T11')).toBe('2026-08-15')
-    expect(soloFecha('')).toBe('')
-    expect(soloFecha('T10:30')).toBe('')
-    expect(soloFecha('2026-08-15 10:30')).toBe('2026-08-15 10:30')
-  })
-})
-
 describe('fechas sueltas', () => {
   it('las fechas sueltas se normalizan al formatearlas', () => {
     expect(fmtDate('2026-08-15')).toBe('15/08/2026')
-  })
-
-  it('soloFecha corta la hora y tolera vacíos', () => {
-    expect(soloFecha('2026-08-15T10:30')).toBe('2026-08-15')
-    expect(soloFecha('2026-08-15')).toBe('2026-08-15')
-    expect(soloFecha(null)).toBe('')
-    expect(soloFecha(undefined)).toBe('')
   })
 
   it('fechas: dd/mm/aaaa sin correrse un día', () => {

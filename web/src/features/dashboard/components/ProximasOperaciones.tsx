@@ -24,7 +24,7 @@ export function ProximasOperaciones() {
   const [todas, setTodas] = useState(false)
   const { data, error } = useVista('proximas', cargarProximasOperaciones, DEPENDENCIAS_DE_VISTA.proximasOperaciones)
   const loaded = data !== null
-  const events = data ? (todas ? [...data.items, ...data.extra] : data.items) : []
+  const events = data ? (todas ? data.todas : data.items) : []
 
   const materialize = (op: (typeof events)[number]) => {
     const conClave: OpenerCtx = { ...ctx, openModal: (titulo, contenido) => ctx.openModal(titulo, contenido, op.clave) }

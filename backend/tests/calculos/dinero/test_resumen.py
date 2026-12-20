@@ -65,7 +65,7 @@ def test_este_mes_agrupa_ingresos_y_gastos_de_cartera():
         ]
     )
     r = este_mes(e, HOY)
-    assert (r["ingresos"], r["gastos"], r["quedo"]) == (4_000, 1_000, 3_000)
+    assert (r["ingresos"], -r["gastos_firmado"], r["quedo"]) == (4_000, 1_000, 3_000)
     assert texto_de(r["frase"]) == "Te quedó el 75,0% de lo que entró."
     assert len(r["meses"]) == 6
     assert r["meses"][-1] == {"mes": "ago.", "entro": 4_000, "salio": 1_000}
@@ -210,7 +210,7 @@ def test_este_mes_objeto_completo():
         tx("ingreso", "Salario", 2_000, fecha="2026-07-02"), tx("gasto", "Ropa", 500, fecha="2026-03-04", tarjeta_id=1),
     ])
     assert este_mes(e, HOY) == {
-        "ingresos": 4_000, "gastos": 1_000, "gastos_firmado": -1_000, "quedo": 3_000,
+        "ingresos": 4_000, "gastos_firmado": -1_000, "quedo": 3_000,
         "tono_ingresos": "positivo", "tono_gastos": "pasivos", "tono_quedo": "positivo",
         "signo_ingresos": "+", "signo_gastos": "−", "signo_quedo": "+",
         "titulo": "Este mes en tu cartera", "etiqueta_ingresos": "Entró", "etiqueta_gastos": "Salió",

@@ -39,7 +39,7 @@ export const DEPENDENCIAS_DE_VISTA = {
   movimientos: ['transacciones'],
   proximasOperaciones: ['pasivos', 'inversiones', 'recurrentes', 'porCobrar', 'opsOcultas'],
   opsOcultas: ['opsOcultas', 'pasivos', 'inversiones', 'recurrentes', 'porCobrar'],
-  listadoTransacciones: ['transacciones', 'pasivos', 'categorias'],
+  listadoTransacciones: ['transacciones', 'pasivos'],
   opcionesTransaccion: ['pasivos', 'categorias'],
   resumenPasivos: ['pasivos'],
   resumenInversiones: ['inversiones'],

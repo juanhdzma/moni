@@ -9,7 +9,7 @@ from backend.api import bootstrap
 from backend.main import app
 from backend.seguridad.middleware import CSP
 
-from .helpers_api import HOY_ISO, clave_proxima, guardadas, sembrar, tx
+from .helpers_api import HOY_ISO, clave_proxima, guardadas, inv_resumen, sembrar, tx
 
 
 def _hidden(client):
@@ -113,7 +113,7 @@ def test_inversion_y_activo_salen_sin_valor_actualizado_en(client):
         client.get(f"/api/activo/{activo_id}").json(),
         client.post(f"/api/inv/{inv_id}/valor", json={"nuevo_valor": 5}).json(),
         client.post(f"/api/activo/{activo_id}/valor", json={"nuevo_valor": 5}).json(),
-        *client.get("/api/inv/resumen").json()["fijas"],
+        *inv_resumen(client)["fija"],
         *client.get("/api/activos/resumen").json()["items"],
     ]
     assert all("valor_actualizado_en" not in f for f in filas)

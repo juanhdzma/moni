@@ -11,7 +11,7 @@ import { PROXIMAS } from './fixtures'
 afterEach(() => vi.unstubAllGlobals())
 
 const cobro: PorCobrar = {
-  id: 4, nombre: 'Amigo', monto_prestado: 1000, saldo_actual: 600, fecha: '2026-06-01', fecha_cobro: '2026-08-21', notas: '',
+  id: 4, nombre: 'Amigo', monto_prestado: 1000, saldo_actual: 600, fecha: '2026-06-01', fecha_cobro: '2026-08-21', fecha_formulario: '2026-06-01', fecha_cobro_formulario: '2026-08-21', notas: '',
   textos: { detalle: '', cobrado: '', progreso: '', fecha_cobro: null, titulo_cobro: 'Registrar cobro · Amigo', titulo_prestar: '', confirmar_eliminar: '' },
 }
 const op = (tipo: OperacionProxima['tipo'], fuente_id: number, etiqueta: string): OperacionProxima => ({

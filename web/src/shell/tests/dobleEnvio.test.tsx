@@ -17,7 +17,7 @@ function Form() {
   return (
     <FormModal>
       <input aria-label="campo" />
-      <FormFooter saveLabel="Guardar" onSave={() => void guardar(() => accion((o) => pausarRecurrente(1, o)))} />
+      <FormFooter saveLabel="Guardar" onSave={() => void guardar(() => accion((o) => pausarRecurrente(1, false, o)))} />
     </FormModal>
   )
 }
@@ -30,7 +30,7 @@ function Harness() {
     <>
       <button onClick={() => openModal('Primero', <Form />)}>abrir</button>
       <button onClick={() => openModal('Segundo', <div />)}>otro</button>
-      <button onClick={() => void accionOrBanner((o) => pausarRecurrente(2, o), 'dos')}>fuera</button>
+      <button onClick={() => void accionOrBanner((o) => pausarRecurrente(2, false, o), 'dos')}>fuera</button>
       <output data-testid="banner">{banner}</output>
     </>
   )

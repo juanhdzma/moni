@@ -61,7 +61,7 @@ describe('URLs por acción', () => {
   it.each([
     ['actualizar', () => actualizarEntidad('pasivo', 7, {} as never), 'PUT', '/api/pasivo/7'],
     ['borrar', () => borrarEntidad('tx', 9), 'DELETE', '/api/tx/9'],
-    ['pausar', () => pausarRecurrente(2), 'POST', '/api/rec/2/pausar'],
+    ['pausar', () => pausarRecurrente(2, false), 'POST', '/api/rec/2/pausar'],
     ['ocultar', () => ocultarOperacion('x'), 'POST', '/api/ops-ocultas'],
     ['vender', () => venderActivo(4, { precio: 1, notas: '', registrar_tx: true }), 'POST', '/api/activo/4/venta'],
   ])('%s', async (_n, llamar, metodo, url) => {

@@ -56,3 +56,24 @@ def test_cambiar_el_monto_del_adelanto_ajusta_el_costo_y_no_mueve_la_historia(cl
     assert client.put(f"/api/tx/{fila['id']}", json=cuerpo).status_code == 200
     assert fila_guardada("transacciones", fila["id"])["costo"] == 1_040_000
     assert patrimonio(client) == -1_040_000 and _patrimonio_hace_un_mes(client) == 0
+
+
+def _intereses(client, pasivo_id):
+    return fila_guardada("pasivos", pasivo_id)["total_intereses"]
+
+
+def test_editar_y_borrar_el_pago_mantiene_total_intereses(client, prestamo):
+    client.post(f"/api/pasivo/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 950_000, "total_pagado": 80_000})
+    fila = txs_guardadas()[0]
+    assert _intereses(client, prestamo["id"]) == 30_000
+    cuerpo = {"tipo": "transfer", "categoria": "Pago pasivo", "monto": 60_000}
+    client.put(f"/api/tx/{fila['id']}", json=cuerpo)
+    assert _intereses(client, prestamo["id"]) == 10_000
+    client.put(f"/api/tx/{fila['id']}", json={**cuerpo, "tipo": "gasto", "categoria": "Otros"})
+    assert _intereses(client, prestamo["id"]) == 0
+    client.put(f"/api/tx/{fila['id']}", json={**cuerpo, "monto": 80_000})
+    client.post(f"/api/pasivo/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 60_000})
+    segunda = txs_guardadas()[-1]
+    assert _intereses(client, prestamo["id"]) == 10_000
+    assert client.delete(f"/api/tx/{segunda['id']}").status_code == 204
+    assert _intereses(client, prestamo["id"]) == 0

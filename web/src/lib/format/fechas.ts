@@ -1,5 +1,4 @@
 import { TEXTOS } from '@/lib/textos'
-export const soloFecha = (valor: string | null | undefined): string => (valor ?? '').split('T')[0] ?? ''
 
 function mediodia(s: string): Date {
   const m = String(s).trim().slice(0, 10).match(/^(\d{4})-(\d{2})-(\d{2})$/)

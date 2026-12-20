@@ -7,7 +7,7 @@ from ..calculos.catalogo.constantes import con_clase
 from ..calculos.base.numeros import pesos
 from ..core.reloj import fecha_o_hoy, hoy_bogota
 from ..calculos.operaciones import frases_pasivo as frases, movimientos
-from ..core.afectadas import PASIVOS, TRANSACCIONES, afectar, con_movimiento, con_op_oculta
+from ..core.afectadas import PASIVOS, afectar, con_movimiento, con_op_oculta
 from ..core.db import conexion
 from ..core.estado import coleccion
 from ..core.ops_ocultas import ocultar_op
@@ -68,7 +68,7 @@ def borrar_pasivo(row_id: Id, response: Response):
         actualizar_columnas(conn, "pasivos", row_id, {"eliminado": 1})
         conn.commit()
         logger.info("pasivo borrado id=%s", row_id)
-        afectar(response, PASIVOS, TRANSACCIONES)
+        afectar(response, PASIVOS)
 
 
 @router.post("/api/pasivo/{row_id:int}/pago", response_model=PasivoCruda)
@@ -84,7 +84,7 @@ def pagar_pasivo(row_id: Id, body: PasivoPago, response: Response):
         cambios = {"saldo_actual": pago.saldo_actual, "total_intereses": pasivo["total_intereses"] + pago.intereses}
         if pago.proxima_cuota is not None:
             cambios["proxima_cuota"] = pago.proxima_cuota
-        persistir_cambio(conn, "pasivos", row_id, cambios, pago.tx)
+        persistir_cambio(conn, "pasivos", row_id, cambios, pago.tx and {**pago.tx, "pasivo_id": row_id})
         ocultar_op(conn, body.op_clave)
         afectar(response, *con_op_oculta(con_movimiento(PASIVOS, body.registrar_tx), body.op_clave))
         fila = _guardar_y_leer_pasivo(conn, row_id)

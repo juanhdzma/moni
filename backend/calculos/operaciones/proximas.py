@@ -135,7 +135,7 @@ def armar_proximas(candidatas: list[dict], hoy: datetime.date) -> dict:
     restantes = items[PROX_OP_VISIBLES:PROX_OP_MAX_ITEMS]
     return {
         "items": items[:PROX_OP_VISIBLES],
-        "extra": restantes,
+        "todas": items[:PROX_OP_MAX_ITEMS],
         "texto_ver_todas": f"Ver las {len(items[:PROX_OP_MAX_ITEMS])}" if restantes else None,
         "texto_ver_menos": "Ver menos" if restantes else None,
         "frase": _frase_proximas(vencidas, salen_total) if items else None,
