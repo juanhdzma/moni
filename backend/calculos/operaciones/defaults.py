@@ -1,11 +1,14 @@
 from ..base.errores import ErrorDeDominio
-from ..catalogo.constantes import SALDO_SOBRE_PRESTADO, con_clase, es_clase_tarjeta, tiene_saldo
+from ..catalogo.categorias import categorias_manuales
+from ..catalogo.constantes import SALDO_SOBRE_PRESTADO, TIPOS_TX_EDITABLES, con_clase, es_clase_tarjeta, tiene_saldo
 from .finanzas import proxima_fecha_del_dia
 from .movimientos import validar_saldo_negativo
 
 
 TASA_REQUERIDA = "Ingresa la tasa de rendimiento"
 DIA_PAGO_REQUERIDO = "Ingresa el día del mes en que paga"
+TIPO_TX_NO_PERMITIDO = "Solo puedes registrar ingresos y gastos"
+CATEGORIA_TX_NO_PERMITIDA = "Elige una de las categorías disponibles"
 
 
 def conservar_omitidos(datos: dict, anterior: dict | None, enviados: set) -> dict:
@@ -94,3 +97,12 @@ def completar_tx(datos: dict, anterior: dict, enviados: set) -> dict:
     datos = conservar_omitidos(datos, anterior, enviados)
     datos["fecha"] = datos["fecha"] or anterior["fecha"]
     return datos
+
+
+def validar_tx_manual(tipo: str, categoria: str, categorias: dict, anterior: dict | None = None) -> None:
+    if anterior and (anterior["tipo"], anterior["categoria"]) == (tipo, categoria):
+        return
+    if tipo not in TIPOS_TX_EDITABLES:
+        raise ErrorDeDominio(TIPO_TX_NO_PERMITIDO, 422)
+    if categoria not in categorias_manuales(categorias, tipo):
+        raise ErrorDeDominio(CATEGORIA_TX_NO_PERMITIDA, 422)

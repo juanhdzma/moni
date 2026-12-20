@@ -29,7 +29,7 @@ backend/
   schemas/            Pydantic request models; respuestas/ holds the response models
   core/               config.py (environment defaults), db.py (schema, migrations),
                       sql.py (row helpers, write lock), persistencia.py (update, delete and
-                      optional ledger row in one step), reloj.py (hoy_bogota, fecha_o_hoy),
+                      optional ledger row in one step), reloj.py (the one clock: hoy_bogota, fecha_o_hoy, ahora, iso, texto_bogota),
                       estado.py (derived collections, categories, Inicio state),
                       afectadas.py (entities a mutation touched), tarjetas.py (card balance),
                       pasivos.py (linked-transaction check), cartera.py (cash base offset),
@@ -88,7 +88,7 @@ One SQLite file, `backend/data/moni.db`, in WAL mode with `synchronous=NORMAL` (
 
 ## Push notifications
 
-A daily asyncio job started in the app lifespan (8:00 America/Bogota) sends today's and tomorrow's upcoming operations to every subscription, skipping hidden ones. `POST /api/push/enviar` sends an ad hoc notification (session or `MONI_PUSH_TOKEN` bearer), rate limited per IP and with a payload size cap. Ajustes lists subscribed devices (`GET /api/push/suscripciones`) and removes them (`DELETE /api/push/suscripciones/{id}`).
+A daily asyncio job started in the app lifespan (8:00 America/Bogota) sends today's and tomorrow's upcoming operations to every subscription, skipping hidden ones. `POST /api/push/enviar` sends an ad hoc notification (session or `MONI_PUSH_TOKEN` bearer), rate limited per IP and with a payload size cap. Ajustes lists subscribed devices (`GET /api/push/suscripciones`) and removes them (`DELETE /api/push/suscripciones/{id}`). At most 20 devices can be subscribed: a new one past that answers 409, and subscribing an endpoint already stored never counts. The `p256dh` and `auth` keys must be valid base64url (422 otherwise).
 
 ## Glossary
 

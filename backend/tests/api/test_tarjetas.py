@@ -50,7 +50,7 @@ def test_cambiar_gasto_a_ingreso_libera_el_saldo(client, tarjeta):
     tx = _gasto(client, tarjeta["id"], 500).json()
     client.put(
         f"/api/tx/{tx['id']}",
-        json={"fecha": "2026-07-01", "tipo": "ingreso", "categoria": "Sueldo", "monto": 500},
+        json={"fecha": "2026-07-01", "tipo": "ingreso", "categoria": "Salario", "monto": 500},
     )
     assert saldo_pasivo(tarjeta["id"]) == 0
 
@@ -82,7 +82,7 @@ def test_tx_huerfana_se_puede_editar_y_borrar(client, tarjeta):
 
 
 def test_tarjeta_id_se_anula_si_no_es_gasto(client, tarjeta):
-    base = {"fecha": "2026-05-01", "categoria": "Salario", "monto": 100, "tarjeta_id": tarjeta["id"]}
+    base = {"fecha": "2026-05-01", "categoria": "Otros", "monto": 100, "tarjeta_id": tarjeta["id"]}
     ingreso = client.post("/api/tx", json={**base, "tipo": "ingreso"}).json()
     assert ingreso["tarjeta_id"] is None
     saldo = client.get(f"/api/pasivo/{tarjeta['id']}").json()["saldo_actual"]

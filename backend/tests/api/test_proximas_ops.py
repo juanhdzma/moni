@@ -67,7 +67,7 @@ def test_ops_ocultas_rechaza_claves_invalidas(client, clave):
 
 def test_op_clave_se_oculta_atomicamente_en_tx_pago_y_rendimiento(client, prestamo):
     clave_tx = "recurrente:1:2026-01-01"
-    assert client.post("/api/tx", json={"fecha": HOY_ISO, "tipo": "gasto", "categoria": "x", "monto": 1, "op_clave": clave_tx}).status_code == 200
+    assert client.post("/api/tx", json={"fecha": HOY_ISO, "tipo": "gasto", "categoria": "Otros", "monto": 1, "op_clave": clave_tx}).status_code == 200
     clave_pago = f"pasivo:{prestamo['id']}:2026-01-01"
     body = {"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100_000, "fecha": HOY_ISO, "op_clave": clave_pago}
     assert client.post(f"/api/pasivo/{prestamo['id']}/pago", json=body).status_code == 200
@@ -81,7 +81,7 @@ def test_op_clave_se_oculta_atomicamente_en_tx_pago_y_rendimiento(client, presta
 def test_op_clave_no_oculta_si_la_mutacion_falla(client, prestamo):
     body = {"modo": "abono", "nuevo_saldo": 2_000_000, "total_pagado": 1, "fecha": HOY_ISO, "op_clave": "pasivo:1:2026-01-01"}
     assert client.post(f"/api/pasivo/{prestamo['id']}/pago", json=body).status_code == 400
-    post_rechazado(client, "/api/tx", {"fecha": HOY_ISO, "tipo": "gasto", "categoria": "x", "monto": 1, "op_clave": "mala"}, ["body", "op_clave"], "Operación pendiente: Operación inválida", "transacciones")
+    post_rechazado(client, "/api/tx", {"fecha": HOY_ISO, "tipo": "gasto", "categoria": "Otros", "monto": 1, "op_clave": "mala"}, ["body", "op_clave"], "Operación pendiente: Operación inválida", "transacciones")
     assert client.get("/api/ops-ocultas").json() == {"items": [], "texto_vacio": "Ninguna operación oculta."}
 
 

@@ -3,13 +3,13 @@ import pytest
 from backend.core import db
 from backend.tests.calculos.helpers_calculos import texto_de
 
-from .helpers_api import TX_DERIVADOS, TX_KEYS, rechazado, tx
+from .helpers_api import TX_DERIVADOS, TX_KEYS, rechazado, tx, tx_directa
 
 
 def test_listar_tx(client):
     tx(client, tipo="ingreso", categoria="Salario", monto=500)
-    tx(client, categoria="Comida", monto=200)
-    tx(client, tipo="transfer", categoria="Pago pasivo", monto=50)
+    tx(client, categoria="Mercado", monto=200)
+    tx_directa(tipo="transfer", categoria="Pago pasivo", monto=50)
     r = client.get("/api/tx").json()
     assert set(r) == {"items", "hay_movimientos", "filtros", "opciones", "pills", "resumen", "texto_vacio", "siguiente_limite", "texto_ver_mas"}
     assert len(r["items"]) == 2
@@ -18,7 +18,7 @@ def test_listar_tx(client):
     assert sorted(t["monto_firmado"] for t in r["items"]) == [-200, 500]
     assert r["filtros"] == {"mes": "", "cat": ""} and r["pills"] == []
     assert set(r["opciones"]) == {"meses", "categorias", "tipos"}
-    assert r["opciones"]["categorias"] == ["Comida", "Pago pasivo", "Salario"]
+    assert r["opciones"]["categorias"] == ["Mercado", "Pago pasivo", "Salario"]
     assert set(r["opciones"]["meses"][0]) == {"value", "label"}
     assert set(r["resumen"]) == {"neto", "neto_tono", "neto_signo", "dato", "segmentos", "titulo", "texto_cero"}
     assert r["resumen"]["neto"] == 250
@@ -31,12 +31,12 @@ def test_listar_tx(client):
 
 def test_listar_tx_filtros_y_orden(client):
     tx(client, tipo="ingreso", categoria="Salario", monto=500)
-    tx(client, categoria="Comida", monto=200)
-    tx(client, categoria="Comida", monto=300)
-    r = client.get("/api/tx", params={"col": "monto", "dir": 1, "tipo": "gasto", "cat": "Comida", "mes": "1999-01"}).json()
+    tx(client, categoria="Transporte", monto=200)
+    tx(client, categoria="Transporte", monto=300)
+    r = client.get("/api/tx", params={"col": "monto", "dir": 1, "tipo": "gasto", "cat": "Transporte", "mes": "1999-01"}).json()
     assert [t["monto_firmado"] for t in r["items"]] == [-200, -300]
-    assert r["filtros"] == {"mes": "", "cat": "Comida"}
-    assert r["pills"] == [{"campo": "tipo", "label": "Gastos"}, {"campo": "cat", "label": "Comida"}]
+    assert r["filtros"] == {"mes": "", "cat": "Transporte"}
+    assert r["pills"] == [{"campo": "tipo", "label": "Gastos"}, {"campo": "cat", "label": "Transporte"}]
     assert all(t["grupo"] is None for t in r["items"])
     rechazado(client.get("/api/tx", params={"col": "notas"}), ["query", "col"], "Columna: Opción inválida")
     rechazado(client.get("/api/tx", params={"dir": 2}), ["query", "dir"], "Dirección: Opción inválida")

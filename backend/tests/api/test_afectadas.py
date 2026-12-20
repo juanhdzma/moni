@@ -4,7 +4,7 @@ from backend.core.afectadas import HEADER_AFECTADAS, TODAS
 from backend.main import app
 from .helpers_api import HOY_ISO, clave_proxima, truncar
 
-TX = {"fecha": HOY_ISO, "tipo": "gasto", "categoria": "Comida", "descripcion": "x", "monto": 1000}
+TX = {"fecha": HOY_ISO, "tipo": "gasto", "categoria": "Transporte", "descripcion": "x", "monto": 1000}
 INV = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1_000_000, "valor_actual": 1_000_000,
        "tasa_ea": 12, "pago": "mensual", "dia_pago": 15}
 ACTIVO = {"nombre": "Casa", "valor_inicial": 100, "valor_actual": 100}

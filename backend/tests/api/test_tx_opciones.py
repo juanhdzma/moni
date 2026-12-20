@@ -1,4 +1,4 @@
-from .helpers_api import tx
+from .helpers_api import tx, tx_directa
 
 
 def _tarjeta(client, nombre="Visa Oro"):
@@ -24,7 +24,7 @@ def test_opciones_de_movimiento_nuevo(client):
 
 def test_opciones_de_edicion_conservan_categoria_vieja_y_tarjeta(client):
     t = _tarjeta(client)
-    fila = tx(client, categoria="Categoría vieja", tarjeta_id=t["id"], fecha="2026-03-10")
+    fila = tx_directa(categoria="Categoría vieja", tarjeta_id=t["id"], fecha="2026-03-10")
     o = client.get("/api/tx/opciones", params={"tx_id": fila["id"]}).json()
     assert o["categorias"]["gasto"][-1] == "Categoría vieja"
     assert "Categoría vieja" not in o["categorias"]["ingreso"]
@@ -49,7 +49,7 @@ def test_opciones_tx_inexistente(client):
 
 
 def test_fecha_omitida_toma_hoy_de_bogota(client):
-    r = client.post("/api/tx", json={"tipo": "gasto", "categoria": "Comida", "monto": 10})
+    r = client.post("/api/tx", json={"tipo": "gasto", "categoria": "Transporte", "monto": 10})
     assert r.status_code == 200
     assert r.json()["fecha"] == "2026-07-15" and r.json()["monto"] == 10
 
@@ -67,7 +67,7 @@ def test_columna_invalida_422(client):
 
 
 def test_editar_un_movimiento_interno_conserva_su_categoria(client):
-    fila = tx(client, categoria="Compra activos")
+    fila = tx_directa(categoria="Compra activos")
     o = client.get("/api/tx/opciones", params={"tx_id": fila["id"]}).json()
     assert o["inicial"]["categoria"] == "Compra activos" and o["categorias"]["gasto"][-1] == "Compra activos"
     assert o["categoria_default"]["gasto"] == "Mercado"

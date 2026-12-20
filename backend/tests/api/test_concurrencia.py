@@ -86,7 +86,7 @@ def test_alternar_un_recurrente_a_la_vez_no_pierde_ningun_cambio(client):
 @pytest.mark.parametrize(
     "modulo, lectura, metodo, ruta, cuerpo",
     [
-        (tarjetas, "buscar_row", "post", "/api/tx", {"tipo": "gasto", "categoria": "A", "monto": 1, "tarjeta_id": "TARJETA"}),
+        (tarjetas, "buscar_row", "post", "/api/tx", {"tipo": "gasto", "categoria": "Otros", "monto": 1, "tarjeta_id": "TARJETA"}),
         (pasivos, "get_row", "put", "/api/pasivo/PRESTAMO", {"nombre": "X", "saldo_actual": 1}),
         (inversiones, "get_row", "put", "/api/inv/1", {"nombre": "X", "tipo": "fija", "monto_invertido": 1, "tasa_ea": 10}),
         (activos, "get_row", "put", "/api/activo/1", {"nombre": "X", "valor_inicial": 1}),

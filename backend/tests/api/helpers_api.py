@@ -2,6 +2,7 @@ from backend.tests.conftest import CLAVE_TEST
 import datetime
 
 from backend.core import db
+from backend.core.sql import insert_tx
 from backend.schemas.pasivo import PasivoIn
 
 HOY = datetime.date(2026, 7, 15)
@@ -77,10 +78,18 @@ def editable(pasivo):
 
 
 def tx(client, **kw):
-    body = {"fecha": HOY_ISO, "tipo": "gasto", "categoria": "Comida", "descripcion": "x", "monto": 1000, **kw}
+    body = {"fecha": HOY_ISO, "tipo": "gasto", "categoria": "Mercado", "descripcion": "x", "monto": 1000, **kw}
     r = client.post("/api/tx", json=body)
     assert r.status_code == 200, r.text
     return r.json()
+
+
+def tx_directa(**kw):
+    campos = {"fecha": HOY_ISO, "tipo": "gasto", "categoria": "Mercado", "descripcion": "x", "monto": 1000, "notas": "", **kw}
+    with db.conexion() as conn:
+        row_id = insert_tx(conn, **campos)
+        conn.commit()
+    return fila_guardada("transacciones", row_id)
 
 
 def clave_proxima(client):
@@ -89,7 +98,7 @@ def clave_proxima(client):
 
 def sembrar(client):
     tx(client, tipo="ingreso", categoria="Salario", monto=4_000_000)
-    tx(client, monto=900_000, categoria="Comida")
+    tx(client, monto=900_000, categoria="Mercado")
     tx(client, monto=100_000, categoria="Transporte")
     pasivo = client.post("/api/pasivo", json={
         "nombre": "Credito", "monto_inicial": 1_000_000, "saldo_actual": 500_000, "tasa_ea": 24,

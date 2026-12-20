@@ -5,7 +5,8 @@ from types import SimpleNamespace
 
 import pytest
 
-from backend.seguridad import bloqueo, tiempo
+from backend.core import reloj as reloj_mod
+from backend.seguridad import bloqueo
 from backend.tests.conftest import IP_TEST
 from backend.tests.seguridad.helpers_seguridad import login, sql
 
@@ -17,8 +18,8 @@ def _req(ip=IP_TEST[0]):
 
 
 def _bloquear_hasta(reloj, segundos, ip=IP_TEST[0]):
-    desde = tiempo.iso(reloj())
-    hasta = tiempo.iso(reloj() + datetime.timedelta(seconds=segundos))
+    desde = reloj_mod.iso(reloj())
+    hasta = reloj_mod.iso(reloj() + datetime.timedelta(seconds=segundos))
     sql("INSERT INTO ips_bloqueadas (ip, desde, hasta, motivo) VALUES (?, ?, ?, 'x')", ip, desde, hasta)
 
 
@@ -72,7 +73,7 @@ def test_intentos_de_otra_ip_no_cuentan(entorno):
 
 @pytest.mark.parametrize("antiguedad_s,bloquea", [(3600, True), (3601, False)])
 def test_ventana_de_fallos_borde_exacto_de_una_hora(entorno, reloj, antiguedad_s, bloquea):
-    viejo = tiempo.iso(reloj() - datetime.timedelta(seconds=antiguedad_s))
+    viejo = reloj_mod.iso(reloj() - datetime.timedelta(seconds=antiguedad_s))
     for _ in range(2):
         sql("INSERT INTO intentos_fallidos (ip, ts, motivo) VALUES (?, ?, 'clave')", IP_TEST[0], viejo)
     assert bloqueo.registrar_fallo(_req(), "clave") is bloquea

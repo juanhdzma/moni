@@ -1,7 +1,7 @@
 from ..calculos import operaciones
 from ..calculos.base.errores import ErrorDeDominio
 from ..calculos.operaciones.proximas import FUENTES_OPS, parse_clave, sin_ocultas, texto_op_oculta
-from ..seguridad import tiempo
+from . import reloj
 from .estado import columnas, filas
 from .sql import iniciar_escritura, iniciar_lectura
 
@@ -12,7 +12,7 @@ def ocultar_op(conn, clave):
     tipo, fuente_id, fecha = parse_clave(clave)
     conn.execute(
         "INSERT OR IGNORE INTO ops_ocultas (clave, tipo, fuente_id, fecha, creada_en) VALUES (?, ?, ?, ?, ?)",
-        (clave, tipo, fuente_id, fecha, tiempo.iso(tiempo.ahora())),
+        (clave, tipo, fuente_id, fecha, reloj.iso(reloj.ahora())),
     )
 
 

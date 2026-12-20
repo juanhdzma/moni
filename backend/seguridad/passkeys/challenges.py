@@ -4,7 +4,7 @@ import sqlite3
 
 from webauthn.helpers import base64url_to_bytes, bytes_to_base64url
 
-from .. import tiempo
+from ...core import reloj
 from ...core.db import conexion
 
 CHALLENGE_TTL_S = 300
@@ -16,15 +16,15 @@ class ChallengeVencido(Exception):
 
 
 def guardar_challenge(conn: sqlite3.Connection, tipo: str, challenge: bytes, ip: str) -> None:
-    t = tiempo.ahora()
-    conn.execute("DELETE FROM challenges WHERE expira <= ?", (tiempo.iso(t),))
+    t = reloj.ahora()
+    conn.execute("DELETE FROM challenges WHERE expira <= ?", (reloj.iso(t),))
     conn.execute(
         "DELETE FROM challenges WHERE ip = ? AND id NOT IN (SELECT id FROM challenges WHERE ip = ? ORDER BY id DESC LIMIT ?)",
         (ip, ip, MAX_CHALLENGES_POR_IP - 1),
     )
     conn.execute(
         "INSERT INTO challenges (tipo, challenge, ip, expira) VALUES (?, ?, ?, ?)",
-        (tipo, bytes_to_base64url(challenge), ip, tiempo.iso(t + datetime.timedelta(seconds=CHALLENGE_TTL_S))),
+        (tipo, bytes_to_base64url(challenge), ip, reloj.iso(t + datetime.timedelta(seconds=CHALLENGE_TTL_S))),
     )
 
 
@@ -48,6 +48,6 @@ def consumir_challenge(credencial: dict, tipo: str, ip: str) -> bytes | None:
         conn.commit()
     if borrada != 1:
         return None
-    if fila["expira"] <= tiempo.iso(tiempo.ahora()):
+    if fila["expira"] <= reloj.iso(reloj.ahora()):
         raise ChallengeVencido
     return base64url_to_bytes(challenge)

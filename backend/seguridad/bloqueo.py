@@ -9,7 +9,7 @@ from fastapi.responses import JSONResponse
 
 from ..core import config
 from ..core.db import conexion
-from . import tiempo
+from ..core import reloj
 from .ip import client_ip
 
 logger = logging.getLogger("moni.auth")
@@ -43,7 +43,7 @@ def ip_bloqueada(ip: str) -> int:
         fila = conn.execute("SELECT hasta FROM ips_bloqueadas WHERE ip = ?", (ip,)).fetchone()
         if fila is None:
             return 0
-        restante = (tiempo.desde_iso(fila["hasta"]) - tiempo.ahora()).total_seconds()
+        restante = (reloj.desde_iso(fila["hasta"]) - reloj.ahora()).total_seconds()
         if restante <= 0:
             conn.execute("DELETE FROM ips_bloqueadas WHERE ip = ?", (ip,))
             conn.commit()
@@ -53,18 +53,18 @@ def ip_bloqueada(ip: str) -> int:
 
 def registrar_fallo(request: Request, motivo: str) -> bool:
     ip = client_ip(request)
-    t = tiempo.ahora()
+    t = reloj.ahora()
     with conexion() as conn:
-        conn.execute("DELETE FROM intentos_fallidos WHERE ts < ?", (tiempo.iso(t - datetime.timedelta(seconds=VENTANA_FALLOS_S)),))
-        conn.execute("DELETE FROM ips_bloqueadas WHERE hasta <= ?", (tiempo.iso(t),))
-        conn.execute("INSERT INTO intentos_fallidos (ip, ts, motivo) VALUES (?, ?, ?)", (ip, tiempo.iso(t), motivo))
+        conn.execute("DELETE FROM intentos_fallidos WHERE ts < ?", (reloj.iso(t - datetime.timedelta(seconds=VENTANA_FALLOS_S)),))
+        conn.execute("DELETE FROM ips_bloqueadas WHERE hasta <= ?", (reloj.iso(t),))
+        conn.execute("INSERT INTO intentos_fallidos (ip, ts, motivo) VALUES (?, ?, ?)", (ip, reloj.iso(t), motivo))
         n = conn.execute("SELECT COUNT(*) FROM intentos_fallidos WHERE ip = ?", (ip,)).fetchone()[0]
         bloquear = n >= MAX_FALLOS
         if bloquear:
             hasta = t + datetime.timedelta(hours=_horas_bloqueo())
             conn.execute(
                 "INSERT OR REPLACE INTO ips_bloqueadas (ip, desde, hasta, motivo) VALUES (?, ?, ?, ?)",
-                (ip, tiempo.iso(t), tiempo.iso(hasta), motivo),
+                (ip, reloj.iso(t), reloj.iso(hasta), motivo),
             )
             conn.execute("DELETE FROM intentos_fallidos WHERE ip = ?", (ip,))
         conn.commit()

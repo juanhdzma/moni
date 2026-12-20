@@ -10,7 +10,8 @@ import pytest
 from backend import main
 from backend.core import db
 from backend.push import envio, rutas, vapid
-from backend.seguridad import ip, sesiones, tiempo
+from backend.core import reloj as reloj_mod
+from backend.seguridad import ip, sesiones
 from backend.tests.conftest import CLAVE_TEST, IP_TEST
 from backend.tests.seguridad.helpers_seguridad import cliente, login
 from backend.tests.seguridad.passkeys.helpers_passkeys import OPCIONES_REGISTRO, VERIFICAR_REGISTRO
@@ -38,7 +39,7 @@ def test_sesion_inactiva_no_se_lista_y_se_purga(client, reloj):
     viejo = db.get_conn()
     viejo.execute(
         "INSERT INTO sesiones (token_hash, creada, expira, ultimo_uso, ip, user_agent, metodo) VALUES (?, ?, ?, ?, '', '', 'clave')",
-        (token, tiempo.iso(reloj()), tiempo.iso(reloj() + sesiones.datetime.timedelta(days=30)), tiempo.iso(reloj() - sesiones.datetime.timedelta(days=8))),
+        (token, reloj_mod.iso(reloj()), reloj_mod.iso(reloj() + sesiones.datetime.timedelta(days=30)), reloj_mod.iso(reloj() - sesiones.datetime.timedelta(days=8))),
     )
     viejo.commit()
     viejo.close()

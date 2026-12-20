@@ -1,19 +1,3 @@
-
-from backend.seguridad import tiempo
-
-
-def test_texto_bogota_convierte_utc():
-    assert tiempo.texto_bogota("2026-03-10T15:30:45") == "2026-03-10 10:30"
-
-
-def test_texto_bogota_cruza_dia():
-    assert tiempo.texto_bogota("2026-03-10T03:00:00") == "2026-03-09 22:00"
-
-
-def test_texto_bogota_nunca():
-    assert tiempo.texto_bogota(None) == "nunca"
-
-
 def test_sesiones_traen_texto_bogota(anon_client, reloj):
     from backend.tests.seguridad.helpers_seguridad import login
 
@@ -36,15 +20,3 @@ def test_passkeys_sin_uso_dicen_nunca(client):
         conn.close()
     fila = client.get("/api/auth/passkeys").json()[0]
     assert fila["detalle"] == "Último uso: nunca"
-
-
-def test_texto_bogota_no_depende_de_la_zona_del_proceso(monkeypatch):
-    import time
-
-    monkeypatch.setenv("TZ", "Asia/Tokyo")
-    time.tzset()
-    try:
-        assert tiempo.texto_bogota("2026-03-10T15:30:45") == "2026-03-10 10:30"
-    finally:
-        monkeypatch.undo()
-        time.tzset()

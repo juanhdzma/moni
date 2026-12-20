@@ -16,10 +16,10 @@ def test_saldo_inicial_sube_patrimonio_sin_contar_como_ingreso(client):
 
 
 def test_los_movimientos_mueven_el_saldo_y_actualizar_lo_fija(client):
-    tx(client, categoria="Comida", monto=200)
+    tx(client, categoria="Transporte", monto=200)
     assert cartera(client)["saldo"] == -200 and cartera(client)["tono"] == "pasivos"
     client.put("/api/cartera", json={"saldo": 1000})
-    tx(client, categoria="Comida", monto=300)
+    tx(client, categoria="Transporte", monto=300)
     assert cartera(client)["saldo"] == 700
     assert client.put("/api/cartera", json={"saldo": 50}).status_code == 204
     assert cartera(client)["saldo"] == 50
@@ -34,7 +34,7 @@ def test_mis_activos_incluye_la_cartera(client):
 
 def test_un_saldo_negativo_se_reenvia_y_se_fija(client):
     client.put("/api/cartera", json={"saldo": 1000})
-    tx(client, categoria="Comida", monto=5000)
+    tx(client, categoria="Transporte", monto=5000)
     assert client.put("/api/cartera", json={"saldo": cartera(client)["saldo"]}).status_code == 204
     assert cartera(client)["saldo"] == -4000
     assert client.put("/api/cartera", json={"saldo": -200}).status_code == 204

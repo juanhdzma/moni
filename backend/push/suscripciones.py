@@ -6,21 +6,24 @@ from . import vapid
 from ..seguridad.servicios_push import nombre_servicio
 from ..calculos.base.errores import ErrorDeDominio
 from ..core import db
-from ..core.mensajes import SUSCRIPCION_NO_ENCONTRADA
+from ..core.mensajes import SUSCRIPCION_NO_ENCONTRADA, SUSCRIPCIONES_LLENAS
+from ..core.sql import iniciar_escritura
 from ..schemas.push import PushSub, PushUnsub
 from ..schemas.respuestas.comun import Ok
 from ..schemas.respuestas.seguridad import ClavePush, SuscripcionPush
 from ..schemas.validadores import Id
-from ..seguridad import tiempo
+from ..core import reloj
 from ..seguridad.textos import nombre_dispositivo
 
 logger = logging.getLogger("moni")
 
 router = APIRouter()
 
+MAX_SUSCRIPCIONES = 20
+
 def fila_suscripcion(fila, endpoint_actual: str | None) -> dict:
     titulo = nombre_dispositivo(fila["user_agent"], "Dispositivo sin identificar")
-    activado = f"Activado: {tiempo.texto_bogota(fila['creada'])}" if fila["creada"] else "Sin fecha de activación"
+    activado = f"Activado: {reloj.texto_bogota(fila['creada'])}" if fila["creada"] else "Sin fecha de activación"
     return {
         "id": fila["id"],
         "titulo": titulo,
@@ -45,18 +48,25 @@ def push_key():
 
 @router.post("/api/push/subscribe", response_model=Ok)
 def push_subscribe(body: PushSub, request: Request):
-    return _ejecutar(
-        "INSERT INTO push_subs (endpoint, p256dh, auth, user_agent, creada) VALUES (?, ?, ?, ?, ?) "
-        "ON CONFLICT(endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, "
-        "user_agent = excluded.user_agent",
-        (
-            body.endpoint,
-            body.keys.p256dh,
-            body.keys.auth,
-            request.headers.get("user-agent", "")[:200],
-            tiempo.iso(tiempo.ahora()),
-        ),
-    )
+    with db.conexion() as conn:
+        iniciar_escritura(conn)
+        conocida = conn.execute("SELECT 1 FROM push_subs WHERE endpoint = ?", (body.endpoint,)).fetchone()
+        if not conocida and conn.execute("SELECT COUNT(*) FROM push_subs").fetchone()[0] >= MAX_SUSCRIPCIONES:
+            raise ErrorDeDominio(SUSCRIPCIONES_LLENAS.format(tope=MAX_SUSCRIPCIONES), 409)
+        conn.execute(
+            "INSERT INTO push_subs (endpoint, p256dh, auth, user_agent, creada) VALUES (?, ?, ?, ?, ?) "
+            "ON CONFLICT(endpoint) DO UPDATE SET p256dh = excluded.p256dh, auth = excluded.auth, "
+            "user_agent = excluded.user_agent",
+            (
+                body.endpoint,
+                body.keys.p256dh,
+                body.keys.auth,
+                request.headers.get("user-agent", "")[:200],
+                reloj.iso(reloj.ahora()),
+            ),
+        )
+        conn.commit()
+    return {"ok": True}
 
 
 @router.get("/api/push/suscripciones", response_model=list[SuscripcionPush])

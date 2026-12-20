@@ -7,7 +7,7 @@ FECHA = "2026-03-04"
 
 def test_editar_la_fecha_de_un_movimiento_la_guarda(client):
     fila = tx(client)
-    cuerpo = {"fecha": FECHA, "tipo": "gasto", "categoria": "Comida", "descripcion": "x", "monto": 1000, "notas": "n"}
+    cuerpo = {"fecha": FECHA, "tipo": "gasto", "categoria": "Transporte", "descripcion": "x", "monto": 1000, "notas": "n"}
     assert client.put(f"/api/tx/{fila['id']}", json=cuerpo).status_code == 200
     guardada = fila_guardada("transacciones", fila["id"])
     assert (guardada["fecha"], guardada["notas"]) == (FECHA, "n")

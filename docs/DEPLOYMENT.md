@@ -44,7 +44,7 @@ Service workers and the Notification API need a secure origin, so put an HTTPS r
 
 Passkeys are discoverable credentials (`residentKey: required`) and the login options never list credential ids. A passkey registered by an older version without a resident key will not appear in the login picker: delete it in Ajustes, Seguridad and register it again on each device.
 
-VAPID keys are generated on first start and saved as `vapid_private.pem` in the data volume. Keep the volume: if the key is lost, every device has to subscribe again. Subscriptions are only accepted for the browsers' push services and are deleted when the service reports them expired. Ajustes, Notificaciones lists the subscribed devices and removes them.
+VAPID keys are generated on first start and saved as `vapid_private.pem` in the data volume. Keep the volume: if the key is lost, every device has to subscribe again. At most 20 devices can subscribe. Subscriptions are only accepted for the browsers' push services and are deleted when the service reports them expired. Ajustes, Notificaciones lists the subscribed devices and removes them.
 
 Changing `MONI_PASSWORD_HASH` closes every session. Passkeys survive it; delete them separately in Ajustes, Seguridad.
 

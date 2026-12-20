@@ -5,7 +5,8 @@ import json
 import traceback
 
 from backend.core import db
-from backend.seguridad import sesiones, tiempo
+from backend.core import reloj as reloj_mod
+from backend.seguridad import sesiones
 from backend.seguridad.passkeys import servicio
 from backend.tests.conftest import CLAVE_TEST
 from backend.tests.seguridad.helpers_seguridad import login, cliente
@@ -57,8 +58,8 @@ def test_un_lock_al_refrescar_el_ultimo_uso_no_tumba_el_request(client, monkeypa
         conn.execute("PRAGMA busy_timeout = 0")
         return conn
 
-    despues = tiempo.ahora() + datetime.timedelta(seconds=sesiones.REFRESCO_USO_S + 5)
-    monkeypatch.setattr(tiempo, "ahora", lambda: despues)
+    despues = reloj_mod.ahora() + datetime.timedelta(seconds=sesiones.REFRESCO_USO_S + 5)
+    monkeypatch.setattr(reloj_mod, "ahora", lambda: despues)
     escritor = original()
     escritor.execute("BEGIN IMMEDIATE")
     monkeypatch.setattr(db, "get_conn", sin_espera)

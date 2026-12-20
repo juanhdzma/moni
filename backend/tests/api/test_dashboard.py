@@ -53,12 +53,12 @@ def test_dashboard_gastos(client):
     assert set(r) == {"total", "frase", "categorias", "texto_vacio", "texto_total"}
     assert (r["texto_vacio"], r["texto_total"]) == ("Sin gastos para este período", "Total gastado, con tarjetas")
     assert "la última semana" in texto_de(r["frase"]) and r["total"] == 1_000_000
-    assert [c["categoria"] for c in r["categorias"]] == ["Comida", "Transporte"]
+    assert [c["categoria"] for c in r["categorias"]] == ["Mercado", "Transporte"]
     assert set(r["categorias"][0]) == {"categoria", "valor", "detalle", "restantes_texto", "pct"}
     assert r["categorias"][0]["restantes_texto"] is None
     assert r["categorias"][0]["pct"] == 100 and r["categorias"][1]["pct"] == pytest.approx(100 / 9)
     assert set(r["categorias"][0]["detalle"][0]) == {"id", "fecha", "descripcion", "categoria", "monto"}
-    assert texto_de(r["frase"]) == "Comida se lleva el 90% de lo que gastaste en la última semana."
+    assert texto_de(r["frase"]) == "Mercado se lleva el 90% de lo que gastaste en la última semana."
     assert client.get("/api/dashboard/gastos").status_code == 200
     rechazado(client.get("/api/dashboard/gastos", params={"periodo": "9Y"}), ["query", "periodo"], "Periodo: Opción inválida")
 
@@ -83,7 +83,7 @@ def test_dashboard_movimientos(client):
 
 def test_dashboard_gastos_restantes_texto(client):
     for i in range(8):
-        tx(client, categoria="Comida", monto=10 + i)
+        tx(client, categoria="Mercado", monto=10 + i)
     cat = client.get("/api/dashboard/gastos", params={"periodo": "1W"}).json()["categorias"][0]
     assert cat["restantes_texto"] == "y 2 más en Transacciones"
 
@@ -96,7 +96,7 @@ def test_te_quedo_es_la_misma_cifra_en_el_dashboard_y_en_transacciones(client, p
     for body in (
         {"tipo": "ingreso", "categoria": "Salario", "monto": 5_000},
         {"tipo": "gasto", "categoria": "Mercado", "monto": 700},
-        {"tipo": "gasto", "categoria": "Ocio", "monto": 400, "tarjeta_id": tarjeta["id"]},
+        {"tipo": "gasto", "categoria": "Otros", "monto": 400, "tarjeta_id": tarjeta["id"]},
     ):
         assert client.post("/api/tx", json={"fecha": HOY_ISO, **body}).status_code == 200
     pago = {"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 1_000, "fecha": HOY_ISO}

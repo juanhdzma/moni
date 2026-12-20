@@ -202,7 +202,8 @@ def test_fecha_con_espacio_se_guarda_normalizada(client):
 def test_textos_de_tx_tienen_tope(client, campo, largo):
     r = client.post("/api/tx", json={**TX_OK, campo: "x" * largo})
     assert r.status_code == 422 and "demasiado largo" in r.json()["detail"][0]["msg"]
-    assert client.post("/api/tx", json={**TX_OK, campo: "x" * (largo - 1)}).status_code == 200
+    if campo != "categoria":
+        assert client.post("/api/tx", json={**TX_OK, campo: "x" * (largo - 1)}).status_code == 200
 
 
 def test_nombre_tiene_tope(client):

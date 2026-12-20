@@ -38,10 +38,10 @@ def reloj_fijo(monkeypatch):
 
 @pytest.fixture
 def reloj(monkeypatch):
-    from backend.seguridad import tiempo
+    from backend.core import reloj as reloj_mod
 
     r = Reloj()
-    monkeypatch.setattr(tiempo, "ahora", r)
+    monkeypatch.setattr(reloj_mod, "ahora", r)
     return r
 
 
@@ -73,15 +73,16 @@ def anon_client(entorno):
 @pytest.fixture
 def client(anon_client):
     from backend.core import db
-    from backend.seguridad import sesiones, tiempo
+    from backend.core import reloj as reloj_mod
+    from backend.seguridad import sesiones
 
     token = "token-de-prueba-" + "x" * 32
-    t = tiempo.ahora()
+    t = reloj_mod.ahora()
     conn = db.get_conn()
     try:
         conn.execute(
             "INSERT INTO sesiones (token_hash, creada, expira, ultimo_uso, ip, user_agent, metodo) VALUES (?, ?, ?, ?, '', '', 'clave')",
-            (sesiones.hash_token(token), tiempo.iso(t), tiempo.iso(t + datetime.timedelta(days=365)), tiempo.iso(t)),
+            (sesiones.hash_token(token), reloj_mod.iso(t), reloj_mod.iso(t + datetime.timedelta(days=365)), reloj_mod.iso(t)),
         )
         conn.commit()
     finally:

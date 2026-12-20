@@ -3,19 +3,19 @@ import datetime
 import pytest
 
 from backend.core import db
-from backend.seguridad import tiempo
-from backend.tests.push.conftest import SUB
+from backend.core import reloj as reloj_mod
+from backend.tests.push.conftest import CLAVES, SUB
 
 
 def test_subscribe_guarda_y_es_idempotente(client):
     primera = client.post("/api/push/subscribe", json=SUB)
     assert (primera.status_code, primera.json()) == (200, {"ok": True})
-    assert client.post("/api/push/subscribe", json={**SUB, "keys": {"p256dh": "otra", "auth": "x"}}).status_code == 200
+    assert client.post("/api/push/subscribe", json={**SUB, "keys": {**CLAVES, "p256dh": CLAVES["p256dh"][:-4] + "AAAA"}}).status_code == 200
 
     conn = db.get_conn()
     rows = conn.execute("SELECT * FROM push_subs").fetchall()
     conn.close()
-    assert len(rows) == 1 and rows[0]["p256dh"] == "otra"
+    assert len(rows) == 1 and rows[0]["p256dh"].endswith("AAAA")
 
 
 @pytest.mark.parametrize(
@@ -52,7 +52,7 @@ MAC = {**SUB, "endpoint": "https://web.push.apple.com/mac-secreto"}
 
 
 def test_listar_dispositivos_marca_el_actual_y_no_expone_el_endpoint(client, monkeypatch):
-    monkeypatch.setattr(tiempo, "ahora", lambda: datetime.datetime(2026, 6, 15, 15, 0, tzinfo=datetime.timezone.utc))
+    monkeypatch.setattr(reloj_mod, "ahora", lambda: datetime.datetime(2026, 6, 15, 15, 0, tzinfo=datetime.timezone.utc))
     client.post("/api/push/subscribe", json=SUB, headers={"User-Agent": IPHONE})
     client.post("/api/push/subscribe", json=MAC, headers={"User-Agent": "curl/8"})
     r = client.get("/api/push/suscripciones", headers={"X-Moni-Push-Endpoint": SUB["endpoint"]})
@@ -108,3 +108,30 @@ def test_el_header_del_endpoint_actual_admite_1000_caracteres_y_no_1001(client):
     r = client.get(url, headers={"X-Moni-Push-Endpoint": "e" * 1001})
     assert r.status_code == 422
     assert r.json()["detail"][0]["loc"] == ["header", "x-moni-push-endpoint"]
+
+
+def _suscribir(client, n):
+    return client.post("/api/push/subscribe", json={**SUB, "endpoint": f"https://fcm.googleapis.com/fcm/send/{n}"})
+
+
+def _total():
+    with db.conexion() as conn:
+        return conn.execute("SELECT COUNT(*) FROM push_subs").fetchone()[0]
+
+
+def test_la_suscripcion_21_se_rechaza_pero_resuscribir_una_existente_no_cuenta(client):
+    assert all(_suscribir(client, n).status_code == 200 for n in range(20))
+    r = _suscribir(client, 20)
+    assert r.status_code == 409 and r.json() == {
+        "detail": "Llegaste al máximo de 20 dispositivos con avisos: quita uno en Ajustes e inténtalo de nuevo"
+    }
+    assert _total() == 20
+    assert _suscribir(client, 3).status_code == 200 and _total() == 20
+
+
+@pytest.mark.parametrize("campo,valor", [("p256dh", "no es base64!"), ("auth", "a"), ("auth", "ab=cd"), ("p256dh", "a/b+")])
+def test_subscribe_rechaza_claves_que_no_son_base64url(client, campo, valor):
+    r = client.post("/api/push/subscribe", json={**SUB, "keys": {**CLAVES, campo: valor}})
+    assert r.status_code == 422
+    assert r.json()["detail"][0]["msg"].endswith("La clave de la suscripción no es válida")
+    assert _total() == 0

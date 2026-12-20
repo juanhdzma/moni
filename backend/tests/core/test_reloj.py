@@ -46,3 +46,27 @@ def test_fecha_o_hoy_usa_la_fecha_dada_o_el_hoy_recibido():
 
 def test_el_reloj_fijo_de_los_tests_es_el_15_de_julio_de_2026():
     assert reloj.hoy_bogota() == datetime.date(2026, 7, 15)
+
+
+def test_texto_bogota_convierte_utc():
+    assert reloj.texto_bogota("2026-03-10T15:30:45") == "2026-03-10 10:30"
+
+
+def test_texto_bogota_cruza_dia():
+    assert reloj.texto_bogota("2026-03-10T03:00:00") == "2026-03-09 22:00"
+
+
+def test_texto_bogota_nunca():
+    assert reloj.texto_bogota(None) == "nunca"
+
+
+def test_texto_bogota_no_depende_de_la_zona_del_proceso(monkeypatch):
+    import time
+
+    monkeypatch.setenv("TZ", "Asia/Tokyo")
+    time.tzset()
+    try:
+        assert reloj.texto_bogota("2026-03-10T15:30:45") == "2026-03-10 10:30"
+    finally:
+        monkeypatch.undo()
+        time.tzset()

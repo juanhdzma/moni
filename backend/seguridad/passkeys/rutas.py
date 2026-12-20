@@ -5,7 +5,8 @@ from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 
-from .. import sesiones, tiempo
+from ...core import reloj
+from .. import sesiones
 from ..bloqueo import fallo_generico, lock_ip, respuesta_si_bloqueada
 from ...calculos.base.errores import ErrorDeDominio
 from ...core.db import conexion
@@ -110,7 +111,7 @@ def listar(request: Request):
     sesiones.sesion_obligatoria(request)
     with conexion() as conn:
         filas = conn.execute("SELECT id, nombre, ultimo_uso FROM passkeys ORDER BY id").fetchall()
-    passkeys = [{**dict(f), "ultimo_uso_texto": tiempo.texto_bogota(f["ultimo_uso"])} for f in filas]
+    passkeys = [{**dict(f), "ultimo_uso_texto": reloj.texto_bogota(f["ultimo_uso"])} for f in filas]
     return [{**p, **textos_passkey(p)} for p in passkeys]
 
 

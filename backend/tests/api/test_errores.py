@@ -151,7 +151,7 @@ def test_un_cuerpo_ilegible_responde_en_espanol(client):
 
 
 def test_los_errores_de_push_no_usan_nombres_internos(client):
-    r = client.post("/api/push/subscribe", json={"endpoint": "https://malo.example/x", "keys": {"p256dh": "a", "auth": "b"}})
+    r = client.post("/api/push/subscribe", json={"endpoint": "https://malo.example/x", "keys": {"p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", "auth": "tBHItJI5svbpez7KI4CCXg"}})
     assert r.json()["detail"][0]["msg"] == "Dirección de notificaciones: El servicio de notificaciones de este navegador no está permitido"
     r = client.post("/api/push/enviar", json={"title": "a", "url": "http://x"})
     assert r.json()["detail"][0]["msg"] == "Ruta: Debe ser una ruta relativa que empiece con /"

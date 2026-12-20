@@ -99,7 +99,7 @@ def test_rate_limit(client, enviados):
 def test_test_y_key_exigen_sesion(anon_client):
     assert anon_client.post("/api/push/test").status_code == 401
     assert anon_client.get("/api/push/key").status_code == 401
-    assert anon_client.post("/api/push/subscribe", json={"endpoint": "https://fcm.googleapis.com/x", "keys": {"p256dh": "a", "auth": "b"}}).status_code == 401
+    assert anon_client.post("/api/push/subscribe", json={"endpoint": "https://fcm.googleapis.com/x", "keys": {"p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", "auth": "tBHItJI5svbpez7KI4CCXg"}}).status_code == 401
 
 
 def test_limitar_purga_ips_vencidas(monkeypatch):

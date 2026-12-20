@@ -8,7 +8,8 @@ from fastapi.testclient import TestClient
 
 from backend import main
 from backend.core import db
-from backend.seguridad import password, sesiones, tiempo
+from backend.core import reloj as reloj_mod
+from backend.seguridad import password, sesiones
 from backend.tests.conftest import IP_TEST, hash_test
 from backend.tests.seguridad.helpers_seguridad import H, cliente, login
 
@@ -101,19 +102,19 @@ def _cookie(respuesta):
 
 def test_expira_exactamente_ahora_ya_no_vale(anon_client, reloj):
     login(anon_client)
-    _fijar(expira=tiempo.iso(reloj()), ultimo_uso=tiempo.iso(reloj()))
+    _fijar(expira=reloj_mod.iso(reloj()), ultimo_uso=reloj_mod.iso(reloj()))
     assert anon_client.get("/api/bootstrap").status_code == 401
 
 
 def test_expira_un_segundo_despues_todavia_vale(anon_client, reloj):
     login(anon_client)
-    _fijar(expira=tiempo.iso(reloj() + datetime.timedelta(seconds=1)), ultimo_uso=tiempo.iso(reloj()))
+    _fijar(expira=reloj_mod.iso(reloj() + datetime.timedelta(seconds=1)), ultimo_uso=reloj_mod.iso(reloj()))
     assert anon_client.get("/api/bootstrap").status_code == 200
 
 
 def test_ultimo_uso_hace_exactamente_siete_dias_ya_no_vale_y_se_borra(anon_client, reloj):
     login(anon_client)
-    _fijar(ultimo_uso=tiempo.iso(reloj() - datetime.timedelta(days=sesiones.INACTIVIDAD_DIAS)))
+    _fijar(ultimo_uso=reloj_mod.iso(reloj() - datetime.timedelta(days=sesiones.INACTIVIDAD_DIAS)))
     assert anon_client.get("/api/bootstrap").status_code == 401
     conn = db.get_conn()
     assert conn.execute("SELECT COUNT(*) FROM sesiones").fetchone()[0] == 0
@@ -122,21 +123,21 @@ def test_ultimo_uso_hace_exactamente_siete_dias_ya_no_vale_y_se_borra(anon_clien
 
 def test_ultimo_uso_un_segundo_dentro_de_siete_dias_todavia_vale(anon_client, reloj):
     login(anon_client)
-    _fijar(ultimo_uso=tiempo.iso(reloj() - datetime.timedelta(days=sesiones.INACTIVIDAD_DIAS) + datetime.timedelta(seconds=1)))
+    _fijar(ultimo_uso=reloj_mod.iso(reloj() - datetime.timedelta(days=sesiones.INACTIVIDAD_DIAS) + datetime.timedelta(seconds=1)))
     assert anon_client.get("/api/bootstrap").status_code == 200
 
 
 def test_ultimo_uso_se_refresca_a_los_60_segundos_exactos(anon_client, reloj):
     login(anon_client)
-    hace_60 = tiempo.iso(reloj() - datetime.timedelta(seconds=60))
+    hace_60 = reloj_mod.iso(reloj() - datetime.timedelta(seconds=60))
     _fijar(ultimo_uso=hace_60)
     anon_client.get("/api/bootstrap")
-    assert _fila()["ultimo_uso"] == tiempo.iso(reloj())
+    assert _fila()["ultimo_uso"] == reloj_mod.iso(reloj())
 
 
 def test_ultimo_uso_no_se_refresca_antes_de_60_segundos(anon_client, reloj):
     login(anon_client)
-    hace_59 = tiempo.iso(reloj() - datetime.timedelta(seconds=59))
+    hace_59 = reloj_mod.iso(reloj() - datetime.timedelta(seconds=59))
     _fijar(ultimo_uso=hace_59)
     anon_client.get("/api/bootstrap")
     assert _fila()["ultimo_uso"] == hace_59
@@ -144,10 +145,10 @@ def test_ultimo_uso_no_se_refresca_antes_de_60_segundos(anon_client, reloj):
 
 def test_la_sesion_devuelta_trae_el_ultimo_uso_refrescado_y_sin_columna_vigente(anon_client, reloj):
     login(anon_client)
-    _fijar(ultimo_uso=tiempo.iso(reloj() - datetime.timedelta(minutes=5)))
+    _fijar(ultimo_uso=reloj_mod.iso(reloj() - datetime.timedelta(minutes=5)))
     request = SimpleNamespace(state=SimpleNamespace(), cookies={sesiones.COOKIE: anon_client.cookies.get(sesiones.COOKIE)})
     sesion = sesiones.requiere_sesion(request)
-    assert sesion["ultimo_uso"] == tiempo.iso(reloj())
+    assert sesion["ultimo_uso"] == reloj_mod.iso(reloj())
     assert "vigente" not in sesion and sesion["metodo"] == "clave"
     assert request.state.sesion is sesion
 

@@ -34,7 +34,7 @@ def test_todos_los_cuerpos_prohiben_campos_extra():
 
 
 def test_la_suscripcion_push_admite_expiration_time(client):
-    sub = {"endpoint": "https://web.push.apple.com/x", "keys": {"p256dh": "a", "auth": "b"}, "expirationTime": None}
+    sub = {"endpoint": "https://web.push.apple.com/x", "keys": {"p256dh": "BNcRdreALRFXTkOOUHK1EtK2wtaz5Ry4YfYCA_0QTpQtUbVlUls0VJXg7A8u-Ts1XbjhazAkj7I99e8QcYP7DkM", "auth": "tBHItJI5svbpez7KI4CCXg"}, "expirationTime": None}
     assert client.post("/api/push/subscribe", json=sub).status_code == 200
     assert client.post("/api/push/subscribe", json={**sub, "otro": 1}).status_code == 422
 

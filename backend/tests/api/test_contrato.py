@@ -67,7 +67,7 @@ def test_op_clave_solo_se_acepta_donde_se_consume(client):
 
 
 CUERPOS = [
-    ("post", "/api/tx", {"tipo": "gasto", "categoria": "Comida", "monto": 10}),
+    ("post", "/api/tx", {"tipo": "gasto", "categoria": "Transporte", "monto": 10}),
     ("post", "/api/pasivo", {"nombre": "D", "saldo_actual": 10}),
     ("post", "/api/inv", {"nombre": "I", "tipo": "variable", "monto_invertido": 10}),
     ("post", "/api/rec", {"nombre": "R", "tipo": "gasto", "monto": 10, "frecuencia": "mensual"}),

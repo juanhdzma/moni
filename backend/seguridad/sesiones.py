@@ -6,7 +6,7 @@ import sqlite3
 
 from fastapi import HTTPException, Request
 
-from . import tiempo
+from ..core import reloj
 from ..core.db import conexion
 from .ip import client_ip, es_https
 from .password import configurado, hash_actual
@@ -27,7 +27,7 @@ def _huella_clave() -> str:
 
 
 def limites_vigencia(t: datetime.datetime) -> tuple[str, str, str]:
-    return tiempo.iso(t), tiempo.iso(t - datetime.timedelta(days=INACTIVIDAD_DIAS)), f"{_huella_clave()}:%"
+    return reloj.iso(t), reloj.iso(t - datetime.timedelta(days=INACTIVIDAD_DIAS)), f"{_huella_clave()}:%"
 
 
 def hash_token(token: str) -> str:
@@ -55,7 +55,7 @@ def requiere_sesion(request: Request):
     token = request.cookies.get(COOKIE)
     if not token or len(token) > 128 or not configurado():
         return None
-    t = tiempo.ahora()
+    t = reloj.ahora()
     with conexion() as conn:
         fila = conn.execute(
             f"SELECT *, ({VIGENTE_SQL}) AS vigente FROM sesiones WHERE token_hash = ?",
@@ -67,9 +67,9 @@ def requiere_sesion(request: Request):
             _escribir_si_se_puede(conn, "DELETE FROM sesiones WHERE id = ?", (fila["id"],))
             return None
         sesion = {k: v for k, v in dict(fila).items() if k != "vigente"}
-        if fila["ultimo_uso"] <= tiempo.iso(t - datetime.timedelta(seconds=REFRESCO_USO_S)):
-            if _escribir_si_se_puede(conn, "UPDATE sesiones SET ultimo_uso = ? WHERE id = ?", (tiempo.iso(t), fila["id"])):
-                sesion["ultimo_uso"] = tiempo.iso(t)
+        if fila["ultimo_uso"] <= reloj.iso(t - datetime.timedelta(seconds=REFRESCO_USO_S)):
+            if _escribir_si_se_puede(conn, "UPDATE sesiones SET ultimo_uso = ? WHERE id = ?", (reloj.iso(t), fila["id"])):
+                sesion["ultimo_uso"] = reloj.iso(t)
     request.state.sesion = sesion
     return sesion
 
@@ -83,14 +83,14 @@ def sesion_obligatoria(request: Request) -> dict:
 
 def crear_sesion(request: Request, response, metodo: str) -> int:
     token = secrets.token_urlsafe(32)
-    t = tiempo.ahora()
+    t = reloj.ahora()
     expira = t + datetime.timedelta(days=SESION_DIAS)
     ip = client_ip(request)
     with conexion() as conn:
         conn.execute(f"DELETE FROM sesiones WHERE NOT ({VIGENTE_SQL})", limites_vigencia(t))
         cur = conn.execute(
             "INSERT INTO sesiones (token_hash, creada, expira, ultimo_uso, ip, user_agent, metodo) VALUES (?, ?, ?, ?, ?, ?, ?)",
-            (hash_token(token), tiempo.iso(t), tiempo.iso(expira), tiempo.iso(t), ip, request.headers.get("user-agent", "")[:200], metodo),
+            (hash_token(token), reloj.iso(t), reloj.iso(expira), reloj.iso(t), ip, request.headers.get("user-agent", "")[:200], metodo),
         )
         conn.commit()
         sesion_id = cur.lastrowid

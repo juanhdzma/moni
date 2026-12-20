@@ -4,7 +4,8 @@ from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
-from . import password, sesiones, tiempo
+from ..core import reloj
+from . import password, sesiones
 from .textos import textos_sesion
 from .bloqueo import fallo_generico, lock_ip, respuesta_si_bloqueada
 from .step_up import ConClave, exigir_clave
@@ -65,12 +66,12 @@ def listar_sesiones(request: Request):
     with conexion() as conn:
         filas = conn.execute(
             f"SELECT id, ultimo_uso, ip, user_agent, metodo FROM sesiones WHERE {sesiones.VIGENTE_SQL} ORDER BY ultimo_uso DESC",
-            sesiones.limites_vigencia(tiempo.ahora()),
+            sesiones.limites_vigencia(reloj.ahora()),
         ).fetchall()
     sesiones_con_hora = [
         {
             **dict(f),
-            "ultimo_uso_texto": tiempo.texto_bogota(f["ultimo_uso"]),
+            "ultimo_uso_texto": reloj.texto_bogota(f["ultimo_uso"]),
             "actual": f["id"] == actual["id"],
         }
         for f in filas

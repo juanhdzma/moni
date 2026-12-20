@@ -32,6 +32,7 @@ def afectar_tx(response: Response, tarjetas: tuple, op_clave: str | None = None)
 def create_tx(body: TxCrear, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
+        operaciones.validar_tx_manual(body.tipo, body.categoria, categorias(conn))
         data = {**body.model_dump(), "fecha": fecha_o_hoy(body.fecha, hoy_bogota())}
         exigir_tarjeta(conn, data["tarjeta_id"])
         new_id = insert_row(conn, "transacciones", TX_COLS, data)
@@ -47,6 +48,7 @@ def update_tx(row_id: Id, body: TxIn, response: Response):
         iniciar_escritura(conn)
         anterior = get_row(conn, "transacciones", row_id)
         data = operaciones.completar_tx(body.model_dump(), anterior, body.model_fields_set)
+        operaciones.validar_tx_manual(data["tipo"], data["categoria"], categorias(conn), anterior)
         exigir_tarjeta(conn, data["tarjeta_id"], ya_ligada=anterior["tarjeta_id"])
         deshacer_efecto_en_tarjeta(conn, anterior)
         update_row(conn, "transacciones", [*TX_COLS, "costo"], row_id, {**data, "costo": movimientos.costo_tras_editar(anterior, data)})

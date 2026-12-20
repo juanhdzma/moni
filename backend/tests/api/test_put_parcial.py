@@ -61,7 +61,7 @@ def test_recurrente_conserva_lo_omitido(client):
 
 def test_movimiento_conserva_lo_omitido_aunque_la_fecha_sea_vieja_con_hora(client, tarjeta):
     fila = tx(client, tarjeta_id=tarjeta["id"], notas="n", descripcion="d")
-    base = {"tipo": "gasto", "categoria": "Comida", "monto": 1000}
+    base = {"tipo": "gasto", "categoria": "Mercado", "monto": 1000}
     from backend.core import db
 
     with db.conexion() as conn:

@@ -18,7 +18,7 @@ from webauthn.helpers.structs import (
     UserVerificationRequirement,
 )
 
-from .. import tiempo
+from ...core import reloj
 from ...core import config
 from ...core.db import conexion
 from ...core.sql import iniciar_escritura
@@ -119,7 +119,7 @@ def registrar(credencial: dict, challenge: bytes, nombre: str) -> int | None:
                 verificado.sign_count,
                 transportes,
                 nombre,
-                tiempo.iso(tiempo.ahora()),
+                reloj.iso(reloj.ahora()),
             ),
         )
         conn.commit()
@@ -145,7 +145,7 @@ def verificar_login(credencial: dict, challenge: bytes) -> bool:
         )
         conn.execute(
             "UPDATE passkeys SET sign_count = ?, ultimo_uso = ? WHERE id = ?",
-            (verificado.new_sign_count, tiempo.iso(tiempo.ahora()), fila["id"]),
+            (verificado.new_sign_count, reloj.iso(reloj.ahora()), fila["id"]),
         )
         conn.commit()
         return True
