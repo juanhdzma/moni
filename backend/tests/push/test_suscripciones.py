@@ -8,7 +8,8 @@ from backend.tests.push.conftest import SUB
 
 
 def test_subscribe_guarda_y_es_idempotente(client):
-    assert client.post("/api/push/subscribe", json=SUB).status_code == 200
+    primera = client.post("/api/push/subscribe", json=SUB)
+    assert (primera.status_code, primera.json()) == (200, {"ok": True})
     assert client.post("/api/push/subscribe", json={**SUB, "keys": {"p256dh": "otra", "auth": "x"}}).status_code == 200
 
     conn = db.get_conn()
@@ -27,7 +28,8 @@ def test_subscribe_rechaza_endpoints_ajenos(client, endpoint):
 
 def test_unsubscribe_borra(client):
     client.post("/api/push/subscribe", json=SUB)
-    assert client.post("/api/push/unsubscribe", json={"endpoint": SUB["endpoint"]}).status_code == 200
+    r = client.post("/api/push/unsubscribe", json={"endpoint": SUB["endpoint"]})
+    assert (r.status_code, r.json()) == (200, {"ok": True})
 
     conn = db.get_conn()
     n = conn.execute("SELECT COUNT(*) FROM push_subs").fetchone()[0]
@@ -91,3 +93,18 @@ def test_borrar_un_dispositivo_solo_quita_ese(client):
 def test_los_dispositivos_exigen_sesion(anon_client):
     assert anon_client.get("/api/push/suscripciones").status_code == 401
     assert anon_client.delete("/api/push/suscripciones/1").status_code == 401
+
+
+def test_subscribe_recorta_el_user_agent_a_200_caracteres(client):
+    client.post("/api/push/subscribe", json=SUB, headers={"User-Agent": "u" * 500})
+    with db.conexion() as conn:
+        (guardado,) = conn.execute("SELECT user_agent FROM push_subs").fetchone()
+    assert guardado == "u" * 200
+
+
+def test_el_header_del_endpoint_actual_admite_1000_caracteres_y_no_1001(client):
+    url = "/api/push/suscripciones"
+    assert client.get(url, headers={"X-Moni-Push-Endpoint": "e" * 1000}).status_code == 200
+    r = client.get(url, headers={"X-Moni-Push-Endpoint": "e" * 1001})
+    assert r.status_code == 422
+    assert r.json()["detail"][0]["loc"] == ["header", "x-moni-push-endpoint"]

@@ -1,11 +1,10 @@
-import { H } from '@/test/mockFetch'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PorCobrar, openPorCobrarForm } from '@/features/activos/cobrar'
 import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
 import { estado } from '@/test/factories'
-import { mockFetch } from '@/test/mockFetch'
+import { H, failure, json, mockFetch } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import type { PorCobrar as Fila } from '@/types'
 
@@ -27,13 +26,14 @@ function Seccion() {
   )
 }
 
-async function setup() {
+async function setup(rutas: Record<string, unknown> = {}) {
   const f = mockFetch({
     'GET /api/por-cobrar/resumen': { total_actual: 600, items: [FILA], terminados: [], texto_vacio: { titulo: 'Vacío', texto: '' } },
     'GET /api/cobrar/3': FILA,
     'POST /api/cobrar/3/cobro': FILA,
     'POST /api/cobrar/3/prestar': FILA,
     'POST /api/cobrar': FILA,
+    ...rutas,
   })
   renderWithProviders(<Seccion />, { estado: estado({ hoy: '2026-06-15' }) })
   await screen.findByText('Amigo')
@@ -78,5 +78,53 @@ describe('Me deben', () => {
       method: 'POST', url: '/api/cobrar',
       body: { nombre: 'Otro', monto_prestado: 900, fecha: '2026-06-15', fecha_cobro: '', notas: '', crear_tx: true },
     })
+  })
+
+  it('muestra el 400 del backend en el modal de cobro y no lo cierra', async () => {
+    const { f, user } = await setup({ 'POST /api/cobrar/3/cobro': failure(400, 'El cobro supera lo que te deben') })
+    await user.click(screen.getByRole('button', { name: 'Registrar cobro' }))
+    await escribir(user, 'm-monto', '9999')
+    await user.click(document.querySelector('#modal-overlay .btn-accent') as HTMLElement)
+    await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('El cobro supera lo que te deben'))
+    expect(document.getElementById('modal-overlay')).toHaveClass('open')
+    expect(f.mutations()).toHaveLength(1)
+  })
+
+  it('muestra el error de prestar más en el modal', async () => {
+    const { user } = await setup({ 'POST /api/cobrar/3/prestar': failure(400, 'No se pudo prestar') })
+    await user.click(screen.getByRole('button', { name: 'Más acciones' }))
+    await user.click(screen.getByRole('button', { name: '+ Prestar' }))
+    await escribir(user, 'm-monto', '50')
+    await user.click(screen.getByRole('button', { name: 'Prestar' }))
+    await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('No se pudo prestar'))
+  })
+
+  it('con "Registrar en transacciones" apagado manda registrar_tx false', async () => {
+    const { f, user } = await setup()
+    await user.click(screen.getByRole('button', { name: 'Registrar cobro' }))
+    await escribir(user, 'm-monto', '200')
+    await user.click(screen.getByText('Opciones de registro'))
+    await user.click(screen.getByLabelText('Registrar en transacciones'))
+    await user.click(document.querySelector('#modal-overlay .btn-accent') as HTMLElement)
+    await waitFor(() => expect(f.mutations()).toHaveLength(1))
+    expect(f.mutations()[0]).toMatchObject({ url: '/api/cobrar/3/cobro', body: { monto: 200, notas: '', registrar_tx: false } })
+  })
+
+  it('doble clic en guardar el cobro manda un solo POST', async () => {
+    const { f, user } = await setup()
+    const normal = f.fn.getMockImplementation()!
+    let responder: (r: Response) => void = () => undefined
+    const espera = new Promise<Response>((r) => (responder = r))
+    f.fn.mockImplementation((input, init) => {
+      const res = normal(input, init)
+      return input === '/api/cobrar/3/cobro' ? espera : res
+    })
+    await user.click(screen.getByRole('button', { name: 'Registrar cobro' }))
+    await escribir(user, 'm-monto', '200')
+    await user.dblClick(document.querySelector('#modal-overlay .btn-accent') as HTMLElement)
+    expect(f.mutations()).toHaveLength(1)
+    responder(json(FILA))
+    await waitFor(() => expect(document.getElementById('modal-overlay')).not.toHaveClass('open'))
+    expect(f.mutations()).toHaveLength(1)
   })
 })

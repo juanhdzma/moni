@@ -21,10 +21,11 @@ def test_rendimiento_que_capitaliza_ignora_registrar_tx(client):
 def test_retiro_total_borra_y_parcial_prorratea(client):
     inv = crear_inv(client, valor_actual=1000)
     r = client.post(f"/api/inv/{inv['id']}/retiro", json={"tipo": "parcial", "monto": 250, "saldo_queda": 750, "fecha": "2026-05-01"})
-    assert r.status_code == 200
+    assert (r.status_code, r.json()) == (200, {"ok": True})
     i = fila_guardada("inversiones", inv["id"])
     assert (i["valor_actual"], i["monto_invertido"]) == (750, 750)
-    assert client.post(f"/api/inv/{inv['id']}/retiro", json={"tipo": "total", "monto": 750, "fecha": "2026-05-01"}).status_code == 200
+    total = client.post(f"/api/inv/{inv['id']}/retiro", json={"tipo": "total", "monto": 750, "fecha": "2026-05-01"})
+    assert (total.status_code, total.json()) == (200, {"ok": True})
     assert guardadas("inversiones") == []
 
 

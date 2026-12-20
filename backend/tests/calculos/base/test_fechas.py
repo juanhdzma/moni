@@ -93,3 +93,15 @@ def test_sumar_un_mes_con_fecha_invalida_es_error_de_dominio(mala):
     with pytest.raises(ErrorDeDominio) as e:
         F.sumar_un_mes(mala)
     assert str(e.value) == f"Fecha inválida: {mala}" and e.value.status == 400
+
+
+def test_parse_fecha_hora_con_hora_imposible_es_none():
+    assert F.parse_fecha_hora("2026-07-01T25:99") is None
+
+
+def test_fecha_dma_formatea_y_tolera_basura_legacy():
+    assert F.fecha_dma("2026-07-01") == "01/07/2026"
+    assert F.fecha_dma("2026-07-01T14:30") == "01/07/2026"
+    assert F.fecha_dma("basura") == "basura"
+    assert F.fecha_dma("") == ""
+    assert F.fecha_dma(None) == ""

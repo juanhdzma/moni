@@ -85,3 +85,14 @@ def test_resumen_por_cobrar_separa_activos_y_saldados():
     assert (r["total_actual"], [f["saldo_actual"] for f in r["items"]], r["titulo_terminados"]) == (500, [500], "Saldados (1)")
     assert r["terminados"][0]["textos"]["cobrado"] == "Cobrado $1.000"
     assert cobrar.resumen_por_cobrar([fila(500)])["titulo_terminados"] is None
+
+
+@pytest.mark.parametrize("invertido,posiciones", [(0.5, " · 1 posición"), (1, " · 1 posición"), (0, "1 posición")])
+def test_la_ganancia_y_el_separador_aparecen_desde_medio_peso_invertido(invertido, posiciones):
+    r = cobrar.resumen_mis_activos([_inv(invertido, invertido)], [], [])
+    assert (r["mostrar_ganancia"], r["texto_posiciones"]) == (invertido > 0, posiciones)
+
+
+def test_los_segmentos_de_mis_activos_van_todos_con_opacidad_uno():
+    r = cobrar.resumen_mis_activos([_inv(300, 100)], [{"valor_actual": 200, "valor_inicial": 100}], [fila(100)], 50)
+    assert [s["opacidad"] for s in r["segmentos"]] == [1, 1, 1, 1]

@@ -1,3 +1,5 @@
+import pytest
+
 from backend.core.db import conexion
 from .helpers_api import guardadas, saldo_pasivo
 
@@ -147,3 +149,17 @@ def test_borrar_tx_con_tarjeta_huerfana_sigue_funcionando(client, tarjeta):
         conn.execute("DELETE FROM pasivos WHERE id = ?", (tarjeta["id"],))
         conn.commit()
     assert client.delete(f"/api/tx/{tx['id']}").status_code == 204
+
+
+@pytest.mark.parametrize("monto", [1, 2, 1000])
+def test_gasto_de_pocos_pesos_crea_edita_y_borra_el_efecto_en_la_tarjeta(client, tarjeta, monto):
+    tx = _gasto(client, tarjeta["id"], monto).json()
+    assert saldo_pasivo(tarjeta["id"]) == monto
+    r = client.put(
+        f"/api/tx/{tx['id']}",
+        json={"fecha": "2026-07-01", "tipo": "gasto", "categoria": "Mercado", "monto": monto + 1, "tarjeta_id": tarjeta["id"]},
+    )
+    assert r.status_code == 200
+    assert saldo_pasivo(tarjeta["id"]) == monto + 1
+    assert client.delete(f"/api/tx/{tx['id']}").status_code == 204
+    assert saldo_pasivo(tarjeta["id"]) == 0

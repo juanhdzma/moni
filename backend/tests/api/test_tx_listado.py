@@ -52,6 +52,7 @@ def test_listar_tx_filtra_por_mes_y_respeta_la_direccion(client):
 
     assert ids() == [julio_2, julio_1, junio]
     assert ids(dir=1) == [junio, julio_1, julio_2]
+    assert ids(dir=-1) == ids(dir="-1") == [julio_2, julio_1, junio]
     assert ids(mes="2026-07", dir=1) == [julio_1, julio_2]
     assert ids(mes="2026-06") == [junio]
     assert client.get("/api/tx", params={"mes": "2026-06"}).json()["filtros"] == {"mes": "2026-06", "cat": ""}

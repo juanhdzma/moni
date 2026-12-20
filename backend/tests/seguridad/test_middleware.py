@@ -41,10 +41,7 @@ def test_todas_las_rutas_protegidas_sin_hash_aun_con_cookie(client, monkeypatch)
 
 
 def test_solo_las_publicas_declaradas_estan_abiertas():
-    rutas = {(m, p) for m, p in rutas_api() if p.startswith("/api/auth/") or "passkey" in p}
-    assert PUBLICAS >= {(m, p) for m, p in rutas if (m, p) in PUBLICAS}
-    abiertas = middleware.PUBLICAS
-    assert abiertas == PUBLICAS
+    assert middleware.PUBLICAS == PUBLICAS
 
 
 @pytest.mark.parametrize(

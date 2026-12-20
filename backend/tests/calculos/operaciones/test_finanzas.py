@@ -188,3 +188,13 @@ def test_meses_restantes_en_los_bordes_de_la_tasa():
     dos_exactas = 1_000_000 * mensual / (1 - (1 + mensual) ** -2)
     assert meses_restantes(1_000_000, 24, dos_exactas) == 2
     assert meses_restantes(1_000_000, 24, dos_exactas - 1) == 3
+
+
+def test_meses_restantes_con_un_peso_de_saldo_sigue_contando():
+    assert meses_restantes(1, 0, 100) == 1
+    assert meses_restantes(1, 24, 100) == 1
+
+
+@pytest.mark.parametrize("tasa_ea", [0, 24])
+def test_meses_restantes_sin_cuota_es_none(tasa_ea):
+    assert meses_restantes(1_000, tasa_ea, 0) is None

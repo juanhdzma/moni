@@ -133,3 +133,10 @@ def test_signo_y_tono_alrededor_de_cero(valor, signo, tono):
 def test_top_segmentos_incluye_los_positivos_menores_a_un_peso_y_excluye_cero():
     items = [{"key": k, "label": k, "valor": v} for k, v in (("a", 0.5), ("b", 0), ("c", -1))]
     assert [s["key"] for s in top_segmentos(items)] == ["a"]
+
+
+def test_top_segmentos_con_mas_de_cuatro_mantiene_la_opacidad_minima_en_el_resto():
+    ocho = [seg(str(i), i) for i in range(1, 9)]
+    r = top_segmentos(ocho, n=6)
+    assert [s["opacidad"] for s in r] == [1, 0.65, 0.45, 0.3, 0.2, 0.2, 0.2]
+    assert r[-1] == {"key": "__otros", "label": "Otros", "valor": 3, "opacidad": 0.2}

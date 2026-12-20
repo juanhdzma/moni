@@ -88,6 +88,15 @@ def test_monto_infinito_o_nan_es_422(client, literal):
     assert r.status_code == 422
 
 
+@pytest.mark.parametrize("campo", ["saldo_actual", "cuota_mensual", "tasa_ea"])
+@pytest.mark.parametrize("literal", ["Infinity", "-Infinity", "NaN"])
+def test_saldo_cuota_y_tasa_infinitos_o_nan_son_422(client, campo, literal):
+    cuerpo = '{"nombre": "Credito", "monto_inicial": 100, "saldo_actual": 100, "%s": %s}' % (campo, literal)
+    r = client.post("/api/pasivo", content=cuerpo, headers={"content-type": "application/json"})
+    assert r.status_code == 422
+    assert r.json()["detail"][0]["loc"][-1] == campo
+
+
 def test_monto_infinito_en_activo_es_422(client):
     cuerpo = '{"nombre": "Casa", "valor_inicial": Infinity}'
     r = client.post("/api/activo", content=cuerpo, headers={"content-type": "application/json"})
