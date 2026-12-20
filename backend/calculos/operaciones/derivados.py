@@ -1,12 +1,12 @@
 import datetime
 
 from ..base.fechas import parse_fecha, texto_dias_corto
-from ..catalogo.constantes import DIAS_DESACTUALIZADO, con_clase, icono_url, tiene_saldo
+from ..catalogo.constantes import DIAS_DESACTUALIZADO, TEXTO_DESACTUALIZADO, con_clase, icono_url, tiene_saldo
 from ..base.formato import con_variacion, porcentaje_texto
 from ..base.numeros import porcentaje
 from .finanzas import ea_a_mv, proxima_fecha_inversion, rendimiento_esperado
 from .sugerencias_pago import modos_disponibles, sugerencia_pago
-from .frecuencias import frecuencia_label, proxima_fecha_recurrente, to_mensual
+from .frecuencias import proxima_fecha_recurrente, to_mensual
 
 
 def _nivel(valor: float, alto: float, medio: float) -> str:
@@ -77,7 +77,7 @@ def derivar_inversion(fila: dict, hoy: datetime.date) -> dict:
         "texto_tasa": None if tasa_mv is None else f"{porcentaje_texto(tasa, 2)}% EA · {porcentaje_texto(tasa_mv, 2)}% MV",
         "proximo_pago": _proximo_pago(proxima_fecha_inversion(dia, hoy), hoy) if fila.get("pago") == "mensual" and dia else None,
         "rendimiento_esperado": rendimiento_esperado(fila),
-        "desactualizado": inversion_desactualizada(fila, hoy),
+        "desactualizado": TEXTO_DESACTUALIZADO if inversion_desactualizada(fila, hoy) else None,
         "monto_retiro_total": fila["valor_actual"],
     }, "ganancia")
 
@@ -88,7 +88,7 @@ def derivar_activo(fila: dict, hoy: datetime.date) -> dict:
         **fila,
         "cambio": cambio,
         "cambio_pct": porcentaje(cambio, fila["valor_inicial"]),
-        "desactualizado": es_desactualizado(fila.get("valor_actualizado_en"), hoy),
+        "desactualizado": TEXTO_DESACTUALIZADO if es_desactualizado(fila.get("valor_actualizado_en"), hoy) else None,
     }, "cambio")
 
 
@@ -98,7 +98,6 @@ def derivar_recurrente(fila: dict, hoy: datetime.date) -> dict:
     return {
         **fila,
         "activo": activo,
-        "frecuencia_label": frecuencia_label(fila["frecuencia"]),
         "mensual": to_mensual(fila["monto"], fila["frecuencia"]),
         "mensual_tono": "cartera" if fila["tipo"] == "ingreso" else "gasto",
         "proximo_pago": _proximo_pago(prox, hoy) if prox else None,

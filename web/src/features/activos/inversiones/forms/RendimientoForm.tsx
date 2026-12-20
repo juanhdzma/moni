@@ -21,7 +21,7 @@ export function RendimientoForm({ inv }: { inv: Inversion }) {
   const editar = useEditarInversion(inv)
   const meta = useMeta()
   const t = TEXTOS.inversion
-  const destinos = meta?.destinos_rendimiento ?? []
+  const destinos = meta.destinos_rendimiento
   const expected = inv.rendimiento_esperado ?? 0
   const [monto, setMonto] = useState(expected ? entero(expected) : '')
   const [eleccion, setEleccion] = useState<string | null>(null)
@@ -70,7 +70,7 @@ export function RendimientoForm({ inv }: { inv: Inversion }) {
         onChange={setEleccion}
       />
       <MovimientoCampos campos={campos} fechaLabel={TEXTOS.fecha_opcional} notasPlaceholder="Ej. Intereses mes de junio" conRegistrar={!capitaliza} />
-      <FormFooter saveLabel="Registrar" onSave={() => void save()} onEdit={editar} editLabel="Editar inversión" />
+      <FormFooter saveLabel={TEXTOS.comun.registrar} onSave={() => void save()} onEdit={editar} editLabel={TEXTOS.inversion.titulo_edicion} />
     </FormModal>
   )
 }

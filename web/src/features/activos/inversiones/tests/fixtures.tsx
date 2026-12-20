@@ -43,7 +43,7 @@ export const FONDO = inversion({
   ganancia_pct: -10,
   monto_retiro_total: 450_000,
   accion_principal: 'valor',
-  desactualizado: true,
+  desactualizado: 'Valor sin actualizar hace más de 1 mes',
 })
 
 export function installFakeClock() {

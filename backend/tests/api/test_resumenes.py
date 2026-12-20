@@ -46,7 +46,8 @@ def test_inv_resumen(client):
     assert set(r) == {"total_actual", "fijas", "variables"}
     assert r["total_actual"] == 1_500_000
     assert [i["id"] for i in r["fijas"]] == [s["inv"]["id"]] and [i["id"] for i in r["variables"]] == [s["var"]["id"]]
-    assert r["fijas"][0]["desactualizado"] is False and r["variables"][0]["desactualizado"] is True
+    assert r["fijas"][0]["desactualizado"] is None
+    assert r["variables"][0]["desactualizado"] == "Valor sin actualizar hace más de 1 mes"
     assert r["fijas"][0]["texto_tasa"] == "12,00% EA · 0,95% MV" and r["variables"][0]["texto_tasa"] is None
 
 

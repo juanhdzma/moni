@@ -1,24 +1,5 @@
 from ..calculos.base.formato import porcentaje_texto
-
-ETIQUETAS = {
-    "abierta": "Inicio", "activo": "Activo", "auth": "Clave de autenticación", "body": "Cuerpo", "cantidad": "Cantidad",
-    "capitaliza": "Destino del rendimiento", "cat": "Categoría", "categoria": "Categoría", "clase_pasivo": "Tipo de pasivo",
-    "clave": "Clave", "col": "Columna", "crear_tx": "Registrar en transacciones", "cuota_mensual": "Cuota mensual",
-    "cupo": "Cupo", "descripcion": "Descripción", "dia_cuota": "Día de pago", "dia_pago": "Día de pago", "dir": "Dirección",
-    "disponible_nuevo": "Cupo disponible", "endpoint": "Dirección de notificaciones", "expirationTime": "Vencimiento",
-    "fecha": "Fecha", "fecha_adquisicion": "Fecha de adquisición", "fecha_cobro": "Fecha de cobro",
-    "fecha_inicio": "Fecha de inicio", "franquicia": "Franquicia", "frecuencia": "Frecuencia", "keys": "Claves",
-    "limite": "Cantidad a mostrar", "mes": "Mes", "modo": "Modo de pago", "monto": "Monto",
-    "monto_inicial": "Monto inicial", "monto_invertido": "Monto invertido", "monto_prestado": "Monto prestado",
-    "nombre": "Nombre", "notas": "Notas", "nuevo_saldo": "Saldo nuevo", "nuevo_valor": "Valor nuevo",
-    "op_clave": "Operación pendiente", "p256dh": "Clave de cifrado", "pago": "Pago de rendimientos", "passkey_id": "Passkey",
-    "periodo": "Periodo", "precio": "Precio", "registrar_tx": "Registrar en transacciones", "row_id": "Registro",
-    "saldo": "Saldo", "saldo_actual": "Saldo actual", "saldo_queda": "Saldo que queda", "serie": "Serie",
-    "sesion_id": "Sesión", "sub_id": "Dispositivo", "tag": "Etiqueta", "tarjeta_id": "Tarjeta", "tasa_ea": "Tasa", "tasa_tipo": "Tipo de tasa",
-    "tipo": "Tipo", "title": "Título", "total_pagado": "Total pagado", "tx_id": "Movimiento", "url": "Ruta",
-    "valor": "Valor", "valor_actual": "Valor actual", "valor_inicial": "Valor inicial",
-}
-
+from .etiquetas import etiqueta_de
 
 def _numero(n: float) -> str:
     return porcentaje_texto(n, 0 if float(n).is_integer() else 2)
@@ -71,8 +52,8 @@ def mensaje_en_espanol(error: dict) -> str:
     return MENSAJE_GENERICO
 
 
-def mensaje_con_campo(error: dict) -> str:
+def mensaje_con_campo(error: dict, metodo: str, ruta: str, cuerpo=None) -> str:
     mensaje = mensaje_en_espanol(error)
     campos = [parte for parte in error["loc"][1:] if isinstance(parte, str)]
-    etiqueta = ETIQUETAS.get(campos[-1]) if campos else None
+    etiqueta = etiqueta_de(campos[-1], metodo, ruta, cuerpo) if campos else None
     return f"{etiqueta}: {mensaje}" if etiqueta else mensaje

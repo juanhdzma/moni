@@ -2,6 +2,7 @@ import { useId, type ReactNode } from 'react'
 import { cn } from '@/lib/utils'
 import type { OpcionConTono } from '@/types'
 import { Hint } from '@/controls/forms/FormStatus'
+import { TEXTOS } from '@/lib/textos'
 
 interface Props<T extends string> {
   label?: string
@@ -15,7 +16,7 @@ interface Props<T extends string> {
   inline?: boolean
 }
 
-export function TipoToggle<T extends string>({ label = 'Tipo', value, opciones, onChange, idPrefix, ids, hint, hintId, inline = false }: Props<T>) {
+export function TipoToggle<T extends string>({ label = TEXTOS.comun.tipo, value, opciones, onChange, idPrefix, ids, hint, hintId, inline = false }: Props<T>) {
   const labelId = useId()
   const grupo = (
     <div className={cn('tipo-toggle', inline && 'shrink-0')} role="group" aria-labelledby={inline ? undefined : labelId} aria-label={inline ? label : undefined}>

@@ -1,7 +1,12 @@
+from functools import partial
+
 import pytest
 
 from backend.core import db
-from .helpers_api import dominio_422, fila_guardada, txs_guardadas
+from .helpers_api import dominio_422, fila_guardada, pagar, txs_guardadas
+
+
+_pago = partial(pagar, fecha="2026-08-01")
 
 
 def _vence(pasivo_id, fecha):
@@ -12,15 +17,6 @@ def _vence(pasivo_id, fecha):
 
 def _pasivo(id_):
     return fila_guardada("pasivos", id_)
-
-
-def _pago(client, pasivo_id, **extra):
-    body = {
-        "modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100_000,
-        "fecha": "2026-08-01", "registrar_tx": False,
-    }
-    body.update(extra)
-    return client.post(f"/api/pasivo/{pasivo_id}/pago", json=body)
 
 
 def test_pago_baja_saldo_acumula_intereses_y_deja_rastro(client, prestamo):
@@ -223,3 +219,11 @@ def test_pago_sin_saldo_nuevo_responde_un_mensaje_claro_y_no_mueve_nada(client, 
 def test_dejar_el_saldo_en_cero_pagando_menos_sin_liquidar_lo_explica(client, prestamo):
     r = client.post(f"/api/pasivo/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 0, "total_pagado": 1})
     assert (r.status_code, r.json()) == (422, dominio_422("Pagar menos que el saldo y dejarlo en 0 solo se admite al liquidar"))
+
+
+def test_pagar_la_cuota_vuelve_al_dia_de_pago_despues_de_un_mes_corto(client, prestamo):
+    with db.conexion() as conn:
+        conn.execute("UPDATE pasivos SET proxima_cuota = '2026-02-28', dia_cuota = 31 WHERE id = ?", (prestamo["id"],))
+        conn.commit()
+    assert _pago(client, prestamo["id"], modo="cuota").status_code == 200
+    assert _pasivo(prestamo["id"])["proxima_cuota"] == "2026-03-31"

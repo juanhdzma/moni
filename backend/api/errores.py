@@ -9,6 +9,7 @@ from starlette.exceptions import HTTPException
 
 from ..calculos.base.errores import ErrorDeDominio
 from ..core.mensajes import mensaje_con_campo
+from ..core.ruta import ruta_de
 from ..seguridad.middleware import poner_cabeceras
 
 logger = logging.getLogger("moni")
@@ -44,4 +45,7 @@ async def errores_de_dominio(request: Request, exc: ErrorDeDominio):
 
 
 async def errores_de_validacion(request: Request, exc: RequestValidationError):
-    return _lista_422([{"loc": e["loc"], "msg": mensaje_con_campo(e), "type": e["type"]} for e in exc.errors()])
+    formulario = request.method, ruta_de(request), exc.body
+    return _lista_422(
+        [{"loc": e["loc"], "msg": mensaje_con_campo(e, *formulario), "type": e["type"]} for e in exc.errors()]
+    )

@@ -1,5 +1,6 @@
 from fastapi import Request, Response
 
+from ..calculos.catalogo.constantes import ID_POR_COBRAR
 from .ruta import ruta_de
 
 HEADER_AFECTADAS = "X-Moni-Afectadas"
@@ -9,7 +10,7 @@ PASIVOS = "pasivos"
 INVERSIONES = "inversiones"
 ACTIVOS = "activos"
 RECURRENTES = "recurrentes"
-POR_COBRAR = "porCobrar"
+POR_COBRAR = ID_POR_COBRAR
 CATEGORIAS = "categorias"
 OPS_OCULTAS = "opsOcultas"
 CARTERA = "cartera"

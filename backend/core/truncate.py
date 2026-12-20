@@ -1,19 +1,6 @@
 from ..calculos.catalogo.constantes import PALABRA_TRUNCATE
-from .db import SEMBRAR_CATEGORIAS
+from .db import SEMBRAR_CATEGORIAS, TABLAS
 from .intro import guardar_intro
-
-TABLAS = (
-    ("pasivos", "pasivos"),
-    ("inversiones", "inversiones"),
-    ("activos", "bienes"),
-    ("recurrentes", "recurrentes"),
-    ("por_cobrar", "préstamos por cobrar"),
-    ("transacciones", "transacciones"),
-    ("cartera", "saldos de cartera"),
-    ("categorias", "categorías"),
-    ("ops_ocultas", "operaciones ocultas"),
-)
-
 
 def textos_peligro() -> dict:
     entidades = [nombre for _tabla, nombre in TABLAS]
@@ -34,5 +21,4 @@ def vaciar_tablas(conn) -> None:
     for tabla, _nombre in TABLAS:
         conn.execute(f"DELETE FROM {tabla}")
         conn.execute("DELETE FROM sqlite_sequence WHERE name = ?", (tabla,))
-    for sentencia in SEMBRAR_CATEGORIAS:
-        conn.execute(sentencia)
+    conn.execute(SEMBRAR_CATEGORIAS)

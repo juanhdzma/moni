@@ -38,4 +38,7 @@ export function useCargaMeta() {
   return { meta, error, reintentar }
 }
 
-export const useMeta = (): Meta | null => useCargaMeta().meta
+export function useMeta(): Meta {
+  if (!resuelta) throw new Error('useMeta fuera de EsperaMeta')
+  return resuelta
+}

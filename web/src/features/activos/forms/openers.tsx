@@ -5,13 +5,14 @@ import { ActivoForm } from './ActivoForm'
 import { ActivoValorForm } from './ActivoValorForm'
 import { ActivoVentaForm } from './ActivoVentaForm'
 import { ElegirNuevo } from './ElegirNuevo'
+import { TEXTOS } from '@/lib/textos'
 
 export function openNuevo(ctx: OpenerCtx): void {
-  ctx.openModal('Nuevo', <ElegirNuevo />)
+  ctx.openModal(TEXTOS.comun.nuevo, <ElegirNuevo />)
 }
 
 export function openActivoForm(ctx: OpenerCtx, activo: Activo | null = null, yaExistia = false): void {
-  ctx.openModal(activo ? 'Editar bien' : 'Nuevo bien', <ActivoForm activo={activo} yaExistia={yaExistia} />)
+  ctx.openModal(activo ? TEXTOS.activo.titulo_edicion : 'Nuevo bien', <ActivoForm activo={activo} yaExistia={yaExistia} />)
 }
 
 export function openActivoFormById(ctx: OpenerCtx, id: number): void {

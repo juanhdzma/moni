@@ -10,7 +10,7 @@ from backend.calculos.dinero.series import (
 )
 from backend.calculos.catalogo.constantes import tiene_saldo
 
-from ..helpers_calculos import HOY, activo, pasivo, estado, inversion, tx
+from ..helpers_calculos import HOY, activo, pasivo_derivado as pasivo, estado, inversion_valorada as inversion, tx
 
 
 def test_la_cartera_ignora_los_gastos_con_tarjeta_y_descuenta_los_transfers():

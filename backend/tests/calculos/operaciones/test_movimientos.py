@@ -17,7 +17,7 @@ from backend.calculos.operaciones.movimientos import (
     valor_estimado_tras_aporte,
 )
 
-from ..helpers_operaciones import mensaje_de_error
+from ..helpers_calculos import mensaje_de_error
 
 
 def test_retiro_parcial_prorratea_invertido():
@@ -90,7 +90,7 @@ def _pasivo(**kw):
 
 def _pago(pasivo, **kw):
     base = dict(
-        total_pagado=100_000, nuevo_saldo=920_000, avanzar_cuota=True,
+        total_pagado=100_000, nuevo_saldo=920_000, modo="cuota",
         fecha="2026-02-01", notas="",
     )
     return aplicar_pago(pasivo, **{**base, **kw})
@@ -104,12 +104,12 @@ def test_aplicar_pago_deriva_intereses_cuota_y_tx():
 
 
 def test_aplicar_pago_sin_avanzar_no_mueve_la_fecha_y_los_intereses_nunca_son_negativos():
-    p = _pago(_pasivo(), total_pagado=50_000, avanzar_cuota=False)
+    p = _pago(_pasivo(), total_pagado=50_000, modo="abono")
     assert (p.intereses, p.proxima_cuota) == (0, None)
 
 
 def test_solo_la_tarjeta_puede_quedar_a_favor():
-    assert _pago(_pasivo(es_tarjeta=1), total_pagado=1_000_005, nuevo_saldo=-5, avanzar_cuota=False).saldo_actual == -5
+    assert _pago(_pasivo(es_tarjeta=1), total_pagado=1_000_005, nuevo_saldo=-5, modo="abono").saldo_actual == -5
     with pytest.raises(ErrorDeDominio):
         _pago(_pasivo(), total_pagado=1_000_005, nuevo_saldo=-5)
 
@@ -199,7 +199,7 @@ def test_aplicar_pago_con_saldo_residual_de_un_peso_no_liquida_la_cuota():
 
 
 def test_aplicar_pago_de_tarjeta_no_toca_la_fecha_y_deja_la_tx_exacta():
-    p = _pago(_pasivo(es_tarjeta=1), notas="n", avanzar_cuota=False)
+    p = _pago(_pasivo(es_tarjeta=1), notas="n", modo="abono")
     assert p.proxima_cuota is None
     assert p.tx == {
         "fecha": "2026-02-01", "tipo": "transfer", "categoria": "Pago pasivo",
@@ -221,8 +221,8 @@ def test_tx_credito_recibido_completa():
 
 
 def test_aplicar_pago_propaga_la_bandera_liquidar():
-    assert _pago(_pasivo(), total_pagado=1_000_000, nuevo_saldo=0, liquidar=True).saldo_actual == 0
-    assert mensaje_de_error(_pago, _pasivo(), nuevo_saldo=5, liquidar=True)[0] == "Para liquidar, el saldo después del pago debe ser 0"
+    assert _pago(_pasivo(), total_pagado=1_000_000, nuevo_saldo=0, modo="liquidar").saldo_actual == 0
+    assert mensaje_de_error(_pago, _pasivo(), nuevo_saldo=5, modo="liquidar")[0] == "Para liquidar, el saldo después del pago debe ser 0"
     assert _pago(_pasivo(), nuevo_saldo=5).saldo_actual == 5
 
 
@@ -254,3 +254,8 @@ def test_editar_un_movimiento_conserva_el_costo_solo_si_no_cambia_de_naturaleza(
 def test_editar_el_monto_ajusta_el_costo_de_pagos_y_adelantos(tipo, categoria, esperado):
     anterior = {"tipo": tipo, "categoria": categoria, "monto": 100, "costo": 20}
     assert costo_tras_editar(anterior, {**anterior, "monto": 10}) == esperado
+
+
+def test_aplicar_pago_ancla_la_cuota_en_el_dia_de_pago_del_pasivo():
+    pasivo = _pasivo(proxima_cuota="2026-02-28", dia_cuota=31)
+    assert _pago(pasivo).proxima_cuota == "2026-03-31"

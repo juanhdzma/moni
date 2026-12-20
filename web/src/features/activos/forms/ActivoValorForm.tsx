@@ -19,7 +19,7 @@ export function ActivoValorForm({ activo: a }: { activo: Activo }) {
       previsualizar={(nuevo) => previewValorActivo(a.id, nuevo)}
       valorar={(body, o) => valorarActivo(a.id, body, o)}
       onEdit={editar}
-      editLabel="Editar bien"
+      editLabel={TEXTOS.activo.titulo_edicion}
     />
   )
 }

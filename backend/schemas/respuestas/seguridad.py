@@ -7,6 +7,7 @@ class EstadoAuth(BaseModel):
     configurado: bool
     autenticado: bool
     tiene_passkeys: bool
+    clave_largo_max: int
 
 
 class Sesion(BaseModel):

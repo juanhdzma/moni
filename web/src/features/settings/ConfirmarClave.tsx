@@ -23,7 +23,7 @@ export function ConfirmarClave({ descripcion, etiqueta, peligro = false, extra, 
   const { closeModal, setModalStatus } = useModal()
   const guardar = useGuardar()
   const [clave, setClave] = useState('')
-  const limiteClave = useMeta()?.limites.clave
+  const limiteClave = useMeta().limites.clave
 
   const confirmar = () => {
     const invalido = validar?.()

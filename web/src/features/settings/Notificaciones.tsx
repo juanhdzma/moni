@@ -58,7 +58,7 @@ export function Notificaciones() {
   return (
     <div>
       <Grupo nota={t.como_funciona}>
-        <Fila icono={Bell} titulo={<span id="settings-push-titulo">{t.activar}</span>} detalle={meta?.push.frase}>
+        <Fila icono={Bell} titulo={<span id="settings-push-titulo">{t.activar}</span>} detalle={meta.push.frase}>
           <button
             type="button"
             role="switch"

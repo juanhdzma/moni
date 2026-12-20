@@ -10,7 +10,7 @@ import type { Estado } from '@/types'
 import { estado as estadoVacio } from './factories'
 import { mockFetch } from './mockFetch'
 
-export const ESTADO_AUTENTICADO: EstadoAuth = { configurado: true, autenticado: true, tiene_passkeys: false }
+export const ESTADO_AUTENTICADO: EstadoAuth = { configurado: true, autenticado: true, tiene_passkeys: false, clave_largo_max: 256 }
 
 export function Providers({ children, estado, loaded }: { children: ReactNode; estado?: Estado; loaded?: boolean }) {
   return (
@@ -22,7 +22,6 @@ export function Providers({ children, estado, loaded }: { children: ReactNode; e
   )
 }
 
-// En la app el Shell no pinta sin meta; esto deja la cache igual para aserciones síncronas.
 export async function precargarMeta(): Promise<void> {
   mockFetch()
   await cargarMetaUnaVez()

@@ -30,19 +30,18 @@ export function Transacciones({ active }: TabProps) {
   const ctx = useOpenerCtx()
   const { loaded } = useData()
   const meta = useMeta()
-  const columnas = meta?.columnas_transaccion ?? []
+  const columnas = meta.columnas_transaccion
   const textos = TEXTOS.transacciones
   const [sortElegido, setSort] = useState<Orden | null>(null)
-  const ordenInicial = meta ? { col: meta.defaults.orden_tx.col, dir: meta.defaults.orden_tx.dir } : null
-  const sort = sortElegido ?? ordenInicial
+  const sort: Orden = sortElegido ?? meta.defaults.orden_tx
   const [panelOpen, setPanelOpen] = useState(false)
   const [mesSel, setMesSel] = useState('')
   const [tipoSel, setTipoSel] = useState<FiltrosTx['tipo']>('')
   const [catSel, setCatSel] = useState('')
   const [pagina, setPagina] = useState<{ limite?: number; intento: number } | null>(null)
 
-  const params: FiltrosTx | null = sort ? { col: sort.col, dir: sort.dir, tipo: tipoSel, mes: mesSel, cat: catSel, limite: pagina?.limite } : null
-  const { data, loading, error } = useVista(loaded && params ? JSON.stringify([params, pagina?.intento]) : null, () => cargarListadoTx(params as FiltrosTx), DEPENDENCIAS_DE_VISTA.listadoTransacciones, true)
+  const params: FiltrosTx = { col: sort.col, dir: sort.dir, tipo: tipoSel, mes: mesSel, cat: catSel, limite: pagina?.limite }
+  const { data, loading, error } = useVista(loaded ? JSON.stringify([params, pagina?.intento]) : null, () => cargarListadoTx(params), DEPENDENCIAS_DE_VISTA.listadoTransacciones, true)
 
   const desdeElPrincipio = <T,>(cambiar: (v: T) => void) => (v: T) => {
     setPagina((p) => (error ? { intento: (p?.intento ?? 0) + 1 } : null))
@@ -150,9 +149,9 @@ export function Transacciones({ active }: TabProps) {
                 <tr className="border-b">
                   {columnas.map((columna) => {
                     const { col, label, ordenable } = columna
-                    const activo = ordenable && sort?.col === col
+                    const activo = ordenable && sort.col === col
                     const go = () => {
-                      if (columna.ordenable && sort) desdeElPrincipio(setSort)(siguienteOrden(sort, columna))
+                      if (columna.ordenable) desdeElPrincipio(setSort)(siguienteOrden(sort, columna))
                     }
                     return (
                       <th
@@ -162,25 +161,25 @@ export function Transacciones({ active }: TabProps) {
                           'px-2 py-3 text-xs font-semibold sm:py-2',
                           col === 'monto' ? 'text-right' : 'text-left',
                           ordenable && 'th-sort cursor-pointer select-none hover:text-foreground focus-visible:outline-2 focus-visible:-outline-offset-2 focus-visible:outline-ring',
-                          activo ? `active ${sort?.dir === 1 ? 'asc' : 'desc'} text-foreground` : 'text-muted-foreground',
+                          activo ? `active ${sort.dir === 1 ? 'asc' : 'desc'} text-foreground` : 'text-muted-foreground',
                           claseOculta(columna),
                         )}
                         data-col={col}
                         {...(ordenable && {
                           tabIndex: 0,
-                          'aria-sort': activo ? (sort?.dir === 1 ? 'ascending' : 'descending') : 'none',
+                          'aria-sort': activo ? (sort.dir === 1 ? 'ascending' : 'descending') : 'none',
                           onClick: go,
                           onKeyDown: alActivar(go),
                         })}
                       >
                         {col === 'metodo_pago' ? <span className="sr-only sm:not-sr-only">{label}</span> : label}
-                        {activo && (sort?.dir === 1 ? <ArrowUp className="ml-1 inline size-3" aria-hidden="true" /> : <ArrowDown className="ml-1 inline size-3" aria-hidden="true" />)}
+                        {activo && (sort.dir === 1 ? <ArrowUp className="ml-1 inline size-3" aria-hidden="true" /> : <ArrowDown className="ml-1 inline size-3" aria-hidden="true" />)}
                       </th>
                     )
                   })}
                 </tr>
               </thead>
-              <tbody id="tx-tbody"><FilasTx items={data ? list : null} columnas={columnas} textoVacio={data?.texto_vacio} agrupar={sort?.col === 'fecha'} onEdit={onEdit} /></tbody>
+              <tbody id="tx-tbody"><FilasTx items={data ? list : null} columnas={columnas} textoVacio={data?.texto_vacio} agrupar={sort.col === 'fecha'} onEdit={onEdit} /></tbody>
             </table>
           </div>
           {siguiente && (

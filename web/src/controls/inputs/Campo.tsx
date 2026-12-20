@@ -34,6 +34,7 @@ interface TextoFieldProps {
   maxLength?: number
   placeholder?: string
   autoComplete?: string
+  inputMode?: 'numeric'
   labelClassName?: string
 }
 

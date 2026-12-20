@@ -3,6 +3,7 @@ import datetime
 from ..base.fechas import mes_de
 from ..base.numeros import porcentaje
 from ..base.cartera import balance_cartera, saldo_cartera
+from ..catalogo.constantes import ID_POR_COBRAR
 from .flujos import net_worth
 from ..operaciones.resumenes import DETALLE_CARTERA, tono_cartera
 from ..base.formato import con_variacion, cop, frase, plural, porcentaje_texto, signo_de, texto_ganancia, tono_de_valor
@@ -115,7 +116,7 @@ def partes_patrimonio(resumen: dict, conteos: dict) -> list[dict]:
     ]
     if resumen.get("total_por_cobrar"):
         detalle_cobrar = plural(resumen["deudores"], "préstamo", "préstamos")
-        partes.insert(2, _parte("porCobrar", "Me deben", resumen["total_por_cobrar"], detalle_cobrar, "cartera"))
+        partes.insert(2, _parte(ID_POR_COBRAR, "Me deben", resumen["total_por_cobrar"], detalle_cobrar, "cartera"))
     total = sum(abs(p["valor_firmado"]) for p in partes)
     return [{**p, "proporcion": abs(p["valor_firmado"]) / total * 100 if total > 0 else 0} for p in partes]
 

@@ -7,6 +7,7 @@ import { usePasskeysDisponibles } from '@/shell/hooks/datos/usePasskeysDisponibl
 import { ApiError } from '@/lib/api'
 import { esCancelacion } from '@/lib/seguridad/passkeys'
 import { useAuth } from '@/shell/providers/AuthProvider'
+import { TEXTOS } from '@/lib/textos'
 
 const mensajeDe = (err: unknown, generico: string): string => (err instanceof ApiError ? err.message : generico)
 
@@ -27,7 +28,7 @@ export function Login() {
         <div className="w-full max-w-sm space-y-3 text-center">
           <p className="text-sm text-muted-foreground" role="alert">{errorDeArranque}</p>
           <button type="button" className="btn btn-dim" onClick={() => void recargar()}>
-            Reintentar
+            {TEXTOS.comun.reintentar}
           </button>
         </div>
       </main>
@@ -48,7 +49,7 @@ export function Login() {
 }
 
 function Formulario() {
-  const { tienePasskeys, textoBloqueo, entrar, entrarConPasskey } = useAuth()
+  const { tienePasskeys, claveLargoMax, textoBloqueo, entrar, entrarConPasskey } = useAuth()
   const [clave, setClave] = useState('')
   const [enviando, setEnviando] = useState(false)
   const [error, setError] = useState('')
@@ -87,7 +88,7 @@ function Formulario() {
       <form className="w-full max-w-sm space-y-4 rounded-2xl border bg-card p-6 text-card-foreground" onSubmit={(e) => void enviar(e)}>
         <h1 className="text-lg font-semibold">Moni</h1>
         {textoBloqueo && <ErrorTexto>{textoBloqueo}</ErrorTexto>}
-        <ClaveField id="login-clave" maxLength={256} autoFocus value={clave} onChange={setClave} />
+        <ClaveField id="login-clave" maxLength={claveLargoMax} autoFocus value={clave} onChange={setClave} />
         {error && !textoBloqueo && <ErrorTexto>{error}</ErrorTexto>}
         <button type="submit" className="btn btn-accent w-full" disabled={!clave || enviando}>
           Entrar
@@ -95,7 +96,7 @@ function Formulario() {
         {passkey && (
           <button type="button" className="btn btn-dim flex w-full items-center justify-center gap-2" disabled={enviando} onClick={() => void conPasskey()}>
             <ScanFace className="size-4" aria-hidden="true" />
-            Entrar con passkey
+            {TEXTOS.seguridad.entrar_passkey}
           </button>
         )}
       </form>

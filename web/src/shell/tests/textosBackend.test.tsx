@@ -12,7 +12,8 @@ describe('lo que depende del backend', () => {
     mockFetch({ 'GET /api/meta': { ...META, moneda: { codigo: 'USD', simbolo: 'US$' } } })
     vi.resetModules()
     const { Monto } = await import('@/components/Monto')
-    render(<Monto valor={1500} tono="neutro" signo="" />)
+    const { EsperaMeta } = await import('@/components/EsperaMeta')
+    render(<EsperaMeta><Monto valor={1500} tono="neutro" signo="" /></EsperaMeta>)
     await waitFor(() => expect(screen.getByText('US$1.500')).toBeInTheDocument())
   })
 

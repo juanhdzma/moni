@@ -13,6 +13,7 @@ import { Cartera } from './cartera'
 import { PorCobrar } from './cobrar'
 import { Inversiones } from './inversiones'
 import { openNuevo } from './forms/openers'
+import { TEXTOS } from '@/lib/textos'
 
 export function Activos({ active }: TabProps) {
   const { cop } = useMoneda()
@@ -40,7 +41,7 @@ export function Activos({ active }: TabProps) {
               </>
             )
           }
-          extra={<BotonNuevo label="Nuevo" onClick={() => openNuevo(ctx)} />}
+          extra={<BotonNuevo label={TEXTOS.comun.nuevo} onClick={() => openNuevo(ctx)} />}
         />
         {!data?.texto_vacio && (
           <>

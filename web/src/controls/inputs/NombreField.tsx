@@ -10,6 +10,6 @@ interface Props {
 
 export function NombreField({ value, onChange, placeholder }: Props) {
   const meta = useMeta()
-  const maxLength = meta?.limites.nombre
+  const maxLength = meta.limites.nombre
   return <TextoField id="m-nombre" label={TEXTOS.nombre} maxLength={maxLength} value={value} onChange={onChange} placeholder={placeholder} />
 }

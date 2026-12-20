@@ -19,16 +19,21 @@ INACTIVIDAD_DIAS = 7
 REFRESCO_USO_S = 60
 
 
-VIGENTE_SQL = "expira > ? AND ultimo_uso > ?"
+VIGENTE_SQL = "expira > ? AND ultimo_uso > ? AND token_hash LIKE ?"
 
 
-def limites_vigencia(t: datetime.datetime) -> tuple[str, str]:
-    return tiempo.iso(t), tiempo.iso(t - datetime.timedelta(days=INACTIVIDAD_DIAS))
+def _huella_clave() -> str:
+    return hashlib.sha256(hash_actual().encode()).hexdigest()[:16]
+
+
+def limites_vigencia(t: datetime.datetime) -> tuple[str, str, str]:
+    return tiempo.iso(t), tiempo.iso(t - datetime.timedelta(days=INACTIVIDAD_DIAS)), f"{_huella_clave()}:%"
 
 
 def hash_token(token: str) -> str:
-    # con la clave dentro del digest, cambiar MONI_PASSWORD_HASH invalida las sesiones abiertas
-    return hashlib.sha256((token + hash_actual()).encode()).hexdigest()
+    # con la clave dentro del digest, cambiar MONI_PASSWORD_HASH invalida las sesiones abiertas;
+    # el prefijo permite descartarlas sin tener el token
+    return f"{_huella_clave()}:{hashlib.sha256((token + hash_actual()).encode()).hexdigest()}"
 
 
 def _escribir_si_se_puede(conn, consulta: str, params: tuple) -> bool:

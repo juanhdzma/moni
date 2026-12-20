@@ -2,12 +2,34 @@ const VALOR_ACTUAL = 'Valor actual'
 const FECHA_OPCIONAL = 'Fecha (hoy si se omite)'
 const SALDO_BANCO = 'Lo que muestra tu banco después'
 const EJEMPLO_DIA = 'Ej. 15'
+const FECHA_INICIO = 'Fecha inicio'
+const CUOTA_MENSUAL = 'Cuota mensual'
+const TIPO = 'Tipo'
+const CATEGORIA = 'Categoría'
+const REGISTRAR = 'Registrar'
+const BORRAR_TODO = 'Borrar todos los datos'
+const NOTIFICACIONES = 'Notificaciones'
 
 export const TEXTOS = {
   nombre: 'Nombre',
   valor_actual: VALOR_ACTUAL,
   fecha_opcional: FECHA_OPCIONAL,
-  desactualizado: 'Valor sin actualizar hace más de 1 mes',
+  comun: {
+    actualizar: 'Actualizar',
+    agregar: 'Agregar',
+    cancelar: 'Cancelar',
+    categoria: CATEGORIA,
+    de_que_esta_hecho: 'De qué está hecho',
+    editar: 'Editar',
+    eliminar: 'Eliminar',
+    invertido: 'Invertido',
+    monto: 'Monto',
+    nuevo: 'Nuevo',
+    registrar: REGISTRAR,
+    reintentar: 'Reintentar',
+    secciones: 'Secciones',
+    tipo: TIPO,
+  },
   retiro: {
     label_tipo: 'Tipo de retiro',
     label_monto_total: 'Monto que recibes',
@@ -35,7 +57,7 @@ export const TEXTOS = {
   },
   pago: {
     label_saldo_pendiente: 'Saldo pendiente',
-    label_cuota_mensual: 'Cuota mensual',
+    label_cuota_mensual: CUOTA_MENSUAL,
     label_monto: 'Monto total pagado',
     label_saldo_nuevo: 'Saldo capital después del pago',
     placeholder_saldo_nuevo: SALDO_BANCO,
@@ -45,7 +67,7 @@ export const TEXTOS = {
   },
   materializar: {
     ayuda_monto: 'Pre-llenado con el monto recurrente — ajusta si difiere.',
-    guardar: 'Registrar',
+    guardar: REGISTRAR,
   },
   activo: {
     placeholder_nombre: 'Ej. Apartamento Bogotá',
@@ -54,6 +76,7 @@ export const TEXTOS = {
     placeholder_valor_actual: 'Igual al inicial si no cambia',
     label_fecha: 'Fecha de adquisición',
     guardar: 'Agregar bien',
+    titulo_edicion: 'Editar bien',
   },
   registro: {
     titulo: 'Opciones de registro',
@@ -88,26 +111,28 @@ export const TEXTOS = {
     label_saldo: 'Saldo actual',
     hint_pasivo_tarjeta: 'Deja 0 si la tarjeta todavía no tiene gastos.',
     label_tasa: 'Tasa (%)',
-    label_cuota_mensual: 'Cuota mensual',
-    label_fecha_inicio: 'Fecha inicio',
+    label_cuota_mensual: CUOTA_MENSUAL,
+    label_fecha_inicio: FECHA_INICIO,
     label_proxima_cuota: 'Próxima cuota',
     label_dia_cuota: 'Día de pago',
     placeholder_dia_cuota: EJEMPLO_DIA,
   },
   inversion: {
     placeholder_nombre: 'Ej. CDT Bancolombia',
-    label_tipo: 'Tipo',
+    label_tipo: TIPO,
     label_monto_invertido: 'Monto invertido',
     label_tasa: 'Tasa de rendimiento',
     label_pago: 'Pago de rendimientos',
     label_dia_pago: 'Día del mes que paga',
     placeholder_dia_pago: EJEMPLO_DIA,
-    label_fecha_inicio: 'Fecha inicio',
+    label_fecha_inicio: FECHA_INICIO,
     label_mensual_esperado: 'Mensual esperado',
     hint_rendimiento_esperado: 'Pre-llenado con el rendimiento esperado del período.',
     label_destino_rendimiento: '¿Dónde queda el rendimiento?',
+    titulo_edicion: 'Editar inversión',
   },
   notificaciones: {
+    titulo: NOTIFICACIONES,
     no_soportado: 'Este navegador no soporta notificaciones. En iPhone agrega Moni a la pantalla de inicio (Compartir, Agregar a inicio) y ábrela desde ahí.',
     como_funciona: 'Cómo funciona: al activarlo, este dispositivo se suscribe al servidor de Moni y recibe los avisos aunque la app esté cerrada. Puedes desactivarlo cuando quieras y cada dispositivo se activa por separado.',
     activar: 'Activar en este dispositivo',
@@ -121,15 +146,21 @@ export const TEXTOS = {
     boton_nuevo: 'Nuevo movimiento',
     aria_filtros: 'Filtros',
     aria_mes: 'Mes',
-    aria_tipo: 'Tipo',
-    aria_categoria: 'Categoría',
+    aria_tipo: TIPO,
+    aria_categoria: CATEGORIA,
     todos_meses: 'Todos los meses',
     todos_tipos: 'Todos los tipos',
     todas_categorias: 'Todas las categorías',
     label_pagado_con: 'Pagado con',
     sin_categorias: 'Sin categorías — agrega una con +',
+    agregar_categoria: 'Agregar categoría',
+    confirmar_eliminar: '¿Eliminar este movimiento?',
   },
   seguridad: {
+    agregar_passkey: 'Agregar passkey',
+    eliminar_passkey: 'Eliminar passkey',
+    revocar_sesion: 'Revocar sesión',
+    entrar_passkey: 'Entrar con passkey',
     sin_soporte: 'Este dispositivo no soporta passkeys.',
     passkey_activada: 'Passkey activada en este dispositivo',
     passkey_eliminada: 'Passkey eliminada',
@@ -137,8 +168,8 @@ export const TEXTOS = {
   },
   peligro: {
     titulo: 'Zona de peligro',
-    boton: 'Borrar todos los datos',
-    titulo_modal: 'Borrar todos los datos',
+    boton: BORRAR_TODO,
+    titulo_modal: BORRAR_TODO,
     etiqueta_confirmar: 'Borrar todo',
   },
 }

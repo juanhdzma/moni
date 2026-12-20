@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { fmtMoneyInput, montoOpcional, parseMoney } from '@/lib/format'
+import { fmtMoneyInput, montoOpcional, numeroEscrito, parseMoney } from '@/lib/format'
 
 function input(value: string, caret: number | null = value.length) {
   return {
@@ -52,6 +52,19 @@ describe('fmtMoneyInput con separadores', () => {
     const el = input('05.000', 2)
     fmtMoneyInput(el)
     expect([el.value, el.selectionStart]).toEqual(['5.000', 1])
+  })
+
+  it.each([
+    { entrada: '000', caret: 3, conSigno: false, queda: ['0', 1] },
+    { entrada: '0012345', caret: 3, conSigno: false, queda: ['12.345', 1] },
+    { entrada: '0012345', caret: 7, conSigno: false, queda: ['12.345', 6] },
+    { entrada: '0005', caret: 1, conSigno: false, queda: ['5', 0] },
+    { entrada: '-007', caret: 4, conSigno: true, queda: ['-7', 2] },
+    { entrada: '-007', caret: 2, conSigno: true, queda: ['-7', 1] },
+  ])('con varios ceros iniciales, $entrada con caret en $caret queda $queda', ({ entrada, caret, conSigno, queda }) => {
+    const el = input(entrada, caret)
+    fmtMoneyInput(el, conSigno)
+    expect([el.value, el.selectionStart]).toEqual(queda)
   })
 
   it('borrar hasta vacío deja caret en 0', () => {
@@ -134,5 +147,19 @@ describe('escritura de montos', () => {
     expect(parseMoney('1.234.567')).toBe(1234567)
     expect(parseMoney('1.234,5')).toBe(1234.5)
     expect(parseMoney('')).toBe(0)
+  })
+})
+
+describe('numeroEscrito', () => {
+  it.each([
+    ['', null],
+    ['  ', null],
+    ['15', 15],
+    ['0', 0],
+    ['15.5', 15.5],
+    ['15,5', '15,5'],
+    ['abc', 'abc'],
+  ])('%j viaja como %j', (escrito, enviado) => {
+    expect(numeroEscrito(escrito)).toBe(enviado)
   })
 })

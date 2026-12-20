@@ -190,8 +190,8 @@ describe('useVista', () => {
       return { cola, cargar }
     }
 
-    function Lista({ clave, cargar }: { clave: string; cargar: () => Promise<string> }) {
-      const { data, loading, error } = useVista(clave, cargar, ['transacciones'])
+    function Lista({ clave, cargar, conservarPrevio }: { clave: string; cargar: () => Promise<string>; conservarPrevio?: boolean }) {
+      const { data, loading, error } = useVista(clave, cargar, ['transacciones'], conservarPrevio)
       const { reload, banner } = useData()
       return (
         <>
@@ -204,10 +204,10 @@ describe('useVista', () => {
       )
     }
 
-    const montar = (clave: string, cargar: () => Promise<string>) =>
+    const montar = (clave: string, cargar: () => Promise<string>, conservarPrevio?: boolean) =>
       render(
         <DataProvider initialEstado={ESTADO_VACIO}>
-          <Lista clave={clave} cargar={cargar} />
+          <Lista clave={clave} cargar={cargar} conservarPrevio={conservarPrevio} />
         </DataProvider>,
       )
 
@@ -239,6 +239,27 @@ describe('useVista', () => {
       expect(screen.getByTestId('data')).toHaveTextContent('nueva')
       expect(screen.getByTestId('error')).toBeEmptyDOMElement()
       expect(screen.getByTestId('banner')).toBeEmptyDOMElement()
+    })
+
+    it.each([
+      [true, 'primera'],
+      [false, '-'],
+    ])('si falla la carga de otra clave con conservarPrevio=%s queda "%s" junto al error', async (conservarPrevio, queda) => {
+      mockFetch()
+      const { cola, cargar } = pendientes<string>()
+      const r = montar('a', cargar, conservarPrevio)
+      await waitFor(() => expect(cola).toHaveLength(1))
+      await entregar(() => cola[0]?.resolver('primera'))
+      r.rerender(
+        <DataProvider initialEstado={ESTADO_VACIO}>
+          <Lista clave="b" cargar={cargar} conservarPrevio={conservarPrevio} />
+        </DataProvider>,
+      )
+      await waitFor(() => expect(cola).toHaveLength(2))
+      await entregar(() => cola[1]?.rechazar(new Error('se cayó')))
+      expect(screen.getByTestId('data').textContent).toBe(queda)
+      expect(screen.getByTestId('error')).toHaveTextContent('se cayó')
+      expect(screen.getByTestId('loading')).toHaveTextContent('false')
     })
 
     it('al cambiar de clave, la respuesta de la anterior no reemplaza la actual ni la deja cargando', async () => {

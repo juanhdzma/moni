@@ -1,15 +1,13 @@
 import { screen } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { useState } from 'react'
-import { beforeAll, describe, expect, it, vi } from 'vitest'
+import { describe, expect, it, vi } from 'vitest'
 import { CrearTxToggle } from '@/controls/inputs/OpcionesRegistro'
 import { MoneyField } from '@/controls/inputs/MoneyField'
 import { MoneyInput } from '@/controls/inputs/MoneyInput'
 import { Select } from '@/controls/inputs/Select'
 import { mockFetch } from '@/test/mockFetch'
-import { precargarMeta, renderWithProviders } from '@/test/render'
-
-beforeAll(precargarMeta)
+import { renderWithProviders } from '@/test/render'
 
 const OPTS = [
   { value: 'a', label: 'Alfa' },

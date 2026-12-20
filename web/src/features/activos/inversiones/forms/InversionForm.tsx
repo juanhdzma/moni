@@ -11,16 +11,12 @@ import { entero, montoOpcional, parseMoney, soloFecha } from '@/lib/format'
 import { useGuardarEntidad } from '@/shell/hooks/acciones/useGuardarEntidad'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useData } from '@/shell/providers/DataProvider'
-import type { InvIn, Inversion, Meta } from '@/types'
+import type { InvIn, Inversion } from '@/types'
 import { FormModal } from '@/controls/forms/FormModal'
 import { TEXTOS } from '@/lib/textos'
 
 export function InversionForm({ inv, yaExistia = false }: { inv: Inversion | null; yaExistia?: boolean }) {
   const meta = useMeta()
-  return meta ? <InversionCampos inv={inv} meta={meta} yaExistia={yaExistia} /> : null
-}
-
-function InversionCampos({ inv, meta, yaExistia }: { inv: Inversion | null; meta: Meta; yaExistia: boolean }) {
   const t = TEXTOS.inversion
   const { estado } = useData()
   const { guardar, eliminar, esEdicion: isEdit, etiquetaGuardar } = useGuardarEntidad('inv', {

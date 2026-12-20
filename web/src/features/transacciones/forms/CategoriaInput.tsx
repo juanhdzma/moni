@@ -25,7 +25,7 @@ export function CategoriaInput({ id, etiqueta, onAgregar, autoFocus, botonClassN
         className="form-input"
         type="text"
         id={id}
-        maxLength={meta?.limites.categoria}
+        maxLength={meta.limites.categoria}
         placeholder="Nueva categoría"
         autoFocus={autoFocus}
         value={nombre}

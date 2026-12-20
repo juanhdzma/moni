@@ -2,7 +2,6 @@ import { useId, useState, type ReactNode } from 'react'
 import { Ellipsis } from 'lucide-react'
 import { Desactualizado } from '@/components/Ayuda'
 import { CLASE_MINI_TARJETA } from '@/components/Seccion'
-import { TEXTOS } from '@/lib/textos'
 import { cn } from '@/lib/utils'
 
 interface Accion {
@@ -16,20 +15,20 @@ interface Props {
   className: string
   nombre: string
   insignia?: ReactNode
-  desactualizado?: boolean
+  desactualizado?: string | null
   principal?: Accion
   otras?: Accion[]
   children: ReactNode
 }
 
-export function Tarjeta({ como: Etiqueta = 'article', className, nombre, insignia, desactualizado = false, principal, otras = [], children }: Props) {
+export function Tarjeta({ como: Etiqueta = 'article', className, nombre, insignia, desactualizado, principal, otras = [], children }: Props) {
   const nombreId = useId()
   return (
     <Etiqueta className={cn(CLASE_MINI_TARJETA, className)}>
       <div className="flex items-start justify-between gap-3">
         <h3 id={nombreId} className="min-w-0 truncate text-body font-semibold">{nombre}</h3>
         <div className="flex shrink-0 items-center gap-1">
-          {desactualizado && <Desactualizado texto={TEXTOS.desactualizado} />}
+          {desactualizado && <Desactualizado texto={desactualizado} />}
           {insignia}
         </div>
       </div>

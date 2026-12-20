@@ -17,13 +17,13 @@ const miniValue = 'text-small font-semibold'
 
 function useAcciones(d: Pasivo) {
   const ctx = useOpenerCtx()
-  const modos = useMeta()?.modos_pago ?? []
+  const modos = useMeta().modos_pago
   const pagos = modos
     .filter((m) => d.modos_disponibles.includes(m.value))
     .map((m) => ({ label: m.label, onClick: () => openPasivoPayFormById(ctx, d.id, m.value) }))
   return {
     pagos,
-    editar: { label: 'Editar', onClick: () => openPasivoFormById(ctx, d.id) },
+    editar: { label: TEXTOS.comun.editar, onClick: () => openPasivoFormById(ctx, d.id) },
     adelanto: { label: 'Adelanto', onClick: () => openPasivoAdelantoFormById(ctx, d.id) },
   }
 }

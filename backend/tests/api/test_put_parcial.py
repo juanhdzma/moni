@@ -1,3 +1,5 @@
+import pytest
+
 from .helpers_api import dominio_422, HOY_ISO, fila_guardada, tx
 
 
@@ -70,3 +72,38 @@ def test_movimiento_conserva_lo_omitido_aunque_la_fecha_sea_vieja_con_hora(clien
     assert fila_guardada("pasivos", tarjeta["id"])["saldo_actual"] == 1000
     assert client.get(f"/api/tx/{fila['id']}").json()["fecha"] == "2026-01-02T08:30"
     assert antes["fecha"] != HOY_ISO
+
+
+@pytest.mark.parametrize("ruta,tabla,alta,minimo,vacios", [
+    ("inv", "inversiones",
+     {"nombre": "CDT", "tipo": "variable", "monto_invertido": 1000, "valor_actual": 5000, "fecha_inicio": "2026-01-02"},
+     {"nombre": "CDT", "tipo": "variable", "monto_invertido": 1000},
+     [{"valor_actual": None}, {"valor_actual": ""}, {"fecha_inicio": ""}]),
+    ("activo", "activos",
+     {"nombre": "Casa", "valor_inicial": 1000, "valor_actual": 9000, "fecha_adquisicion": "2026-01-02"},
+     {"nombre": "Casa", "valor_inicial": 1000},
+     [{"valor_actual": None}, {"fecha_adquisicion": ""}]),
+    ("cobrar", "por_cobrar",
+     {"nombre": "Ana", "monto_prestado": 1000, "saldo_actual": 200, "fecha": "2026-01-02"},
+     {"nombre": "Ana", "monto_prestado": 1000},
+     [{"saldo_actual": None}, {"fecha": ""}]),
+], ids=["inversion", "bien", "por_cobrar"])
+def test_un_put_con_null_o_vacio_conserva_el_valor_guardado(client, ruta, tabla, alta, minimo, vacios):
+    creado = client.post(f"/api/{ruta}", json=alta).json()
+    for vacio in vacios:
+        antes, despues = _put(client, ruta, tabla, creado, {**minimo, **vacio})
+        assert despues == antes, vacio
+
+
+@pytest.mark.parametrize("ruta,base,campo,valor", [
+    ("activo", {"nombre": "Casa", "valor_inicial": 1000}, "valor_actual", ""),
+    ("cobrar", {"nombre": "Ana", "monto_prestado": 1000}, "saldo_actual", ""),
+    ("inv", {"nombre": "CDT", "tipo": "variable", "monto_invertido": 1000}, "fecha_inicio", None),
+    ("activo", {"nombre": "Casa", "valor_inicial": 1000}, "fecha_adquisicion", None),
+    ("cobrar", {"nombre": "Ana", "monto_prestado": 1000}, "fecha", None),
+])
+def test_un_vacio_que_no_se_admite_se_rechaza_sin_tocar_la_fila(client, ruta, base, campo, valor):
+    creado = client.post(f"/api/{ruta}", json=base).json()
+    r = client.put(f"/api/{ruta}/{creado['id']}", json={**base, campo: valor})
+    assert (r.status_code, r.json()["detail"][0]["loc"]) == (422, ["body", campo])
+    assert client.get(f"/api/{ruta}/{creado['id']}").json()[campo] == creado[campo]

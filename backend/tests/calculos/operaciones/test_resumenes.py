@@ -95,7 +95,7 @@ CATEGORIAS = {
 
 
 def fila_rec(id, tipo, mensual, activo=True, nombre=None):
-    return {"id": id, "nombre": nombre or f"R{id}", "tipo": tipo, "mensual": mensual, "activo": activo, "monto": mensual, "frecuencia_label": "Mensual"}
+    return {"id": id, "nombre": nombre or f"R{id}", "tipo": tipo, "mensual": mensual, "activo": activo, "monto": mensual, "frecuencia": "mensual"}
 
 
 def test_con_categoria_sugerida():

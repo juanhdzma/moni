@@ -19,12 +19,12 @@ export function TxForm({ tx }: { tx: Transaccion | null }) {
 
 function TxFormCampos({ tx, opciones }: { tx: Transaccion | null; opciones: OpcionesTx }) {
   const meta = useMeta()
-  const { guardar, eliminar, etiquetaGuardar } = useGuardarEntidad('tx', { item: tx, mensajeEliminar: '¿Eliminar este movimiento?' })
+  const { guardar, eliminar, etiquetaGuardar } = useGuardarEntidad('tx', { item: tx, mensajeEliminar: TEXTOS.transacciones.confirmar_eliminar })
   const { tarjetas, inicial } = opciones
   const etiquetaPago = TEXTOS.transacciones.label_pagado_con
 
   const [tipo, setTipo] = useState<TipoRec>(inicial.tipo)
-  const permiteTarjeta = meta?.tipos_manuales.find((t) => t.value === tipo)?.permite_tarjeta ?? false
+  const permiteTarjeta = meta.tipos_manuales.find((t) => t.value === tipo)?.permite_tarjeta ?? false
   const [tarjeta, setTarjeta] = useState(inicial.tarjeta_id != null ? String(inicial.tarjeta_id) : '')
   const [valores, setValores] = useState<ValoresTx>({
     categoria: inicial.categoria,
@@ -43,7 +43,7 @@ function TxFormCampos({ tx, opciones }: { tx: Transaccion | null; opciones: Opci
 
   return (
     <FormModal>
-      <TipoToggle value={tipo} opciones={meta?.tipos_manuales ?? []} onChange={cambiarTipo} />
+      <TipoToggle value={tipo} opciones={meta.tipos_manuales} onChange={cambiarTipo} />
       <CamposTx tipo={tipo} categorias={opciones.categorias[tipo]} valores={valores} onCambio={(p) => setValores((v) => ({ ...v, ...p }))}>
         {permiteTarjeta && (
           <div className="form-group" id="wrap-tarjeta">
@@ -53,7 +53,7 @@ function TxFormCampos({ tx, opciones }: { tx: Transaccion | null; opciones: Opci
               value={tarjeta}
               onChange={setTarjeta}
               ariaLabel={etiquetaPago}
-              options={[{ value: '', label: meta?.defaults.etiqueta_efectivo ?? '' }, ...tarjetas.map((d) => ({ value: String(d.id), label: d.nombre }))]}
+              options={[{ value: '', label: meta.defaults.etiqueta_efectivo }, ...tarjetas.map((d) => ({ value: String(d.id), label: d.nombre }))]}
             />
           </div>
         )}

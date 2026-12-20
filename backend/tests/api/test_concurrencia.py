@@ -4,7 +4,7 @@ import pytest
 
 from backend.api import activos, pasivos, inversiones, recurrentes
 from backend.core import estado, tarjetas
-from .helpers_api import guardadas
+from .helpers_api import guardadas, saldo_pasivo
 
 HILOS = 4
 PETICIONES = 24
@@ -15,15 +15,11 @@ def _en_paralelo(accion):
         return list(pool.map(accion, range(PETICIONES)))
 
 
-def _saldo(client, pasivo_id):
-    return client.get(f"/api/pasivo/{pasivo_id}").json()["saldo_actual"]
-
-
 def test_gastos_simultaneos_sobre_la_misma_tarjeta_no_pierden_saldo(client, tarjeta):
     cuerpo = {"fecha": "2026-07-01", "tipo": "gasto", "categoria": "Mercado", "monto": 1000, "tarjeta_id": tarjeta["id"]}
     respuestas = _en_paralelo(lambda _: client.post("/api/tx", json=cuerpo))
     assert [r.status_code for r in respuestas] == [200] * PETICIONES
-    assert _saldo(client, tarjeta["id"]) == PETICIONES * 1000
+    assert saldo_pasivo(tarjeta["id"]) == PETICIONES * 1000
     assert len({r.json()["id"] for r in respuestas}) == PETICIONES
 
 
@@ -32,7 +28,7 @@ def test_borrados_simultaneos_devuelven_cada_saldo_una_sola_vez(client, tarjeta)
     ids = [client.post("/api/tx", json=cuerpo).json()["id"] for _ in range(PETICIONES)]
     codigos = _en_paralelo(lambda n: client.delete(f"/api/tx/{ids[n]}").status_code)
     assert codigos == [204] * PETICIONES
-    assert _saldo(client, tarjeta["id"]) == 0
+    assert saldo_pasivo(tarjeta["id"]) == 0
 
 
 def test_pagos_simultaneos_acumulan_intereses_sin_perder_ninguno(client, prestamo):
@@ -64,7 +60,7 @@ def test_put_simultaneos_sobre_la_misma_tx_con_tarjeta_deshacen_el_efecto_una_so
     tx_id = client.post("/api/tx", json=cuerpo).json()["id"]
     codigos = _en_paralelo(lambda _: client.put(f"/api/tx/{tx_id}", json={**cuerpo, "monto": 2000}).status_code)
     assert codigos == [200] * PETICIONES
-    assert _saldo(client, tarjeta["id"]) == 2000
+    assert saldo_pasivo(tarjeta["id"]) == 2000
 
 
 def test_delete_simultaneo_de_la_misma_tx_devuelve_el_saldo_una_sola_vez(client, tarjeta):
@@ -73,7 +69,7 @@ def test_delete_simultaneo_de_la_misma_tx_devuelve_el_saldo_una_sola_vez(client,
     tx_id = client.post("/api/tx", json=cuerpo).json()["id"]
     codigos = _en_paralelo(lambda _: client.delete(f"/api/tx/{tx_id}").status_code)
     assert sorted(codigos) == [204] + [404] * (PETICIONES - 1)
-    assert _saldo(client, tarjeta["id"]) == 500
+    assert saldo_pasivo(tarjeta["id"]) == 500
 
 
 def test_crear_la_misma_categoria_a_la_vez_da_un_201_y_el_resto_409(client):

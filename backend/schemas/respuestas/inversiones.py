@@ -40,7 +40,7 @@ class Inversion(InvCruda):
     texto_tasa: str | None
     proximo_pago: ProximoPago | None
     rendimiento_esperado: float | None
-    desactualizado: bool
+    desactualizado: str | None
 
 
 class ResumenInversiones(BaseModel):

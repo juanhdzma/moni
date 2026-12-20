@@ -1,15 +1,16 @@
 from datetime import date
+from functools import partial
 
 from backend.calculos.operaciones import listados as L
 from backend.calculos.catalogo.constantes import tiene_saldo
 from backend.calculos.base.formato import top_segmentos
+from backend.tests.calculos import helpers_calculos
 from backend.tests.helpers_frases import texto_de
 
 HOY = date(2026, 8, 20)
 
 
-def tx(tipo, categoria, monto, **kw):
-    return {"id": 1, "fecha": "2026-08-01", "tipo": tipo, "categoria": categoria, "descripcion": "", "monto": monto, "notas": "", "tarjeta_id": None, **kw}
+tx = partial(helpers_calculos.tx, fecha="2026-08-01", notas="")
 
 
 def test_tiene_saldo():

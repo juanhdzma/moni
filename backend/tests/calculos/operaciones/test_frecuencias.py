@@ -5,7 +5,7 @@ import pytest
 from backend.calculos import operaciones as op
 from backend.calculos.base.fechas import sumar_meses
 
-from ..helpers_operaciones import D, fecha
+from ..helpers_calculos import D, fecha
 
 
 def proxima(inicio, frec, hoy):

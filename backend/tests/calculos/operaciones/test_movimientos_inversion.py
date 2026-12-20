@@ -10,7 +10,7 @@ from backend.calculos.operaciones.movimientos import (
     aplicar_valor,
 )
 
-from ..helpers_operaciones import mensaje_de_error
+from ..helpers_calculos import mensaje_de_error
 
 
 INV = {"nombre": "CDT", "valor_actual": 1000.0, "monto_invertido": 800.0}

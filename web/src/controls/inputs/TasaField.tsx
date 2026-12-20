@@ -15,7 +15,7 @@ interface Props {
 }
 
 export function TasaField({ label, value, onChange, tipo, onTipo, placeholder }: Props) {
-  const tipos = useMeta()?.tipos_tasa ?? []
+  const tipos = useMeta().tipos_tasa
   const tasa = parseFloat(value) || 0
   const equivalencia = usePreview(tasa > 0 ? `${tipo}:${tasa}` : null, () => cargarTasa(tasa, tipo))
   return (

@@ -1,5 +1,6 @@
 from ..base.cartera import saldo_cartera
 from ..base.formato import cop
+from ..catalogo.constantes import ID_POR_COBRAR, TABLA_DE_ID
 from .resumenes import DETALLE_CARTERA
 
 TEXTOS_INTRO = {
@@ -16,7 +17,7 @@ PASOS = (
     ("cartera", "Cartera", "¿Cuánto tienes hoy?", "Efectivo, cuenta de ahorros y billeteras, sumado en un solo saldo.", "Ingresar saldo", "saldo"),
     ("pasivos", "Pasivos", "¿Tienes pasivos?", "Créditos y tarjetas. Agrega cada uno con su saldo de hoy.", "Agregar pasivo", "saldo_actual"),
     ("inversiones", "Inversiones", "¿Tienes inversiones?", "CDT, fondos o préstamos con interés. Agrega cada una con su valor de hoy.", "Agregar inversión", "valor_actual"),
-    ("porCobrar", "Me deben", "¿Te deben plata?", "Préstamos sin interés que hiciste, con lo que falta por cobrar.", "Agregar préstamo", "saldo_actual"),
+    (ID_POR_COBRAR, "Me deben", "¿Te deben plata?", "Préstamos sin interés que hiciste, con lo que falta por cobrar.", "Agregar préstamo", "saldo_actual"),
     ("activos", "Bienes", "¿Tienes bienes?", "Vehículo, vivienda u otros bienes, con su valor de hoy.", "Agregar bien", "valor_actual"),
     ("recurrentes", "Recurrentes", "¿Qué se repite cada mes?", "Salario, arriendo y suscripciones.", "Agregar recurrente", "monto"),
 )
@@ -30,7 +31,7 @@ def _item(fila: dict, campo: str) -> dict:
 
 def _filas(estado: dict, id: str) -> list[dict]:
     if id != "cartera" or not estado["cartera"]:
-        return estado["por_cobrar" if id == "porCobrar" else id]
+        return estado[TABLA_DE_ID.get(id, id)]
     saldo = saldo_cartera(estado["transacciones"], estado["cartera"])
     return [{"id": 1, "nombre": DETALLE_CARTERA, "saldo": saldo}]
 

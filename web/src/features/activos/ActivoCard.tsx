@@ -5,6 +5,7 @@ import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { useOpenerCtx } from '@/shell/hooks/acciones/openers'
 import type { Activo } from '@/types'
 import { openActivoFormById, openActivoSellFormById, openActivoUpdateFormById } from './forms/openers'
+import { TEXTOS } from '@/lib/textos'
 
 export function ActivoCard({ activo: a }: { activo: Activo }) {
   const { cop } = useMoneda()
@@ -19,7 +20,7 @@ export function ActivoCard({ activo: a }: { activo: Activo }) {
       principal={{ label: 'Actualizar valor', onClick: () => openActivoUpdateFormById(ctx, a.id) }}
       otras={[
         { label: 'Vender', onClick: () => openActivoSellFormById(ctx, a.id), peligro: true },
-        { label: 'Editar', onClick: () => openActivoFormById(ctx, a.id) },
+        { label: TEXTOS.comun.editar, onClick: () => openActivoFormById(ctx, a.id) },
       ]}
     >
       <div className="mt-1 text-2xl font-semibold tracking-tight text-inversiones-text">{cop(a.valor_actual)}</div>

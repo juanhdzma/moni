@@ -2,7 +2,7 @@ import pytest
 
 from backend.calculos import operaciones as op
 
-from ..helpers_operaciones import D, inversion
+from ..helpers_calculos import D, inversion
 
 
 def test_ea_y_mv_son_inversas():

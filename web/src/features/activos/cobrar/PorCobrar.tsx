@@ -22,7 +22,7 @@ function CobrarCard({ fila }: { fila: Fila }) {
       principal={{ label: TEXTOS.por_cobrar.guardar_cobro, onClick: () => openCobroFormById(ctx, fila.id) }}
       otras={[
         { label: '+ Prestar', onClick: () => openPrestarFormById(ctx, fila.id) },
-        { label: 'Editar', onClick: () => openPorCobrarFormById(ctx, fila.id) },
+        { label: TEXTOS.comun.editar, onClick: () => openPorCobrarFormById(ctx, fila.id) },
       ]}
     >
       <div className="text-xs text-muted-foreground">{textos.detalle}</div>
@@ -56,7 +56,7 @@ export function PorCobrar() {
                 </span>
                 <span className="flex items-center gap-2">
                   <span className="text-muted-foreground">{cop(f.saldo_actual)}</span>
-                  <button type="button" className="btn btn-dim btn-sm" onClick={() => openPorCobrarFormById(ctx, f.id)}>Editar</button>
+                  <button type="button" className="btn btn-dim btn-sm" onClick={() => openPorCobrarFormById(ctx, f.id)}>{TEXTOS.comun.editar}</button>
                 </span>
               </li>
             ))}

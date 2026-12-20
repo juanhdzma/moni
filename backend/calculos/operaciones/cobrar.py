@@ -2,7 +2,7 @@ from ..base.errores import ErrorDeDominio
 from ..base.fechas import fecha_dma
 from ..base.formato import cop, plural, porcentaje_texto, signo_de, texto_ganancia, tono_de_valor, top_segmentos
 from ..base.numeros import pesos, porcentaje
-from ..catalogo.constantes import tiene_saldo
+from ..catalogo.constantes import ID_POR_COBRAR, tiene_saldo
 from .resumenes import efectivo_registrado
 from .textos import confirmar_eliminar
 
@@ -65,14 +65,14 @@ def resumen_mis_activos(inversiones: list[dict], bienes: list[dict], por_cobrar:
     secciones = [
         ("inversiones", "Inversiones", sum(i["valor_actual"] for i in inversiones)),
         ("activos", "Bienes", sum(a["valor_actual"] for a in bienes)),
-        ("porCobrar", "Me deben", sum(f["saldo_actual"] for f in deben)),
+        (ID_POR_COBRAR, "Me deben", sum(f["saldo_actual"] for f in deben)),
     ]
     if efectivo is not None:
         secciones.append(("cartera", "Cartera", efectivo))
     invertido = sum(i["monto_invertido"] for i in inversiones) + sum(a["valor_inicial"] for a in bienes)
     ganancia = secciones[0][2] + secciones[1][2] - invertido
     segmentos = top_segmentos([
-        {"key": clave, "label": nombre, "valor": valor, "tono": "cartera" if clave == "porCobrar" else clave}
+        {"key": clave, "label": nombre, "valor": valor, "tono": "cartera" if clave == ID_POR_COBRAR else clave}
         for clave, nombre, valor in secciones
     ])
     cantidad = len(inversiones) + len(bienes) + len(deben)

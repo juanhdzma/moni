@@ -34,10 +34,11 @@ def test_sesion_valida_pasa_aunque_la_ip_este_bloqueada(client):
 
 def test_sesion_inactiva_no_se_lista_y_se_purga(client, reloj):
     reloj.avanzar(days=1)
+    token = sesiones.hash_token("h")
     viejo = db.get_conn()
     viejo.execute(
-        "INSERT INTO sesiones (token_hash, creada, expira, ultimo_uso, ip, user_agent, metodo) VALUES ('h', ?, ?, ?, '', '', 'clave')",
-        (tiempo.iso(reloj()), tiempo.iso(reloj() + sesiones.datetime.timedelta(days=30)), tiempo.iso(reloj() - sesiones.datetime.timedelta(days=8))),
+        "INSERT INTO sesiones (token_hash, creada, expira, ultimo_uso, ip, user_agent, metodo) VALUES (?, ?, ?, ?, '', '', 'clave')",
+        (token, tiempo.iso(reloj()), tiempo.iso(reloj() + sesiones.datetime.timedelta(days=30)), tiempo.iso(reloj() - sesiones.datetime.timedelta(days=8))),
     )
     viejo.commit()
     viejo.close()
@@ -46,11 +47,8 @@ def test_sesion_inactiva_no_se_lista_y_se_purga(client, reloj):
     assert login(otra).status_code == 200
     ids = {f["id"] for f in otra.get("/api/auth/sesiones").json()}
     conn = db.get_conn()
-    assert conn.execute("SELECT id FROM sesiones WHERE token_hash = 'h'").fetchone() is None
+    assert conn.execute("SELECT id FROM sesiones WHERE token_hash = ?", (token,)).fetchone() is None
     assert len(ids) == 2
-    conn.close()
-    conn = db.get_conn()
-    assert conn.execute("SELECT COUNT(*) FROM sesiones WHERE token_hash = 'h'").fetchone()[0] == 0
     conn.close()
 
 
@@ -83,7 +81,7 @@ def test_clave_incorrecta_en_paso_extra_cuenta_para_el_bloqueo(client):
 def test_nombre_de_passkey_invalido_responde_detail_en_lista(client):
     r = client.post(VERIFICAR_REGISTRO, json={"nombre": ""})
     assert r.status_code == 422
-    assert r.json()["detail"] == [{"loc": ["body", "nombre"], "msg": "Nombre: No puede estar vacío", "type": "string_too_short"}]
+    assert r.json()["detail"] == [{"loc": ["body", "nombre"], "msg": "Nombre del dispositivo: No puede estar vacío", "type": "string_too_short"}]
 
 
 def test_body_grande_en_login_da_413(anon_client):

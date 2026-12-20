@@ -1,21 +1,12 @@
-import re
-
 import pytest
 
 from backend.core.csrf import CSRF_HEADER
-from backend.main import app
+from .helpers_seguridad import rutas_api
+
+MUTANTES = sorted(r for r in rutas_api() if r[0] in {"POST", "PUT", "DELETE", "PATCH"})
 
 
-def _mutantes():
-    for path, metodos in app.openapi()["paths"].items():
-        if not path.startswith("/api"):
-            continue
-        for metodo in metodos:
-            if metodo.upper() in {"POST", "PUT", "DELETE"}:
-                yield metodo.upper(), re.sub(r"\{[^}]+\}", "1", path)
-
-
-@pytest.mark.parametrize("metodo,path", sorted(_mutantes()))
+@pytest.mark.parametrize("metodo,path", MUTANTES)
 def test_mutacion_sin_header_es_rechazada(client, metodo, path):
     del client.headers[CSRF_HEADER]
     r = client.request(metodo, path, json={})

@@ -5,6 +5,7 @@ import { estado } from '@/test/factories'
 import { renderWithProviders } from '@/test/render'
 import { Transacciones } from '..'
 import { failure } from '@/test/mockFetch'
+import { META } from '@/test/meta'
 import { URL_BASE, listado, mercado, salario, mockFetch, ui } from './fixtures'
 
 beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 5, 15, 10, 30) }))
@@ -275,5 +276,19 @@ describe('ver más', () => {
     expect(screen.getByText('Salario', { selector: 'td' })).toBeInTheDocument()
     await user.click(screen.getByRole('button', { name: 'Ver más' }))
     await waitFor(() => expect(f.callsTo('GET', `${URL_BASE}&limite=100`)).toHaveLength(2))
+  })
+})
+
+describe('orden inicial del listado', () => {
+  it('sale de meta.defaults.orden_tx y nunca de un literal del front', async () => {
+    vi.resetModules() // la meta ya precargada es otra: hacen falta módulos frescos
+    const fresco = await import('./fixtures')
+    const f = fresco.mockFetch({ 'GET /api/meta': { ...META, defaults: { ...META.defaults, orden_tx: { col: 'monto', dir: 1 } } } })
+    const { cargarMetaUnaVez } = await import('@/shell/hooks/datos/useMeta')
+    await cargarMetaUnaVez()
+    fresco.ui()
+    await waitFor(() => expect(f.callsTo('GET', '/api/tx?col=monto&dir=1&tipo=&mes=&cat=')).toHaveLength(1))
+    expect(f.calls.filter((c) => c.method === 'GET' && c.url.startsWith('/api/tx?'))).toHaveLength(1)
+    expect(await screen.findByRole('columnheader', { name: /Monto/ })).toHaveAttribute('aria-sort', 'ascending')
   })
 })

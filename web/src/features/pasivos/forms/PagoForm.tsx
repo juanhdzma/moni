@@ -23,8 +23,8 @@ export function PagoForm({ d, modo }: { d: Pasivo; modo: ModoPago }) {
   const editar = useCerrarYAbrir((ctx) => openPasivoFormById(ctx, d.id))
   const enviarAccion = useAccionModal()
   const meta = useMeta()
-  const infoModo = meta?.modos_pago.find((m) => m.value === modo)
-  const esTarjeta = meta?.clases_pasivo.find((c) => c.value === d.clase_pasivo)?.es_tarjeta
+  const infoModo = meta.modos_pago.find((m) => m.value === modo)
+  const esTarjeta = meta.clases_pasivo.find((c) => c.value === d.clase_pasivo)?.es_tarjeta
   const t = TEXTOS.pago
   const sugerido = d.pago[modo]
   const [monto, setMonto] = useState(sugerido.monto === null ? '' : entero(sugerido.monto))

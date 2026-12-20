@@ -17,6 +17,7 @@ import { TabContent, type TabProps } from '@/shell/layout/TabContent'
 import { useMutations } from '@/shell/hooks/acciones/useMutations'
 import type { Recurrente } from '@/types'
 import { openRecurrenteForm, openRecurrenteFormById } from './forms/openers'
+import { TEXTOS } from '@/lib/textos'
 
 function RecCard({ r }: { r: Recurrente }) {
   const { cop } = useMoneda()
@@ -56,7 +57,7 @@ function RecCard({ r }: { r: Recurrente }) {
           <Icono className="size-4" strokeWidth={2.25} />
         </IconButton>
         <button type="button" className="btn btn-dim btn-sm" aria-describedby={nombreId} onClick={() => openRecurrenteFormById(ctx, r.id)}>
-          Editar
+          {TEXTOS.comun.editar}
         </button>
       </div>
     </li>
@@ -107,7 +108,7 @@ export function Recurrentes({ active }: TabProps) {
           textoCero={data?.texto_cero}
           dato={data?.dato && <span className="text-muted-foreground"><FraseTexto frase={data.dato} /></span>}
           extra={
-            <BotonNuevo label="Nuevo" onClick={() => openRecurrenteForm(ctx)} />
+            <BotonNuevo label={TEXTOS.comun.nuevo} onClick={() => openRecurrenteForm(ctx)} />
           }
         />
         {!data?.texto_vacio && (

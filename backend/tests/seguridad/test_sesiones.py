@@ -8,8 +8,8 @@ from fastapi.testclient import TestClient
 
 from backend import main
 from backend.core import db
-from backend.seguridad import sesiones, tiempo
-from backend.tests.conftest import IP_TEST
+from backend.seguridad import password, sesiones, tiempo
+from backend.tests.conftest import IP_TEST, hash_test
 from backend.tests.seguridad.helpers_seguridad import H, cliente, login
 
 
@@ -160,10 +160,20 @@ def test_requiere_sesion_cachea_en_request_state_incluso_el_no():
     assert sesiones.requiere_sesion(request) == {"id": 7}
 
 
+def test_la_lista_no_muestra_sesiones_de_una_clave_anterior(client, monkeypatch):
+    assert len(client.get("/api/auth/sesiones").json()) == 1
+    monkeypatch.setenv("MONI_PASSWORD_HASH", password.hash_clave("otra-clave-distinta-456"))
+    client.cookies.clear()
+    assert client.post("/api/auth/login", json={"clave": "otra-clave-distinta-456"}).status_code == 200
+    assert [s["actual"] for s in client.get("/api/auth/sesiones").json()] == [True]
+    monkeypatch.setenv("MONI_PASSWORD_HASH", hash_test())
+    assert client.get("/api/auth/sesiones").status_code == 401
+
+
 def test_token_valido_sin_hash_configurado_no_autentica(client, monkeypatch):
     assert client.get("/api/auth/estado").json()["autenticado"] is True
     monkeypatch.delenv("MONI_PASSWORD_HASH")
-    assert client.get("/api/auth/estado").json() == {"configurado": False, "autenticado": False, "tiene_passkeys": False}
+    assert client.get("/api/auth/estado").json() == {"configurado": False, "autenticado": False, "tiene_passkeys": False, "clave_largo_max": 256}
     request = SimpleNamespace(state=SimpleNamespace(), cookies={sesiones.COOKIE: client.cookies.get(sesiones.COOKIE)})
     assert sesiones.requiere_sesion(request) is None
 

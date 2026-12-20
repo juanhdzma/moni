@@ -15,6 +15,7 @@ import {
   openInvUpdateValueFormById,
   openInvYieldFormById,
 } from './forms/openers'
+import { TEXTOS } from '@/lib/textos'
 
 function InvCard({ inv }: { inv: Inversion }) {
   const { cop } = useMoneda()
@@ -30,13 +31,13 @@ function InvCard({ inv }: { inv: Inversion }) {
       desactualizado={inv.desactualizado}
       insignia={<Monto valor={inv.ganancia_pct} tono={inv.ganancia_tono} signo={inv.ganancia_signo} formato={pct} sufijo="%" className="text-sm font-semibold" />}
       principal={{
-        label: rendimiento ? 'Rendimiento' : 'Actualizar',
+        label: rendimiento ? 'Rendimiento' : TEXTOS.comun.actualizar,
         onClick: () => (rendimiento ? openInvYieldFormById : openInvUpdateValueFormById)(ctx, inv.id),
       }}
       otras={[
         { label: '+ Más', onClick: () => openInvAddMoreFormById(ctx, inv.id) },
         { label: 'Retirar', onClick: () => openInvRetirarFormById(ctx, inv.id), peligro: true },
-        { label: 'Editar', onClick: () => openInvFormById(ctx, inv.id) },
+        { label: TEXTOS.comun.editar, onClick: () => openInvFormById(ctx, inv.id) },
       ]}
     >
       {inv.texto_tasa && (

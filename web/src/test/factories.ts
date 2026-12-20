@@ -95,7 +95,7 @@ export const inversion = (extra: Partial<Inversion> = {}): Inversion => ({
   accion_principal: 'valor',
   proximo_pago: null,
   rendimiento_esperado: null,
-  desactualizado: false,
+  desactualizado: null,
   texto_tasa: null,
   capitaliza_default: false,
   textos: {
@@ -120,7 +120,7 @@ export const activo = (extra: Partial<Activo> = {}): Activo => ({
   cambio_tono: 'neutro',
   cambio_signo: '',
   cambio_pct: 0,
-  desactualizado: false,
+  desactualizado: null,
   textos: {
     compra: 'Compra',
     desde: extra.fecha_adquisicion ? `Adquirido ${extra.fecha_adquisicion}` : null,
@@ -141,12 +141,11 @@ export const recurrente = (extra: Partial<Recurrente> = {}): Recurrente => ({
   fecha_inicio: '',
   notas: '',
   categoria_sugerida: 'Servicios',
-  frecuencia_label: 'Mensual',
   mensual: 0,
   mensual_tono: 'gasto',
   proximo_pago: null,
   textos: {
-    detalle: `${extra.frecuencia_label ?? 'Mensual'} · ${formatearCop(extra.monto ?? 0, '$')}`,
+    detalle: `Mensual · ${formatearCop(extra.monto ?? 0, '$')}`,
     accion_alternar: (extra.activo ?? true) ? 'Pausar' : 'Activar',
     aria_alternar: `${(extra.activo ?? true) ? 'Pausar' : 'Activar'}: ${extra.nombre ?? 'Rec'}`,
     titulo_registrar: `Registrar · ${extra.nombre ?? 'Rec'}`,

@@ -28,19 +28,18 @@ export function Seguridad() {
   const { salir } = useAuth()
   const { openModal } = useModal()
   const meta = useMeta()
-  const confirmarAgregar = meta?.textos.seguridad.confirmar_agregar
   const [refresco, setRefresco] = useState(0)
   const disponible = usePasskeysDisponibles()
   const [nombreEscrito, setNombre] = useState<string | null>(null)
-  const nombre = nombreEscrito ?? meta?.dispositivo ?? ''
+  const nombre = nombreEscrito ?? meta.dispositivo
   const { cls, msg, ok: estadoOk, err: estadoErr } = useStatus()
   const { data: cuenta, loading } = useVista(`seguridad:${refresco}`, cargarCuenta, [], true)
 
   const eliminar = (p: Passkey) =>
     openModal(
-      'Eliminar passkey',
+      TEXTOS.seguridad.eliminar_passkey,
       <ConfirmarClave
-        etiqueta="Eliminar passkey"
+        etiqueta={TEXTOS.seguridad.eliminar_passkey}
         peligro
         descripcion={p.confirmar_eliminar}
         onConfirmar={async (clave) => {
@@ -53,9 +52,9 @@ export function Seguridad() {
 
   const revocar = (s: Sesion) =>
     openModal(
-      'Revocar sesión',
+      TEXTOS.seguridad.revocar_sesion,
       <ConfirmarClave
-        etiqueta="Revocar sesión"
+        etiqueta={TEXTOS.seguridad.revocar_sesion}
         peligro
         descripcion={s.confirmar_eliminar}
         onConfirmar={async (clave) => {
@@ -68,12 +67,12 @@ export function Seguridad() {
 
   const agregar = () => {
     const limpio = nombre.trim()
-    if (!limpio || !confirmarAgregar) return
+    if (!limpio) return
     openModal(
-      'Agregar passkey',
+      TEXTOS.seguridad.agregar_passkey,
       <ConfirmarClave
-        etiqueta="Agregar passkey"
-        descripcion={confirmarAgregar.replace('{nombre}', () => limpio)}
+        etiqueta={TEXTOS.seguridad.agregar_passkey}
+        descripcion={meta.textos.seguridad.confirmar_agregar.replace('{nombre}', () => limpio)}
         onConfirmar={async (clave) => {
           await registrarPasskey(limpio, clave)
           estadoOk(TEXTOS.seguridad.passkey_activada)
@@ -91,7 +90,7 @@ export function Seguridad() {
           {cuenta?.passkeys.map((p) => (
             <Fila key={p.id} icono={KeyRound} titulo={p.nombre} detalle={p.detalle}>
               <button type="button" className="btn btn-dim btn-sm" onClick={() => eliminar(p)}>
-                Eliminar
+                {TEXTOS.comun.eliminar}
               </button>
             </Fila>
           ))}
@@ -102,12 +101,12 @@ export function Seguridad() {
                 type="text"
                 id="seguridad-nombre"
                 aria-label="Nombre del dispositivo"
-                maxLength={meta?.limites.nombre}
+                maxLength={meta.limites.nombre}
                 value={nombre}
                 onChange={(e) => setNombre(e.target.value)}
               />
               <button type="button" className="btn btn-accent" onClick={agregar}>
-                Agregar passkey
+                {TEXTOS.seguridad.agregar_passkey}
               </button>
             </div>
           ) : (

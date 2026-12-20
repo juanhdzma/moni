@@ -8,6 +8,7 @@ from . import password, sesiones, tiempo
 from .textos import textos_sesion
 from .bloqueo import fallo_generico, lock_ip, respuesta_si_bloqueada
 from .step_up import ConClave, exigir_clave
+from ..calculos.catalogo.constantes import CLAVE_LARGO_MAX
 from ..core.db import conexion
 from .ip import client_ip
 from ..schemas.respuestas.comun import Ok
@@ -27,6 +28,7 @@ def estado(request: Request):
         "configurado": password.configurado(),
         "autenticado": sesiones.requiere_sesion(request) is not None,
         "tiene_passkeys": passkeys.contar() > 0,
+        "clave_largo_max": CLAVE_LARGO_MAX,
     }
 
 

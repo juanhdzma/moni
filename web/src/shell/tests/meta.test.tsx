@@ -41,45 +41,54 @@ describe('cargarMetaUnaVez', () => {
   })
 })
 
-describe('useMeta', () => {
-  function Mostrar({ useMeta }: { useMeta: ModuloMeta['useMeta'] }) {
-    return <output data-testid="m">{useMeta()?.entidades.length ?? '-'}</output>
+describe('useCargaMeta y useMeta', () => {
+  function Mostrar({ useCargaMeta }: { useCargaMeta: ModuloMeta['useCargaMeta'] }) {
+    return <output data-testid="m">{useCargaMeta().meta?.entidades.length ?? '-'}</output>
   }
 
-  it('empieza en null y entrega la meta cuando llega', async () => {
+  it('useCargaMeta empieza en null y entrega la meta cuando llega', async () => {
     mockFetch()
-    const { useMeta } = await modulo()
-    const { result } = renderHook(() => useMeta())
-    expect(result.current).toBeNull()
-    await waitFor(() => expect(result.current).toEqual(META))
+    const { useCargaMeta } = await modulo()
+    const { result } = renderHook(() => useCargaMeta())
+    expect(result.current.meta).toBeNull()
+    await waitFor(() => expect(result.current.meta).toEqual(META))
   })
 
   it('dos componentes comparten un solo fetch', async () => {
     const f = mockFetch()
-    const { useMeta } = await modulo()
+    const { useCargaMeta } = await modulo()
     render(
       <>
-        <Mostrar useMeta={useMeta} />
-        <Mostrar useMeta={useMeta} />
+        <Mostrar useCargaMeta={useCargaMeta} />
+        <Mostrar useCargaMeta={useCargaMeta} />
       </>,
     )
     await waitFor(() => expect(screen.getAllByTestId('m').every((n) => n.textContent === String(META.entidades.length))).toBe(true))
     expect(f.callsTo('GET', '/api/meta')).toHaveLength(1)
   })
 
-  it('un componente que monta con la meta ya resuelta la tiene en el primer render', async () => {
-    mockFetch()
+  it('con la meta ya resuelta useMeta la entrega en el primer render sin volver a pedirla', async () => {
+    const f = mockFetch()
     const { cargarMetaUnaVez, useMeta } = await modulo()
     await cargarMetaUnaVez()
     const { result } = renderHook(() => useMeta())
     expect(result.current).toEqual(META)
+    expect(f.callsTo('GET', '/api/meta')).toHaveLength(1)
   })
 
-  it('si el fetch falla se queda en null sin lanzar', async () => {
-    const f = mockFetch({ 'GET /api/meta': failure(500, 'caído') })
+  it('useMeta antes de cargar la meta falla en vez de pintar sin ella', async () => {
+    mockFetch()
     const { useMeta } = await modulo()
-    const { result } = renderHook(() => useMeta())
-    await waitFor(() => expect(f.callsTo('GET', '/api/meta')).toHaveLength(1))
-    expect(result.current).toBeNull()
+    vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    expect(() => renderHook(() => useMeta())).toThrow('fuera de EsperaMeta')
+    vi.restoreAllMocks()
+  })
+
+  it('si el fetch falla useCargaMeta deja la meta en null y expone el error', async () => {
+    mockFetch({ 'GET /api/meta': failure(500, 'caído') })
+    const { useCargaMeta } = await modulo()
+    const { result } = renderHook(() => useCargaMeta())
+    await waitFor(() => expect(result.current.error).toBe('caído'))
+    expect(result.current.meta).toBeNull()
   })
 })

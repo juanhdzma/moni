@@ -13,7 +13,7 @@ vi.mock('@simplewebauthn/browser', () => ({
   startRegistration: vi.fn(),
 }))
 
-const ESTADO_LOGIN = { configurado: true, autenticado: false, tiene_passkeys: false }
+const ESTADO_LOGIN = { configurado: true, autenticado: false, tiene_passkeys: false, clave_largo_max: 256 }
 
 beforeEach(() => {
   vi.clearAllMocks()
@@ -71,6 +71,12 @@ describe('gating', () => {
 })
 
 describe('login con clave', () => {
+  it('el largo máximo de la clave sale del backend', async () => {
+    mockFetch({ 'GET /api/auth/estado': { ...ESTADO_LOGIN, clave_largo_max: 40 } })
+    render(<App />)
+    expect(await screen.findByLabelText('Clave')).toHaveAttribute('maxlength', '40')
+  })
+
   it('manda la clave con X-Moni-Request y despues carga los datos', async () => {
     const m = mockFetch({ 'GET /api/auth/estado': ESTADO_LOGIN, 'POST /api/auth/login': { ok: true } })
     const user = userEvent.setup()
@@ -207,7 +213,7 @@ describe('login con passkey', () => {
     const opciones = { challenge: 'ch', rpId: 'localhost', allowCredentials: [] }
     vi.mocked(webauthn.startAuthentication).mockResolvedValue(credencial as unknown as Awaited<ReturnType<typeof webauthn.startAuthentication>>)
     const m = mockFetch({
-      'GET /api/auth/estado': { ...ESTADO_LOGIN, tiene_passkeys: true },
+      'GET /api/auth/estado': { ...ESTADO_LOGIN, tiene_passkeys: true, clave_largo_max: 256 },
       'POST /api/auth/passkey/login/opciones': opciones,
       'POST /api/auth/passkey/login/verificar': { ok: true },
     })
@@ -227,7 +233,7 @@ describe('login con passkey', () => {
   it('si el usuario cancela la passkey muestra un mensaje sin verificar nada', async () => {
     vi.mocked(webauthn.startAuthentication).mockRejectedValue(new Error('cancelado'))
     const m = mockFetch({
-      'GET /api/auth/estado': { ...ESTADO_LOGIN, tiene_passkeys: true },
+      'GET /api/auth/estado': { ...ESTADO_LOGIN, tiene_passkeys: true, clave_largo_max: 256 },
       'POST /api/auth/passkey/login/opciones': { challenge: 'ch' },
     })
     const user = userEvent.setup()
@@ -240,7 +246,7 @@ describe('login con passkey', () => {
   it('un doble clic con la passkey en curso pide las opciones una sola vez', async () => {
     vi.mocked(webauthn.startAuthentication).mockReturnValue(new Promise(() => undefined))
     const m = mockFetch({
-      'GET /api/auth/estado': { ...ESTADO_LOGIN, tiene_passkeys: true },
+      'GET /api/auth/estado': { ...ESTADO_LOGIN, tiene_passkeys: true, clave_largo_max: 256 },
       'POST /api/auth/passkey/login/opciones': { challenge: 'ch' },
     })
     const user = userEvent.setup()
@@ -255,7 +261,7 @@ describe('login con passkey', () => {
     const cancelado = Object.assign(new Error('cancelado'), { name: 'NotAllowedError' })
     vi.mocked(webauthn.startAuthentication).mockRejectedValue(cancelado)
     mockFetch({
-      'GET /api/auth/estado': { ...ESTADO_LOGIN, tiene_passkeys: true },
+      'GET /api/auth/estado': { ...ESTADO_LOGIN, tiene_passkeys: true, clave_largo_max: 256 },
       'POST /api/auth/passkey/login/opciones': { challenge: 'ch' },
     })
     const user = userEvent.setup()
@@ -268,7 +274,7 @@ describe('login con passkey', () => {
   it('una assertion invalida da el mismo mensaje generico que la clave', async () => {
     vi.mocked(webauthn.startAuthentication).mockResolvedValue(credencial as unknown as Awaited<ReturnType<typeof webauthn.startAuthentication>>)
     mockFetch({
-      'GET /api/auth/estado': { ...ESTADO_LOGIN, tiene_passkeys: true },
+      'GET /api/auth/estado': { ...ESTADO_LOGIN, tiene_passkeys: true, clave_largo_max: 256 },
       'POST /api/auth/passkey/login/opciones': { challenge: 'ch' },
       'POST /api/auth/passkey/login/verificar': failure(401, 'Credenciales inválidas'),
     })
@@ -280,7 +286,7 @@ describe('login con passkey', () => {
 
   it('sin autenticador de plataforma oculta el boton', async () => {
     vi.mocked(webauthn.platformAuthenticatorIsAvailable).mockResolvedValue(false)
-    mockFetch({ 'GET /api/auth/estado': { ...ESTADO_LOGIN, tiene_passkeys: true } })
+    mockFetch({ 'GET /api/auth/estado': { ...ESTADO_LOGIN, tiene_passkeys: true, clave_largo_max: 256 } })
     render(<App />)
     await screen.findByLabelText('Clave')
     await waitFor(() => expect(webauthn.platformAuthenticatorIsAvailable).toHaveBeenCalled())

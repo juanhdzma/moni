@@ -8,7 +8,7 @@ export function InversionPanel({ inv }: { inv: Inversion }) {
   return (
     <ModalPanel
       izquierda={{ label: TEXTOS.valor_actual, valor: cop(inv.valor_actual), clase: 'text-inversiones-text' }}
-      derecha={{ label: 'Invertido', valor: cop(inv.monto_invertido) }}
+      derecha={{ label: TEXTOS.comun.invertido, valor: cop(inv.monto_invertido) }}
     />
   )
 }

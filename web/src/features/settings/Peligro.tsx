@@ -35,12 +35,11 @@ export function Peligro() {
   const meta = useMeta()
 
   return (
-    <Grupo id="settings-danger-card" titulo={TEXTOS.peligro.titulo} nota={meta?.textos.peligro.nota}>
+    <Grupo id="settings-danger-card" titulo={TEXTOS.peligro.titulo} nota={meta.textos.peligro.nota}>
       <FilaAccion
         icono={Trash2}
         peligro
-        disabled={!meta}
-        onClick={() => meta && openModal(TEXTOS.peligro.titulo_modal, <TruncateConfirm meta={meta} />)}
+        onClick={() => openModal(TEXTOS.peligro.titulo_modal, <TruncateConfirm meta={meta} />)}
       >
         {TEXTOS.peligro.boton}
       </FilaAccion>

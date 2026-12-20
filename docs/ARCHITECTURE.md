@@ -31,7 +31,8 @@ backend/
                       sql.py (row helpers, write lock), estado.py (derived collections),
                       afectadas.py (entities a mutation touched), tarjetas.py (card balance),
                       ops_ocultas.py (hidden upcoming operations), intro.py, truncate.py,
-                      logs.py, mensajes.py (Spanish validation messages), csrf.py, ruta.py
+                      logs.py, mensajes.py (Spanish validation messages),
+                      etiquetas.py (field names in those messages), csrf.py, ruta.py
   calculos/           Pure logic
     base/             Dates (America/Bogota), number rounding, formatting, cash flow, domain errors
     catalogo/         System categories, limits and option lists served by /api/meta
@@ -61,6 +62,7 @@ docs/
 One SQLite file, `backend/data/moni.db`, in WAL mode with `synchronous=NORMAL` (set per connection in `get_conn`), with raw SQL through `sqlite3.Row` (no ORM).
 
 - **Data tables:** `transacciones`, `pasivos` (loans and credit cards, told apart by `es_tarjeta`), `inversiones`, `activos`, `recurrentes`, `por_cobrar` (loans the owner gave).
+- **Table registries:** `core/db.TABLAS` lists the tables a wipe empties, with their display names. `core/sql.ENTIDADES` (singular name for 404s), `core/estado.DERIVADORES` (derivation per collection) and `calculos/operaciones/proximas.FUENTES_OPS` (upcoming-operation type to table) stay separate on purpose: each maps a different thing in its own layer, so they are not merged into one registry.
 - **App state:** `categorias` (the owner's own; system ones are constants, and a default set is seeded for each type that has none), `ops_ocultas` (hidden upcoming operations, keyed by `tipo:fuente_id:fecha`), `cartera` (the single cash-balance offset), `intro` (whether the `Inicio` wizard is open: it starts open on a database without data, only the owner closes it, and wiping the data reopens it).
 - **Security and push:** `sesiones`, `intentos_fallidos`, `ips_bloqueadas`, `passkeys`, `challenges`, `push_subs`. `vapid_private.pem` sits next to the database file.
 - **Migrations:** `SCHEMA` is a `CREATE TABLE IF NOT EXISTS` script; changes to existing tables and one-off data fixes are statements in `MIGRATIONS`, and `PRAGMA user_version` stores how many have been applied, so each runs once.

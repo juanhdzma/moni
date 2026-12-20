@@ -5,6 +5,7 @@ import { CategoriaInput } from './CategoriaInput'
 import { useCategorias } from '@/shell/hooks/datos/useCategorias'
 import { useData } from '@/shell/providers/DataProvider'
 import { useModal } from '@/shell/providers/ModalProvider'
+import { TEXTOS } from '@/lib/textos'
 
 interface Props {
   tipo: TipoRec
@@ -36,7 +37,7 @@ export function NuevaCategoria({ tipo, onCreada, children }: Props) {
     <>
       <div className="flex items-center gap-2">
         {children}
-        <button type="button" className="btn btn-dim btn-sm shrink-0" title="Agregar categoría" aria-label="Agregar categoría" onClick={() => setAbierta((o) => !o)}>
+        <button type="button" className="btn btn-dim btn-sm shrink-0" title={TEXTOS.transacciones.agregar_categoria} aria-label={TEXTOS.transacciones.agregar_categoria} onClick={() => setAbierta((o) => !o)}>
           <Plus className="size-4" aria-hidden="true" />
         </button>
       </div>

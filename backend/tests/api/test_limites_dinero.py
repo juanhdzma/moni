@@ -1,14 +1,9 @@
 from backend.calculos.catalogo.constantes import MONTO_MAX, TASA_MAX
-from .helpers_api import guardadas
+from .helpers_api import guardadas, pagar
 
 
 def _inv(client, valor=1000):
     return client.post("/api/inv", json={"nombre": "CDT", "tipo": "fija", "monto_invertido": valor, "tasa_ea": 10}).json()
-
-
-def _pago(client, pasivo_id, **extra):
-    body = {"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100_000, "registrar_tx": False, **extra}
-    return client.post(f"/api/pasivo/{pasivo_id}/pago", json=body)
 
 
 def test_retiro_total_no_puede_superar_el_valor_actual(client):
@@ -25,10 +20,10 @@ def test_retiro_total_por_el_valor_exacto_se_acepta(client):
 
 
 def test_pago_que_deja_saldo_cero_pagando_menos_solo_se_admite_al_liquidar(client, prestamo):
-    r = _pago(client, prestamo["id"], nuevo_saldo=0, total_pagado=1)
+    r = pagar(client, prestamo["id"], nuevo_saldo=0, total_pagado=1)
     assert r.status_code == 422
     assert client.get(f"/api/pasivo/{prestamo['id']}").json()["saldo_actual"] == 1_000_000
-    r = _pago(client, prestamo["id"], modo="liquidar", nuevo_saldo=0, total_pagado=1)
+    r = pagar(client, prestamo["id"], modo="liquidar", nuevo_saldo=0, total_pagado=1)
     assert r.status_code == 200 and r.json()["saldo_actual"] == 0
 
 

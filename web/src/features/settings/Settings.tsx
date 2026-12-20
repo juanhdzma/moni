@@ -5,10 +5,11 @@ import { Notificaciones } from './Notificaciones'
 import { OpsOcultas } from './OpsOcultas'
 import { Peligro } from './Peligro'
 import { Seguridad } from './Seguridad'
+import { TEXTOS } from '@/lib/textos'
 
 const SECCIONES = [
   { id: 'settings-categorias-card', titulo: 'Categorías', Contenido: Categorias },
-  { id: 'settings-notificaciones-card', titulo: 'Notificaciones', Contenido: Notificaciones },
+  { id: 'settings-notificaciones-card', titulo: TEXTOS.notificaciones.titulo, Contenido: Notificaciones },
   { id: 'settings-skipped-card', titulo: 'Operaciones ocultas', Contenido: OpsOcultas },
   { id: 'settings-seguridad-card', titulo: 'Seguridad', Contenido: Seguridad },
   { id: 'settings-datos-card', titulo: 'Datos', Contenido: Peligro },

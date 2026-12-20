@@ -14,6 +14,7 @@ import { Banner } from './Banner'
 import { NavButton } from './NavButton'
 import { TabBoundary } from './TabBoundary'
 import type { TabProps } from '@/shell/layout/TabContent'
+import { TEXTOS } from '@/lib/textos'
 
 type TabId = 'inicio' | 'dashboard' | 'transacciones' | 'pasivos' | 'activos' | 'recurrentes' | 'settings'
 
@@ -77,7 +78,7 @@ export function Shell() {
                 <SheetTitle className="text-lg font-semibold">Moni</SheetTitle>
                 <SheetDescription className="sr-only">Secciones de la app</SheetDescription>
               </div>
-              <nav aria-label="Secciones" className="flex flex-col py-2">
+              <nav aria-label={TEXTOS.comun.secciones} className="flex flex-col py-2">
                 {tabs.map((t) => (
                   <NavButton
                     key={t.id}
@@ -101,7 +102,7 @@ export function Shell() {
             Moni
           </button>
 
-          <nav id="header-nav" aria-label="Secciones" className="ml-auto hidden items-center gap-1 lg:flex">
+          <nav id="header-nav" aria-label={TEXTOS.comun.secciones} className="ml-auto hidden items-center gap-1 lg:flex">
             {tabs.map((t) => (
               <NavButton
                 key={t.id}
@@ -125,7 +126,7 @@ export function Shell() {
         id="fab-btn"
         data-tab={tab}
         onClick={() => fab?.(openerCtx)}
-        aria-label="Agregar"
+        aria-label={TEXTOS.comun.agregar}
         style={{ display: fab ? '' : 'none' }}
         className="fixed right-5 bottom-[calc(1.25rem+env(safe-area-inset-bottom))] z-30 grid size-14 cursor-pointer place-items-center rounded-full bg-primary text-primary-foreground shadow-lg transition-transform hover:scale-105 active:scale-95 md:hidden"
       >

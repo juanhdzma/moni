@@ -10,6 +10,7 @@ import { parseMoney } from '@/lib/format'
 import { useAccionModal } from '@/shell/hooks/acciones/useGuardar'
 import { usePreview } from '@/shell/hooks/datos/usePreview'
 import type { PreviewValor } from '@/types'
+import { TEXTOS } from '@/lib/textos'
 
 type Variacion = Pick<ComponentProps<typeof BreakdownVariacion>, 'id' | 'idDelta' | 'idTotal' | 'labelTotal'>
 
@@ -37,7 +38,7 @@ export function FormValor({ panel, label, variacion, previsualizar, valorar, onE
       <MoneyField id="m-nuevo-valor" label={label} value={valor} onChange={setValor} />
       <BreakdownVariacion {...variacion} visible={preview !== null} preview={preview} />
       <FechaField id="m-fecha" label="Fecha de valoración (hoy si se omite)" value={fecha} onChange={setFecha} borrable />
-      <FormFooter saveLabel="Actualizar" onSave={save} onEdit={onEdit} editLabel={editLabel} />
+      <FormFooter saveLabel={TEXTOS.comun.actualizar} onSave={save} onEdit={onEdit} editLabel={editLabel} />
     </FormModal>
   )
 }

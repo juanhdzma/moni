@@ -1,19 +1,15 @@
-from .helpers_api import fila_guardada, txs_guardadas
+from .helpers_api import fila_guardada, patrimonio, txs_guardadas
 
 
 def _patrimonio_hace_un_mes(client):
     return client.get("/api/dashboard/evolucion", params={"periodo": "3M"}).json()["puntos"][-2]["valor"]
 
 
-def _patrimonio(client):
-    return client.get("/api/dashboard/resumen").json()["patrimonio"]
-
-
 def test_los_intereses_de_un_pago_bajan_el_patrimonio_solo_desde_su_mes(client, prestamo):
-    antes = _patrimonio(client)
+    antes = patrimonio(client)
     client.post(f"/api/pasivo/{prestamo['id']}/pago", json={"modo": "abono", "nuevo_saldo": 950_000, "total_pagado": 80_000})
     assert txs_guardadas()[0]["costo"] == 30_000
-    assert _patrimonio(client) == antes - 30_000
+    assert patrimonio(client) == antes - 30_000
     assert _patrimonio_hace_un_mes(client) == antes
     assert client.get("/api/cartera").json()["saldo"] == -80_000
 
@@ -25,7 +21,7 @@ def test_la_comision_del_adelanto_queda_en_el_movimiento(client, tarjeta):
     assert txs_guardadas() == []
     assert client.post(url, json={"monto": 100, "nuevo_saldo": 110}).status_code == 200
     assert txs_guardadas()[0]["costo"] == 10
-    assert _patrimonio(client) == -10 and _patrimonio_hace_un_mes(client) == 0
+    assert patrimonio(client) == -10 and _patrimonio_hace_un_mes(client) == 0
 
 
 def test_editar_el_pago_conserva_el_costo_y_recategorizarlo_lo_quita(client, prestamo):
@@ -50,7 +46,7 @@ def test_cambiar_el_monto_del_pago_ajusta_el_costo(client, prestamo):
     cuerpo = {"tipo": "transfer", "categoria": "Pago pasivo", "monto": 60_000}
     assert client.put(f"/api/tx/{fila['id']}", json=cuerpo).status_code == 200
     assert fila_guardada("transacciones", fila["id"])["costo"] == 10_000
-    assert _patrimonio(client) - _patrimonio_hace_un_mes(client) == -10_000
+    assert patrimonio(client) - _patrimonio_hace_un_mes(client) == -10_000
 
 
 def test_cambiar_el_monto_del_adelanto_ajusta_el_costo_y_no_mueve_la_historia(client, tarjeta):
@@ -59,4 +55,4 @@ def test_cambiar_el_monto_del_adelanto_ajusta_el_costo_y_no_mueve_la_historia(cl
     cuerpo = {"tipo": "ingreso", "categoria": "Avance de tarjeta", "monto": 10_000}
     assert client.put(f"/api/tx/{fila['id']}", json=cuerpo).status_code == 200
     assert fila_guardada("transacciones", fila["id"])["costo"] == 1_040_000
-    assert _patrimonio(client) == -1_040_000 and _patrimonio_hace_un_mes(client) == 0
+    assert patrimonio(client) == -1_040_000 and _patrimonio_hace_un_mes(client) == 0

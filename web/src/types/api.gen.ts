@@ -1213,7 +1213,7 @@ export interface components {
             /** Cambio Pct */
             cambio_pct: number;
             /** Desactualizado */
-            desactualizado: boolean;
+            desactualizado: string | null;
         };
         /** ActivoCrear */
         ActivoCrear: {
@@ -1687,6 +1687,8 @@ export interface components {
             autenticado: boolean;
             /** Tiene Passkeys */
             tiene_passkeys: boolean;
+            /** Clave Largo Max */
+            clave_largo_max: number;
         };
         /** EstadoIntro */
         EstadoIntro: {
@@ -2141,7 +2143,7 @@ export interface components {
             /** Rendimiento Esperado */
             rendimiento_esperado: number | null;
             /** Desactualizado */
-            desactualizado: boolean;
+            desactualizado: string | null;
         };
         /** ItemIntro */
         ItemIntro: {
@@ -3240,8 +3242,6 @@ export interface components {
              * @enum {string}
              */
             mensual_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /** Frecuencia Label */
-            frecuencia_label: string;
             /** Mensual */
             mensual: number;
             proximo_pago: components["schemas"]["ProximoPago"] | null;

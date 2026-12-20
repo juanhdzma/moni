@@ -102,9 +102,9 @@ class PagoAplicado:
 
 
 def aplicar_pago(
-    pasivo: dict, *, total_pagado: float, nuevo_saldo: float, avanzar_cuota: bool,
-    fecha: str, notas: str, liquidar: bool = False,
+    pasivo: dict, *, modo: str, total_pagado: float, nuevo_saldo: float, fecha: str, notas: str,
 ) -> PagoAplicado:
+    avanzar_cuota, liquidar = modo == "cuota", modo == "liquidar"
     if pasivo["es_tarjeta"] and avanzar_cuota:
         raise ErrorDeDominio("Las tarjetas no tienen cuota: usa Abonar o Liquidar", 422)
     validar_pago(pasivo["saldo_actual"], nuevo_saldo, liquidar)
@@ -119,10 +119,7 @@ def aplicar_pago(
         ),
         tx={
             "fecha": fecha, "tipo": "transfer", "categoria": CATEGORIAS_SISTEMA["transfer"]["pago_pasivo"],
-            "descripcion": descripcion_pago(
-                pasivo["nombre"], desglose["capital"], desglose["intereses"],
-                "liquidar" if liquidar else "cuota" if avanzar_cuota else "abono",
-            ),
+            "descripcion": descripcion_pago(pasivo["nombre"], desglose["capital"], desglose["intereses"], modo),
             "monto": total_pagado, "notas": notas,
             "costo": pesos(total_pagado - (pasivo["saldo_actual"] - nuevo_saldo)),
         },

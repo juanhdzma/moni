@@ -2,7 +2,7 @@ import pytest
 
 from backend.calculos.operaciones import cobrar
 
-from ..helpers_operaciones import mensaje_de_error
+from ..helpers_calculos import mensaje_de_error
 
 
 def fila(saldo=1000, prestado=1000, **kw):

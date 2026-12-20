@@ -7,6 +7,7 @@ import { Skeleton } from '@/components/Skeleton'
 import { claseDeTono } from '@/components/tono'
 import { EmptyCard } from '@/components/EmptyCard'
 import { ErrorTexto } from '@/controls/forms/FormStatus'
+import { TEXTOS } from '@/lib/textos'
 
 export const CLASE_TARJETA = 'rounded-2xl border bg-card p-5 text-card-foreground sm:p-6'
 
@@ -163,7 +164,7 @@ export function Resumen({
               <span key={s.key} className={claseDeSegmento(s, color)} style={{ flexGrow: s.valor, flexBasis: 0, minWidth: 4, opacity: s.opacidad }} />
             ))}
           </div>
-          <ul aria-label="De qué está hecho" className="mt-2.5 flex flex-wrap gap-x-6 gap-y-1 text-sm">
+          <ul aria-label={TEXTOS.comun.de_que_esta_hecho} className="mt-2.5 flex flex-wrap gap-x-6 gap-y-1 text-sm">
             {segmentos.map((s) => (
               <li key={s.key} className="flex min-w-0 items-center gap-2">
                 <span aria-hidden="true" className={cn('size-2.5 shrink-0 rounded-full', claseDeSegmento(s, color))} style={{ opacity: s.opacidad }} />

@@ -136,7 +136,7 @@ const VISTAS_VACIAS: Record<string, Handler> = {
     texto_cero: 'Quedas a mano',
   } satisfies ResumenRecurrentes,
   'GET /api/ops-ocultas': OPS_OCULTAS,
-  'GET /api/auth/estado': { configurado: true, autenticado: true, tiene_passkeys: false },
+  'GET /api/auth/estado': { configurado: true, autenticado: true, tiene_passkeys: false, clave_largo_max: 256 },
   'GET /api/auth/sesiones': [],
   'GET /api/auth/passkeys': [],
   'GET /api/push/suscripciones': [],

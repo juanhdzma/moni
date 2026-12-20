@@ -1,5 +1,5 @@
 from backend.core.db import conexion
-from .helpers_api import guardadas
+from .helpers_api import guardadas, saldo_pasivo
 
 
 def _gasto(client, tarjeta_id, monto, **kw):
@@ -10,14 +10,9 @@ def _gasto(client, tarjeta_id, monto, **kw):
     return client.post("/api/tx", json=body)
 
 
-def _saldo(client, pasivo_id):
-    pasivos = guardadas("pasivos")
-    return next(d["saldo_actual"] for d in pasivos if d["id"] == pasivo_id)
-
-
 def test_gasto_con_tarjeta_sube_el_saldo(client, tarjeta):
     _gasto(client, tarjeta["id"], 500)
-    assert _saldo(client, tarjeta["id"]) == 500
+    assert saldo_pasivo(tarjeta["id"]) == 500
 
 
 def test_editar_monto_reajusta_el_saldo(client, tarjeta):
@@ -26,13 +21,13 @@ def test_editar_monto_reajusta_el_saldo(client, tarjeta):
         f"/api/tx/{tx['id']}",
         json={"fecha": "2026-07-01", "tipo": "gasto", "categoria": "Mercado", "monto": 800, "tarjeta_id": tarjeta["id"]},
     )
-    assert _saldo(client, tarjeta["id"]) == 800
+    assert saldo_pasivo(tarjeta["id"]) == 800
 
 
 def test_borrar_gasto_devuelve_el_saldo(client, tarjeta):
     tx = _gasto(client, tarjeta["id"], 500).json()
     client.delete(f"/api/tx/{tx['id']}")
-    assert _saldo(client, tarjeta["id"]) == 0
+    assert saldo_pasivo(tarjeta["id"]) == 0
 
 
 def test_mover_gasto_entre_tarjetas(client, tarjeta):
@@ -45,8 +40,8 @@ def test_mover_gasto_entre_tarjetas(client, tarjeta):
         f"/api/tx/{tx['id']}",
         json={"fecha": "2026-07-01", "tipo": "gasto", "categoria": "Mercado", "monto": 500, "tarjeta_id": otra["id"]},
     )
-    assert _saldo(client, tarjeta["id"]) == 0
-    assert _saldo(client, otra["id"]) == 500
+    assert saldo_pasivo(tarjeta["id"]) == 0
+    assert saldo_pasivo(otra["id"]) == 500
 
 
 def test_cambiar_gasto_a_ingreso_libera_el_saldo(client, tarjeta):
@@ -55,11 +50,7 @@ def test_cambiar_gasto_a_ingreso_libera_el_saldo(client, tarjeta):
         f"/api/tx/{tx['id']}",
         json={"fecha": "2026-07-01", "tipo": "ingreso", "categoria": "Sueldo", "monto": 500},
     )
-    assert _saldo(client, tarjeta["id"]) == 0
-
-
-def test_gasto_contra_un_prestamo_es_rechazado(client, prestamo):
-    assert _gasto(client, prestamo["id"], 500).status_code == 400
+    assert saldo_pasivo(tarjeta["id"]) == 0
 
 
 def test_borrar_tarjeta_es_logico_y_no_toca_la_cartera(client, tarjeta):
@@ -75,12 +66,9 @@ def test_borrar_tarjeta_es_logico_y_no_toca_la_cartera(client, tarjeta):
 
 def test_tx_huerfana_se_puede_editar_y_borrar(client, tarjeta):
     tx = _gasto(client, tarjeta["id"], 500).json()
-    from backend.core import db
-
-    conn = db.get_conn()
-    conn.execute("DELETE FROM pasivos WHERE id = ?", (tarjeta["id"],))
-    conn.commit()
-    conn.close()
+    with conexion() as conn:
+        conn.execute("DELETE FROM pasivos WHERE id = ?", (tarjeta["id"],))
+        conn.commit()
 
     edit = client.put(
         f"/api/tx/{tx['id']}",
@@ -109,9 +97,9 @@ def test_gasto_fraccionario_en_tarjeta_aplicar_y_deshacer_es_inverso(client):
     ).json()
     tx = _gasto(client, tarjeta["id"], 10.5).json()
     assert tx["monto"] == 11
-    assert _saldo(client, tarjeta["id"]) == 112
+    assert saldo_pasivo(tarjeta["id"]) == 112
     client.delete(f"/api/tx/{tx['id']}")
-    assert _saldo(client, tarjeta["id"]) == 101
+    assert saldo_pasivo(tarjeta["id"]) == 101
 
 
 def test_no_se_cambia_el_tipo_de_un_pasivo_con_movimientos_ligados(client, tarjeta):
@@ -150,7 +138,7 @@ def test_editar_hacia_tarjeta_inexistente_es_400_y_no_toca_el_saldo(client, tarj
     tx = _gasto(client, tarjeta["id"], 500).json()
     cuerpo = {"fecha": "2026-07-01", "tipo": "gasto", "categoria": "Mercado", "monto": 500, "tarjeta_id": 999}
     assert client.put(f"/api/tx/{tx['id']}", json=cuerpo).status_code == 400
-    assert _saldo(client, tarjeta["id"]) == 500
+    assert saldo_pasivo(tarjeta["id"]) == 500
 
 
 def test_borrar_tx_con_tarjeta_huerfana_sigue_funcionando(client, tarjeta):

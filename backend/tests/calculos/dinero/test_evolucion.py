@@ -2,7 +2,7 @@ from backend.calculos.dinero.resumen import evolucion, resumen_dashboard
 
 from backend.tests.helpers_frases import texto_de
 
-from ..helpers_calculos import HOY, estado, estado_completo, inversion, tx
+from ..helpers_calculos import HOY, estado, estado_completo, inversion_valorada as inversion, tx
 
 
 def test_evolucion_cierra_en_el_patrimonio_y_arma_la_frase():

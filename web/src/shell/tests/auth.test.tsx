@@ -39,7 +39,7 @@ const montar = (initialEstado?: EstadoAuth) =>
     </AuthProvider>,
   )
 
-const AUTENTICADO: EstadoAuth = { configurado: true, autenticado: true, tiene_passkeys: true }
+const AUTENTICADO: EstadoAuth = { configurado: true, autenticado: true, tiene_passkeys: true, clave_largo_max: 256 }
 
 afterEach(() => {
   vi.unstubAllGlobals()
@@ -48,10 +48,10 @@ afterEach(() => {
 
 describe('fase inicial', () => {
   it.each([
-    [{ configurado: false, autenticado: false, tiene_passkeys: false }, 'sin_configurar'],
-    [{ configurado: true, autenticado: false, tiene_passkeys: false }, 'login'],
-    [{ configurado: true, autenticado: true, tiene_passkeys: false }, 'autenticado'],
-    [{ configurado: false, autenticado: true, tiene_passkeys: false }, 'sin_configurar'],
+    [{ configurado: false, autenticado: false, tiene_passkeys: false, clave_largo_max: 256 }, 'sin_configurar'],
+    [{ configurado: true, autenticado: false, tiene_passkeys: false, clave_largo_max: 256 }, 'login'],
+    [{ configurado: true, autenticado: true, tiene_passkeys: false, clave_largo_max: 256 }, 'autenticado'],
+    [{ configurado: false, autenticado: true, tiene_passkeys: false, clave_largo_max: 256 }, 'sin_configurar'],
   ] as [EstadoAuth, string][])('initialEstado %j da la fase %s y no consulta el backend', (estado, fase) => {
     const f = mockFetch()
     montar(estado)
@@ -66,7 +66,7 @@ describe('fase inicial', () => {
   })
 
   it('sin initialEstado arranca cargando y consulta /api/auth/estado', async () => {
-    const f = mockFetch({ 'GET /api/auth/estado': { configurado: true, autenticado: false, tiene_passkeys: true } })
+    const f = mockFetch({ 'GET /api/auth/estado': { configurado: true, autenticado: false, tiene_passkeys: true, clave_largo_max: 256 } })
     montar()
     expect(screen.getByTestId('fase')).toHaveTextContent('cargando')
     expect(screen.getByTestId('passkeys')).toHaveTextContent('false')
@@ -81,7 +81,7 @@ describe('fase inicial', () => {
     montar()
     await waitFor(() => expect(screen.getByTestId('fase')).toHaveTextContent('error'))
     expect(screen.getByTestId('bloqueo')).toBeEmptyDOMElement()
-    f.set('GET /api/auth/estado', { configurado: true, autenticado: true, tiene_passkeys: false })
+    f.set('GET /api/auth/estado', { configurado: true, autenticado: true, tiene_passkeys: false, clave_largo_max: 256 })
     await user.click(screen.getByText('recargar'))
     await waitFor(() => expect(screen.getByTestId('fase')).toHaveTextContent('autenticado'))
   })
@@ -105,8 +105,8 @@ describe('sesión que se cae en medio', () => {
   })
 
   it.each([
-    [{ configurado: false, autenticado: false, tiene_passkeys: false }, 'sin_configurar'],
-    [{ configurado: true, autenticado: false, tiene_passkeys: false }, 'login'],
+    [{ configurado: false, autenticado: false, tiene_passkeys: false, clave_largo_max: 256 }, 'sin_configurar'],
+    [{ configurado: true, autenticado: false, tiene_passkeys: false, clave_largo_max: 256 }, 'login'],
   ] as [EstadoAuth, string][])('un 401 con la fase %j no cambia nada (%s)', async (estado, fase) => {
     const user = userEvent.setup()
     const f = mockFetch({ 'GET /api/cartera': failure(401, 'x') })
@@ -129,7 +129,7 @@ describe('sesión que se cae en medio', () => {
   it('un bloqueo sin sesión previa guarda el texto pero no cambia la fase sin_configurar', async () => {
     const user = userEvent.setup()
     mockFetch({ 'GET /api/cartera': json(BLOQUEO, 403) })
-    montar({ configurado: false, autenticado: false, tiene_passkeys: false })
+    montar({ configurado: false, autenticado: false, tiene_passkeys: false, clave_largo_max: 256 })
     await user.click(screen.getByText('dato'))
     await waitFor(() => expect(screen.getByTestId('bloqueo')).toHaveTextContent(BLOQUEO.texto))
     expect(screen.getByTestId('fase')).toHaveTextContent('sin_configurar')
@@ -140,7 +140,7 @@ describe('entrar y salir', () => {
   it('login ok pasa a autenticado y manda la clave con X-Moni-Request', async () => {
     const user = userEvent.setup()
     const f = mockFetch({ 'POST /api/auth/login': { ok: true } })
-    montar({ configurado: true, autenticado: false, tiene_passkeys: false })
+    montar({ configurado: true, autenticado: false, tiene_passkeys: false, clave_largo_max: 256 })
     await user.click(screen.getByText('entrar'))
     await waitFor(() => expect(screen.getByTestId('fase')).toHaveTextContent('autenticado'))
     expect(f.callsTo('POST', '/api/auth/login')[0]).toMatchObject({ body: { clave: 'clave' }, headers: { 'X-Moni-Request': '1' } })
@@ -149,7 +149,7 @@ describe('entrar y salir', () => {
   it('un bloqueo al entrar deja el texto, y un intento posterior exitoso lo limpia', async () => {
     const user = userEvent.setup()
     const f = mockFetch({ 'POST /api/auth/login': json(BLOQUEO, 403) })
-    montar({ configurado: true, autenticado: false, tiene_passkeys: false })
+    montar({ configurado: true, autenticado: false, tiene_passkeys: false, clave_largo_max: 256 })
     await user.click(screen.getByText('entrar'))
     await waitFor(() => expect(screen.getByTestId('bloqueo')).toHaveTextContent(BLOQUEO.texto))
     expect(screen.getByTestId('fase')).toHaveTextContent('login')
@@ -163,7 +163,7 @@ describe('entrar y salir', () => {
   it('una clave incorrecta (401) después de un bloqueo limpia el texto y propaga el error', async () => {
     const user = userEvent.setup()
     const f = mockFetch({ 'POST /api/auth/login': json(BLOQUEO, 403) })
-    montar({ configurado: true, autenticado: false, tiene_passkeys: false })
+    montar({ configurado: true, autenticado: false, tiene_passkeys: false, clave_largo_max: 256 })
     await user.click(screen.getByText('entrar'))
     await waitFor(() => expect(screen.getByTestId('bloqueo')).toHaveTextContent(BLOQUEO.texto))
     f.set('POST /api/auth/login', failure(401, 'Clave incorrecta'))
@@ -185,7 +185,7 @@ describe('entrar y salir', () => {
   it('entrar con passkey ok pasa a autenticado y limpia el bloqueo; si falla propaga el error', async () => {
     const user = userEvent.setup()
     mockFetch()
-    montar({ configurado: true, autenticado: false, tiene_passkeys: true })
+    montar({ configurado: true, autenticado: false, tiene_passkeys: true, clave_largo_max: 256 })
     vi.mocked(loginConPasskey).mockRejectedValueOnce(new ApiError('IP bloqueada', 403, { reintentarEnS: 90, texto: BLOQUEO.texto }))
     await user.click(screen.getByText('passkey'))
     await waitFor(() => expect(document.body.getAttribute('data-err')).toBe('IP bloqueada'))

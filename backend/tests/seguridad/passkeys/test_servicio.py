@@ -153,7 +153,7 @@ def test_borrar_passkey_inexistente_detalle_exacto(client):
 def test_nombre_invalido_responde_detalle_en_lista(client):
     r = client.post(VERIFICAR_REGISTRO, json={"nombre": ""})
     assert r.status_code == 422
-    assert r.json() == {"detail": [{"loc": ["body", "nombre"], "msg": "Nombre: No puede estar vacío", "type": "string_too_short"}]}
+    assert r.json() == {"detail": [{"loc": ["body", "nombre"], "msg": "Nombre del dispositivo: No puede estar vacío", "type": "string_too_short"}]}
 
 
 def test_nombre_de_40_caracteres_se_acepta_y_de_41_no(client):

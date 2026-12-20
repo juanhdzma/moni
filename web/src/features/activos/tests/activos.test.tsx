@@ -17,11 +17,11 @@ afterEach(() => {
 })
 
 describe('Activos render', () => {
-  it('el aviso de desactualizado usa el texto de meta', async () => {
-    const viejo = { ...a1, desactualizado: true }
+  it('el aviso de desactualizado pinta la frase del backend', async () => {
+    const viejo = { ...a1, desactualizado: 'Frase del backend' }
     mockFetch({ 'GET /api/mis-activos/resumen': heroDe(150000), 'GET /api/activos/resumen': resumenDe([viejo]) })
     renderWithProviders(<Activos active />, { estado: estado() })
-    await waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent('Valor sin actualizar hace más de 1 mes'))
+    await waitFor(() => expect(screen.getByRole('tooltip')).toHaveTextContent('Frase del backend'))
   })
 
   it('shows empty state and totals', async () => {
@@ -49,8 +49,8 @@ describe('Activos render', () => {
   })
 
   it('shows stale warning', async () => {
-    await setup([{ ...a1, desactualizado: true }])
-    expect(screen.getByText('Valor sin actualizar hace más de 1 mes')).toBeInTheDocument()
+    await setup([{ ...a1, desactualizado: 'Frase del backend' }])
+    expect(screen.getByText('Frase del backend')).toBeInTheDocument()
   })
 
   it('buttons are keyboard reachable', async () => {

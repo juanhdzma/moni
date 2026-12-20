@@ -7,7 +7,7 @@ from backend.calculos.base.errores import ErrorDeDominio
 from backend.calculos.operaciones.proximas import sin_ocultas
 from backend.calculos.operaciones.sugerencias_pago import sugerencia_pago
 
-from ..helpers_operaciones import D, pasivo, inversion, recurrente
+from ..helpers_calculos import D, pasivo, inversion, recurrente
 from backend.tests.helpers_frases import texto_de
 
 

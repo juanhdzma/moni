@@ -1,6 +1,7 @@
 from ..base.fechas import fecha_dma
 from ..base.formato import cop
 from ..catalogo.categorias import categorias_manuales
+from .frecuencias import frecuencia_label
 
 DESCRIPCION_RENDIMIENTO = "Un rendimiento cuenta de un solo lado: si capitaliza sube valor_actual sin transacción; si se paga, es un ingreso y el valor no cambia."
 
@@ -67,7 +68,7 @@ def con_textos_inversion(inv: dict) -> dict:
 def con_textos_recurrente(rec: dict) -> dict:
     accion = "Pausar" if rec["activo"] else "Activar"
     return {**rec, "textos": {
-        "detalle": f"{rec['frecuencia_label']} · {cop(rec['monto'])}",
+        "detalle": f"{frecuencia_label(rec['frecuencia'])} · {cop(rec['monto'])}",
         "accion_alternar": accion,
         "aria_alternar": f"{accion}: {rec['nombre']}",
         "titulo_registrar": _titulo("Registrar", rec),

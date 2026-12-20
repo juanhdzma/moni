@@ -1,5 +1,5 @@
 import pytest
-from .helpers_api import guardadas
+from .helpers_api import txs_guardadas
 
 INV_OK = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1000, "tasa_ea": 10, "fecha_inicio": "2026-01-01"}
 TX_OK = {"fecha": "2026-07-01", "tipo": "gasto", "categoria": "Mercado", "monto": 100}
@@ -92,7 +92,7 @@ def test_monto_infinito_en_activo_es_422(client):
     cuerpo = '{"nombre": "Casa", "valor_inicial": Infinity}'
     r = client.post("/api/activo", content=cuerpo, headers={"content-type": "application/json"})
     assert r.status_code == 422
-    assert r.json()["detail"][0]["msg"] == "Valor inicial: Debe ser un número finito"
+    assert r.json()["detail"][0]["msg"] == "Precio de compra: Debe ser un número finito"
 
 
 @pytest.mark.parametrize(
@@ -159,10 +159,6 @@ def test_422_valor_requerido(client):
     assert errores["tipo"]["msg"] == "Tipo: Este valor es requerido"
 
 
-def _ledger(client):
-    return guardadas("transacciones")
-
-
 def test_acciones_compuestas_redondean_el_monto_con_pesos(client, prestamo):
     from backend.calculos.base.numeros import pesos
 
@@ -175,7 +171,7 @@ def test_acciones_compuestas_redondean_el_monto_con_pesos(client, prestamo):
     assert client.post(f"/api/inv/{inv['id']}/rendimiento", json={"monto": 100.6, "fecha": "2026-07-01"}).status_code == 200
     client.post(f"/api/inv/{inv['id']}/retiro", json={"tipo": "parcial", "monto": 100.6, "saldo_queda": 900, "fecha": "2026-07-01"})
     assert client.post(f"/api/activo/{activo['id']}/venta", json={"precio": 100.6, "fecha": "2026-07-01"}).status_code == 200
-    montos = [t["monto"] for t in _ledger(client)]
+    montos = [t["monto"] for t in txs_guardadas()]
     assert len(montos) == 5 and all(m == esperado for m in montos)
 
 

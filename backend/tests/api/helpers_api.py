@@ -15,7 +15,7 @@ PASIVO_DERIVADOS = {
 }
 INV_DERIVADOS = {"ganancia", "ganancia_pct", "proximo_pago", "rendimiento_esperado", "desactualizado", "texto_tasa", "capitaliza_default"}
 ACTIVO_DERIVADOS = {"cambio", "cambio_pct", "desactualizado"}
-REC_DERIVADOS = {"frecuencia_label", "mensual", "proximo_pago"}
+REC_DERIVADOS = {"mensual", "proximo_pago"}
 
 
 def dominio_422(mensaje):
@@ -33,6 +33,19 @@ def fila_guardada(coleccion, row_id):
 
 def txs_guardadas():
     return guardadas("transacciones")
+
+
+def saldo_pasivo(row_id):
+    return fila_guardada("pasivos", row_id)["saldo_actual"]
+
+
+def pagar(client, pasivo_id, **extra):
+    body = {"modo": "abono", "nuevo_saldo": 900_000, "total_pagado": 100_000, "registrar_tx": False, **extra}
+    return client.post(f"/api/pasivo/{pasivo_id}/pago", json=body)
+
+
+def patrimonio(client):
+    return client.get("/api/dashboard/resumen").json()["patrimonio"]
 
 
 def envejecer(coleccion, row_id, fecha="2020-01-01"):

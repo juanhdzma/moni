@@ -2,7 +2,7 @@ import { elegirFecha } from '@/test/ui'
 import { fireEvent, screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import type { ReactElement } from 'react'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ActivoValorForm } from '@/features/activos/forms/ActivoValorForm'
 import { ActivoVentaForm } from '@/features/activos/forms/ActivoVentaForm'
 import { AporteForm } from '@/features/activos/inversiones/forms/AporteForm'
@@ -12,9 +12,8 @@ import { PagoForm } from '@/features/pasivos/forms/PagoForm'
 import { TasaField } from '@/controls/inputs/TasaField'
 import { activo, inversion, pasivo } from '@/test/factories'
 import { mockFetch } from '@/test/mockFetch'
-import { precargarMeta, renderWithProviders } from '@/test/render'
+import { renderWithProviders } from '@/test/render'
 
-beforeAll(precargarMeta)
 afterEach(() => {
   vi.unstubAllGlobals()
   vi.useRealTimers()

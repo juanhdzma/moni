@@ -1,4 +1,5 @@
 import '@testing-library/jest-dom/vitest'
+import { beforeAll } from 'vitest'
 
 if (Intl.DateTimeFormat().resolvedOptions().timeZone !== 'America/Bogota') {
   throw new Error('Los tests corren con TZ=America/Bogota')
@@ -39,3 +40,9 @@ if (typeof globalThis.ResizeObserver === 'undefined') {
     disconnect() {}
   }
 }
+
+// En la app EsperaMeta carga meta antes de pintar; el import es dinámico para respetar los vi.mock de cada archivo.
+beforeAll(async () => {
+  const { precargarMeta } = await import('./render')
+  await precargarMeta()
+})

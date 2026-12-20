@@ -62,3 +62,13 @@ def test_la_proyeccion_solo_usa_meses_cerrados_desde_el_primer_registro():
     assert S.deltas_meses_completos(txs, 1, HOY) == [0]
     assert S.deltas_meses_completos(txs[1:], 12, HOY) == []
     assert S.deltas_meses_completos([], 12, HOY) == []
+
+
+def test_la_proyeccion_cruza_el_anio_con_varios_meses_cerrados():
+    txs = [
+        tx("ingreso", "Salario", 100, fecha="2025-11-30"), tx("ingreso", "Salario", 20, fecha="2025-12-01"),
+        tx("gasto", "Mercado", 5, fecha="2026-01-31"), tx("ingreso", "Salario", 999, fecha="2026-02-01"),
+    ]
+    assert S.deltas_meses_completos(txs, 12, D(2026, 2, 10)) == [100, 20, -5]
+    assert S.deltas_meses_completos(txs, 2, D(2026, 2, 10)) == [20, -5]
+    assert S.deltas_meses_completos(txs[:1], 12, D(2027, 2, 10)) == [0] * 12

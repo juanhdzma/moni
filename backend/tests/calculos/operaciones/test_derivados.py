@@ -2,7 +2,7 @@ import pytest
 
 from backend.calculos import operaciones as op
 
-from ..helpers_operaciones import D, pasivo, inversion, recurrente
+from ..helpers_calculos import D, pasivo, inversion, recurrente
 
 
 def test_derivar_pasivo_y_tarjeta():
@@ -29,6 +29,7 @@ def test_pasivo_trae_tono_de_nivel():
     assert op.derivar_pasivo(pasivo(saldo_actual=250))["tono_progreso"] == "positivo"
 
 
+TEXTO = "Valor sin actualizar hace más de 1 mes"
 HOY = D(2026, 8, 15)
 HINT_ABONO = "Abono extraordinario: no mueve la fecha de la próxima cuota."
 
@@ -108,7 +109,7 @@ def test_derivar_inversion_fija_objeto_completo():
         "id": 1, "nombre": "Inv", "tipo": "fija", "pago": "mensual", "dia_pago": 20, "tasa_ea": 12,
         "monto_invertido": 1_000_000, "valor_actual": 1_000_000, "capitaliza_default": False, "ganancia": 0,
         "ganancia_pct": 0.0, "texto_tasa": "12,00% EA · 0,95% MV", "proximo_pago": {"texto": "en 5d"},
-        "rendimiento_esperado": 9489, "desactualizado": False, "monto_retiro_total": 1_000_000,
+        "rendimiento_esperado": 9489, "desactualizado": None, "monto_retiro_total": 1_000_000,
         "ganancia_tono": "neutro", "ganancia_signo": "", "accion_principal": "rendimiento",
     }
 
@@ -118,7 +119,7 @@ def test_derivar_inversion_variable_sin_tasa_ni_proximo_pago():
                                        tasa_ea=None, valor_actualizado_en="2026-06-01"), HOY)
     assert v["capitaliza_default"] is True and v["ganancia"] == 200_000 and v["ganancia_pct"] == 20
     assert v["texto_tasa"] is None and v["proximo_pago"] is None and v["rendimiento_esperado"] is None
-    assert v["desactualizado"] is True and v["accion_principal"] == "valor"
+    assert v["desactualizado"] == TEXTO and v["accion_principal"] == "valor"
 
 
 def test_texto_tasa_solo_en_fijas_con_tasa():
@@ -129,12 +130,12 @@ def test_texto_tasa_solo_en_fijas_con_tasa():
 
 def test_inversion_desactualizada_solo_si_es_variable_y_vieja():
     viejo, nuevo = "2026-06-01", "2026-08-10"
-    assert op.derivar_inversion(inversion(tipo="fija", valor_actualizado_en=viejo), HOY)["desactualizado"] is False
-    assert op.derivar_inversion(inversion(tipo="variable", valor_actualizado_en=viejo), HOY)["desactualizado"] is True
-    assert op.derivar_inversion(inversion(tipo="variable", valor_actualizado_en=nuevo), HOY)["desactualizado"] is False
-    assert op.derivar_inversion(inversion(tipo="variable"), HOY)["desactualizado"] is False
-    assert op.derivar_inversion(inversion(tipo="variable", valor_actualizado_en="2026-07-16"), HOY)["desactualizado"] is True
-    assert op.derivar_inversion(inversion(tipo="variable", valor_actualizado_en="2026-07-17"), HOY)["desactualizado"] is False
+    assert op.derivar_inversion(inversion(tipo="fija", valor_actualizado_en=viejo), HOY)["desactualizado"] is None
+    assert op.derivar_inversion(inversion(tipo="variable", valor_actualizado_en=viejo), HOY)["desactualizado"] == TEXTO
+    assert op.derivar_inversion(inversion(tipo="variable", valor_actualizado_en=nuevo), HOY)["desactualizado"] is None
+    assert op.derivar_inversion(inversion(tipo="variable"), HOY)["desactualizado"] is None
+    assert op.derivar_inversion(inversion(tipo="variable", valor_actualizado_en="2026-07-16"), HOY)["desactualizado"] == TEXTO
+    assert op.derivar_inversion(inversion(tipo="variable", valor_actualizado_en="2026-07-17"), HOY)["desactualizado"] is None
 
 
 def test_proximo_pago_solo_con_pago_mensual_y_dia():
@@ -144,14 +145,14 @@ def test_proximo_pago_solo_con_pago_mensual_y_dia():
 
 def test_derivar_activo():
     a = op.derivar_activo({"valor_inicial": 1000, "valor_actual": 1100, "valor_actualizado_en": ""}, D(2026, 8, 1))
-    assert a["cambio"] == 100 and a["cambio_pct"] == pytest.approx(10) and a["desactualizado"] is False
+    assert a["cambio"] == 100 and a["cambio_pct"] == pytest.approx(10) and a["desactualizado"] is None
     base = {"valor_actual": 1200, "valor_inicial": 1000}
     assert op.derivar_activo({**base, "valor_actualizado_en": "2026-06-01"}, HOY) == {
-        **base, "valor_actualizado_en": "2026-06-01", "cambio": 200, "cambio_pct": 20.0, "desactualizado": True,
+        **base, "valor_actualizado_en": "2026-06-01", "cambio": 200, "cambio_pct": 20.0, "desactualizado": TEXTO,
         "cambio_tono": "positivo", "cambio_signo": "+",
     }
-    assert op.derivar_activo({**base, "valor_actualizado_en": "2026-08-01"}, HOY)["desactualizado"] is False
-    assert op.derivar_activo(base, HOY)["desactualizado"] is False
+    assert op.derivar_activo({**base, "valor_actualizado_en": "2026-08-01"}, HOY)["desactualizado"] is None
+    assert op.derivar_activo(base, HOY)["desactualizado"] is None
     assert op.derivar_activo({"valor_actual": 400, "valor_inicial": 0}, HOY)["cambio_pct"] == 0
     assert op.derivar_activo({"valor_actual": 400, "valor_inicial": 500}, HOY)["cambio"] == -100
 
@@ -182,11 +183,10 @@ def test_sin_saldo_no_se_ofrece_liquidar(es_tarjeta, saldo, modos):
 def test_derivar_recurrente():
     d = op.derivar_recurrente(recurrente(fecha_inicio="2026-01-15"), D(2026, 8, 1))
     assert d["proximo_pago"] == {"texto": "en 14d"}
-    assert d["activo"] is True and d["frecuencia_label"] == "Mensual" and d["mensual"] == 100
+    assert d["activo"] is True and d["mensual"] == 100 and "frecuencia_label" not in d
     assert op.derivar_recurrente(recurrente(fecha_inicio="2026-08-01"), D(2026, 8, 1))["proximo_pago"]["texto"] == "hoy"
     pausada = op.derivar_recurrente(recurrente(activo=0), D(2026, 8, 1))
     assert pausada["proximo_pago"] is None and pausada["activo"] is False
-    assert op.derivar_recurrente(recurrente(frecuencia="x"), D(2026, 8, 1))["frecuencia_label"] == "x"
 
 
 @pytest.mark.parametrize("tipo,tono", [("ingreso", "cartera"), ("gasto", "gasto")])

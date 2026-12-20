@@ -15,9 +15,9 @@ export function Evolucion() {
   const meta = useMeta()
   const [serieElegida, setSerie] = useState<SerieEvolucion | null>(null)
   const [periodoElegido, setPeriod] = useState<PeriodoEvolucion | null>(null)
-  const serie = serieElegida ?? (meta?.defaults.serie_evolucion)
-  const period = periodoElegido ?? (meta?.defaults.periodo_evolucion)
-  const { data: ev, error } = useVista(serie && period ? `${serie}:${period}` : null, () => cargarEvolucion(serie as SerieEvolucion, period as PeriodoEvolucion), DEPENDENCIAS_DE_VISTA.evolucion)
+  const serie = serieElegida ?? meta.defaults.serie_evolucion
+  const period = periodoElegido ?? meta.defaults.periodo_evolucion
+  const { data: ev, error } = useVista(`${serie}:${period}`, () => cargarEvolucion(serie, period), DEPENDENCIAS_DE_VISTA.evolucion)
   const loading = ev === null
   const datos = ev?.puntos ?? []
   const color = `var(--${ev?.tono ?? 'cartera'})`
@@ -29,8 +29,8 @@ export function Evolucion() {
       titulo="Cómo vas"
       extra={
         <div className="flex flex-wrap gap-2">
-          <Periodos id="evol-serie" label="Serie" options={meta?.series_evolucion ?? []} value={serie ?? ''} onChange={setSerie} />
-          <Periodos id="evol-period-pills" label="Período" options={(meta?.periodos.evolucion ?? [])} value={period ?? ''} onChange={setPeriod} />
+          <Periodos id="evol-serie" label="Serie" options={meta.series_evolucion} value={serie} onChange={setSerie} />
+          <Periodos id="evol-period-pills" label="Período" options={meta.periodos.evolucion} value={period} onChange={setPeriod} />
         </div>
       }
       frase={

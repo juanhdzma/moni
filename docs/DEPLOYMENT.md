@@ -139,6 +139,8 @@ Pull the new image and recreate the container (in Portainer, update the stack wi
 docker exec <container> python -c "import sqlite3; print(sqlite3.connect('/app/backend/data/moni.db').execute('PRAGMA user_version').fetchone()[0])"
 ```
 
+Upgrading from a release up to commit `efb1a3a` closes every open session once, because the stored session format changed: sign in again. The password, passkeys and push subscriptions stay.
+
 Migrations only move forward. Take a volume backup before upgrading across a release that adds one, because an older image does not know the new columns.
 
 ## Upgrading a deployment from an earlier release
@@ -182,7 +184,18 @@ Applies once to a deployment whose compose file has no `MONI_BIND`. Do it in thi
 
    - Dates in the old `d/m/yyyy` (or `d-m-yyyy`) form are no longer read: the row stays, but its date is ignored in monthly figures and upcoming operations. Rewrite them as `YYYY-MM-DD`.
    - The `quincenal` frequency no longer exists. Change those recurring items to another frequency.
-   - A `deudas` table is no longer renamed to `pasivos`. Deploy the last image built before this release once, so it renames it, and run the check again.
+   - A `deudas` table is no longer renamed to `pasivos`. The last commit that renames it is `07587ab`. GHCR keeps only the newest images, so build that one from the source on the Docker host and run its startup migration once against the volume (`VOLUME` as in [Backup and restore](#backup-and-restore)):
+
+     ```bash
+     git clone https://github.com/juanhdzma/moni.git moni-07587ab
+     git -C moni-07587ab checkout 07587ab
+     docker build -t moni:07587ab moni-07587ab
+     docker stop <container>
+     docker run --rm -v "$VOLUME":/app/backend/data moni:07587ab \
+       python -c "from backend.core.db import init_db; init_db()"
+     ```
+
+     Run the check again with `docker run --rm -i -v "$VOLUME":/app/backend/data moni:07587ab` in place of `docker exec -i <container>` and fix anything it still lists. Leave the old container stopped and continue with the next step: a version that still uses `deudas` would create that table again, empty.
 
 3. Replace the stack's compose file with the one in [Image and compose](#image-and-compose). What changes:
 

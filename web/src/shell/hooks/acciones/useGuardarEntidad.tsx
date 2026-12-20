@@ -3,6 +3,7 @@ import { ConfirmModal } from '@/controls/forms/ConfirmModal'
 import { useModal } from '@/shell/providers/ModalProvider'
 import { useGuardar } from '@/shell/hooks/acciones/useGuardar'
 import { useMutations } from '@/shell/hooks/acciones/useMutations'
+import { TEXTOS } from '@/lib/textos'
 
 interface Options<E extends CrudEntity> {
   item: { id: number } | null
@@ -40,6 +41,6 @@ export function useGuardarEntidad<E extends CrudEntity>(entidad: E, { item, mens
     guardar,
     eliminar,
     esEdicion: item !== null,
-    etiquetaGuardar: (agregar = 'Agregar') => (item ? 'Guardar cambios' : agregar),
+    etiquetaGuardar: (agregar: string = TEXTOS.comun.agregar) => (item ? 'Guardar cambios' : agregar),
   }
 }

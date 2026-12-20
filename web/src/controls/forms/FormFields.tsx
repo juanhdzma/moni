@@ -22,7 +22,7 @@ type NotasProps = {
 }
 
 function NotasField({ id, placeholder, value, onChange }: NotasProps) {
-  const maxLength = useMeta()?.limites.notas
+  const maxLength = useMeta().limites.notas
   return <TextoField id={id} label="Notas (opcional)" labelClassName="font-normal text-muted-foreground" maxLength={maxLength} placeholder={placeholder} value={value} onChange={onChange} />
 }
 

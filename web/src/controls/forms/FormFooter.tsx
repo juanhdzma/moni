@@ -2,6 +2,7 @@ import { useEffect, useRef } from 'react'
 import { useModal } from '@/shell/providers/ModalProvider'
 import { FormStatus } from '@/controls/forms/FormStatus'
 import { useRegistrarGuardado } from '@/controls/forms/FormModal'
+import { TEXTOS } from '@/lib/textos'
 
 type Props = {
   saveLabel: string
@@ -37,11 +38,11 @@ export function FormFooter({ saveLabel, onSave, onEdit, editLabel, onDelete, pel
         )}
         {onDelete && (
           <button type="button" className="btn btn-danger" onClick={onDelete}>
-            Eliminar
+            {TEXTOS.comun.eliminar}
           </button>
         )}
         <button type="button" className="btn btn-dim" onClick={closeModal}>
-          Cancelar
+          {TEXTOS.comun.cancelar}
         </button>
       </div>
       <FormStatus />

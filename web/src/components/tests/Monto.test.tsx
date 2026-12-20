@@ -1,11 +1,9 @@
 import { screen } from '@testing-library/react'
-import { precargarMeta, renderWithProviders } from '@/test/render'
-import { beforeAll, describe, expect, it } from 'vitest'
+import { renderWithProviders } from '@/test/render'
+import { describe, expect, it } from 'vitest'
 import { pct } from '@/lib/format'
 import { Monto, Tendencia, Variacion } from '@/components/Monto'
 import { Breakdown, BreakdownRow } from '@/controls/desglose/Breakdown'
-
-beforeAll(precargarMeta)
 
 const POS = { tono: 'positivo', signo: '+' } as const
 const NEG = { tono: 'negativo', signo: '−' } as const

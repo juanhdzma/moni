@@ -1,14 +1,13 @@
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ProximasOperaciones } from '@/features/dashboard/components/ProximasOperaciones'
 import { inversion, pasivo, recurrente } from '@/test/factories'
 import { mockFetch } from '@/test/mockFetch'
-import { precargarMeta, renderWithProviders } from '@/test/render'
+import { renderWithProviders } from '@/test/render'
 import type { OperacionProxima, PorCobrar } from '@/types'
 import { PROXIMAS } from './fixtures'
 
-beforeAll(precargarMeta)
 afterEach(() => vi.unstubAllGlobals())
 
 const cobro: PorCobrar = {

@@ -75,9 +75,8 @@ def pagar_pasivo(row_id: Id, body: PasivoPago, response: Response):
         iniciar_escritura(conn)
         pasivo = get_row(conn, "pasivos", row_id)
         pago = movimientos.aplicar_pago(
-            pasivo, total_pagado=body.total_pagado, nuevo_saldo=body.nuevo_saldo,
-            avanzar_cuota=body.modo == "cuota", liquidar=body.modo == "liquidar", fecha=fecha_o_hoy(body.fecha),
-            notas=body.notas,
+            pasivo, modo=body.modo, total_pagado=body.total_pagado, nuevo_saldo=body.nuevo_saldo,
+            fecha=fecha_o_hoy(body.fecha), notas=body.notas,
         )
         aplicar_pago_pasivo(conn, row_id, pago.saldo_actual, pago.intereses, pago.proxima_cuota)
         if body.registrar_tx:

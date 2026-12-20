@@ -27,7 +27,6 @@ class Recurrente(RecCruda):
     textos: TextosFilaRecurrente
     mensual_tono: Tono
     activo: bool
-    frecuencia_label: str
     mensual: float
     proximo_pago: ProximoPago | None
     categoria_sugerida: str

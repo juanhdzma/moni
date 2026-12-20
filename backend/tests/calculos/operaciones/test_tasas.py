@@ -1,6 +1,6 @@
 from backend.calculos.catalogo.constantes import TASA_MAX
 from backend.calculos.operaciones.tasas import equivalencia_tasa, normalizar_tasa
-from ..helpers_operaciones import mensaje_de_error
+from ..helpers_calculos import mensaje_de_error
 
 
 def test_normalizar_tasa_ea_se_redondea_a_dos_decimales():

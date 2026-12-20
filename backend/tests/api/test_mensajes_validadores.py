@@ -6,10 +6,26 @@ from .helpers_api import guardadas
 MSG_FECHA = "Usa una fecha válida en formato año-mes-día, por ejemplo 2026-01-31"
 MSG_CLAVE = "Operación inválida"
 ETIQUETAS = {
-    "fecha": "Fecha", "fecha_inicio": "Fecha de inicio", "fecha_adquisicion": "Fecha de adquisición",
-    "op_clave": "Operación pendiente", "clave": "Clave", "monto": "Monto", "valor_inicial": "Valor inicial",
+    "fecha": "Fecha", "fecha_inicio": "Fecha inicio", "fecha_adquisicion": "Fecha de adquisición",
+    "op_clave": "Operación pendiente", "clave": "Clave", "monto": "Monto", "valor_inicial": "Precio de compra",
     "monto_invertido": "Monto invertido",
 }
+DEL_FORMULARIO = {
+    ("/api/pasivo/1/pago", "fecha"): "Fecha del pago",
+    ("/api/pasivo/1/adelanto", "monto"): "Monto del adelanto",
+    ("/api/inv/1/rendimiento", "monto"): "Monto recibido",
+    ("/api/inv/1/aporte", "monto"): "Monto que agregas",
+    ("/api/inv/1/retiro", "monto"): "Monto que retiras",
+    ("/api/inv/1/valor", "fecha"): "Fecha de valoración",
+    ("/api/activo/1/valor", "fecha"): "Fecha de valoración",
+    ("/api/activo/1/venta", "fecha"): "Fecha de venta",
+    ("/api/cobrar/1/cobro", "monto"): "Monto que te pagan",
+    ("/api/cobrar/1/prestar", "monto"): "Monto que prestas",
+}
+
+
+def _etiqueta(ruta, campo):
+    return DEL_FORMULARIO.get((ruta, campo), ETIQUETAS[campo])
 INV = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1000, "tasa_ea": 10}
 PASIVO = {"nombre": "Credito", "saldo_actual": 100}
 REC = {"nombre": "Netflix", "tipo": "gasto", "monto": 100, "frecuencia": "mensual"}
@@ -51,7 +67,7 @@ def _primer_error(r):
 def test_fecha_opcional_invalida_da_el_mensaje_exacto(client, ruta, base, campo, basura):
     e = _primer_error(client.post(ruta, json={**base, campo: basura}))
     assert e["loc"] == ["body", campo]
-    assert e["msg"] == f"{ETIQUETAS[campo]}: {MSG_FECHA}"
+    assert e["msg"] == f"{_etiqueta(ruta, campo)}: {MSG_FECHA}"
 
 
 @pytest.mark.parametrize("ruta,base,campo", CAMPOS_FECHA_OPCIONAL, ids=IDS_FECHA)
@@ -100,7 +116,7 @@ def test_fecha_opcional_valida_se_normaliza_y_vacia_se_guarda_vacia(client, ruta
 def test_clave_invalida_da_el_mensaje_exacto(client, ruta, base, campo, clave):
     e = _primer_error(client.post(ruta, json={**base, campo: clave}))
     assert e["loc"] == ["body", campo]
-    assert e["msg"] == f"{ETIQUETAS[campo]}: {MSG_CLAVE}"
+    assert e["msg"] == f"{_etiqueta(ruta, campo)}: {MSG_CLAVE}"
 
 
 @pytest.mark.parametrize("ruta,base,campo", [c for c in CAMPOS_CLAVE if c[0] != "/api/ops-ocultas"], ids=[i for i in IDS_CLAVE if "ocultas" not in i])
@@ -122,7 +138,7 @@ def test_monto_que_redondea_a_cero_dice_debe_ser_mayor_que_0(client):
 @pytest.mark.parametrize("ruta,base,campo", [("/api/activo", ACTIVO, "valor_inicial"), ("/api/inv", INV, "monto_invertido"), ("/api/rec", REC, "monto")])
 def test_monto_pesos_redondea_a_cero_en_cada_entidad(client, ruta, base, campo):
     e = _primer_error(client.post(ruta, json={**base, campo: 0.4}))
-    assert e["loc"] == ["body", campo] and e["msg"] == f"{ETIQUETAS[campo]}: Debe ser mayor que 0"
+    assert e["loc"] == ["body", campo] and e["msg"] == f"{_etiqueta(ruta, campo)}: Debe ser mayor que 0"
 
 
 def test_monto_cero_redondea_half_up_y_admite_cero(client):

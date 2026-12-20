@@ -1,7 +1,9 @@
+import importlib.util
 import sqlite3
 
 import pytest
 
+from backend.calculos.catalogo import constantes
 from backend.core import db
 
 from .test_db import _base_vieja
@@ -84,3 +86,42 @@ def test_el_esquema_migrado_es_igual_a_uno_nuevo(monkeypatch, tmp_path, base_vie
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "vieja.db")
     db.init_db()
     assert _esquema() == nuevo
+
+
+def _db_con(monkeypatch, tipos):
+    monkeypatch.setattr(constantes, "CATEGORIAS_INICIALES", tipos)
+    spec = importlib.util.spec_from_file_location("backend.core._db_copia", db.__file__)
+    copia = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(copia)
+    return copia
+
+
+@pytest.mark.parametrize("tipos", [
+    {"gasto": ("Mercado",)},
+    {**constantes.CATEGORIAS_INICIALES, "transfer": ("Ahorro",)},
+], ids=["un_tipo_menos", "un_tipo_mas"])
+def test_cambiar_los_tipos_sembrados_no_mueve_user_version(monkeypatch, tmp_path, tipos):
+    copia = _db_con(monkeypatch, tipos)
+    assert len(copia.MIGRATIONS) == len(db.MIGRATIONS)
+    copia.DB_PATH = tmp_path / "copia.db"
+    copia.init_db()
+    with copia.conexion() as conn:
+        assert [tuple(r) for r in conn.execute("SELECT tipo, nombre FROM categorias ORDER BY rowid")] == [
+            (tipo, nombre) for tipo, nombres in tipos.items() for nombre in nombres
+        ]
+
+
+def test_las_posiciones_ya_usadas_no_se_corren():
+    assert db.MIGRATIONS[13] == db.SEMBRAR_CATEGORIAS
+    assert db.MIGRATIONS[15].startswith("ALTER TABLE push_subs ADD COLUMN user_agent")
+    assert db.MIGRATIONS[16].startswith("ALTER TABLE push_subs ADD COLUMN creada")
+
+
+def test_una_base_en_la_version_17_no_repite_migraciones(entorno):
+    with db.conexion() as conn:
+        conn.execute("DELETE FROM categorias")
+        conn.execute("PRAGMA user_version = 17")
+        conn.commit()
+    db.init_db()
+    assert _filas("SELECT * FROM categorias") == []
+    assert _filas("PRAGMA user_version") == [(len(db.MIGRATIONS),)]

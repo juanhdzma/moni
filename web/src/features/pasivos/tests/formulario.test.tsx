@@ -122,6 +122,25 @@ describe('forms', () => {
     expect(m?.body).not.toHaveProperty('id')
   })
 
+  it.each([
+    ['0', 0],
+    ['15.5', 15.5],
+    ['15,5', '15,5'],
+    ['quince', 'quince'],
+  ])('el día de pago "%s" llega tal cual al backend y se muestra su 422', async (escrito, enviado) => {
+    const user = userEvent.setup()
+    const f = conResumen(resumenCompleto, { 'PUT /api/pasivo/1': invalido('Día de pago: no es válido') })
+    renderWithProviders(<Pasivos active />, { estado: full() })
+    await user.click(await within(document.getElementById('pasivos-grid-credito') as HTMLElement).findByText('Editar'))
+    const dia = document.getElementById('m-dia-cuota') as HTMLElement
+    await user.clear(dia)
+    await user.type(dia, escrito)
+    await user.click(screen.getByText('Guardar cambios'))
+    await waitFor(() => expect(document.getElementById('m-status')).toHaveTextContent('Día de pago: no es válido'))
+    expect(f.mutations()[0]?.body).toMatchObject({ dia_cuota: enviado })
+    expect(dia).toHaveValue(escrito)
+  })
+
   it('editar con campos borrados los omite para conservar lo guardado y manda dia_cuota null', async () => {
     const user = userEvent.setup()
     const f = conResumen(resumenCompleto, { 'PUT /api/pasivo/1': {} })

@@ -84,6 +84,9 @@ def tono_cartera(saldo: float) -> str:
     return "pasivos" if saldo < 0 else "cartera"
 
 
+LABEL_SALDO_CARTERA = "Lo que tienes hoy"
+
+
 def efectivo_registrado(txs, cartera) -> float | None:
     return saldo_cartera(txs, cartera) if txs or cartera else None
 
@@ -99,6 +102,6 @@ def resumen_cartera(txs, cartera) -> dict:
         "detalle": DETALLE_CARTERA,
         "boton": "Actualizar saldo",
         "titulo_modal": "Saldo en cartera",
-        "label": "Lo que tienes hoy",
+        "label": LABEL_SALDO_CARTERA,
         "ayuda": "Efectivo, cuenta de ahorros y billeteras, sumado. No cuenta como ingreso.",
     }

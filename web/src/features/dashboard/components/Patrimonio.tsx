@@ -5,6 +5,7 @@ import { claseDeTono } from '@/components/tono'
 import { ErrorTexto } from '@/controls/forms/FormStatus'
 import { cn } from '@/lib/utils'
 import type { ResumenDashboard } from '@/types'
+import { TEXTOS } from '@/lib/textos'
 
 const ESQUELETO = [0, 1, 2, 3]
 
@@ -39,7 +40,7 @@ export function Patrimonio({ r, loading, error }: { r: ResumenDashboard | null; 
           partes.map((p) => <span key={p.id} className={claseDeTono(p.tono).fondo} style={{ flexGrow: p.proporcion, flexBasis: 0, minWidth: p.proporcion ? 3 : 0 }} />)}
       </div>
 
-      <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none" aria-label="De qué está hecho">
+      <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none" aria-label={TEXTOS.comun.de_que_esta_hecho}>
         {!r &&
           ESQUELETO.map((i) => (
             <li key={i} aria-hidden="true">

@@ -17,8 +17,8 @@ export function RetiroForm({ inv }: { inv: Inversion }) {
   const enviarAccion = useAccionModal()
   const meta = useMeta()
   const [tipoElegido, setTipo] = useState<InvRetiro['tipo'] | null>(null)
-  const tipo = tipoElegido ?? meta?.defaults.tipo_retiro ?? ''
-  const opcion = meta?.tipos_retiro.find((t) => t.value === tipo)
+  const tipo = tipoElegido ?? meta.defaults.tipo_retiro
+  const opcion = meta.tipos_retiro.find((t) => t.value === tipo)
   const pideSaldoQueda = opcion?.pide_saldo_queda ?? false
   const [monto, setMonto] = useState<string | null>(null)
   const [saldoQueda, setSaldoQueda] = useState('')
@@ -26,7 +26,7 @@ export function RetiroForm({ inv }: { inv: Inversion }) {
   const montoMostrado = monto ?? (opcion?.prellena_monto ? entero(inv.monto_retiro_total) : '')
 
   const body = (): InvRetiro => ({
-    tipo: tipo as InvRetiro['tipo'],
+    tipo,
     monto: parseMoney(montoMostrado),
     ...(pideSaldoQueda && saldoQueda.trim() ? { saldo_queda: parseMoney(saldoQueda) } : {}),
     ...campos.cuerpo(),
@@ -35,7 +35,7 @@ export function RetiroForm({ inv }: { inv: Inversion }) {
   return (
     <FormModal>
       <InversionPanel inv={inv} />
-      <TipoToggle label={TEXTOS.retiro.label_tipo} value={tipo} opciones={meta?.tipos_retiro ?? []} onChange={(t) => { setTipo(t); setMonto(null) }} />
+      <TipoToggle label={TEXTOS.retiro.label_tipo} value={tipo} opciones={meta.tipos_retiro} onChange={(t) => { setTipo(t); setMonto(null) }} />
       <div id={pideSaldoQueda ? 'retiro-parcial-fields' : 'retiro-total-fields'}>
         <MoneyField
           id={pideSaldoQueda ? 'm-monto-parcial' : 'm-monto-total'}

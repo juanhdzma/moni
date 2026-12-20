@@ -40,7 +40,7 @@ function CategoriaGroup({ tipo }: { tipo: TipoTx }) {
         {!cats.length && <span className="text-xs text-muted-foreground">{TEXTOS.transacciones.sin_categorias}</span>}
       </div>
       <div className="p-3">
-        <CategoriaInput key={tipo} id={`settings-new-cat-${tipo}`} etiqueta="Agregar" onAgregar={(nombre) => addCategoria(tipo, nombre)} />
+        <CategoriaInput key={tipo} id={`settings-new-cat-${tipo}`} etiqueta={TEXTOS.comun.agregar} onAgregar={(nombre) => addCategoria(tipo, nombre)} />
       </div>
     </Grupo>
   )
@@ -50,7 +50,7 @@ export function Categorias() {
   const meta = useMeta()
   const { categorias } = useCategorias()
   const esTipo = (valor: string): valor is TipoTx => valor in categorias
-  const tipos = (meta?.tipos_categoria ?? []).flatMap(({ value, label }) => (esTipo(value) ? [{ value, label }] : []))
+  const tipos = meta.tipos_categoria.flatMap(({ value, label }) => (esTipo(value) ? [{ value, label }] : []))
   const [elegido, setElegido] = useState<TipoTx>()
   const tipo = elegido ?? tipos[0]?.value
 

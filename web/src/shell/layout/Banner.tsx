@@ -1,5 +1,6 @@
 import { TriangleAlert, X } from 'lucide-react'
 import { useData } from '@/shell/providers/DataProvider'
+import { TEXTOS } from '@/lib/textos'
 
 export function Banner() {
   const { banner, cerrarBanner, reintentar } = useData()
@@ -14,7 +15,7 @@ export function Banner() {
       <span className="flex-1">{banner}</span>
       {reintentar && (
         <button type="button" className="btn btn-dim btn-sm shrink-0" onClick={reintentar}>
-          Reintentar
+          {TEXTOS.comun.reintentar}
         </button>
       )}
       <button type="button" onClick={cerrarBanner} aria-label="Cerrar aviso" className="grid size-11 shrink-0 cursor-pointer place-items-center rounded hover:bg-muted sm:size-6">

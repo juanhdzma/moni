@@ -26,8 +26,8 @@ async function pendientes(): Promise<Pendiente[]> {
 }
 
 const OFERTAS: Record<Pendiente, { titulo: string; detalle: string; boton: string; Icono: typeof Bell }> = {
-  passkey: { titulo: 'Entrar con passkey', detalle: 'Entra con Face ID o huella, sin escribir la clave.', boton: 'Activar passkey', Icono: ScanFace },
-  push: { titulo: 'Notificaciones', detalle: 'Avisos de tus cuotas y movimientos, aunque la app esté cerrada.', boton: 'Activar notificaciones', Icono: Bell },
+  passkey: { titulo: TEXTOS.seguridad.entrar_passkey, detalle: 'Entra con Face ID o huella, sin escribir la clave.', boton: 'Activar passkey', Icono: ScanFace },
+  push: { titulo: TEXTOS.notificaciones.titulo, detalle: 'Avisos de tus cuotas y movimientos, aunque la app esté cerrada.', boton: 'Activar notificaciones', Icono: Bell },
 }
 
 export function ActivarDispositivo() {
@@ -67,7 +67,7 @@ export function ActivarDispositivo() {
     setEnviando(true)
     setError('')
     try {
-      if (cual === 'passkey') await registrarPasskey(meta?.dispositivo ?? '', clave)
+      if (cual === 'passkey') await registrarPasskey(meta.dispositivo, clave)
       else await activarPush()
       setFaltan((f) => f.filter((x) => x !== cual))
     } catch (err) {
@@ -100,12 +100,12 @@ export function ActivarDispositivo() {
                   </div>
                 </div>
                 {cual === 'passkey' && (
-                  <ClaveField id="activar-clave" label="Clave para confirmar" className="mb-0" maxLength={meta?.limites.clave} value={clave} onChange={setClave} />
+                  <ClaveField id="activar-clave" label="Clave para confirmar" className="mb-0" maxLength={meta.limites.clave} value={clave} onChange={setClave} />
                 )}
                 <button
                   type="button"
                   className="btn btn-accent w-full py-4 text-base"
-                  disabled={enviando || (cual === 'passkey' && (!clave || !meta))}
+                  disabled={enviando || (cual === 'passkey' && !clave)}
                   onClick={() => void activar(cual)}
                 >
                   {boton}

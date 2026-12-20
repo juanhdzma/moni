@@ -3,8 +3,6 @@ import { renderWithProviders } from '@/test/render'
 import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { META } from '@/test/meta'
-import { mockFetch } from '@/test/mockFetch'
-import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { usePreview } from '@/shell/hooks/datos/usePreview'
 import { TipoToggle } from '@/controls/inputs/TipoToggle'
 
@@ -32,16 +30,5 @@ describe('usePreview', () => {
     expect(cargar).toHaveBeenCalledTimes(1)
     rerender({ clave: null })
     expect(result.current).toBeNull()
-  })
-})
-
-describe('useMeta', () => {
-  it('pide /api/meta una sola vez para todos los consumidores', async () => {
-    const f = mockFetch()
-    const a = renderHook(() => useMeta())
-    const b = renderHook(() => useMeta())
-    await waitFor(() => expect(a.result.current).toEqual(META))
-    await waitFor(() => expect(b.result.current).toEqual(META))
-    expect(f.callsTo('GET', '/api/meta')).toHaveLength(1)
   })
 })

@@ -25,7 +25,7 @@ class Activo(ActivoCrudo):
     cambio_tono: Tono
     cambio_signo: Signo
     cambio_pct: float
-    desactualizado: bool
+    desactualizado: str | None
 
 
 class ResumenActivos(BaseModel):

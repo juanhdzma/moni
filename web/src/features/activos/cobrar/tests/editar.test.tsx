@@ -1,13 +1,12 @@
 import { screen, waitFor, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
-import { afterEach, beforeAll, describe, expect, it, vi } from 'vitest'
+import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PorCobrar } from '@/features/activos/cobrar'
 import { estado } from '@/test/factories'
 import { mockFetch } from '@/test/mockFetch'
-import { precargarMeta, renderWithProviders } from '@/test/render'
+import { renderWithProviders } from '@/test/render'
 import type { PorCobrar as Fila } from '@/types'
 
-beforeAll(precargarMeta)
 afterEach(() => vi.unstubAllGlobals())
 
 const fila = (extra: Partial<Fila> = {}): Fila => ({

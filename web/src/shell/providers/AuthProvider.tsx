@@ -9,6 +9,7 @@ export type Fase = 'cargando' | 'login' | 'autenticado' | 'sin_configurar' | 'er
 interface AuthApi {
   fase: Fase
   tienePasskeys: boolean
+  claveLargoMax: number | undefined
   textoBloqueo: string | null
   errorDeArranque: string
   entrar: (clave: string) => Promise<void>
@@ -37,6 +38,7 @@ const esBloqueo = (err: unknown): err is ApiError => err instanceof ApiError && 
 export function AuthProvider({ children, initialEstado }: Props) {
   const [fase, setFase] = useState<Fase>(initialEstado ? faseDe(initialEstado) : 'cargando')
   const [tienePasskeys, setTienePasskeys] = useState(initialEstado?.tiene_passkeys ?? false)
+  const [claveLargoMax, setClaveLargoMax] = useState(initialEstado?.clave_largo_max)
   const [textoBloqueo, setTextoBloqueo] = useState<string | null>(null)
   const [errorDeArranque, setErrorDeArranque] = useState('')
 
@@ -49,6 +51,7 @@ export function AuthProvider({ children, initialEstado }: Props) {
     try {
       const e = await cargarEstadoAuth()
       setTienePasskeys(e.tiene_passkeys)
+      setClaveLargoMax(e.clave_largo_max)
       setFase(faseDe(e))
     } catch (err) {
       if (esBloqueo(err)) {
@@ -105,8 +108,8 @@ export function AuthProvider({ children, initialEstado }: Props) {
   }, [])
 
   const value = useMemo(
-    () => ({ fase, tienePasskeys, textoBloqueo, errorDeArranque, entrar, entrarConPasskey, salir, recargar }),
-    [fase, tienePasskeys, textoBloqueo, errorDeArranque, entrar, entrarConPasskey, salir, recargar],
+    () => ({ fase, tienePasskeys, claveLargoMax, textoBloqueo, errorDeArranque, entrar, entrarConPasskey, salir, recargar }),
+    [fase, tienePasskeys, claveLargoMax, textoBloqueo, errorDeArranque, entrar, entrarConPasskey, salir, recargar],
   )
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>
 }

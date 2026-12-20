@@ -9,15 +9,12 @@ import { TipoToggle } from '@/controls/inputs/TipoToggle'
 import { entero, parseMoney, soloFecha } from '@/lib/format'
 import { useGuardarEntidad } from '@/shell/hooks/acciones/useGuardarEntidad'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
-import type { Meta, RecIn, Recurrente, TipoRec } from '@/types'
+import type { RecIn, Recurrente, TipoRec } from '@/types'
 import { FormModal } from '@/controls/forms/FormModal'
+import { TEXTOS } from '@/lib/textos'
 
 export function RecurrenteForm({ item }: { item: Recurrente | null }) {
   const meta = useMeta()
-  return meta ? <RecurrenteCampos item={item} meta={meta} /> : null
-}
-
-function RecurrenteCampos({ item, meta }: { item: Recurrente | null; meta: Meta }) {
   const { guardar, eliminar, etiquetaGuardar } = useGuardarEntidad('rec', { item, mensajeEliminar: item?.textos.confirmar_eliminar })
   const [nombre, setNombre] = useState(item?.nombre || '')
   const [tipo, setTipo] = useState<TipoRec>(item?.tipo ?? meta.defaults.tipo_tx)
@@ -48,7 +45,7 @@ function RecurrenteCampos({ item, meta }: { item: Recurrente | null; meta: Meta 
         onChange={setTipo}
       />
       <div className="form-row-2">
-        <MoneyField id="m-monto" label="Monto" value={monto} onChange={setMonto} />
+        <MoneyField id="m-monto" label={TEXTOS.comun.monto} value={monto} onChange={setMonto} />
         <Campo id="m-frecuencia" label="Frecuencia">
           <Select id="m-frecuencia" value={frecuencia} onChange={setFrecuencia} options={meta.frecuencias} />
         </Campo>

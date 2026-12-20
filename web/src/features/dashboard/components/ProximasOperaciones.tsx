@@ -13,6 +13,7 @@ import { openRecurrenteMaterializeFormById } from '@/features/recurrentes'
 import { Monto } from '@/components/Monto'
 import { Skeleton } from '@/components/Skeleton'
 import { FraseTexto, Panel } from '@/components/Panel'
+import { TEXTOS } from '@/lib/textos'
 
 export function ProximasOperaciones() {
   const { accionOrBanner } = useMutations()
@@ -68,7 +69,7 @@ export function ProximasOperaciones() {
                     <IconButton label={e.aria_omitir} title="No tomar esta vez" className="hover:text-pasivos" onClick={() => void skip(e.clave)}>
                       <X className="size-4" strokeWidth={2.25} />
                     </IconButton>
-                    <IconButton label={e.aria_registrar} title="Registrar" className="bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground hover:opacity-85" onClick={() => materialize(e)}>
+                    <IconButton label={e.aria_registrar} title={TEXTOS.comun.registrar} className="bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground hover:opacity-85" onClick={() => materialize(e)}>
                       <Check className="size-4" strokeWidth={2.5} />
                     </IconButton>
                   </div>

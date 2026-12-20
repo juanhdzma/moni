@@ -44,24 +44,24 @@ interface Props {
 
 export function CamposTx({ tipo, categorias, valores, onCambio, ayudaMonto, children }: Props) {
   const meta = useMeta()
-  const limites = meta?.limites
+  const limites = meta.limites
   return (
     <>
       <div className="form-group">
-        <label className="form-label" htmlFor="m-cat">Categoría</label>
+        <label className="form-label" htmlFor="m-cat">{TEXTOS.comun.categoria}</label>
         <NuevaCategoria key={tipo} tipo={tipo} onCreada={(categoria) => onCambio({ categoria })}>
           <Select
             id="m-cat"
             style={{ flex: 1 }}
             value={valores.categoria}
             onChange={(categoria) => onCambio({ categoria })}
-            ariaLabel="Categoría"
+            ariaLabel={TEXTOS.comun.categoria}
             options={categorias.length ? categorias.map((c) => ({ value: c, label: c })) : [{ value: '', label: TEXTOS.transacciones.sin_categorias }]}
           />
         </NuevaCategoria>
       </div>
-      <TextoField id="m-desc" label="Descripción" maxLength={limites?.descripcion} placeholder="Ej. Mercado Éxito" value={valores.descripcion} onChange={(descripcion) => onCambio({ descripcion })} />
-      <MoneyField id="m-monto" label="Monto" value={valores.monto} onChange={(monto) => onCambio({ monto })} hint={ayudaMonto} />
+      <TextoField id="m-desc" label="Descripción" maxLength={limites.descripcion} placeholder="Ej. Mercado Éxito" value={valores.descripcion} onChange={(descripcion) => onCambio({ descripcion })} />
+      <MoneyField id="m-monto" label={TEXTOS.comun.monto} value={valores.monto} onChange={(monto) => onCambio({ monto })} hint={ayudaMonto} />
       {children}
       <FechaNotas
         fechaLabel="Fecha"

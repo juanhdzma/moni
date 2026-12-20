@@ -73,7 +73,7 @@ def test_textos_de_inversion():
 
 
 def test_textos_de_recurrente_segun_estado():
-    fila = {"nombre": "Netflix", "frecuencia_label": "Mensual", "monto": 45_000}
+    fila = {"nombre": "Netflix", "frecuencia": "mensual", "monto": 45_000}
     activo = con_textos_recurrente({**fila, "activo": True})["textos"]
     assert activo["detalle"] == "Mensual · $45.000"
     assert (activo["accion_alternar"], activo["aria_alternar"]) == ("Pausar", "Pausar: Netflix")

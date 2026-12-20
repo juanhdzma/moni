@@ -185,17 +185,28 @@ def conexion():
         conn.close()
 
 
-SEMBRAR_CATEGORIAS = [
-    f"INSERT INTO categorias (tipo, nombre) SELECT '{tipo}', column1 FROM (VALUES {', '.join(f'({n!r})' for n in nombres)})"
-    f" WHERE NOT EXISTS (SELECT 1 FROM categorias WHERE tipo = '{tipo}')"
-    for tipo, nombres in CATEGORIAS_INICIALES.items()
-]
+# una sola sentencia para todos los tipos: cambiar CATEGORIAS_INICIALES no mueve las posiciones de MIGRATIONS
+SEMBRAR_CATEGORIAS = (
+    "INSERT INTO categorias (tipo, nombre) SELECT column1, column2 FROM (VALUES "
+    + ", ".join(f"({tipo!r}, {nombre!r})" for tipo, nombres in CATEGORIAS_INICIALES.items() for nombre in nombres)
+    + ") WHERE column1 NOT IN (SELECT tipo FROM categorias)"
+)
 
-TABLAS_CON_DATOS = ("transacciones", "pasivos", "inversiones", "activos", "recurrentes", "por_cobrar", "cartera")
+TABLAS_CON_DATOS = (
+    ("pasivos", "pasivos"),
+    ("inversiones", "inversiones"),
+    ("activos", "bienes"),
+    ("recurrentes", "recurrentes"),
+    ("por_cobrar", "préstamos por cobrar"),
+    ("transacciones", "transacciones"),
+    ("cartera", "saldos de cartera"),
+)
+NOMBRES_CON_DATOS = tuple(tabla for tabla, _etiqueta in TABLAS_CON_DATOS)
+TABLAS = (*TABLAS_CON_DATOS, ("categorias", "categorías"), ("ops_ocultas", "operaciones ocultas"))
 
 # sin fila (base nueva o anterior a Inicio) se abre solo si no hay datos; luego solo la cierra el usuario
 SEMBRAR_INTRO = "INSERT OR IGNORE INTO intro (id, abierta) SELECT 1, " + " AND ".join(
-    f"NOT EXISTS (SELECT 1 FROM {tabla})" for tabla in TABLAS_CON_DATOS
+    f"NOT EXISTS (SELECT 1 FROM {tabla})" for tabla in NOMBRES_CON_DATOS
 )
 
 MIGRATIONS = [
@@ -214,7 +225,8 @@ MIGRATIONS = [
     "ALTER TABLE pasivos ADD COLUMN eliminado INTEGER NOT NULL DEFAULT 0",
     "UPDATE transacciones SET categoria = 'Retiro inversión' WHERE tipo = 'ingreso' AND categoria = 'Dividendos'"
     " AND (descripcion LIKE 'Retiro total · %' OR descripcion LIKE 'Retiro parcial · %')",
-    *SEMBRAR_CATEGORIAS,
+    SEMBRAR_CATEGORIAS,
+    "SELECT 1",  # posición ya usada: quitarla correría las siguientes en bases con este user_version
     "ALTER TABLE push_subs ADD COLUMN user_agent TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE push_subs ADD COLUMN creada TEXT NOT NULL DEFAULT ''",
 ]

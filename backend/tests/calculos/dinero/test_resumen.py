@@ -1,10 +1,12 @@
+import datetime
+
 import pytest
 
 from backend.calculos.dinero.resumen import este_mes, frase_mes, partes_patrimonio, resumen_dashboard
 
 from backend.tests.helpers_frases import texto_de
 
-from ..helpers_calculos import HOY, activo, pasivo, estado, estado_completo, inversion, tx
+from ..helpers_calculos import HOY, activo, pasivo_derivado as pasivo, estado, estado_completo, inversion_valorada as inversion, tx
 
 
 def test_resumen_dashboard_kpis_del_mes_y_ahorro_acotado_al_mes():
@@ -233,3 +235,14 @@ def test_lo_que_deben_es_una_parte_tras_las_inversiones_solo_con_deudores_activo
     assert (partes[2]["nombre"], partes[2]["valor_firmado"], partes[2]["valor_signo"], partes[2]["detalle"], partes[2]["tono"]) == (
         "Me deben", 100 * deudores, "+", detalle, "cartera"
     )
+
+
+@pytest.mark.parametrize("montos,esperado", [
+    ({"2025-11-10": 100, "2025-12-10": 200, "2026-01-10": 600, "2026-02-01": 9_999}, 3_600),
+    ({"2025-01-10": 9_999, **{f"2025-{m:02d}-11": 10 for m in range(2, 13)}, "2026-01-11": 130}, 240),
+], ids=["tres_meses_cerrados", "solo_los_ultimos_doce"])
+def test_la_proyeccion_promedia_los_meses_cerrados_y_la_lleva_a_doce(montos, esperado):
+    txs = [tx("ingreso", "Salario", monto, fecha=fecha) for fecha, monto in montos.items()]
+    r = resumen_dashboard(estado(transacciones=txs), datetime.date(2026, 2, 15))
+    assert r["proy_delta"] == esperado
+    assert r["texto_proyeccion"] == "proyectados en 12 meses"
