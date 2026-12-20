@@ -1,6 +1,7 @@
 import pytest
 
 from backend.calculos import operaciones as op
+from backend.calculos.operaciones.finanzas import ea_a_mv, meses_restantes
 
 from ..helpers_calculos import D, inversion
 
@@ -149,3 +150,41 @@ def test_estimar_intereses_con_saldo_justo_un_peso_sobre_el_actual_se_detiene():
 def test_estimar_intereses_con_capital_menor_a_un_peso_igual_suma():
     interes = 1000 * op.finanzas.ea_a_mv(12) / 100
     assert op.finanzas.estimar_intereses_pagados(1000, 990, 12, interes + 0.5) > 9
+
+
+def test_meses_restantes_cuenta_los_intereses():
+    assert meses_restantes(10_000_000, 26.824179, 300_000) == 56
+    assert meses_restantes(10_000_000, 26.824179, 150_000) is None
+    assert meses_restantes(10_000_000, 0, 300_000) == 34
+    assert meses_restantes(0.5, 12, 100) is None
+
+
+@pytest.mark.parametrize("tasa_ea", [12, 24, 30])
+def test_meses_restantes_con_la_cuota_amortizante_exacta_no_suma_un_mes(tasa_ea):
+    saldo = 10_000_000
+    mensual = ea_a_mv(tasa_ea) / 100
+    cuota = saldo * mensual / (1 - (1 + mensual) ** -12)
+    assert meses_restantes(saldo, tasa_ea, cuota) == 12
+
+
+def test_meses_restantes_sin_tasa_con_saldo_multiplo_exacto_de_la_cuota():
+    assert meses_restantes(1_200_000, 0, 100_000) == 12
+    assert meses_restantes(1_200_001, 0, 100_000) == 13
+
+
+@pytest.mark.parametrize("saldo,tasa_ea,cuota", [(1_000_000, 24, 100_000), (5_000_000, 60, 250_000), (800_000, 5, 33_000)])
+def test_meses_restantes_con_tasa_coincide_con_amortizar_mes_a_mes(saldo, tasa_ea, cuota):
+    mensual = (1 + tasa_ea / 100) ** (1 / 12) - 1
+    pendiente, meses = saldo, 0
+    while pendiente > 1e-6:
+        pendiente = pendiente * (1 + mensual) - cuota
+        meses += 1
+    assert meses_restantes(saldo, tasa_ea, cuota) == meses
+
+
+def test_meses_restantes_en_los_bordes_de_la_tasa():
+    mensual = ea_a_mv(24) / 100
+    assert meses_restantes(1_000_000, 24, 1_000_000 * mensual) is None
+    dos_exactas = 1_000_000 * mensual / (1 - (1 + mensual) ** -2)
+    assert meses_restantes(1_000_000, 24, dos_exactas) == 2
+    assert meses_restantes(1_000_000, 24, dos_exactas - 1) == 3

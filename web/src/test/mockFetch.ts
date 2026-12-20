@@ -44,7 +44,7 @@ const EVOLUCION: Evolucion = {
   frase: { partes: [] },
 }
 
-const ESTE_MES: EsteMes = { ingresos: 0, gastos: 0, gastos_firmado: 0, quedo: 0, tono_ingresos: 'neutro', tono_gastos: 'pasivos', tono_quedo: 'neutro', signo_ingresos: '', signo_gastos: '', signo_quedo: '', titulo: 'Este mes en tu cartera', etiqueta_ingresos: 'Entró', etiqueta_gastos: 'Salió', titulo_quedo: 'Te quedó', texto_tarjeta: 'Lo pagado con tarjeta no sale de la cartera.', frase: FRASE_SIN_INGRESOS, descripcion_grafico: 'Entró y salió por mes, últimos 6 meses', meses: [] }
+const ESTE_MES: EsteMes = { ingresos: 0, gastos: 0, gastos_firmado: 0, quedo: 0, tono_ingresos: 'neutro', tono_gastos: 'pasivos', tono_quedo: 'neutro', signo_ingresos: '', signo_gastos: '', signo_quedo: '', titulo: 'titulo-mes', etiqueta_ingresos: 'Entró', etiqueta_gastos: 'Salió', titulo_quedo: 'Te quedó', texto_tarjeta: 'Lo pagado con tarjeta no sale de la cartera.', frase: FRASE_SIN_INGRESOS, descripcion_grafico: 'Entró y salió por mes, últimos 6 meses', meses: [] }
 
 const GASTOS: GastosPeriodo = {
   total: 0,
@@ -77,7 +77,7 @@ const OPCIONES_TX: OpcionesTx = {
   inicial: { tipo: 'gasto', categoria: 'Mercado', tarjeta_id: null, fecha: '2026-08-20' },
 }
 
-const OPS_OCULTAS: OpsOcultas = { items: [], texto_vacio: 'Ninguna operación oculta.' }
+const OPS_OCULTAS: OpsOcultas = { items: [], texto_vacio: 'texto-vacio-ocultas' }
 
 const VISTAS_VACIAS: Record<string, Handler> = {
   'GET /api/dashboard/resumen': RESUMEN_DASHBOARD,

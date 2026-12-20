@@ -6,8 +6,6 @@ import pytest
 from backend.calculos.catalogo import constantes
 from backend.core import db
 
-from .test_db import _base_vieja
-
 # esquema desplegado antes de dia_cuota, costo y el borrado lógico (user_version = 7)
 NUEVAS = 7
 ESQUEMA_ANTERIOR = (
@@ -30,6 +28,27 @@ def _base_anterior(ruta):
         "INSERT INTO categorias (tipo, nombre) VALUES ('ingreso', 'Sueldo');"
     )
     conn.execute(f"PRAGMA user_version = {NUEVAS}")
+    conn.commit()
+    conn.close()
+
+
+def _base_vieja(path):
+    conn = sqlite3.connect(path)
+    conn.executescript(
+        "CREATE TABLE transacciones (id INTEGER PRIMARY KEY, fecha TEXT NOT NULL, tipo TEXT NOT NULL,"
+        " categoria TEXT NOT NULL, descripcion TEXT NOT NULL DEFAULT '', monto REAL NOT NULL, notas TEXT NOT NULL DEFAULT '');"
+        "CREATE TABLE pasivos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, monto_inicial REAL NOT NULL, saldo_actual REAL NOT NULL,"
+        " tasa_ea REAL NOT NULL DEFAULT 0, cuota_mensual REAL NOT NULL DEFAULT 0, fecha_inicio TEXT NOT NULL DEFAULT '',"
+        " proxima_cuota TEXT NOT NULL DEFAULT '');"
+        "CREATE TABLE inversiones (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, tipo TEXT NOT NULL, monto_invertido REAL NOT NULL,"
+        " valor_actual REAL NOT NULL, tasa_ea REAL, fecha_inicio TEXT NOT NULL DEFAULT '', pago TEXT, dia_pago INTEGER);"
+        "CREATE TABLE activos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, valor_inicial REAL NOT NULL, valor_actual REAL NOT NULL,"
+        " fecha_adquisicion TEXT NOT NULL DEFAULT '');"
+        "CREATE TABLE push_subs (id INTEGER PRIMARY KEY, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL);"
+        "INSERT INTO pasivos (nombre, monto_inicial, saldo_actual) VALUES ('Vieja', 10, 10);"
+        "INSERT INTO transacciones (fecha, tipo, categoria, monto) VALUES ('2026-01-01', 'transfer', 'Pago pasivo', 5);"
+        "CREATE INDEX idx_tx_fecha ON transacciones (fecha);"
+    )
     conn.commit()
     conn.close()
 
@@ -86,6 +105,9 @@ def test_el_esquema_migrado_es_igual_a_uno_nuevo(monkeypatch, tmp_path, base_vie
     monkeypatch.setattr(db, "DB_PATH", tmp_path / "vieja.db")
     db.init_db()
     assert _esquema() == nuevo
+    assert ("index", "idx_tx_fecha") not in _esquema()[0]
+    with db.conexion() as conn:
+        assert conn.execute("PRAGMA user_version").fetchone()[0] == len(db.MIGRATIONS)
 
 
 def _db_con(monkeypatch, tipos):

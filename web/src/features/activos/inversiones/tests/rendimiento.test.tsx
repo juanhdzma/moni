@@ -1,9 +1,9 @@
-import { casillaRegistro } from '@/test/ui'
+import { casillaRegistro, modal } from '@/test/ui'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { failure } from '@/test/mockFetch'
-import { CDT, H, mockInv, modal, setup, typeMoney, installFakeClock, type User } from './fixtures'
+import { CDT, H, mockInv, setup, typeMoney, installFakeClock, type User } from './fixtures'
 
 installFakeClock()
 

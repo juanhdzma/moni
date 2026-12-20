@@ -1,7 +1,8 @@
 import { screen, within } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
-import { DEFAULT, CDT, mockInv, modal, setup, installFakeClock } from './fixtures'
+import { DEFAULT, CDT, mockInv, setup, installFakeClock } from './fixtures'
+import { modal } from '@/test/ui'
 
 installFakeClock()
 

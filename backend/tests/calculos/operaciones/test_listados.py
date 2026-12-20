@@ -158,64 +158,6 @@ def test_columnas_transaccion_marcan_ordenable_y_oculta_en_movil():
     assert por_col["metodo_pago"]["ordenable"] is False
 
 
-CATEGORIAS = {
-    "ingreso": [{"nombre": "Salario", "sistema": False}, {"nombre": "Extra", "sistema": False}],
-    "gasto": [{"nombre": "Comida", "sistema": False}, {"nombre": "Ocio", "sistema": False}],
-}
-PASIVOS = [
-    {"id": 1, "nombre": "Visa", "es_tarjeta": 1},
-    {"id": 2, "nombre": "Préstamo", "es_tarjeta": 0},
-    {"id": 3, "nombre": "Master", "es_tarjeta": True},
-]
-
-
-def test_opciones_tx_nueva_ofrece_gasto_y_la_fecha_de_hoy():
-    assert L.opciones_tx(CATEGORIAS, PASIVOS, None, "2026-08-20") == {
-        "tarjetas": [{"id": 1, "nombre": "Visa"}, {"id": 3, "nombre": "Master"}],
-        "categorias": {"ingreso": ["Salario", "Extra"], "gasto": ["Comida", "Ocio"]},
-        "categoria_default": {"ingreso": "Salario", "gasto": "Comida"},
-        "inicial": {"tipo": "gasto", "categoria": "Comida", "tarjeta_id": None, "fecha": "2026-08-20"},
-    }
-
-
-def test_opciones_tx_edicion_de_ingreso_conserva_categoria_y_fecha():
-    r = L.opciones_tx(CATEGORIAS, PASIVOS, tx("ingreso", "Extra", 5, fecha="2026-03-04T08:15"), "ahora")
-    assert r["inicial"] == {"tipo": "ingreso", "categoria": "Extra", "tarjeta_id": None, "fecha": "2026-03-04"}
-
-
-def test_opciones_tx_edicion_de_gasto_con_tarjeta_conserva_la_tarjeta():
-    r = L.opciones_tx(CATEGORIAS, PASIVOS, tx("gasto", "Ocio", 5, tarjeta_id=3, fecha="2026-03-04"), "ahora")
-    assert r["inicial"] == {"tipo": "gasto", "categoria": "Ocio", "tarjeta_id": 3, "fecha": "2026-03-04"}
-
-
-def test_opciones_tx_tarjeta_que_ya_no_existe_o_no_es_tarjeta_se_descarta():
-    assert L.opciones_tx(CATEGORIAS, PASIVOS, tx("gasto", "Ocio", 5, tarjeta_id=99), "a")["inicial"]["tarjeta_id"] is None
-    assert L.opciones_tx(CATEGORIAS, PASIVOS, tx("gasto", "Ocio", 5, tarjeta_id=2), "a")["inicial"]["tarjeta_id"] is None
-    assert L.opciones_tx(CATEGORIAS, PASIVOS, tx("gasto", "Ocio", 5, tarjeta_id=1), "a")["inicial"]["tarjeta_id"] == 1
-
-
-def test_opciones_tx_agrega_la_categoria_borrada_del_tx_solo_a_su_tipo():
-    r = L.opciones_tx(CATEGORIAS, PASIVOS, tx("gasto", "Vieja", 5), "a")
-    assert r["categorias"] == {"ingreso": ["Salario", "Extra"], "gasto": ["Comida", "Ocio", "Vieja"]}
-    assert r["categoria_default"]["gasto"] == "Comida" and r["inicial"]["categoria"] == "Vieja"
-    assert [c["nombre"] for c in CATEGORIAS["gasto"]] == ["Comida", "Ocio"]
-    r = L.opciones_tx(CATEGORIAS, PASIVOS, tx("ingreso", "Vieja", 5), "a")
-    assert r["categorias"]["ingreso"] == ["Salario", "Extra", "Vieja"] and r["categorias"]["gasto"] == ["Comida", "Ocio"]
-
-
-def test_opciones_tx_sin_categorias_usa_cadena_vacia():
-    r = L.opciones_tx({"ingreso": [], "gasto": []}, [], None, "a")
-    assert r["categoria_default"] == {"ingreso": "", "gasto": ""} and r["inicial"]["categoria"] == "" and r["tarjetas"] == []
-    r = L.opciones_tx({"ingreso": [], "gasto": []}, [], tx("gasto", "", 5), "a")
-    assert r["inicial"]["categoria"] == ""
-
-
-def test_opciones_tx_deja_solo_el_dia_del_tx():
-    for fecha, esperado in [("2026-03-04", "2026-03-04"), ("2026-03-04T08:15", "2026-03-04"),
-                            ("2026-03-04 08:15:30", "2026-03-04"), ("basura", ""), ("", "")]:
-        assert L.opciones_tx(CATEGORIAS, [], tx("gasto", "Ocio", 1, fecha=fecha), "a")["inicial"]["fecha"] == esperado
-
-
 def test_dentro_del_dia_el_orden_es_por_id():
     txs = [tx("gasto", "A", 1, fecha="2026-08-02", id=i) for i in (2, 3, 1)]
     assert [t["id"] for t in L.listar_transacciones(txs, hoy=HOY)["items"]] == [3, 2, 1]
@@ -297,3 +239,15 @@ def test_pill_de_tipo_usa_etiqueta_plural_del_catalogo():
 def test_tono_de_fila_es_el_tipo_y_neutro_para_transfer():
     tonos = {t: L.atributos_visuales_tx({"tipo": t}, None)["tono"] for t in ("ingreso", "gasto", "transfer")}
     assert tonos == {"ingreso": "ingreso", "gasto": "gasto", "transfer": "neutro"}
+
+
+def test_grupo_fecha_de_fechas_futuras_no_se_confunde_con_ayer():
+    assert L.grupo_fecha("2026-08-21", HOY) == "Esta semana"
+    assert L.grupo_fecha("2026-08-30", HOY) == "Esta semana"
+    assert L.grupo_fecha("2026-09-10", HOY) == "Esta semana"
+
+
+def test_grupo_fecha_en_el_borde_de_la_semana():
+    assert HOY.weekday() == 3
+    assert L.grupo_fecha("2026-08-17", HOY) == "Esta semana"
+    assert L.grupo_fecha("2026-08-16", HOY) == "Este mes"

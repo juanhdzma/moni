@@ -2,7 +2,7 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from backend.api import activos, categorias, pasivos, inversiones, recurrentes
+from backend.api import activos, categorias, cobrar, pasivos, inversiones, recurrentes
 from backend.core import tarjetas
 from .helpers_api import guardadas, saldo_pasivo
 
@@ -93,10 +93,17 @@ def test_alternar_un_recurrente_a_la_vez_no_pierde_ningun_cambio(client):
         (categorias, "nombres_categorias", "post", "/api/categorias", {"tipo": "gasto", "nombre": "Viajes"}),
         (recurrentes, "get_row", "put", "/api/rec/1", {"nombre": "X", "tipo": "gasto", "monto": 1, "frecuencia": "mensual"}),
         (recurrentes, "get_row", "post", "/api/rec/1/pausar", None),
+        (pasivos, "get_row", "post", "/api/pasivo/PRESTAMO/pago", {"modo": "abono", "nuevo_saldo": 999_000, "total_pagado": 1000, "registrar_tx": False}),
+        (pasivos, "get_row", "post", "/api/pasivo/TARJETA/adelanto", {"monto": 1000, "nuevo_saldo": 1000, "registrar_tx": False}),
+        (cobrar, "get_row", "post", "/api/cobrar/1/cobro", {"monto": 100, "registrar_tx": False}),
+        (cobrar, "get_row", "post", "/api/cobrar/1/prestar", {"monto": 100, "registrar_tx": False}),
+        (inversiones, "get_row", "post", "/api/inv/1/retiro", {"tipo": "parcial", "monto": 1, "saldo_queda": 1, "registrar_tx": False}),
+        (inversiones, "get_row", "post", "/api/inv/1/rendimiento", {"monto": 1, "registrar_tx": False}),
     ],
 )
 def test_las_escrituras_que_leen_primero_toman_el_lock_antes_de_leer(client, tarjeta, prestamo, monkeypatch, modulo, lectura, metodo, ruta, cuerpo):
-    client.post("/api/inv", json={"nombre": "I", "tipo": "fija", "monto_invertido": 1, "tasa_ea": 10})
+    client.post("/api/inv", json={"nombre": "I", "tipo": "fija", "monto_invertido": 2, "tasa_ea": 10})
+    client.post("/api/cobrar", json={"nombre": "Amigo", "monto_prestado": 1000})
     client.post("/api/activo", json={"nombre": "A", "valor_inicial": 1})
     client.post("/api/rec", json={"nombre": "R", "tipo": "gasto", "monto": 1, "frecuencia": "mensual"})
     original = getattr(modulo, lectura)
@@ -109,5 +116,23 @@ def test_las_escrituras_que_leen_primero_toman_el_lock_antes_de_leer(client, tar
     monkeypatch.setattr(modulo, lectura, espia)
     if cuerpo and cuerpo.get("tarjeta_id") == "TARJETA":
         cuerpo = {**cuerpo, "tarjeta_id": tarjeta["id"]}
-    r = getattr(client, metodo)(ruta.replace("PRESTAMO", str(prestamo["id"])), json=cuerpo)
+    ruta = ruta.replace("PRESTAMO", str(prestamo["id"])).replace("TARJETA", str(tarjeta["id"]))
+    r = getattr(client, metodo)(ruta, json=cuerpo)
     assert r.is_success and en_transaccion[0] is True
+
+
+def test_cobros_simultaneos_nunca_superan_el_saldo(client):
+    fila = client.post("/api/cobrar", json={"nombre": "Amigo", "monto_prestado": 1000}).json()
+    codigos = _en_paralelo(
+        lambda _: client.post(f"/api/cobrar/{fila['id']}/cobro", json={"monto": 100, "registrar_tx": False}).status_code
+    )
+    assert (codigos.count(200), codigos.count(422)) == (10, PETICIONES - 10)
+    assert client.get(f"/api/cobrar/{fila['id']}").json()["saldo_actual"] == 0
+
+
+def test_retiros_parciales_simultaneos_con_el_mismo_saldo_final_aceptan_uno_solo(client):
+    inv = client.post("/api/inv", json={"nombre": "Fondo", "tipo": "variable", "monto_invertido": 1000, "valor_actual": 1000}).json()
+    cuerpo = {"tipo": "parcial", "monto": 100, "saldo_queda": 900, "registrar_tx": False}
+    codigos = _en_paralelo(lambda _: client.post(f"/api/inv/{inv['id']}/retiro", json=cuerpo).status_code)
+    assert (codigos.count(200), codigos.count(422)) == (1, PETICIONES - 1)
+    assert next(i for i in guardadas("inversiones") if i["id"] == inv["id"])["valor_actual"] == 900

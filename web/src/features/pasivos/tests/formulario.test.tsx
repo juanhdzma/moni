@@ -3,11 +3,11 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { estado } from '@/test/factories'
 import { failure, invalido, mockFetch } from '@/test/mockFetch'
-import { casillaRegistro } from '@/test/ui'
+import { casillaRegistro, dialog } from '@/test/ui'
 import { renderWithProviders } from '@/test/render'
 import { expectLabels, modalBody } from '@/test/labels'
 import { Pasivos } from '@/features/pasivos/index'
-import { conResumen, dialog, full, hdr, resumenCompleto, tarjeta, installFakeDate } from './fixtures'
+import { conResumen, full, hdr, resumenCompleto, tarjeta, installFakeDate } from './fixtures'
 
 installFakeDate()
 

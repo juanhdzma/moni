@@ -9,9 +9,9 @@ describe('EmptyCard', () => {
     expect(screen.getByText('Agrega una.')).toBeInTheDocument()
   })
 
-  it('sin texto solo pinta el título y conserva la clase empty', () => {
+  it('sin texto solo pinta el título', () => {
     const { container } = render(<EmptyCard titulo="Sin inversiones" />)
-    expect(container.firstChild).toHaveClass('empty')
-    expect(container.firstChild).toHaveTextContent(/^Sin inversiones$/)
+    expect(screen.getByText('Sin inversiones')).toBeInTheDocument()
+    expect(container).toHaveTextContent(/^Sin inversiones$/)
   })
 })

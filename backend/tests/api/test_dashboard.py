@@ -1,6 +1,6 @@
 import pytest
 
-from .helpers_api import HOY_ISO, sembrar, tx
+from .helpers_api import HOY_ISO, rechazado, sembrar, tx
 from backend.tests.helpers_frases import texto_de
 
 
@@ -26,9 +26,12 @@ def test_dashboard_evolucion(client):
     assert texto_de(inv["frase"]).startswith("Te mantuviste en inversiones") and len(inv["puntos"]) == 3 and inv["puntos"][-1]["valor"] == 1_500_000
 
 
-@pytest.mark.parametrize("params", [{"periodo": "2W"}, {"serie": "otra"}])
-def test_dashboard_evolucion_rechaza_parametros(client, params):
-    assert client.get("/api/dashboard/evolucion", params=params).status_code == 422
+@pytest.mark.parametrize(
+    "params, campo, msg",
+    [({"periodo": "2W"}, "periodo", "Periodo: Opción inválida"), ({"serie": "otra"}, "serie", "Serie: Opción inválida")],
+)
+def test_dashboard_evolucion_rechaza_parametros(client, params, campo, msg):
+    rechazado(client.get("/api/dashboard/evolucion", params=params), ["query", campo], msg)
 
 
 def test_dashboard_este_mes(client):
@@ -57,7 +60,7 @@ def test_dashboard_gastos(client):
     assert set(r["categorias"][0]["detalle"][0]) == {"id", "fecha", "descripcion", "categoria", "monto"}
     assert texto_de(r["frase"]) == "Comida se lleva el 90% de lo que gastaste en la última semana."
     assert client.get("/api/dashboard/gastos").status_code == 200
-    assert client.get("/api/dashboard/gastos", params={"periodo": "9Y"}).status_code == 422
+    rechazado(client.get("/api/dashboard/gastos", params={"periodo": "9Y"}), ["query", "periodo"], "Periodo: Opción inválida")
 
 
 def test_dashboard_gastos_vacio(client):
@@ -86,7 +89,7 @@ def test_dashboard_gastos_restantes_texto(client):
 
 
 def test_dashboard_evolucion_rechaza_1m(client):
-    assert client.get("/api/dashboard/evolucion", params={"periodo": "1M"}).status_code == 422
+    rechazado(client.get("/api/dashboard/evolucion", params={"periodo": "1M"}), ["query", "periodo"], "Periodo: Opción inválida")
 
 
 def test_te_quedo_es_la_misma_cifra_en_el_dashboard_y_en_transacciones(client, prestamo, tarjeta):

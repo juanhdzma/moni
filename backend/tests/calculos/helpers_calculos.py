@@ -77,3 +77,7 @@ def mensaje_de_error(fn, *args, **kw):
     with pytest.raises(ErrorDeDominio) as e:
         fn(*args, **kw)
     return e.value.mensaje, e.value.status
+
+
+def prestamo(saldo):
+    return {"nombre": "P", "es_tarjeta": 0, "saldo_actual": saldo, "proxima_cuota": "", "dia_cuota": None, "cupo": 0}

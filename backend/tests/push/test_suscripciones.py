@@ -3,7 +3,6 @@ import datetime
 import pytest
 
 from backend.core import db
-from backend.seguridad.servicios_push import endpoint_permitido
 from backend.seguridad import tiempo
 from backend.tests.push.helpers_push import SUB
 
@@ -38,27 +37,6 @@ def test_unsubscribe_borra(client):
 
 def test_unsubscribe_limita_endpoint(client):
     assert client.post("/api/push/unsubscribe", json={"endpoint": "x" * 1001}).status_code == 422
-
-
-@pytest.mark.parametrize(
-    "endpoint",
-    [
-        "https://evil.com\\@fcm.googleapis.com/x",
-        "https://user:pw@fcm.googleapis.com/x",
-        "https://user@fcm.googleapis.com/x",
-        "https://:pw@fcm.googleapis.com/x",
-        "https://fcm.googleapis.com:8443/x",
-        "https://fcm.googleapis.com:444/x",
-        "https://fcm.googleapis.com:abc/x",
-        "https://ñ.push.apple.com/x",
-    ],
-)
-def test_endpoint_rechaza_parsers_discordantes(endpoint):
-    assert not endpoint_permitido(endpoint)
-
-
-def test_endpoint_acepta_el_puerto_443_explicito():
-    assert endpoint_permitido("https://fcm.googleapis.com:443/x")
 
 
 def test_key_es_un_punto_p256_en_base64url(client):

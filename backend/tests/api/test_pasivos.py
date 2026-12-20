@@ -1,4 +1,4 @@
-from .helpers_api import editable, fila_guardada, txs_guardadas
+from .helpers_api import HOY_ISO, editable, fila_guardada, post_rechazado, rechazado, txs_guardadas
 
 
 def test_crear_pasivo_con_crear_tx_registra_el_credito(client):
@@ -41,8 +41,8 @@ def test_prestamo_ignora_cupo_y_exige_saldo(client):
 
 def test_franquicia_invalida_y_nombre_vacio_son_422(client):
     base = {"nombre": "V", "clase_pasivo": "tarjeta"}
-    assert client.post("/api/pasivo", json={**base, "franquicia": "Diners"}).status_code == 422
-    assert client.post("/api/pasivo", json={**base, "nombre": "   "}).status_code == 422
+    post_rechazado(client, "/api/pasivo", {**base, "franquicia": "Diners"}, ["body", "franquicia"], "Franquicia: Opción inválida", "pasivos")
+    post_rechazado(client, "/api/pasivo", {**base, "nombre": "   "}, ["body", "nombre"], "Nombre: No puede estar vacío", "pasivos")
 
 
 def test_resumen_trae_frases_resueltas(client, prestamo, tarjeta):
@@ -83,12 +83,10 @@ def test_clase_pasivo_sale_en_las_filas_y_progreso_no_pasa_de_100(client, presta
 
 
 def test_credito_con_crear_tx_sin_fecha_usa_hoy_y_el_listado_responde(client):
-    from backend.core.reloj import hoy_bogota
-
     pasivo = client.post(
         "/api/pasivo", json={"nombre": "Libre", "monto_inicial": 500_000, "saldo_actual": 500_000, "crear_tx": True}
     ).json()
-    assert pasivo["fecha_inicio"] == hoy_bogota().isoformat()
+    assert pasivo["fecha_inicio"] == HOY_ISO
     assert txs_guardadas()[0]["fecha"] == pasivo["fecha_inicio"]
     listado = client.get("/api/tx").json()["items"]
     assert [(t["monto_firmado"], t["categoria"], t["fecha"]) for t in listado] == [(500_000, "Crédito recibido", pasivo["fecha_inicio"])]
@@ -112,7 +110,7 @@ def test_credito_saldado_se_puede_editar_pero_no_crear_sin_saldo(client):
     editada = client.put(f"/api/pasivo/{pasivo['id']}", json={"nombre": "X2", "monto_inicial": 100, "saldo_actual": 0})
     assert editada.status_code == 200
     assert (editada.json()["nombre"], editada.json()["saldo_actual"]) == ("X2", 0)
-    assert client.post("/api/pasivo", json={"nombre": "Y", "monto_inicial": 100}).status_code == 422
+    post_rechazado(client, "/api/pasivo", {"nombre": "Y", "monto_inicial": 100}, ["body"], "Saldo requerido", "pasivos")
 
 
 def test_montos_de_pasivo_se_redondean_a_pesos(client):
@@ -121,7 +119,7 @@ def test_montos_de_pasivo_se_redondean_a_pesos(client):
     }).json()
     assert (r["monto_inicial"], r["saldo_actual"], r["cuota_mensual"]) == (101, 101, 11)
     assert [t["monto_firmado"] for t in client.get("/api/tx").json()["items"]] == [101]
-    assert client.post("/api/pasivo", json={"nombre": "P", "saldo_actual": 0.4}).status_code == 422
+    post_rechazado(client, "/api/pasivo", {"nombre": "P", "saldo_actual": 0.4}, ["body"], "Saldo requerido", "pasivos")
 
 
 def test_clase_pasivo_sale_en_las_filas_sin_es_tarjeta(client):
@@ -133,7 +131,7 @@ def test_clase_pasivo_sale_en_las_filas_sin_es_tarjeta(client):
     resumen = client.get("/api/pasivos/resumen").json()
     assert {d["clase_pasivo"] for d in resumen["creditos"] + resumen["tarjetas"]} == {"tarjeta", "prestamo"}
     assert not {"es_tarjeta", "activa", "vigente"} & set(resumen["creditos"][0])
-    assert client.post("/api/pasivo", json={"nombre": "X", "clase_pasivo": "otra"}).status_code == 422
+    post_rechazado(client, "/api/pasivo", {"nombre": "X", "clase_pasivo": "otra"}, ["body", "clase_pasivo"], "Tipo de pasivo: Opción inválida", "pasivos")
 
 
 def test_tasa_pasivo_ea_a_dos_decimales_y_mv_convertida():
@@ -146,8 +144,7 @@ def test_tasa_pasivo_ea_a_dos_decimales_y_mv_convertida():
 def test_es_tarjeta_en_el_body_se_rechaza_en_espanol(client, prestamo):
     body = {"nombre": "Visa", "es_tarjeta": True, "cupo": 1000}
     for r in (client.post("/api/pasivo", json=body), client.put(f"/api/pasivo/{prestamo['id']}", json=body)):
-        assert r.status_code == 422
-        assert r.json()["detail"][0]["msg"] == "Campo no permitido"
+        rechazado(r, ["body", "es_tarjeta"], "Campo no permitido")
 
 
 def test_sugerencia_de_pago_de_un_prestamo(client, prestamo):

@@ -1,4 +1,4 @@
-import { fireEvent, screen } from '@testing-library/react'
+import { fireEvent, screen, within } from '@testing-library/react'
 import { etiquetaDia, parseDia } from '@/controls/inputs/calendario'
 
 const MESES = ['enero', 'febrero', 'marzo', 'abril', 'mayo', 'junio', 'julio', 'agosto', 'septiembre', 'octubre', 'noviembre', 'diciembre']
@@ -20,3 +20,6 @@ export function elegirFecha(iso: string, raiz: ParentNode = document): void {
 }
 
 export const casillaRegistro = (): HTMLInputElement | null => document.querySelector<HTMLInputElement>('.advanced-toggle input[type="checkbox"]')
+
+export const dialog = () => document.getElementById('modal-overlay') as HTMLElement
+export const modal = () => within(dialog())

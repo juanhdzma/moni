@@ -97,7 +97,7 @@ describe('operaciones ocultas', () => {
   })
 
   it('sin ocultas muestra el vacio', async () => {
-    mockFetch({})
+    mockFetch({ 'GET /api/ops-ocultas': { items: [], texto_vacio: 'Ninguna operación oculta.' } })
     renderWithProviders(<Settings active />)
     expect(await screen.findByText('Ninguna operación oculta.')).toBeInTheDocument()
   })

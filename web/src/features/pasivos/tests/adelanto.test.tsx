@@ -5,7 +5,8 @@ import { estado } from '@/test/factories'
 import { failure, invalido } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { Pasivos } from '@/features/pasivos/index'
-import { acc, conResumen, dialog, full, hdr, resumenCompleto, tarjeta, installFakeDate } from './fixtures'
+import { acc, conResumen, full, hdr, resumenCompleto, tarjeta, installFakeDate } from './fixtures'
+import { dialog } from '@/test/ui'
 
 installFakeDate()
 

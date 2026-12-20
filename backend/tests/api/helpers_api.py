@@ -26,6 +26,19 @@ def guardadas(coleccion):
         return [dict(r) for r in conn.execute(f"SELECT * FROM {coleccion} ORDER BY rowid")]
 
 
+def rechazado(r, loc, msg, tabla=None, antes=None):
+    assert r.status_code == 422, r.text
+    error = r.json()["detail"][0]
+    assert (error["loc"], error["msg"]) == (loc, msg), error
+    if tabla is not None:
+        assert guardadas(tabla) == antes
+
+
+def post_rechazado(client, url, cuerpo, loc, msg, tabla):
+    antes = guardadas(tabla)
+    rechazado(client.post(url, json=cuerpo), loc, msg, tabla, antes)
+
+
 def fila_guardada(coleccion, row_id):
     return next(f for f in guardadas(coleccion) if f["id"] == row_id)
 

@@ -1,4 +1,3 @@
-import sqlite3
 import threading
 
 from backend.core import db
@@ -12,43 +11,6 @@ def test_el_indice_de_tarjeta_se_usa(client):
             "EXPLAIN QUERY PLAN SELECT 1 FROM transacciones WHERE tarjeta_id = 1 LIMIT 1"))
         assert "idx_tx_tarjeta" in plan_tarjeta
         assert tiene_tx_ligadas(conn, 1) is False
-
-
-def _base_vieja(path):
-    conn = sqlite3.connect(path)
-    conn.executescript(
-        "CREATE TABLE transacciones (id INTEGER PRIMARY KEY, fecha TEXT NOT NULL, tipo TEXT NOT NULL,"
-        " categoria TEXT NOT NULL, descripcion TEXT NOT NULL DEFAULT '', monto REAL NOT NULL, notas TEXT NOT NULL DEFAULT '');"
-        "CREATE TABLE pasivos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, monto_inicial REAL NOT NULL, saldo_actual REAL NOT NULL,"
-        " tasa_ea REAL NOT NULL DEFAULT 0, cuota_mensual REAL NOT NULL DEFAULT 0, fecha_inicio TEXT NOT NULL DEFAULT '',"
-        " proxima_cuota TEXT NOT NULL DEFAULT '');"
-        "CREATE TABLE inversiones (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, tipo TEXT NOT NULL, monto_invertido REAL NOT NULL,"
-        " valor_actual REAL NOT NULL, tasa_ea REAL, fecha_inicio TEXT NOT NULL DEFAULT '', pago TEXT, dia_pago INTEGER);"
-        "CREATE TABLE activos (id INTEGER PRIMARY KEY, nombre TEXT NOT NULL, valor_inicial REAL NOT NULL, valor_actual REAL NOT NULL,"
-        " fecha_adquisicion TEXT NOT NULL DEFAULT '');"
-        "CREATE TABLE push_subs (id INTEGER PRIMARY KEY, endpoint TEXT NOT NULL UNIQUE, p256dh TEXT NOT NULL, auth TEXT NOT NULL);"
-        "INSERT INTO pasivos (nombre, monto_inicial, saldo_actual) VALUES ('Vieja', 10, 10);"
-        "INSERT INTO transacciones (fecha, tipo, categoria, monto) VALUES ('2026-01-01', 'transfer', 'Pago pasivo', 5);"
-        "CREATE INDEX idx_tx_fecha ON transacciones (fecha);"
-    )
-    conn.commit()
-    conn.close()
-
-
-def test_user_version_migra_una_base_vieja_y_no_repite(monkeypatch, tmp_path):
-    ruta = tmp_path / "vieja.db"
-    _base_vieja(ruta)
-    monkeypatch.setattr(db, "DB_PATH", ruta)
-    db.init_db()
-    conn = db.get_conn()
-    try:
-        assert conn.execute("PRAGMA user_version").fetchone()[0] == len(db.MIGRATIONS)
-        assert conn.execute("SELECT es_tarjeta, total_intereses FROM pasivos").fetchone()[:] == (0, 0)
-        assert conn.execute("SELECT 1 FROM sqlite_master WHERE name = 'idx_tx_fecha'").fetchone() is None
-        assert conn.execute("SELECT COUNT(*) FROM pragma_table_info('transacciones') WHERE name='tarjeta_id'").fetchone()[0] == 1
-    finally:
-        conn.close()
-    db.init_db()
 
 
 def test_dos_hilos_sobre_la_misma_tarjeta_no_pierden_ajustes(client, tarjeta):

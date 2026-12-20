@@ -5,7 +5,7 @@ import pytest
 from backend.core import db
 from backend.core.ops_ocultas import podar_ocultas
 
-from .helpers_api import HOY, HOY_ISO, sembrar
+from .helpers_api import HOY, HOY_ISO, guardadas, post_rechazado, sembrar
 
 
 def test_proximas_operaciones_forma_y_no_poda(client):
@@ -62,7 +62,7 @@ def test_ops_ocultas_rechaza_claves_bien_formadas_que_no_son_candidatas(client):
 
 @pytest.mark.parametrize("clave", ["", "x:1:2026-01-01", "pasivo:a:2026-01-01", "pasivo:1:2026-13-45", "pasivo:1:2026-1-1"])
 def test_ops_ocultas_rechaza_claves_invalidas(client, clave):
-    assert client.post("/api/ops-ocultas", json={"clave": clave}).status_code == 422
+    post_rechazado(client, "/api/ops-ocultas", {"clave": clave}, ["body", "clave"], "Clave: Operación inválida", "ops_ocultas")
 
 
 def test_op_clave_se_oculta_atomicamente_en_tx_pago_y_rendimiento(client, prestamo):
@@ -81,7 +81,7 @@ def test_op_clave_se_oculta_atomicamente_en_tx_pago_y_rendimiento(client, presta
 def test_op_clave_no_oculta_si_la_mutacion_falla(client, prestamo):
     body = {"modo": "abono", "nuevo_saldo": 2_000_000, "total_pagado": 1, "fecha": HOY_ISO, "op_clave": "pasivo:1:2026-01-01"}
     assert client.post(f"/api/pasivo/{prestamo['id']}/pago", json=body).status_code == 400
-    assert client.post("/api/tx", json={"fecha": HOY_ISO, "tipo": "gasto", "categoria": "x", "monto": 1, "op_clave": "mala"}).status_code == 422
+    post_rechazado(client, "/api/tx", {"fecha": HOY_ISO, "tipo": "gasto", "categoria": "x", "monto": 1, "op_clave": "mala"}, ["body", "op_clave"], "Operación pendiente: Operación inválida", "transacciones")
     assert client.get("/api/ops-ocultas").json() == {"items": [], "texto_vacio": "Ninguna operación oculta."}
 
 
@@ -114,3 +114,14 @@ def test_ocultar_op_guarda_creada_en_como_utc_con_segundos(client, reloj):
     with db.conexion() as conn:
         creada_en = conn.execute("SELECT creada_en FROM ops_ocultas WHERE clave = ?", (clave,)).fetchone()["creada_en"]
     assert creada_en == "2026-01-01T12:00:00"
+
+
+def test_ocultar_dos_veces_la_misma_operacion_no_cambia_su_lugar_ni_duplica(client, reloj):
+    sembrar(client)
+    claves = sorted(i["clave"] for i in client.get("/api/proximas-operaciones").json()["items"])
+    a, b = claves[0], claves[1]
+    for clave in (a, b, a):
+        client.post("/api/ops-ocultas", json={"clave": clave})
+        reloj.avanzar(hours=1)
+    assert [r["clave"] for r in guardadas("ops_ocultas")] == [a, b]
+    assert [i["clave"] for i in client.get("/api/ops-ocultas").json()["items"]] == [a, b]

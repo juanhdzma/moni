@@ -1,7 +1,6 @@
 import pytest
 
 from backend.calculos.operaciones import derivar_pasivo
-from backend.calculos.operaciones.finanzas import ea_a_mv, meses_restantes
 from backend.calculos.operaciones.frases_pasivo import (
     con_frases,
     frases_pasivo,
@@ -64,13 +63,6 @@ def test_meses_restantes_redondea_hacia_arriba_y_sin_cuota_es_none():
     assert frases_pasivo(derivada(saldo_actual=501, **sin_tasa))["meses_restantes_texto"] == "~6m"
     assert frases_pasivo(derivada(saldo_actual=500, **sin_tasa))["meses_restantes_texto"] == "~5m"
     assert frases_pasivo(derivada(cuota_mensual=0))["meses_restantes_texto"] is None
-
-
-def test_meses_restantes_cuenta_los_intereses():
-    assert meses_restantes(10_000_000, 26.824179, 300_000) == 56
-    assert meses_restantes(10_000_000, 26.824179, 150_000) is None
-    assert meses_restantes(10_000_000, 0, 300_000) == 34
-    assert meses_restantes(0.5, 12, 100) is None
 
 
 def test_prestamo_sin_intereses_calculables_no_tiene_texto_de_intereses():
@@ -154,21 +146,3 @@ def test_el_resumen_calla_sin_cuotas_ni_intereses_y_dice_estas_al_dia():
 def test_la_tarjeta_en_cero_no_tiene_saldo_a_favor(saldo, esperado):
     f = frases_pasivo(derivada(es_tarjeta=1, cupo=1000, saldo_actual=saldo))
     assert (f["saldo_texto"], f["saldo_nota"], f["saldo_tono"], f["disponible_texto"]) == esperado
-
-
-@pytest.mark.parametrize("saldo,tasa_ea,cuota", [(1_000_000, 24, 100_000), (5_000_000, 60, 250_000), (800_000, 5, 33_000)])
-def test_meses_restantes_con_tasa_coincide_con_amortizar_mes_a_mes(saldo, tasa_ea, cuota):
-    mensual = (1 + tasa_ea / 100) ** (1 / 12) - 1
-    pendiente, meses = saldo, 0
-    while pendiente > 1e-6:
-        pendiente = pendiente * (1 + mensual) - cuota
-        meses += 1
-    assert meses_restantes(saldo, tasa_ea, cuota) == meses
-
-
-def test_meses_restantes_en_los_bordes_de_la_tasa():
-    mensual = ea_a_mv(24) / 100
-    assert meses_restantes(1_000_000, 24, 1_000_000 * mensual) is None
-    dos_exactas = 1_000_000 * mensual / (1 - (1 + mensual) ** -2)
-    assert meses_restantes(1_000_000, 24, dos_exactas) == 2
-    assert meses_restantes(1_000_000, 24, dos_exactas - 1) == 3

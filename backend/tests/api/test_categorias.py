@@ -1,3 +1,6 @@
+from .helpers_api import post_rechazado
+
+
 def test_categorias_crud(client):
     base = client.get("/api/bootstrap").json()["categorias"]
     assert set(base) == {"ingreso", "gasto", "transfer"}
@@ -17,8 +20,8 @@ def test_categorias_errores(client):
     client.post("/api/categorias", json={"tipo": "ingreso", "nombre": "Extra"})
     assert client.post("/api/categorias", json={"tipo": "ingreso", "nombre": "Extra"}).status_code == 409
     assert client.post("/api/categorias", json={"tipo": "gasto", "nombre": "Inversión"}).status_code == 409
-    assert client.post("/api/categorias", json={"tipo": "gasto", "nombre": "   "}).status_code == 422
-    assert client.post("/api/categorias", json={"tipo": "otro", "nombre": "x"}).status_code == 422
+    post_rechazado(client, "/api/categorias", {"tipo": "gasto", "nombre": "   "}, ["body", "nombre"], "Nombre: No puede estar vacío", "categorias")
+    post_rechazado(client, "/api/categorias", {"tipo": "otro", "nombre": "x"}, ["body", "tipo"], "Tipo: Opción inválida", "categorias")
     assert client.delete("/api/categorias", params={"tipo": "gasto", "nombre": "Inversión"}).status_code == 409
     assert client.delete("/api/categorias", params={"tipo": "gasto", "nombre": "Nada"}).status_code == 404
 

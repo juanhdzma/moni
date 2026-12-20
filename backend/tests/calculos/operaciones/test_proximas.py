@@ -4,7 +4,8 @@ import pytest
 
 from backend.calculos import operaciones as op
 from backend.calculos.base.errores import ErrorDeDominio
-from backend.calculos.operaciones.proximas import sin_ocultas
+from backend.calculos.catalogo.constantes import ID_MAX
+from backend.calculos.operaciones.proximas import parse_clave, sin_ocultas
 from backend.calculos.operaciones.sugerencias_pago import sugerencia_pago
 
 from ..helpers_calculos import D, pasivo, inversion, recurrente
@@ -248,3 +249,47 @@ def test_lo_de_hoy_no_esta_vencido_y_lo_vencido_sin_monto_cuenta_como_pago():
     r = op.armar_proximas(ops, HOY)
     assert [i["vencida"] for i in r["items"]] == [True, False]
     assert texto_de(r["frase"]).startswith("Tienes 1 pago vencido y $10 por pagar")
+
+
+def _ayer():
+    return (HOY - datetime.timedelta(days=1)).isoformat()
+
+
+def test_la_frase_solo_cuenta_como_pago_vencido_lo_que_sale_de_la_plata():
+    ayer = HOY - datetime.timedelta(days=1)
+    ops = op.calcular_proximas_operaciones(
+        [pasivo(1, "Carro", 100, 10, ayer.isoformat())], [], [], HOY,
+        [{"id": 3, "nombre": "Ana", "saldo_actual": 500, "fecha_cobro": ayer.isoformat()}],
+    )
+    ops.append(op.proximas._candidato(ayer, "Sueldo", "Semanal", 500, "recurrente", 2))
+    r = op.armar_proximas(ops, HOY)
+    assert [i["vencida"] for i in r["items"]] == [True, True, True]
+    assert texto_de(r["frase"]).startswith("Tienes 1 pago vencido y $10 por pagar")
+
+
+def test_la_frase_con_solo_cobros_vencidos_no_habla_de_pagos_vencidos():
+    cobro = {"id": 3, "nombre": "Ana", "saldo_actual": 500, "fecha_cobro": _ayer()}
+    r = op.armar_proximas(op.calcular_proximas_operaciones([], [], [], HOY, [cobro]), HOY)
+    assert r["items"][0]["vencida"] is True
+    assert "vencido" not in texto_de(r["frase"])
+    assert texto_de(r["frase"]).startswith("$0 por pagar")
+
+
+@pytest.mark.parametrize("id_", [1, ID_MAX, "0007"])
+def test_parse_clave_acepta_ids_hasta_id_max(id_):
+    assert parse_clave(f"pasivo:{id_}:2026-01-01") == ("pasivo", int(id_), "2026-01-01")
+
+
+def test_parse_clave_rechaza_ids_que_javascript_no_representa():
+    with pytest.raises(ErrorDeDominio, match="Operación inválida"):
+        parse_clave(f"pasivo:{ID_MAX + 1}:2026-01-01")
+
+
+def test_parse_clave_cero_pasa_la_validacion_de_forma():
+    assert parse_clave("pasivo:0:2026-01-01")[1] == 0
+
+
+@pytest.mark.parametrize("clave", ["mal", "", None, "pasivo:1:2026-02-30", "otro:1:2026-01-01"])
+def test_parse_clave_invalida_es_error_de_dominio(clave):
+    with pytest.raises(ErrorDeDominio, match="Operación inválida"):
+        parse_clave(clave)

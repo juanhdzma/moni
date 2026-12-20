@@ -1,4 +1,4 @@
-from .helpers_api import HOY_ISO, fila_guardada, guardadas
+from .helpers_api import HOY_ISO, fila_guardada, guardadas, post_rechazado
 
 
 def _actualizado_en(activo_id):
@@ -28,8 +28,8 @@ def test_crear_con_tx_usa_la_fecha_resuelta(client):
 
 
 def test_precio_de_compra_requerido_lo_valida_pydantic(client):
-    assert client.post("/api/activo", json={"nombre": "X", "valor_inicial": 0}).status_code == 422
-    assert client.post("/api/activo", json={"nombre": "", "valor_inicial": 1}).status_code == 422
+    post_rechazado(client, "/api/activo", {"nombre": "X", "valor_inicial": 0}, ["body", "valor_inicial"], "Precio de compra: Debe ser mayor que 0", "activos")
+    post_rechazado(client, "/api/activo", {"nombre": "", "valor_inicial": 1}, ["body", "nombre"], "Nombre: No puede estar vacío", "activos")
 
 
 def test_editar_con_mismo_valor_conserva_valor_actualizado_en(client):
@@ -56,7 +56,8 @@ def test_venta_sin_fecha_usa_ahora_y_borra_activo(client):
 
 def test_venta_precio_invalido_422(client):
     a = _crear(client)
-    assert client.post(f"/api/activo/{a['id']}/venta", json={"precio": 0}).status_code == 422
+    post_rechazado(client, f"/api/activo/{a['id']}/venta", {"precio": 0}, ["body", "precio"], "Precio de venta: Debe ser mayor que 0", "transacciones")
+    assert len(guardadas("activos")) == 1
 
 
 def test_actualizar_valor_sella_ahora_o_usa_la_fecha(client):
@@ -70,7 +71,7 @@ def test_actualizar_valor_sella_ahora_o_usa_la_fecha(client):
 
 def test_actualizar_valor_invalido_o_inexistente(client):
     a = _crear(client)
-    assert client.post(f"/api/activo/{a['id']}/valor", json={"nuevo_valor": 0}).status_code == 422
+    post_rechazado(client, f"/api/activo/{a['id']}/valor", {"nuevo_valor": 0}, ["body", "nuevo_valor"], "Nuevo valor: Debe ser mayor que 0", "activos")
     assert client.post("/api/activo/999/valor", json={"nuevo_valor": 5}).status_code == 404
 
 
@@ -85,7 +86,7 @@ def test_valor_redondea_a_pesos_y_compra_usa_texto_de_dominio(client):
 def test_montos_de_activo_se_redondean_a_pesos(client):
     a = client.post("/api/activo", json={"nombre": "Moto", "valor_inicial": 100.5, "valor_actual": 200.5}).json()
     assert (a["valor_inicial"], a["valor_actual"]) == (101, 201)
-    assert client.post("/api/activo", json={"nombre": "x", "valor_inicial": 0.4}).status_code == 422
+    post_rechazado(client, "/api/activo", {"nombre": "x", "valor_inicial": 0.4}, ["body", "valor_inicial"], "Precio de compra: Debe ser mayor que 0", "activos")
 
 
 def test_venta_borra_el_activo_y_registra_ingreso(client):

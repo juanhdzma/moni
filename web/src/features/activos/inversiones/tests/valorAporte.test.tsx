@@ -2,7 +2,8 @@ import { waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { failure, previewConMonto } from '@/test/mockFetch'
-import { H, clickInGrid, mockInv, modal, reales, setup, typeMoney, installFakeClock } from './fixtures'
+import { H, clickInGrid, mockInv, reales, setup, typeMoney, installFakeClock } from './fixtures'
+import { modal } from '@/test/ui'
 
 installFakeClock()
 

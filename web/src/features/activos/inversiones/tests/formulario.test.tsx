@@ -5,8 +5,8 @@ import { failure } from '@/test/mockFetch'
 import { renderWithProviders } from '@/test/render'
 import { estado } from '@/test/factories'
 import { expectLabels, modalBody } from '@/test/labels'
-import { FONDO, H, Seccion, clickInGrid, mockInv, modal, setup, typeMoney, installFakeClock, reales, type User } from './fixtures'
-import { elegirFecha } from '@/test/ui'
+import { FONDO, H, Seccion, clickInGrid, mockInv, setup, typeMoney, installFakeClock, reales, type User } from './fixtures'
+import { elegirFecha, modal } from '@/test/ui'
 
 installFakeClock()
 

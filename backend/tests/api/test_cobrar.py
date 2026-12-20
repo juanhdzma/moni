@@ -1,4 +1,4 @@
-from .helpers_api import HOY_ISO, patrimonio, txs_guardadas
+from .helpers_api import HOY_ISO, patrimonio, post_rechazado, rechazado, txs_guardadas
 
 PRESTAMO = {"nombre": "Amigo", "monto_prestado": 1000, "fecha_cobro": "2026-07-20"}
 
@@ -40,9 +40,8 @@ def test_sin_registrar_tx_lo_que_deben_suma_al_patrimonio_y_perdonar_lo_baja(cli
 
 def test_cobro_mayor_al_saldo_y_saldo_mayor_a_lo_prestado_son_422(client):
     fila = _crear(client)
-    r = client.post(f"/api/cobrar/{fila['id']}/cobro", json={"monto": 1001})
-    assert r.status_code == 422
-    assert client.post("/api/cobrar", json={**PRESTAMO, "saldo_actual": 2000}).status_code == 422
+    rechazado(client.post(f"/api/cobrar/{fila['id']}/cobro", json={"monto": 1001}), ["body"], "El cobro supera lo que te deben")
+    post_rechazado(client, "/api/cobrar", {**PRESTAMO, "saldo_actual": 2000}, ["body"], "El saldo no puede superar lo prestado", "por_cobrar")
     assert client.get(f"/api/cobrar/{fila['id']}").json()["saldo_actual"] == 1000
     assert txs_guardadas() == []
 
@@ -88,5 +87,5 @@ def test_el_saldo_puede_ser_igual_a_lo_prestado_al_crear_y_al_editar(client):
 
 def test_crear_un_prestamo_por_cobrar_con_mas_saldo_que_lo_prestado_lo_explica(client):
     r = client.post("/api/cobrar", json={"nombre": "Ana", "monto_prestado": 10, "saldo_actual": 11})
-    assert r.status_code == 422
-    assert [e["msg"] for e in r.json()["detail"]] == ["El saldo no puede superar lo prestado"]
+    rechazado(r, ["body"], "El saldo no puede superar lo prestado")
+    assert len(r.json()["detail"]) == 1

@@ -91,7 +91,6 @@ export async function setup(invs = DEFAULT) {
   return r
 }
 
-export const modal = () => within(document.getElementById('modal-overlay') as HTMLElement)
 export const reales = (f: ReturnType<typeof mockFetch>) => f.mutations().filter((c) => !c.url.endsWith('/preview'))
 export { H }
 export type User = ReturnType<typeof userEvent.setup>

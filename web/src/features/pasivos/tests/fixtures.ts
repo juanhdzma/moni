@@ -123,12 +123,6 @@ export const resumenCompleto = {
 export const conResumen = (r: unknown = resumenCompleto, extra: Record<string, unknown> = {}) =>
   mockFetch({ 'GET /api/pasivos/resumen': r, ...extra })
 
-beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 8, 5, 10, 30) }))
-afterEach(() => {
-  vi.unstubAllGlobals()
-  vi.useRealTimers()
-})
-
 export const installFakeDate = () => {
   beforeEach(() => vi.useFakeTimers({ toFake: ['Date'], now: new Date(2026, 8, 5, 10, 30) }))
   afterEach(() => {
@@ -137,7 +131,6 @@ export const installFakeDate = () => {
   })
 }
 
-export const dialog = () => document.getElementById('modal-overlay') as HTMLElement
 export const hdr = { 'X-Moni-Request': '1', 'Content-Type': 'application/json' }
 export const acc = (f: ReturnType<typeof mockFetch>) => f.mutations().filter((c) => !c.url.endsWith('/preview'))
 export const filaDe = (grid: string, name: string) => within(document.getElementById(grid) as HTMLElement).findByText(name)

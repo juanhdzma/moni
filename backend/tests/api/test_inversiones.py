@@ -1,8 +1,6 @@
 import pytest
 
-from backend.core.reloj import hoy_bogota
-
-from .helpers_api import crear_inv, dominio_422, fila_guardada, guardadas
+from .helpers_api import HOY_ISO, crear_inv, dominio_422, fila_guardada, guardadas, post_rechazado
 
 
 def test_crear_sin_valor_actual_usa_monto_y_fecha_inicio(client):
@@ -13,7 +11,7 @@ def test_crear_sin_valor_actual_usa_monto_y_fecha_inicio(client):
 
 def test_crear_sin_fechas_usa_hoy(client):
     inv = crear_inv(client)
-    assert inv["fecha_inicio"] == hoy_bogota().isoformat()
+    assert inv["fecha_inicio"] == HOY_ISO
     assert fila_guardada("inversiones", inv["id"])["valor_actualizado_en"] == inv["fecha_inicio"]
 
 
@@ -23,10 +21,17 @@ def test_crear_con_crear_tx_registra_el_gasto(client):
     assert (tx["tipo"], tx["monto"], tx["fecha"], tx["descripcion"]) == ("gasto", 1000, "2026-03-01", f"Nueva inversión · {inv['nombre']}")
 
 
-@pytest.mark.parametrize("campos", [{"nombre": "   "}, {"monto_invertido": 0}, {"valor_actual": -1}])
-def test_crear_rechaza_nombre_vacio_y_montos_cero(client, campos):
+@pytest.mark.parametrize(
+    "campos, campo, msg",
+    [
+        ({"nombre": "   "}, "nombre", "Nombre: No puede estar vacío"),
+        ({"monto_invertido": 0}, "monto_invertido", "Monto invertido: Debe ser mayor que 0"),
+        ({"valor_actual": -1}, "valor_actual", "Valor actual: Debe ser mayor o igual que 0"),
+    ],
+)
+def test_crear_rechaza_nombre_vacio_y_montos_cero(client, campos, campo, msg):
     body = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1000, "tasa_ea": 10, **campos}
-    assert client.post("/api/inv", json=body).status_code == 422
+    post_rechazado(client, "/api/inv", body, ["body", campo], msg, "inversiones")
 
 
 def test_editar_conserva_fecha_si_el_valor_no_cambia_y_usa_hoy_si_cambia(client):
@@ -35,7 +40,7 @@ def test_editar_conserva_fecha_si_el_valor_no_cambia_y_usa_hoy_si_cambia(client)
     igual = client.put(f"/api/inv/{inv['id']}", json=base).json()
     assert fila_guardada("inversiones", inv["id"])["valor_actualizado_en"] == "2026-01-05"
     cambia = client.put(f"/api/inv/{inv['id']}", json={**base, "valor_actual": 1200}).json()
-    assert fila_guardada("inversiones", cambia["id"])["valor_actualizado_en"] == hoy_bogota().isoformat()
+    assert fila_guardada("inversiones", cambia["id"])["valor_actualizado_en"] == HOY_ISO
 
 
 def test_normaliza_segun_tipo_y_vacios(client):
@@ -54,9 +59,9 @@ def test_valor_actualiza_valor_y_fecha(client):
     r = client.post(f"/api/inv/{inv['id']}/valor", json={"nuevo_valor": 1234.6, "fecha": "2026-05-05"}).json()
     assert (r["valor_actual"], fila_guardada("inversiones", inv["id"])["valor_actualizado_en"]) == (1235, "2026-05-05")
     sin_fecha = client.post(f"/api/inv/{inv['id']}/valor", json={"nuevo_valor": 900}).json()
-    assert fila_guardada("inversiones", sin_fecha["id"])["valor_actualizado_en"] == hoy_bogota().isoformat()
+    assert fila_guardada("inversiones", sin_fecha["id"])["valor_actualizado_en"] == HOY_ISO
     assert client.post("/api/inv/999/valor", json={"nuevo_valor": 1}).status_code == 404
-    assert client.post(f"/api/inv/{inv['id']}/valor", json={"nuevo_valor": 0}).status_code == 422
+    post_rechazado(client, f"/api/inv/{inv['id']}/valor", {"nuevo_valor": 0}, ["body", "nuevo_valor"], "Nuevo valor total: Debe ser mayor que 0", "inversiones")
 
 
 def test_inv_tasa_tipo_mv_se_guarda_como_ea(client):
@@ -65,7 +70,7 @@ def test_inv_tasa_tipo_mv_se_guarda_como_ea(client):
     assert round(creada["tasa_ea"], 2) == 12.68 and "tasa_tipo" not in creada
     actualizada = client.put(f"/api/inv/{creada['id']}", json={**base, "tasa_ea": 24, "tasa_tipo": "ea"}).json()
     assert actualizada["tasa_ea"] == 24
-    assert client.post("/api/inv", json={**base, "tasa_tipo": "x"}).status_code == 422
+    post_rechazado(client, "/api/inv", {**base, "tasa_tipo": "x"}, ["body", "tasa_tipo"], "Tipo de tasa: Opción inválida", "inversiones")
 
 
 def test_valor_con_fecha_y_hora_guarda_solo_el_dia(client):
@@ -87,7 +92,7 @@ def test_es_desactualizado_acepta_fecha_sola_y_con_hora():
 @pytest.mark.parametrize("campo", ["monto_invertido", "valor_actual"])
 def test_montos_de_inversion_se_redondean_a_pesos(client, campo):
     assert crear_inv(client, **{campo: 100.5})[campo] == 101
-    assert client.post("/api/inv", json={"nombre": "x", "tipo": "fija", "monto_invertido": 0.4}).status_code == 422
+    post_rechazado(client, "/api/inv", {"nombre": "x", "tipo": "fija", "monto_invertido": 0.4, "tasa_ea": 10}, ["body", "monto_invertido"], "Monto invertido: Debe ser mayor que 0", "inversiones")
 
 
 def test_tasa_se_guarda_como_ea_con_dos_decimales(client):

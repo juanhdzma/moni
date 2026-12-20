@@ -3,8 +3,8 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { renderWithProviders } from '@/test/render'
 import { Pasivos } from '@/features/pasivos/index'
-import { abrirAcciones } from '@/test/ui'
-import { conResumen, credito, dialog, full, resumenCompleto, tarjeta, installFakeDate } from './fixtures'
+import { abrirAcciones, dialog } from '@/test/ui'
+import { conResumen, credito, full, resumenCompleto, tarjeta, installFakeDate } from './fixtures'
 
 installFakeDate()
 

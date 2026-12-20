@@ -125,7 +125,6 @@ def test_guardar_challenge_purga_los_vencidos_justo_ahora(client, reloj):
 def test_consumir_challenge_con_credencial_malformada_es_none():
     for cred in ({}, {"response": {}}, {"response": {"clientDataJSON": "!!!"}}, {"response": {"clientDataJSON": "e30"}}):
         assert ch.consumir_challenge(cred, "login", "1.1.1.1") is None
-    from webauthn.helpers import bytes_to_base64url
 
     numerico = bytes_to_base64url(b'{"challenge": 5}')
     assert ch.consumir_challenge({"response": {"clientDataJSON": numerico}}, "login", "1.1.1.1") is None

@@ -3,7 +3,7 @@ import pytest
 from backend.core import db
 from backend.tests.helpers_frases import texto_de
 
-from .helpers_api import TX_DERIVADOS, TX_KEYS, tx
+from .helpers_api import TX_DERIVADOS, TX_KEYS, rechazado, tx
 
 
 def test_listar_tx(client):
@@ -38,8 +38,8 @@ def test_listar_tx_filtros_y_orden(client):
     assert r["filtros"] == {"mes": "", "cat": "Comida"}
     assert r["pills"] == [{"campo": "tipo", "label": "Gastos"}, {"campo": "cat", "label": "Comida"}]
     assert all(t["grupo"] is None for t in r["items"])
-    assert client.get("/api/tx", params={"col": "notas"}).status_code == 422
-    assert client.get("/api/tx", params={"dir": 2}).status_code == 422
+    rechazado(client.get("/api/tx", params={"col": "notas"}), ["query", "col"], "Columna: Opción inválida")
+    rechazado(client.get("/api/tx", params={"dir": 2}), ["query", "dir"], "Dirección: Opción inválida")
 
 
 def test_listar_tx_filtra_por_mes_y_respeta_la_direccion(client):
