@@ -1,4 +1,4 @@
-import { CLASE_GRILLA, Seccion } from '@/components/Seccion'
+import { CLASE_GRILLA, CLASE_VALOR_GRANDE, Seccion } from '@/components/Seccion'
 import { Tarjeta } from '@/components/Tarjeta'
 import { cargarResumenPorCobrar } from '@/lib/api'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
@@ -21,12 +21,12 @@ function CobrarCard({ fila }: { fila: Fila }) {
       insignia={<span className="text-sm text-muted-foreground">{textos.progreso}</span>}
       principal={{ label: TEXTOS.por_cobrar.guardar_cobro, onClick: () => openCobroFormById(ctx, fila.id) }}
       otras={[
-        { label: '+ Prestar', onClick: () => openPrestarFormById(ctx, fila.id) },
+        { label: TEXTOS.por_cobrar.prestar, onClick: () => openPrestarFormById(ctx, fila.id) },
         { label: TEXTOS.comun.editar, onClick: () => openPorCobrarFormById(ctx, fila.id) },
       ]}
     >
       <div className="text-xs text-muted-foreground">{textos.detalle}</div>
-      <div className="mt-1 text-2xl font-semibold tracking-tight text-inversiones-text">{cop(fila.saldo_actual)}</div>
+      <div className={CLASE_VALOR_GRANDE}>{cop(fila.saldo_actual)}</div>
       <div className="mt-0.5 text-sm text-muted-foreground">{textos.cobrado}</div>
       {textos.fecha_cobro && <div className="mt-0.5 text-xs text-muted-foreground">{textos.fecha_cobro}</div>}
     </Tarjeta>
@@ -41,10 +41,10 @@ export function PorCobrar() {
   if (data && !data.items.length && !data.terminados.length) return null
 
   return (
-    <Seccion id="seccion-por-cobrar" titulo="Me deben" tono="cartera" total={data?.total_actual} error={error}>
-      <div id="por-cobrar-grid" className={CLASE_GRILLA}>
+    <Seccion id="seccion-por-cobrar" titulo={TEXTOS.por_cobrar.seccion} tono="cartera" total={data?.total_actual} error={error}>
+      <ul id="por-cobrar-grid" className={CLASE_GRILLA}>
         {data?.items.map((f) => <CobrarCard key={f.id} fila={f} />)}
-      </div>
+      </ul>
       {data && data.terminados.length > 0 && (
         <details className="text-sm">
           <summary className="cursor-pointer py-1 text-muted-foreground max-sm:min-h-11 max-sm:py-3">{data.titulo_terminados}</summary>

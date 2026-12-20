@@ -15,6 +15,11 @@ import { TEXTOS } from '@/lib/textos'
 const miniLabel = 'text-xs text-muted-foreground'
 const miniValue = 'text-small font-semibold'
 
+function alineacionDeColumna(i: number, total: number) {
+  if (i === 0) return { texto: undefined, ayuda: 'izquierda' } as const
+  return i === total - 1 ? ({ texto: 'text-right', ayuda: 'derecha' } as const) : ({ texto: 'text-center', ayuda: 'centro' } as const)
+}
+
 function useAcciones(d: Pasivo) {
   const ctx = useOpenerCtx()
   const modos = useMeta().modos_pago
@@ -24,7 +29,7 @@ function useAcciones(d: Pasivo) {
   return {
     pagos,
     editar: { label: TEXTOS.comun.editar, onClick: () => openPasivoFormById(ctx, d.id) },
-    adelanto: { label: 'Adelanto', onClick: () => openPasivoAdelantoFormById(ctx, d.id) },
+    adelanto: { label: TEXTOS.pasivo.adelanto, onClick: () => openPasivoAdelantoFormById(ctx, d.id) },
   }
 }
 
@@ -64,15 +69,18 @@ export function PrestamoCard({ d }: { d: Pasivo }) {
         <Barra pct={d.progreso_pct} className={claseDeTono(d.tono_progreso).fondo} />
       </div>
       <div className="mt-2 flex justify-between gap-1">
-        {frases.columnas.map((c, i) => (
-          <div key={c.etiqueta} className={i === 0 ? undefined : i === frases.columnas.length - 1 ? 'text-right' : 'text-center'}>
-            <div className={miniLabel}>{c.etiqueta}</div>
-            <div className={cn(miniValue, c.tono && claseDeTono(c.tono).texto)}>
-              {c.texto}
-              {c.ayuda && <Ayuda texto={c.ayuda} lado={i === 0 ? 'izquierda' : i === frases.columnas.length - 1 ? 'derecha' : 'centro'} />}
+        {frases.columnas.map((c, i) => {
+          const alineacion = alineacionDeColumna(i, frases.columnas.length)
+          return (
+            <div key={c.etiqueta} className={alineacion.texto}>
+              <div className={miniLabel}>{c.etiqueta}</div>
+              <div className={cn(miniValue, c.tono && claseDeTono(c.tono).texto)}>
+                {c.texto}
+                {c.ayuda && <Ayuda texto={c.ayuda} lado={alineacion.ayuda} />}
+              </div>
             </div>
-          </div>
-        ))}
+          )
+        })}
       </div>
       {d.proxima_cuota ? (
         <div className="mt-2 text-xs text-muted-foreground">
@@ -92,7 +100,7 @@ export function TarjetaCard({ d }: { d: Pasivo }) {
       nombre={d.nombre}
       insignia={
         <span className="flex items-center rounded-md bg-muted p-1">
-          <img src={d.icono_url} width="20" height="20" alt={d.franquicia || 'Tarjeta'} />
+          <img src={d.icono_url} width="20" height="20" alt={d.franquicia || TEXTOS.pasivo.tarjeta} />
         </span>
       }
       principal={principal}
@@ -129,7 +137,7 @@ export function Terminada({ d }: { d: Pasivo }) {
       className="pasivo-card"
       nombre={d.nombre}
       insignia={<span className="rounded-full bg-inversiones/15 px-2 py-0.5 text-xs font-medium text-inversiones-text">{frases.saldada_badge}</span>}
-      principal={{ ...editar, label: 'Ver / Editar' }}
+      principal={{ ...editar, label: TEXTOS.pasivo.ver_editar }}
     >
       <Detalle>{frases.detalle}</Detalle>
       <div className="text-xl font-semibold leading-none tracking-tight">{cop(d.monto_inicial)}</div>

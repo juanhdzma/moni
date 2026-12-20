@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { buildCells, etiquetaDia, formatValue, mismoDia, moverDia, parseDia, parseValue, sumarDias, sumarMeses } from '@/controls/inputs/calendario'
+import { buildCells, etiquetaDia, formatValue, mismoDia, moverDia, parseDia, parseValue, sumarMeses } from '@/controls/inputs/calendario'
 
 const propios = (y: number, m: number) => buildCells(y, m).filter((c) => !c.dim)
 
@@ -59,7 +59,7 @@ describe('moverDia y sumarMeses', () => {
     expect(sumarMeses({ y: 2026, m: 11, d: 31 }, 1)).toEqual({ y: 2027, m: 0, d: 31 })
     expect(sumarMeses({ y: 2026, m: 2, d: 31 }, 1)).toEqual({ y: 2026, m: 3, d: 30 })
     expect(sumarMeses({ y: 2028, m: 0, d: 30 }, 1)).toEqual({ y: 2028, m: 1, d: 29 })
-    expect(sumarDias({ y: 2026, m: 2, d: 1 }, -1)).toEqual({ y: 2026, m: 1, d: 28 })
+    expect(moverDia({ y: 2026, m: 2, d: 1 }, 'ArrowLeft')).toEqual({ y: 2026, m: 1, d: 28 })
   })
 })
 

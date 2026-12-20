@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { Campo } from '@/controls/inputs/Campo'
 
 interface Props {
@@ -10,7 +11,7 @@ interface Props {
   className?: string
 }
 
-export function ClaveField({ id, label = 'Clave', value, onChange, maxLength, autoFocus, className }: Props) {
+export function ClaveField({ id, label = TEXTOS.comun.clave, value, onChange, maxLength, autoFocus, className }: Props) {
   return (
     <Campo id={id} label={label} className={className}>
       <input

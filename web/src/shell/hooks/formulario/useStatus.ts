@@ -1,7 +1,7 @@
 import { useCallback, useMemo, useState } from 'react'
 import { errMsg } from '@/lib/format'
 
-type ClaseEstado = '' | 'ok' | 'err'
+export type ClaseEstado = '' | 'ok' | 'err'
 
 export function useStatus() {
   const [status, setStatus] = useState<{ cls: ClaseEstado; msg: string }>({ cls: '', msg: '' })

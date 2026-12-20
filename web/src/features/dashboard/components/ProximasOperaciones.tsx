@@ -15,6 +15,9 @@ import { Skeleton } from '@/components/Skeleton'
 import { FraseTexto, Panel } from '@/components/Panel'
 import { TEXTOS } from '@/lib/textos'
 
+const GROSOR_DESCARTAR = 2.25
+const GROSOR_CONFIRMAR = 2.5
+
 export function ProximasOperaciones() {
   const { accionOrBanner } = useMutations()
   const ctx = useOpenerCtx()
@@ -34,7 +37,7 @@ export function ProximasOperaciones() {
   const skip = (clave: string) => accionOrBanner((o) => ocultarOperacion(clave, o), clave)
 
   return (
-    <Panel id="dash-proximas" error={error} titulo="Lo que viene" frase={data?.frase ? <FraseTexto frase={data.frase} /> : undefined}>
+    <Panel id="dash-proximas" error={error} titulo={TEXTOS.dashboard.lo_que_viene} frase={data?.frase ? <FraseTexto frase={data.frase} /> : undefined}>
       {!loaded ? (
         <div className="space-y-3">
           {[0, 1, 2].map((i) => (
@@ -66,11 +69,11 @@ export function ProximasOperaciones() {
                     </div>
                   </div>
                   <div className="flex shrink-0 gap-1">
-                    <IconButton label={e.aria_omitir} title="No tomar esta vez" className="hover:text-pasivos" onClick={() => void skip(e.clave)}>
-                      <X className="size-4" strokeWidth={2.25} />
+                    <IconButton label={e.aria_omitir} title={TEXTOS.a11y.no_tomar_esta_vez} className="hover:text-pasivos" onClick={() => void skip(e.clave)}>
+                      <X className="size-4" strokeWidth={GROSOR_DESCARTAR} />
                     </IconButton>
                     <IconButton label={e.aria_registrar} title={TEXTOS.comun.registrar} className="bg-primary text-primary-foreground hover:bg-primary hover:text-primary-foreground hover:opacity-85" onClick={() => materialize(e)}>
-                      <Check className="size-4" strokeWidth={2.5} />
+                      <Check className="size-4" strokeWidth={GROSOR_CONFIRMAR} />
                     </IconButton>
                   </div>
                 </li>

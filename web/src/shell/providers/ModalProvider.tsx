@@ -1,4 +1,6 @@
+import { TEXTOS } from '@/lib/textos'
 import { X } from 'lucide-react'
+import { cn } from '@/lib/utils'
 import {
   Component,
   createContext,
@@ -12,6 +14,7 @@ import {
   type ReactNode,
 } from 'react'
 import { useData } from '@/shell/providers/DataProvider'
+import type { ClaseEstado } from '@/shell/hooks/formulario/useStatus'
 import { IconButton } from '@/controls/forms/IconButton'
 import { closeAnyOpenPopup, usePopupOutsideClick } from '@/controls/inputs/popups'
 import { enfocables, useAtrapaFoco } from '@/controls/forms/useAtrapaFoco'
@@ -21,7 +24,7 @@ export interface ModalApi {
   pushModal: (title: string, content: ReactNode) => void
   popModal: () => void
   closeModal: () => void
-  setModalStatus: (cls: string, msg: string) => void
+  setModalStatus: (cls: ClaseEstado, msg: string) => void
   aperturaActual: () => number | null
   pendingOpClave: () => string | null
 }
@@ -34,7 +37,7 @@ interface Capa {
 }
 
 interface Status {
-  cls: string
+  cls: ClaseEstado
   msg: string
 }
 
@@ -138,12 +141,12 @@ export function ModalProvider({ children }: { children: ReactNode }) {
     (err: unknown) => {
       console.error('formulario del modal falló:', err)
       closeModal()
-      showBanner('No se pudo abrir el formulario. Revisa la consola.')
+      showBanner(TEXTOS.shell.error_formulario)
     },
     [closeModal, showBanner],
   )
 
-  const setModalStatus = useCallback((cls: string, msg: string) => setStatus({ cls, msg }), [])
+  const setModalStatus = useCallback((cls: ClaseEstado, msg: string) => setStatus({ cls, msg }), [])
   const aperturaActual = useCallback(() => pilaRef.current[0]?.id ?? null, [])
   const pendingOpClave = useCallback(() => pending.current, [])
 
@@ -187,13 +190,13 @@ export function ModalProvider({ children }: { children: ReactNode }) {
   return (
     <ModalContext.Provider value={api}>
       <StatusContext.Provider value={status}>
-        <div id="modal-overlay" className={'modal-overlay' + (tope ? ' open' : '')} onPointerDown={onPointerDown} onClick={onBackdrop}>
+        <div id="modal-overlay" className={cn('modal-overlay', tope && 'open')} onPointerDown={onPointerDown} onClick={onBackdrop}>
           <div ref={dialogRef} className="modal" role="dialog" aria-modal="true" aria-labelledby="modal-title">
             <div className="modal-header">
               <h2 className="modal-title" id="modal-title">
                 {tope?.title}
               </h2>
-              <IconButton label="Cerrar" onClick={popModal}>
+              <IconButton label={TEXTOS.comun.cerrar} onClick={popModal}>
                 <X className="size-4" />
               </IconButton>
             </div>

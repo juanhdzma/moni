@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { apiFetch } from '@/lib/api'
 import type { Schemas } from '@/types/gen'
 
@@ -20,9 +21,9 @@ const leerSuscripcion = async (): Promise<PushSubscription | null> => {
 }
 
 export const suscripcionActual = (): Promise<PushSubscription | null> =>
-  leerSuscripcion().catch(delNavegador('No se pudieron revisar las notificaciones en este navegador'))
+  leerSuscripcion().catch(delNavegador(TEXTOS.errores.push_revisar))
 
-const NO_ACTIVADAS = 'No se pudieron activar las notificaciones en este navegador'
+const NO_ACTIVADAS = TEXTOS.errores.push_activar
 
 async function suscribir(clave: string): Promise<PushSubscription> {
   await navigator.serviceWorker.register('/sw.js')
@@ -31,7 +32,7 @@ async function suscribir(clave: string): Promise<PushSubscription> {
 }
 
 export async function activarPush(): Promise<void> {
-  if ((await Notification.requestPermission()) !== 'granted') throw new Error('Permiso de notificaciones denegado')
+  if ((await Notification.requestPermission()) !== 'granted') throw new Error(TEXTOS.errores.push_denegado)
   const { key } = await apiFetch<Schemas['ClavePush']>('/api/push/key')
   const sub = await suscribir(key).catch(delNavegador(NO_ACTIVADAS))
   try {
@@ -46,7 +47,7 @@ export async function desactivarPush(): Promise<void> {
   const sub = await suscripcionActual()
   if (!sub) return
   await apiFetch('/api/push/unsubscribe', { method: 'POST', body: { endpoint: sub.endpoint } })
-  await sub.unsubscribe().catch(delNavegador('No se pudieron desactivar las notificaciones en este navegador'))
+  await sub.unsubscribe().catch(delNavegador(TEXTOS.errores.push_desactivar))
 }
 
 export type SuscripcionPush = Schemas['SuscripcionPush']

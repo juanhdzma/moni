@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { useState, type ReactNode } from 'react'
 import { ApiError } from '@/lib/api'
 import { errMsg } from '@/lib/format'
@@ -36,7 +37,7 @@ export function ConfirmarClave({ descripcion, etiqueta, peligro = false, extra, 
         await onConfirmar(clave)
         if (sigueAbierto()) closeModal()
       },
-      { estado: 'Procesando...', mensaje: mensajeDe },
+      { estado: TEXTOS.comun.procesando, mensaje: mensajeDe },
     )
   }
 

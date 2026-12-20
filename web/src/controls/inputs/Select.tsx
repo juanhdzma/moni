@@ -1,13 +1,12 @@
 import { ChevronDown } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type CSSProperties, type KeyboardEvent } from 'react'
 import { cn } from '@/lib/utils'
-import type { Opcion } from '@/types'
 import { clearActivePopup, openPopup, repositionPopup } from '@/controls/inputs/popups'
 
-interface Props {
-  value: string
-  onChange: (value: string) => void
-  options: Opcion[]
+interface Props<T extends string> {
+  value: T
+  onChange: (value: T) => void
+  options: readonly { value: T; label: string }[]
   compact?: boolean
   id?: string
   style?: CSSProperties
@@ -16,7 +15,7 @@ interface Props {
 
 const TYPEAHEAD_MS = 600
 
-export function Select({ value, onChange, options, compact = false, id, style, ariaLabel }: Props) {
+export function Select<T extends string>({ value, onChange, options, compact = false, id, style, ariaLabel }: Props<T>) {
   const [open, setOpen] = useState(false)
   const [active, setActive] = useState(0)
   const baseId = useId()
@@ -65,7 +64,7 @@ export function Select({ value, onChange, options, compact = false, id, style, a
     setOpen(true)
   }
 
-  const pick = (v: string) => {
+  const pick = (v: T) => {
     onChange(v)
     close()
   }

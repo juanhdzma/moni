@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import {
   browserSupportsWebAuthn,
   platformAuthenticatorIsAvailable,
@@ -23,7 +24,7 @@ function enEspanol(err: unknown): never {
   const cancelada = esCancelacion(err)
   const yaRegistrada = err instanceof Error && err.name === 'InvalidStateError'
   const error = new Error(
-    cancelada ? 'Cancelaste la operación con la passkey' : yaRegistrada ? 'Este dispositivo ya tiene una passkey registrada' : 'No se pudo usar la passkey en este dispositivo',
+    cancelada ? TEXTOS.errores.passkey_cancelada : yaRegistrada ? TEXTOS.errores.passkey_repetida : TEXTOS.errores.passkey_fallo,
   )
   if (cancelada) error.name = 'AbortError'
   throw error

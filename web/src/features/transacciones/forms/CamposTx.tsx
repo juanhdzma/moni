@@ -60,16 +60,16 @@ export function CamposTx({ tipo, categorias, valores, onCambio, ayudaMonto, chil
           />
         </NuevaCategoria>
       </div>
-      <TextoField id="m-desc" label="Descripción" maxLength={limites.descripcion} placeholder="Ej. Mercado Éxito" value={valores.descripcion} onChange={(descripcion) => onCambio({ descripcion })} />
+      <TextoField id="m-desc" label={TEXTOS.comun.descripcion} maxLength={limites.descripcion} placeholder={TEXTOS.transacciones.placeholder_descripcion} value={valores.descripcion} onChange={(descripcion) => onCambio({ descripcion })} />
       <MoneyField id="m-monto" label={TEXTOS.comun.monto} value={valores.monto} onChange={(monto) => onCambio({ monto })} hint={ayudaMonto} />
       {children}
       <FechaNotas
-        fechaLabel="Fecha"
+        fechaLabel={TEXTOS.comun.fecha}
         fecha={valores.fecha}
         onFecha={(fecha) => onCambio({ fecha })}
         notas={valores.notas}
         onNotas={(notas) => onCambio({ notas })}
-        notasPlaceholder="Notas adicionales"
+        notasPlaceholder={TEXTOS.transacciones.placeholder_notas}
       />
     </>
   )

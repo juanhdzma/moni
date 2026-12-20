@@ -33,18 +33,18 @@ export function AporteForm({ inv }: { inv: Inversion }) {
   return (
     <FormModal>
       <InversionPanel inv={inv} />
-      <MoneyField id="m-monto" label="Monto que agregas" value={monto} onChange={setMonto} />
+      <MoneyField id="m-monto" label={TEXTOS.inversion.label_monto_aporte} value={monto} onChange={setMonto} />
       <MoneyField
         id="m-nuevo-valor"
-        label="Nuevo valor del fondo después del aporte"
+        label={TEXTOS.inversion.label_nuevo_valor_aporte}
         value={nuevoValor}
         onChange={setNuevoValor}
         placeholder={entero(estimado?.nuevo_valor_estimado ?? inv.valor_actual)}
         hint={estimado?.texto_estimado}
         hintId="add-more-hint"
       />
-      <MovimientoCampos campos={campos} fechaLabel={TEXTOS.fecha_opcional} notasPlaceholder="Ej. Aporte mensual" />
-      <FormFooter saveLabel="Agregar aporte" onSave={() => void save()} />
+      <MovimientoCampos campos={campos} fechaLabel={TEXTOS.fecha_opcional} notasPlaceholder={TEXTOS.inversion.placeholder_notas_aporte} />
+      <FormFooter saveLabel={TEXTOS.inversion.guardar_aporte} onSave={() => void save()} />
     </FormModal>
   )
 }

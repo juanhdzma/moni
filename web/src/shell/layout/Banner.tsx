@@ -8,8 +8,8 @@ export function Banner() {
     <div
       id="err-banner"
       role="alert"
-      style={{ display: banner ? 'flex' : 'none' }}
-      className="sticky top-[calc(4rem+env(safe-area-inset-top))] z-30 mb-4 items-start gap-3 rounded-lg border border-pasivos bg-card px-4 py-3 text-sm shadow-lg"
+      hidden={!banner}
+      className="sticky top-[calc(var(--header-h)+0.5rem+env(safe-area-inset-top))] z-30 mb-4 flex items-start gap-3 rounded-lg border border-pasivos bg-card px-4 py-3 text-sm shadow-lg"
     >
       <TriangleAlert className="mt-0.5 size-4 shrink-0 text-pasivos" aria-hidden="true" />
       <span className="flex-1">{banner}</span>
@@ -18,7 +18,7 @@ export function Banner() {
           {TEXTOS.comun.reintentar}
         </button>
       )}
-      <button type="button" onClick={cerrarBanner} aria-label="Cerrar aviso" className="grid size-11 shrink-0 cursor-pointer place-items-center rounded hover:bg-muted sm:size-6">
+      <button type="button" onClick={cerrarBanner} aria-label={TEXTOS.a11y.cerrar_aviso} className="grid size-11 shrink-0 cursor-pointer place-items-center rounded hover:bg-muted sm:size-6">
         <X className="size-4" />
       </button>
     </div>

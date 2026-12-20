@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { useState } from 'react'
 import { FormFooter } from '@/controls/forms/FormFooter'
 import { FormModal } from '@/controls/forms/FormModal'
@@ -16,7 +17,7 @@ export function CarteraForm({ cartera }: { cartera: Cartera }) {
   return (
     <FormModal>
       <MoneyField id="m-saldo-cartera" label={cartera.label} value={saldo} onChange={setSaldo} hint={cartera.ayuda} conSigno />
-      <FormFooter saveLabel="Guardar" onSave={save} />
+      <FormFooter saveLabel={TEXTOS.comun.guardar} onSave={save} />
     </FormModal>
   )
 }

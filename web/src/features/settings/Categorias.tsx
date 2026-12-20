@@ -21,7 +21,7 @@ function CategoriaGroup({ tipo }: { tipo: TipoTx }) {
       closeModal()
       void removeCategoria(tipo, c.nombre)
     }
-    openModal('Eliminar categoría', <ConfirmModal mensaje={c.confirmar_eliminar ?? ''} onConfirmar={quitar} onCancelar={closeModal} />)
+    openModal(TEXTOS.settings.eliminar_categoria, <ConfirmModal mensaje={c.confirmar_eliminar ?? ''} onConfirmar={quitar} onCancelar={closeModal} />)
   }
 
   return (
@@ -58,7 +58,7 @@ export function Categorias() {
     <div id="settings-categorias" className="space-y-3">
       {tipo && (
         <>
-          <Periodos id="settings-categorias-tipo" label="Tipo de categoría" options={tipos} value={tipo} onChange={setElegido} />
+          <Periodos id="settings-categorias-tipo" label={TEXTOS.settings.tipo_categoria} options={tipos} value={tipo} onChange={setElegido} />
           <CategoriaGroup tipo={tipo} />
         </>
       )}

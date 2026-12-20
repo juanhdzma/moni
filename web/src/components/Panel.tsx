@@ -9,6 +9,8 @@ import { EmptyCard } from '@/components/EmptyCard'
 import { ErrorTexto } from '@/controls/forms/FormStatus'
 import { TEXTOS } from '@/lib/textos'
 
+const ANCHO_MIN_SEGMENTO = 4
+
 export const CLASE_TARJETA = 'rounded-2xl border bg-card p-5 text-card-foreground sm:p-6'
 
 export function FraseTexto({ frase }: { frase: Frase }) {
@@ -48,7 +50,7 @@ export function Panel({
         <ErrorTexto className="py-4">{error}</ErrorTexto>
       ) : (
         <>
-          {frase && <p className="mb-4 text-body leading-snug text-foreground">{frase}</p>}
+          {frase && <div className="mb-4 text-body leading-snug text-foreground">{frase}</div>}
           {children}
         </>
       )}
@@ -77,11 +79,12 @@ export function Periodos<T extends string>({
       aria-label={label}
       value={value}
       onValueChange={(v) => {
-        if (v) onChange(v as T)
+        const elegida = options.find((o) => o.value === v)
+        if (elegida) onChange(elegida.value)
       }}
     >
       {options.map((o) => (
-        <ToggleGroupItem key={o.value} value={o.value} data-period={o.value} className="max-sm:min-h-11">
+        <ToggleGroupItem key={o.value} value={o.value} className="max-sm:min-h-11">
           {o.label}
         </ToggleGroupItem>
       ))}
@@ -106,6 +109,8 @@ export function Total({ label, valor, className }: { label: ReactNode; valor: Re
   )
 }
 
+const esFrase = (dato: unknown): dato is Frase => typeof dato === 'object' && dato !== null && 'partes' in dato
+
 const claseDeSegmento = (s: { tono?: Tono }, color?: string) => (s.tono ? claseDeTono(s.tono).fondo : color)
 
 export function Resumen({
@@ -126,7 +131,7 @@ export function Resumen({
   titulo: string
   valor: ReactNode
   valorClassName?: string
-  dato?: ReactNode
+  dato?: ReactNode | Frase
   segmentos: (Segmento & { tono?: Tono })[]
   color?: string
   extra?: ReactNode
@@ -148,7 +153,7 @@ export function Resumen({
           ) : loaded && vacio ? null : loaded ? (
             <div className="mt-1 flex flex-wrap items-baseline gap-x-3 gap-y-1">
               <span className={cn('text-3xl font-semibold tracking-tight sm:text-4xl', !textoCero && valorClassName)}>{textoCero ?? valor}</span>
-              {dato && <span className="text-sm font-medium">{dato}</span>}
+              {dato && <span className="text-sm font-medium">{esFrase(dato) ? <span className="text-muted-foreground"><FraseTexto frase={dato} /></span> : dato}</span>}
             </div>
           ) : (
             <Skeleton className="mt-2 h-9 w-48" />
@@ -161,7 +166,7 @@ export function Resumen({
         <>
           <div aria-hidden="true" className="mt-5 flex h-3 gap-1 overflow-hidden rounded-full">
             {segmentos.map((s) => (
-              <span key={s.key} className={claseDeSegmento(s, color)} style={{ flexGrow: s.valor, flexBasis: 0, minWidth: 4, opacity: s.opacidad }} />
+              <span key={s.key} className={claseDeSegmento(s, color)} style={{ flexGrow: s.valor, flexBasis: 0, minWidth: ANCHO_MIN_SEGMENTO, opacity: s.opacidad }} />
             ))}
           </div>
           <ul aria-label={TEXTOS.comun.de_que_esta_hecho} className="mt-2.5 flex flex-wrap gap-x-6 gap-y-1 text-sm">

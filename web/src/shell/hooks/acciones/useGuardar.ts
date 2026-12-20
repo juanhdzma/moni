@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { errMsg } from '@/lib/format'
 import { useData } from '@/shell/providers/DataProvider'
 import { useModal } from '@/shell/providers/ModalProvider'
@@ -8,7 +9,7 @@ export function useGuardar() {
   const { setModalStatus, aperturaActual } = useModal()
   const { showBanner } = useData()
   const sinRepetir = useSinRepetir()
-  return (accion: (sigueAbierto: () => boolean) => Promise<unknown>, { estado = 'Guardando...', mensaje = errMsg } = {}) =>
+  return (accion: (sigueAbierto: () => boolean) => Promise<unknown>, { estado = TEXTOS.comun.guardando, mensaje = errMsg } = {}) =>
     sinRepetir(async () => {
       const apertura = aperturaActual()
       const sigueAbierto = () => aperturaActual() === apertura

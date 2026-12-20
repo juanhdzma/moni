@@ -9,7 +9,7 @@ import { Shell } from '@/shell/layout/Shell'
 import type { Intro as Datos, PasoIntro } from '@/types'
 
 const paso = (id: PasoIntro['id'], titulo: string, items: PasoIntro['items'] = []): PasoIntro => ({
-  id, etiqueta: titulo, contador: `Paso ${titulo}`, titulo: `¿${titulo}?`, texto: '', boton: `Agregar ${titulo}`, items,
+  id, etiqueta: titulo, contador: `Paso ${titulo}`, titulo: `¿${titulo}?`, texto: '', boton: `Agregar ${titulo}`, items, hecho: items.length > 0, boton_avance: items.length ? 'Siguiente' : 'Saltar',
 })
 const datos: Datos = {
   titulo: 'Empecemos', texto: '', atras: 'Atrás', saltar: 'Saltar', siguiente: 'Siguiente', terminar: 'Terminar', cerrar: 'Cerrar intro',
@@ -30,6 +30,13 @@ describe('Intro', () => {
     await user.click(screen.getByRole('button', { name: 'Terminar' }))
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
     expect(f.mutations()[0]).toMatchObject({ method: 'PUT', url: '/api/intro', body: { abierta: false }, headers: { 'X-Moni-Request': '1' } })
+  })
+
+  it('el texto del botón de avance viene del paso, no de si tiene items', async () => {
+    mockFetch({ 'GET /api/intro': { ...datos, pasos: [{ ...paso('pasivos', 'Pasivos', [{ id: 1, nombre: 'Moto', valor: '$1' }]), boton_avance: 'Continuar' }, paso('activos', 'Bienes')] } })
+    renderWithProviders(<Intro active />, { estado: estado({ mostrar_intro: true }) })
+    expect(await screen.findByRole('button', { name: 'Continuar' })).toBeInTheDocument()
+    expect(screen.queryByRole('button', { name: 'Siguiente' })).toBeNull()
   })
 
   it('al agregar abre el form sin marcar que es nuevo y no toca el estado de la intro', async () => {

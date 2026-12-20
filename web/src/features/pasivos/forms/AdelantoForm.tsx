@@ -71,7 +71,7 @@ export function AdelantoForm({ d }: { d: Pasivo }) {
       )}
       <Breakdown id="adelanto-breakdown" visible={preview !== null}>
         <BreakdownRow id="adelanto-pasivo" label={t.label_pasivo_total}>
-          <span className="text-pasivos">{preview ? cop(preview.nuevo_saldo) : '—'}</span>
+          <span className="text-pasivos">{preview ? cop(preview.nuevo_saldo) : TEXTOS.sin_dato}</span>
         </BreakdownRow>
         {comision > 0 && (
           <BreakdownRow id="adelanto-comision" label={t.label_comision}>

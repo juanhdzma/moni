@@ -44,6 +44,15 @@ describe('errores de vista', () => {
     expect(screen.getByRole('alert')).toHaveTextContent('Sin conexión')
   })
 
+  it('dato acepta una Frase y la pinta atenuada, con sus partes con tono', () => {
+    const dato = { partes: [{ texto: 'Debes ', tono: null }, { texto: '$5', tono: 'negativo' as const }] }
+    renderWithProviders(<Resumen id="r" titulo="T" valor="1" loaded segmentos={[]} dato={dato} />)
+    const frase = screen.getByText('$5').parentElement as HTMLElement
+    expect(frase).toHaveClass('text-muted-foreground')
+    expect(frase).toHaveTextContent('Debes $5')
+    expect(screen.getByText('$5')).toHaveClass('font-semibold')
+  })
+
   it('las opacidades de los segmentos vienen del backend', () => {
     renderWithProviders(<Resumen id="r" titulo="T" valor="1" loaded color="bg-x" segmentos={[{ key: 'a', label: 'A', valor: 10, opacidad: 0.3 }]} />)
     const punto = document.querySelector('#r li span[aria-hidden="true"]') as HTMLElement

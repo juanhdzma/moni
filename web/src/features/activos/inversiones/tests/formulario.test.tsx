@@ -118,6 +118,32 @@ describe('crear / editar / eliminar', () => {
     expect(f.mutations()[0]?.body).toMatchObject({ tipo: 'fija', tasa_ea: null, dia_pago: null })
   })
 
+  it('editar: vaciar la tasa manda null explícito', async () => {
+    const user = userEvent.setup()
+    const f = mockInv({ 'PUT /api/inv/5': {} })
+    await setup()
+    await clickInGrid(user, 'fija', 'Editar')
+    await user.clear(document.getElementById('m-tasa') as HTMLElement)
+    await user.click(modal().getByRole('button', { name: 'Guardar cambios' }))
+    await waitFor(() => expect(f.mutations()).toHaveLength(1))
+    expect(f.mutations()[0]?.body).toMatchObject({ tasa_ea: null, dia_pago: null })
+  })
+
+  it('un día de pago decimal no se trunca: se envía 1.5', async () => {
+    const user = userEvent.setup()
+    const f = mockInv({ 'POST /api/inv': failure(422, [{ msg: 'Día inválido' }]) })
+    await setup([])
+    await user.click(screen.getByRole('button', { name: 'Nueva inversión' }))
+    await user.type(document.getElementById('m-nombre') as HTMLElement, 'CDT')
+    await typeMoney(user, 'm-invertido', '100000')
+    await user.type(document.getElementById('m-tasa') as HTMLElement, '1.5')
+    await user.click(modal().getByRole('button', { name: 'Mensual' }))
+    await user.type(document.getElementById('m-dia-pago') as HTMLElement, '1.5')
+    await user.click(modal().getByRole('button', { name: 'Agregar inversión' }))
+    await waitFor(() => expect(f.mutations()).toHaveLength(1))
+    expect(f.mutations()[0]?.body).toMatchObject({ tasa_ea: 1.5, dia_pago: 1.5 })
+  })
+
   it('editar: PUT sin crear_tx y valor_actualizado_en conservado', async () => {
     const user = userEvent.setup()
     const f = mockInv({ 'PUT /api/inv/5': {} })

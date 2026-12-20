@@ -20,6 +20,20 @@ def _texto_del_front(seccion, clave):
     return re.sub(r" \([^)]*\)$", "", texto)
 
 
+def _textos_del_front():
+    fuente = "".join(p.read_text() for p in TEXTOS_TS.parent.glob("textos*.ts"))
+    literales = re.findall(r"'((?:[^'\\]|\\.)*)'", fuente)
+    return {re.sub(r" \([^)]*\)$", "", t) for t in literales}
+
+
+# campos sin formulario propio (query, credenciales, payloads internos): su etiqueta solo vive en el backend
+SIN_LABEL_EN_FRONT = {
+    "activo", "auth", "body", "clase_pasivo", "col", "dir", "endpoint", "expirationTime", "keys", "limite", "modo",
+    "op_clave", "p256dh", "passkey_id", "periodo", "row_id", "saldo", "sesion_id", "sub_id", "tag", "title",
+    "tx_id", "url", "valor",
+}
+
+
 def _campos_de_entrada():
     spec = app.openapi()
     for ruta, metodos in spec["paths"].items():
@@ -141,3 +155,17 @@ def test_los_errores_de_push_no_usan_nombres_internos(client):
     assert r.json()["detail"][0]["msg"] == "Dirección de notificaciones: El servicio de notificaciones de este navegador no está permitido"
     r = client.post("/api/push/enviar", json={"title": "a", "url": "http://x"})
     assert r.json()["detail"][0]["msg"] == "Ruta: Debe ser una ruta relativa que empiece con /"
+
+
+def test_toda_etiqueta_de_formulario_esta_en_textos_del_front():
+    assert SIN_LABEL_EN_FRONT <= set(ETIQUETAS)
+    textos = _textos_del_front()
+    generales = {c: t for c, t in ETIQUETAS.items() if c not in SIN_LABEL_EN_FRONT}
+    propias = {
+        (formulario, c): t
+        for formulario, etiquetas in ETIQUETAS_DE_FORMULARIO.items()
+        for c, t in etiquetas.items()
+        if (formulario, c) != ("cartera", "saldo")
+    }
+    huerfanas = [t for t in (*generales.values(), *propias.values()) if re.sub(r" \([^)]*\)$", "", t) not in textos]
+    assert sorted(huerfanas) == []

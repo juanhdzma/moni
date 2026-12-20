@@ -31,8 +31,8 @@ export const montoOpcional = (value: string): number | undefined => (/\d/.test(v
 
 
 // El texto que no es número viaja tal cual para que el backend lo rechace; null borraría lo guardado.
-export function numeroEscrito(value: string): number | null {
+export function numeroEscrito(value: string): number | string | null {
   if (!value.trim()) return null
   const n = Number(value)
-  return Number.isFinite(n) ? n : (value as unknown as number)
+  return Number.isFinite(n) ? n : value
 }

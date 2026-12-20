@@ -13,7 +13,9 @@ import {
   passkeysDisponibles,
   registrarPasskey,
 } from '@/lib/seguridad/passkeys'
+import { errMsg } from '@/lib/format'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
+import { useData } from '@/shell/providers/DataProvider'
 import { activarPush, pushSoportado, suscripcionActual } from '@/lib/seguridad/push'
 
 type Pendiente = 'passkey' | 'push'
@@ -26,8 +28,8 @@ async function pendientes(): Promise<Pendiente[]> {
 }
 
 const OFERTAS: Record<Pendiente, { titulo: string; detalle: string; boton: string; Icono: typeof Bell }> = {
-  passkey: { titulo: TEXTOS.seguridad.entrar_passkey, detalle: 'Entra con Face ID o huella, sin escribir la clave.', boton: 'Activar passkey', Icono: ScanFace },
-  push: { titulo: TEXTOS.notificaciones.titulo, detalle: 'Avisos de tus cuotas y movimientos, aunque la app esté cerrada.', boton: 'Activar notificaciones', Icono: Bell },
+  passkey: { titulo: TEXTOS.seguridad.entrar_passkey, detalle: TEXTOS.login.detalle_passkey, boton: TEXTOS.login.boton_passkey, Icono: ScanFace },
+  push: { titulo: TEXTOS.notificaciones.titulo, detalle: TEXTOS.login.detalle_push, boton: TEXTOS.login.boton_push, Icono: Bell },
 }
 
 export function ActivarDispositivo() {
@@ -35,6 +37,7 @@ export function ActivarDispositivo() {
   const [oculto, setOculto] = useState(false)
   const [error, setError] = useState('')
   const meta = useMeta()
+  const { showBanner } = useData()
   const [enviando, setEnviando] = useState(false)
   const [clave, setClave] = useState('')
   const dialogoRef = useRef<HTMLDivElement>(null)
@@ -51,11 +54,11 @@ export function ActivarDispositivo() {
         marcarOfertaMostrada()
         setFaltan(lista)
       })
-      .catch((err: unknown) => console.error('no se pudo revisar qué falta activar:', err))
+      .catch((err: unknown) => showBanner(errMsg(err)))
     return () => {
       vigente = false
     }
-  }, [])
+  }, [showBanner])
 
   useEffect(() => {
     dialogoRef.current?.querySelector<HTMLElement>('input, button:not([disabled])')?.focus()
@@ -71,7 +74,7 @@ export function ActivarDispositivo() {
       else await activarPush()
       setFaltan((f) => f.filter((x) => x !== cual))
     } catch (err) {
-      if (!esCancelacion(err)) setError(err instanceof ApiError ? err.message : 'No se pudo activar. Puedes hacerlo desde Ajustes.')
+      if (!esCancelacion(err)) setError(err instanceof ApiError ? err.message : TEXTOS.login.error_activar)
     } finally {
       setEnviando(false)
     }
@@ -86,7 +89,7 @@ export function ActivarDispositivo() {
         aria-label={TEXTOS.notificaciones.activar}
         className="w-full max-w-md space-y-5 rounded-3xl border bg-card p-6 text-card-foreground shadow-xl"
       >
-        <h2 className="text-2xl font-semibold">Activa Moni en este dispositivo</h2>
+        <h2 className="text-2xl font-semibold">{TEXTOS.login.activar_titulo}</h2>
         <div className="space-y-4">
           {faltan.map((cual) => {
             const { titulo, detalle, boton, Icono } = OFERTAS[cual]
@@ -100,7 +103,7 @@ export function ActivarDispositivo() {
                   </div>
                 </div>
                 {cual === 'passkey' && (
-                  <ClaveField id="activar-clave" label="Clave para confirmar" className="mb-0" maxLength={meta.limites.clave} value={clave} onChange={setClave} />
+                  <ClaveField id="activar-clave" label={TEXTOS.login.clave_confirmar} className="mb-0" maxLength={meta.limites.clave} value={clave} onChange={setClave} />
                 )}
                 <button
                   type="button"
@@ -116,7 +119,7 @@ export function ActivarDispositivo() {
         </div>
         {error && <ErrorTexto>{error}</ErrorTexto>}
         <button type="button" className="btn btn-dim w-full" onClick={() => setOculto(true)}>
-          Ahora no
+          {TEXTOS.login.ahora_no}
         </button>
       </div>
     </div>

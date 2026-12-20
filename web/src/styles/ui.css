@@ -37,10 +37,7 @@
     @apply text-xl font-semibold tracking-tight;
   }
   .breakdown {
-    @apply mb-4 hidden overflow-hidden rounded-lg border;
-  }
-  .breakdown.visible {
-    @apply block;
+    @apply mb-4 overflow-hidden rounded-lg border;
   }
   .breakdown-row {
     @apply flex items-center justify-between bg-muted px-4 py-2.5;
@@ -212,7 +209,7 @@
     @apply bg-muted font-semibold;
   }
   .cdp-icon {
-    @apply ml-2 opacity-60;
+    @apply ml-2 text-muted-foreground;
   }
   .cdp-panel {
     @apply w-[min(22rem,calc(100vw-1rem))] p-3 sm:w-64;
@@ -233,7 +230,7 @@
     @apply h-11 cursor-pointer rounded-md text-small hover:bg-muted focus-visible:bg-muted sm:h-8;
   }
   .cdp-day.dim {
-    @apply text-muted-foreground opacity-50;
+    @apply text-muted-foreground;
   }
   .cdp-day.today {
     @apply font-bold text-inversiones-text;

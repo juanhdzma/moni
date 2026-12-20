@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { cargarTasa } from '@/lib/api'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { usePreview } from '@/shell/hooks/datos/usePreview'
@@ -9,7 +10,7 @@ interface Props {
   label: string
   value: string
   onChange: (value: string) => void
-  tipo: TasaTipo | ''
+  tipo: TasaTipo
   onTipo: (tipo: TasaTipo) => void
   placeholder?: string
 }
@@ -28,7 +29,7 @@ export function TasaField({ label, value, onChange, tipo, onTipo, placeholder }:
       placeholder={placeholder}
       hint={equivalencia?.texto}
       hintId="tasa-equiv"
-      derecha={<TipoToggle inline label="Tipo de tasa" value={tipo} opciones={tipos} onChange={onTipo} />}
+      derecha={<TipoToggle inline label={TEXTOS.controles.tipo_tasa} value={tipo} opciones={tipos} onChange={onTipo} />}
     />
   )
 }

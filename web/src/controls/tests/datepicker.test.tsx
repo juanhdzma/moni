@@ -4,7 +4,7 @@ import { useState } from 'react'
 import { describe, expect, it } from 'vitest'
 import { estado } from '@/test/factories'
 import { renderWithProviders } from '@/test/render'
-import { sumarDias, sumarMeses } from '@/controls/inputs/calendario'
+import { moverDia, sumarMeses } from '@/controls/inputs/calendario'
 import { DatePicker } from '@/controls/inputs/DatePicker'
 
 describe('DatePicker', () => {
@@ -160,10 +160,10 @@ describe('DatePicker: fecha opcional', () => {
 })
 
 describe('calendario', () => {
-  it('sumarMeses recorta el día al largo del mes y sumarDias cruza de año', () => {
+  it('sumarMeses recorta el día al largo del mes y moverDia cruza de año', () => {
     expect(sumarMeses({ y: 2026, m: 0, d: 31 }, 1)).toEqual({ y: 2026, m: 1, d: 28 })
     expect(sumarMeses({ y: 2026, m: 0, d: 15 }, -1)).toEqual({ y: 2025, m: 11, d: 15 })
-    expect(sumarDias({ y: 2026, m: 11, d: 31 }, 1)).toEqual({ y: 2027, m: 0, d: 1 })
+    expect(moverDia({ y: 2026, m: 11, d: 31 }, 'ArrowRight')).toEqual({ y: 2027, m: 0, d: 1 })
   })
 })
 

@@ -26,7 +26,7 @@ function useConfirmDelete(entidad: CrudEntity, fila: { id: number } | null, mens
     closeModal()
     void crudOpOrBanner(entidad, 'delete', { id: fila.id })
   }
-  return () => pushModal('Confirmar eliminación', <ConfirmModal mensaje={mensaje} onConfirmar={borrar} onCancelar={popModal} />)
+  return () => pushModal(TEXTOS.shell.confirmar_eliminacion, <ConfirmModal mensaje={mensaje} onConfirmar={borrar} onCancelar={popModal} />)
 }
 
 export function useGuardarEntidad<E extends CrudEntity>(entidad: E, { item, mensajeEliminar, conNuevo }: Options<E>): GuardarEntidad<E> {
@@ -41,6 +41,6 @@ export function useGuardarEntidad<E extends CrudEntity>(entidad: E, { item, mens
     guardar,
     eliminar,
     esEdicion: item !== null,
-    etiquetaGuardar: (agregar: string = TEXTOS.comun.agregar) => (item ? 'Guardar cambios' : agregar),
+    etiquetaGuardar: (agregar: string = TEXTOS.comun.agregar) => (item ? TEXTOS.shell.guardar_cambios : agregar),
   }
 }

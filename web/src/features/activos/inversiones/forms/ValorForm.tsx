@@ -11,9 +11,9 @@ export function ValorForm({ inv }: { inv: Inversion }) {
 
   return (
     <FormValor
-      panel={{ izquierda: { label: 'Último valor', valor: cop(inv.valor_actual) }, derecha: { label: TEXTOS.comun.invertido, valor: cop(inv.monto_invertido) } }}
-      label="Nuevo valor total"
-      variacion={{ id: 'inv-value-preview', idDelta: 'inv-delta', idTotal: 'inv-total-gain', labelTotal: 'Ganancia total vs invertido' }}
+      panel={{ izquierda: { label: TEXTOS.inversion.ultimo_valor, valor: cop(inv.valor_actual) }, derecha: { label: TEXTOS.comun.invertido, valor: cop(inv.monto_invertido) } }}
+      label={TEXTOS.inversion.label_nuevo_valor}
+      variacion={{ id: 'inv-value-preview', idDelta: 'inv-delta', idTotal: 'inv-total-gain', labelTotal: TEXTOS.inversion.ganancia_total }}
       previsualizar={(nuevo) => previewValorInversion(inv.id, nuevo)}
       valorar={(body, o) => valorarInversion(inv.id, body, o)}
       onEdit={editar}

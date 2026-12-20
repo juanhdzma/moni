@@ -2,6 +2,7 @@ import { cleanup, screen, waitFor, within } from '@testing-library/react'
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { estado } from '@/test/factories'
 import { H, mockFetch, invalido } from '@/test/mockFetch'
+import { casillaRegistro } from '@/test/ui'
 import { renderWithProviders } from '@/test/render'
 import { expectLabels, modalBody } from '@/test/labels'
 import { Activos } from '@/features/activos'
@@ -89,7 +90,7 @@ describe('Activos forms', () => {
     await user.type(await screen.findByPlaceholderText('Ej. Apartamento Bogotá'), 'Moto')
     await user.type(document.getElementById('m-val-ini') as HTMLInputElement, '1000')
     await user.type(document.getElementById('m-val-act') as HTMLInputElement, '2000')
-    await user.click(document.getElementById('m-es-nueva') as HTMLInputElement)
+    await user.click(casillaRegistro()!)
     await user.click(screen.getByRole('button', { name: 'Agregar bien' }))
     await waitFor(() => expect(guardados()).toHaveLength(1))
     expect(guardados()[0]?.body).toMatchObject({ valor_inicial: 1000, valor_actual: 2000, crear_tx: false })
@@ -109,7 +110,7 @@ describe('Activos forms', () => {
     await user.click(screen.getByRole('button', { name: 'Editar' }))
     expect(await screen.findByText('Valor inicial (COP)')).toBeInTheDocument()
     expect(f.callsTo('GET', '/api/activo/4')).toHaveLength(1)
-    expect(document.getElementById('m-es-nueva')).toBeNull()
+    expect(casillaRegistro()).toBeNull()
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))
     await waitFor(() => expect(guardados()).toHaveLength(1))
     expect(guardados()[0]).toMatchObject({
@@ -173,9 +174,9 @@ describe('Activos forms', () => {
     const { f, guardados, user } = await setup()
     await user.click(screen.getByRole('button', { name: 'Actualizar valor' }))
     expect(await screen.findByText('Actualizar valor · Casa')).toBeInTheDocument()
-    expect(document.getElementById('activo-update-preview')).not.toHaveClass('visible')
+    expect(document.getElementById('activo-update-preview')!.querySelector('.breakdown')).toBeNull()
     await user.type(document.getElementById('m-nuevo-valor') as HTMLInputElement, '180000')
-    await waitFor(() => expect(document.getElementById('activo-update-preview')).toHaveClass('visible'))
+    await waitFor(() => expect(document.getElementById('activo-update-preview')!.querySelector('.breakdown')).not.toBeNull())
     expect(f.calls.filter((c) => c.url === '/api/activo/4/valor/preview').at(-1)).toMatchObject({ method: 'POST', headers: H, body: { nuevo_valor: 180000 } })
     expect(document.getElementById('activo-delta')).toHaveTextContent(/\+.*30\.000/)
     expect(document.getElementById('activo-total')).toHaveTextContent('80,0%')
@@ -207,7 +208,7 @@ describe('Activos forms', () => {
     await user.click(screen.getByRole('button', { name: 'Vender' }))
     await screen.findByText('Vender · Casa')
     expect(document.getElementById('m-precio')).toHaveValue('150.000')
-    await waitFor(() => expect(document.getElementById('activo-sell-preview')).toHaveClass('visible'))
+    await waitFor(() => expect(document.getElementById('activo-sell-preview')!.querySelector('.breakdown')).not.toBeNull())
     expect(f.calls.find((c) => c.url === '/api/activo/4/venta/preview')).toMatchObject({ method: 'POST', headers: H, body: { precio: 150000 } })
     expect(document.getElementById('sell-gain-ini')).toHaveTextContent(/\+.*50\.000/)
     await user.type(document.getElementById('m-notas') as HTMLInputElement, ' Amigo ')
@@ -227,7 +228,7 @@ describe('Activos forms', () => {
     const precio = document.getElementById('m-precio') as HTMLInputElement
     await user.clear(precio)
     await user.type(precio, '90000')
-    await user.click(document.getElementById('m-es-nueva') as HTMLInputElement)
+    await user.click(casillaRegistro()!)
     await user.click(screen.getByRole('button', { name: 'Confirmar venta' }))
     await waitFor(() => expect(guardados()).toHaveLength(1))
     expect(guardados()[0]?.body).toMatchObject({ precio: 90000, notas: '', registrar_tx: false })

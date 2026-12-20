@@ -105,6 +105,13 @@ describe('Cómo vas', () => {
     await waitFor(() => expect(m.callsTo('GET', '/api/dashboard/evolucion?serie=inversiones&periodo=3M')).toHaveLength(1))
     await waitFor(() => expect(stat('evol-resumen')).toHaveTextContent('Te mantuviste en inversiones desde fin de jun: de $500k a $500k.'))
   })
+
+  it('el color del gráfico sale del tono de la serie', async () => {
+    mockFetch(rutas({ 'GET /api/dashboard/evolucion': { ...EVOLUCION, tono: 'neutro' } }))
+    renderWithProviders(<Dashboard active />)
+    await waitFor(() => expect(stat('evol-resumen')).toHaveTextContent('Subiste'))
+    expect(document.querySelector('style')?.textContent).toContain('--color-valor: var(--muted-foreground)')
+  })
 })
 
 describe('Últimos movimientos', () => {

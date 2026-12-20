@@ -192,14 +192,14 @@ describe('tx form', () => {
     expect(screen.getByText('Editar movimiento')).toBeInTheDocument()
   })
 
-  it('does not open the form for transfers: meta.tipos_manuales decide qué tipo es editable', async () => {
-    mockFetch({ 'GET /api/tx/3': tx('transfer', 'Pago pasivo', 100, { id: 3 }), 'GET /api/tx/4': tx('gasto', 'Comida', 100, { id: 4 }) })
-    ui()
+  it('abre el form solo si GET /api/tx/{id} dice editable, sin pedir /api/meta', async () => {
+    const f = mockFetch({ 'GET /api/tx/3': tx('gasto', 'Comida', 100, { id: 3, editable: false }), 'GET /api/tx/4': tx('transfer', 'Pago pasivo', 100, { id: 4, editable: true }) })
     const ctx = { openModal: vi.fn(), showBanner: vi.fn() }
     openTxFormById(ctx, 3)
     openTxFormById(ctx, 4)
     await waitFor(() => expect(ctx.openModal).toHaveBeenCalledTimes(1))
     expect(ctx.openModal).toHaveBeenCalledWith('Editar movimiento', expect.anything())
+    expect(f.calls.map((c) => `${c.method} ${c.url}`).sort()).toEqual(['GET /api/tx/3', 'GET /api/tx/4'])
   })
 })
 

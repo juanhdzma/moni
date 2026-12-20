@@ -153,15 +153,15 @@ describe('Variacion', () => {
 })
 
 describe('Variacion dentro de Breakdown', () => {
-  it('visible depende de la prop y la variación lleva signo y porcentaje', () => {
+  it('la variación lleva signo y porcentaje', () => {
     renderWithProviders(
-      <Breakdown id="b" visible={false}>
+      <Breakdown id="b" visible>
         <BreakdownRow id="r" label="Cambio">
           <Variacion valor={-5000} tono="negativo" signo="−" porcentaje={-2} />
         </BreakdownRow>
       </Breakdown>,
     )
-    expect(document.getElementById('b')).not.toHaveClass('visible')
+    expect(document.getElementById('b')!.querySelector('.breakdown')).not.toBeNull()
     expect(document.getElementById('r')).toHaveTextContent('−$5.000 (−2,0%)')
   })
 })

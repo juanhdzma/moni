@@ -43,7 +43,7 @@ export function NuevaCategoria({ tipo, onCreada, children }: Props) {
       </div>
       {abierta && (
         <div id="new-cat-wrap" className="mt-2">
-          <CategoriaInput id="new-cat-name" etiqueta="Ok" autoFocus botonClassName="btn-accent btn-sm" onAgregar={guardar} />
+          <CategoriaInput id="new-cat-name" etiqueta={TEXTOS.comun.ok} autoFocus botonClassName="btn-accent btn-sm" onAgregar={guardar} />
         </div>
       )}
     </>

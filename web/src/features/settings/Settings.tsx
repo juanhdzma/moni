@@ -8,11 +8,11 @@ import { Seguridad } from './Seguridad'
 import { TEXTOS } from '@/lib/textos'
 
 const SECCIONES = [
-  { id: 'settings-categorias-card', titulo: 'Categorías', Contenido: Categorias },
+  { id: 'settings-categorias-card', titulo: TEXTOS.settings.categorias, Contenido: Categorias },
   { id: 'settings-notificaciones-card', titulo: TEXTOS.notificaciones.titulo, Contenido: Notificaciones },
-  { id: 'settings-skipped-card', titulo: 'Operaciones ocultas', Contenido: OpsOcultas },
-  { id: 'settings-seguridad-card', titulo: 'Seguridad', Contenido: Seguridad },
-  { id: 'settings-datos-card', titulo: 'Datos', Contenido: Peligro },
+  { id: 'settings-skipped-card', titulo: TEXTOS.settings.operaciones_ocultas, Contenido: OpsOcultas },
+  { id: 'settings-seguridad-card', titulo: TEXTOS.settings.seguridad, Contenido: Seguridad },
+  { id: 'settings-datos-card', titulo: TEXTOS.settings.datos, Contenido: Peligro },
 ]
 
 export function Settings({ active }: TabProps) {

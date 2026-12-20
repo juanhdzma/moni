@@ -30,18 +30,18 @@ export function ActivoVentaForm({ activo: a }: { activo: Activo }) {
 
   return (
     <FormModal>
-      <ModalPanel izquierda={{ label: TEXTOS.valor_actual, valor: cop(a.valor_actual) }} derecha={{ label: 'Precio inicial', valor: cop(a.valor_inicial) }} />
-      <MoneyField id="m-precio" label="Precio de venta" value={precioTxt} onChange={setPrecioTxt} />
+      <ModalPanel izquierda={{ label: TEXTOS.valor_actual, valor: cop(a.valor_actual) }} derecha={{ label: TEXTOS.activo.precio_inicial, valor: cop(a.valor_inicial) }} />
+      <MoneyField id="m-precio" label={TEXTOS.activo.label_precio_venta} value={precioTxt} onChange={setPrecioTxt} />
       <Breakdown id="activo-sell-preview" visible={prev !== null}>
-        <BreakdownRow id="sell-gain-ini" label="Ganancia vs precio inicial">
+        <BreakdownRow id="sell-gain-ini" label={TEXTOS.activo.ganancia_vs_inicial}>
           <Variacion valor={prev?.vs_inicial ?? 0} tono={prev?.vs_inicial_tono ?? 'neutro'} signo={prev?.vs_inicial_signo ?? ''} />
         </BreakdownRow>
-        <BreakdownRow id="sell-gain-act" label="Diferencia vs último valor">
+        <BreakdownRow id="sell-gain-act" label={TEXTOS.activo.diferencia_vs_ultimo}>
           <Variacion valor={prev?.vs_actual ?? 0} tono={prev?.vs_actual_tono ?? 'neutro'} signo={prev?.vs_actual_signo ?? ''} />
         </BreakdownRow>
       </Breakdown>
-      <MovimientoCampos campos={campos} fechaLabel="Fecha de venta (hoy si se omite)" notasPlaceholder="Ej. Vendido a tercero" />
-      <FormFooter saveLabel="Confirmar venta" onSave={() => void save()} />
+      <MovimientoCampos campos={campos} fechaLabel={TEXTOS.activo.label_fecha_venta} notasPlaceholder={TEXTOS.activo.placeholder_notas_venta} />
+      <FormFooter saveLabel={TEXTOS.activo.guardar_venta} onSave={() => void save()} />
     </FormModal>
   )
 }

@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { useEffect, useId, useRef, useState, type ReactNode } from 'react'
 import { Info, TriangleAlert } from 'lucide-react'
 import { cn } from '@/lib/utils'
@@ -12,7 +13,7 @@ interface Props {
   className?: string
 }
 
-export function Ayuda({ texto, lado = 'derecha', nombre = 'Ayuda', icono = <Info className="size-3.5" aria-hidden="true" />, className }: Props) {
+export function Ayuda({ texto, lado = 'derecha', nombre = TEXTOS.a11y.ayuda, icono = <Info className="size-3.5" aria-hidden="true" />, className }: Props) {
   const [open, setOpen] = useState(false)
   const id = useId()
   const ref = useRef<HTMLSpanElement>(null)
@@ -56,5 +57,5 @@ export function Ayuda({ texto, lado = 'derecha', nombre = 'Ayuda', icono = <Info
 }
 
 export function Desactualizado({ texto }: { texto: string }) {
-  return <Ayuda texto={texto} nombre="Aviso" icono={<TriangleAlert className="size-4" aria-hidden="true" />} className="stale-warning text-alerta-text hover:bg-alerta/10" />
+  return <Ayuda texto={texto} nombre={TEXTOS.a11y.aviso} icono={<TriangleAlert className="size-4" aria-hidden="true" />} className="stale-warning text-alerta-text hover:bg-alerta/10" />
 }

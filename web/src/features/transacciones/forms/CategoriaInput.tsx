@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { useState } from 'react'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { cn } from '@/lib/utils'
@@ -26,7 +27,7 @@ export function CategoriaInput({ id, etiqueta, onAgregar, autoFocus, botonClassN
         type="text"
         id={id}
         maxLength={meta.limites.categoria}
-        placeholder="Nueva categoría"
+        placeholder={TEXTOS.transacciones.nueva_categoria}
         autoFocus={autoFocus}
         value={nombre}
         onChange={(e) => setNombre(e.target.value)}

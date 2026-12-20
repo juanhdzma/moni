@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { useState } from 'react'
 import { ChevronDown } from 'lucide-react'
 import { cargarGastos } from '@/lib/api'
@@ -10,6 +11,8 @@ import { DEPENDENCIAS_DE_VISTA } from '@/shell/invalidacion'
 import type { PeriodoGastos } from '@/types'
 import { Skeleton } from '@/components/Skeleton'
 import { Barra, FraseTexto, Panel, Periodos, Total } from '@/components/Panel'
+
+const ANCHOS_ESQUELETO = [80, 55, 35]
 
 export function Gastos() {
   const { cop } = useMoneda()
@@ -25,11 +28,11 @@ export function Gastos() {
     <Panel
       id="dash-gastos"
       error={error}
-      titulo="En qué se va tu plata"
+      titulo={TEXTOS.dashboard.en_que_se_va}
       extra={
         <Periodos
           id="gastos-period-pills"
-          label="Período de gastos"
+          label={TEXTOS.dashboard.periodo_gastos}
           options={meta.periodos.gastos}
           value={period}
           onChange={(p) => {
@@ -48,7 +51,7 @@ export function Gastos() {
     >
       {g === null ? (
         <div className="space-y-3">
-          {[80, 55, 35].map((w) => (
+          {ANCHOS_ESQUELETO.map((w) => (
             <Skeleton key={w} className="h-4" style={{ width: `${w}%` }} />
           ))}
         </div>
@@ -65,7 +68,7 @@ export function Gastos() {
                   <button
                     type="button"
                     aria-expanded={open}
-                    aria-controls={`gasto-detalle-${idx}`}
+                    aria-controls={open ? `gasto-detalle-${idx}` : undefined}
                     onClick={() => setAbierta(open ? null : cat)}
                     className={cn(
                       'grid w-full cursor-pointer grid-cols-[minmax(0,7.5rem)_1fr_auto_auto] items-center gap-3 rounded-md px-2 py-1.5 text-left text-sm max-sm:min-h-11 transition-colors hover:bg-muted',

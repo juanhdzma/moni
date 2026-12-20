@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { openCarteraForm } from '@/features/activos/cartera'
 import { openPorCobrarForm } from '@/features/activos/cobrar'
 import { openInvForm } from '@/features/activos/inversiones'
@@ -13,10 +14,10 @@ export function ElegirNuevo() {
   return (
     <FormModal>
       <div className="flex flex-col gap-2">
-        <button type="button" className="btn btn-dim" onClick={cartera}>Saldo en cartera</button>
-        <button type="button" className="btn btn-dim" onClick={inversion}>Inversión</button>
-        <button type="button" className="btn btn-dim" onClick={bien}>Bien</button>
-        <button type="button" className="btn btn-dim" onClick={prestamo}>Plata que me deben</button>
+        <button type="button" className="btn btn-dim" onClick={cartera}>{TEXTOS.activo.elegir_cartera}</button>
+        <button type="button" className="btn btn-dim" onClick={inversion}>{TEXTOS.activo.elegir_inversion}</button>
+        <button type="button" className="btn btn-dim" onClick={bien}>{TEXTOS.activo.elegir_bien}</button>
+        <button type="button" className="btn btn-dim" onClick={prestamo}>{TEXTOS.activo.elegir_prestamo}</button>
       </div>
     </FormModal>
   )

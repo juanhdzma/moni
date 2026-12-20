@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { useEffect, useRef, useState } from 'react'
 
 export const MARGEN_SECCION = 128
@@ -31,8 +32,8 @@ export function Indice({ secciones, activa }: { secciones: readonly { id: string
   return (
     <nav
       ref={nav}
-      aria-label="Secciones de ajustes"
-      className="sticky top-[calc(3.5rem+1px+env(safe-area-inset-top))] z-20 -mx-3 flex gap-1.5 overflow-x-auto bg-background px-3 py-3 [scrollbar-width:none]"
+      aria-label={TEXTOS.a11y.secciones_ajustes}
+      className="sticky top-[calc(var(--header-h)+1px+env(safe-area-inset-top))] z-20 -mx-3 flex gap-1.5 overflow-x-auto bg-background px-3 py-3 [scrollbar-width:none]"
     >
       {secciones.map((s) => (
         <button

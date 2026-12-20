@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { estado } from '@/test/factories'
 import { failure, previewSi } from '@/test/mockFetch'
+import { casillaRegistro } from '@/test/ui'
 import { renderWithProviders } from '@/test/render'
 import { expectLabels, modalBody } from '@/test/labels'
 import { Pasivos } from '@/features/pasivos/index'
@@ -22,9 +23,9 @@ describe('pago', () => {
     await user.click(await pagar('Pagar cuota'))
     expect(dialog()).toHaveTextContent('Pagar cuota · Crédito carro')
     await waitFor(() => expect(document.getElementById('m-monto')).toHaveValue('500.000'))
-    expect(document.getElementById('pay-breakdown')).not.toHaveClass('visible')
+    expect(document.getElementById('pay-breakdown')!.querySelector('.breakdown')).toBeNull()
     await user.type(document.getElementById('m-saldo-nuevo') as HTMLElement, '5600000')
-    await waitFor(() => expect(document.getElementById('pay-breakdown')).toHaveClass('visible'))
+    await waitFor(() => expect(document.getElementById('pay-breakdown')!.querySelector('.breakdown')).not.toBeNull())
     await waitFor(() => expect(document.getElementById('pay-capital')).toHaveTextContent('400.000'))
     expect(document.getElementById('pay-intereses')).toHaveTextContent('100.000')
     const previews = f.mutations().filter((c) => c.url === '/api/pasivo/1/pago/preview')
@@ -55,7 +56,7 @@ describe('pago', () => {
     await waitFor(() => expect(f.callsTo('POST', '/api/pasivo/1/pago/preview')).toHaveLength(1))
     expect(f.callsTo('POST', '/api/pasivo/1/pago/preview')[0]).toMatchObject({ headers: hdr, body: { total_pagado: 500000 } })
     expect(f.callsTo('POST', '/api/pasivo/1/pago/preview')[0]?.body).not.toHaveProperty('nuevo_saldo')
-    expect(document.getElementById('pay-breakdown')).not.toHaveClass('visible')
+    expect(document.getElementById('pay-breakdown')!.querySelector('.breakdown')).toBeNull()
   })
 
   it('muestra el desglose que devuelve el backend para un saldo fraccionario', async () => {
@@ -74,7 +75,7 @@ describe('pago', () => {
     renderWithProviders(<Pasivos active />, { estado: full() })
     await user.click(await pagar('Pagar cuota'))
     await user.type(document.getElementById('m-saldo-nuevo') as HTMLElement, '5500000')
-    await user.click(document.getElementById('m-es-nueva') as HTMLElement)
+    await user.click(casillaRegistro()!)
     await user.click(within(dialog()).getByRole('button', { name: 'Pagar cuota' }))
     await waitFor(() => expect(acc(f)).toHaveLength(1))
     expect(acc(f)[0]?.body).toMatchObject({ registrar_tx: false, modo: 'cuota' })
@@ -89,7 +90,7 @@ describe('pago', () => {
     expect(dialog()).toHaveTextContent('Ingresa cuánto abonaste.')
     await waitFor(() => expect(document.getElementById('m-monto')).toHaveValue(''))
     expect(document.getElementById('m-saldo-nuevo')).toHaveValue('')
-    expect(document.getElementById('pay-breakdown')).not.toHaveClass('visible')
+    expect(document.getElementById('pay-breakdown')!.querySelector('.breakdown')).toBeNull()
     await user.type(document.getElementById('m-monto') as HTMLElement, '1000000')
     await user.type(document.getElementById('m-saldo-nuevo') as HTMLElement, '5000000')
     await waitFor(() => expect(document.getElementById('pay-capital')).toHaveTextContent('900.000'))
@@ -112,7 +113,7 @@ describe('pago', () => {
     expect(dialog()).toHaveTextContent('Liquidar · Crédito carro')
     await waitFor(() => expect(document.getElementById('m-monto')).toHaveValue('6.000.000'))
     expect(document.getElementById('m-saldo-nuevo')).toHaveValue('0')
-    await waitFor(() => expect(document.getElementById('pay-breakdown')).toHaveClass('visible'))
+    await waitFor(() => expect(document.getElementById('pay-breakdown')!.querySelector('.breakdown')).not.toBeNull())
     expect(document.getElementById('pay-capital')).toHaveTextContent('6.000.000')
     expect(document.getElementById('pay-intereses')).toHaveTextContent('0')
     expect(f.mutations()[0]).toMatchObject({ url: '/api/pasivo/1/pago/preview', body: { total_pagado: 6000000, nuevo_saldo: 0 } })

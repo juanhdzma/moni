@@ -23,7 +23,7 @@ describe('StatusMessage', () => {
       <>
         <StatusMessage cls="ok" msg="Guardado" id="o" />
         <StatusMessage cls="err" msg="Falló" id="e" />
-        <StatusMessage cls="info" msg="Guardando..." id="i" />
+        <StatusMessage cls="" msg="Guardando..." id="i" />
       </>,
     )
     const ok = document.getElementById('o')!
@@ -93,13 +93,34 @@ describe('ModalPanel', () => {
 })
 
 describe('Breakdown', () => {
+  it('el contenedor es una región status siempre montada y avisa que calcula mientras no hay desglose', () => {
+    const { rerender } = renderWithProviders(
+      <Breakdown id="b" visible={false}>
+        <BreakdownRow id="r" label="Capital">$5</BreakdownRow>
+      </Breakdown>,
+    )
+    const region = screen.getByRole('status')
+    expect(region).toHaveAttribute('id', 'b')
+    expect(region).toHaveAttribute('aria-live', 'polite')
+    expect(region).toHaveTextContent('Calculando...')
+    expect(document.getElementById('r')).toBeNull()
+    rerender(
+      <Breakdown id="b" visible>
+        <BreakdownRow id="r" label="Capital">$5</BreakdownRow>
+      </Breakdown>,
+    )
+    expect(screen.getByRole('status')).toBe(region)
+    expect(region).not.toHaveTextContent('Calculando...')
+    expect(document.getElementById('r')).toHaveTextContent('$5')
+  })
+
   it('visible agrega la clase y las filas muestran etiqueta y valor con id', () => {
     renderWithProviders(
       <Breakdown id="b" visible>
         <BreakdownRow id="r" label="Capital">$5</BreakdownRow>
       </Breakdown>,
     )
-    expect(document.getElementById('b')).toHaveClass('breakdown', 'visible')
+    expect(document.getElementById('b')!.querySelector('.breakdown')).toBeInTheDocument()
     expect(screen.getByText('Capital')).toHaveClass('breakdown-label')
     expect(document.getElementById('r')).toHaveClass('breakdown-value')
     expect(document.getElementById('r')).toHaveTextContent('$5')
@@ -115,12 +136,14 @@ describe('BreakdownVariacion', () => {
     expect(screen.getByText('Ganancia total')).toBeInTheDocument()
     expect(document.getElementById('d')).toHaveTextContent('100')
     expect(document.getElementById('t')).toHaveTextContent('500')
-    expect(document.getElementById('p')).toHaveClass('visible')
+    expect(document.getElementById('p')!.querySelector('.breakdown')).not.toBeNull()
   })
 
-  it('sin preview muestra guiones y oculto si no es visible', () => {
-    renderWithProviders(<BreakdownVariacion {...propsVariacion} visible={false} preview={null} />)
+  it('sin preview muestra guiones, y sin desglose si no es visible', () => {
+    const { unmount } = renderWithProviders(<BreakdownVariacion {...propsVariacion} visible preview={null} />)
     expect(document.getElementById('d')).toHaveTextContent('—')
-    expect(document.getElementById('p')).not.toHaveClass('visible')
+    unmount()
+    renderWithProviders(<BreakdownVariacion {...propsVariacion} visible={false} preview={null} />)
+    expect(document.getElementById('p')!.querySelector('.breakdown')).toBeNull()
   })
 })

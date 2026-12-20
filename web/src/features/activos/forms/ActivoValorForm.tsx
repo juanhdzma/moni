@@ -13,9 +13,9 @@ export function ActivoValorForm({ activo: a }: { activo: Activo }) {
 
   return (
     <FormValor
-      panel={{ izquierda: { label: TEXTOS.valor_actual, valor: cop(a.valor_actual) }, derecha: { label: 'Vs. precio inicial', valor: <Variacion valor={a.cambio} tono={a.cambio_tono} signo={a.cambio_signo} porcentaje={a.cambio_pct} /> } }}
-      label="Nuevo valor"
-      variacion={{ id: 'activo-update-preview', idDelta: 'activo-delta', idTotal: 'activo-total', labelTotal: 'Variación vs precio inicial' }}
+      panel={{ izquierda: { label: TEXTOS.valor_actual, valor: cop(a.valor_actual) }, derecha: { label: TEXTOS.activo.vs_precio_inicial, valor: <Variacion valor={a.cambio} tono={a.cambio_tono} signo={a.cambio_signo} porcentaje={a.cambio_pct} /> } }}
+      label={TEXTOS.activo.label_nuevo_valor}
+      variacion={{ id: 'activo-update-preview', idDelta: 'activo-delta', idTotal: 'activo-total', labelTotal: TEXTOS.activo.variacion_vs_inicial }}
       previsualizar={(nuevo) => previewValorActivo(a.id, nuevo)}
       valorar={(body, o) => valorarActivo(a.id, body, o)}
       onEdit={editar}

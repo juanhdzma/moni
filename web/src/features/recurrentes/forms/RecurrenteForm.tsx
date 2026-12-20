@@ -19,7 +19,7 @@ export function RecurrenteForm({ item }: { item: Recurrente | null }) {
   const [nombre, setNombre] = useState(item?.nombre || '')
   const [tipo, setTipo] = useState<TipoRec>(item?.tipo ?? meta.defaults.tipo_tx)
   const [monto, setMonto] = useState(item ? entero(item.monto) : '')
-  const [frecuencia, setFrecuencia] = useState<string>(item?.frecuencia || meta.defaults.frecuencia_recurrente)
+  const [frecuencia, setFrecuencia] = useState<RecIn['frecuencia']>(item?.frecuencia || meta.defaults.frecuencia_recurrente)
   const [fecha, setFecha] = useState(soloFecha(item?.fecha_inicio))
   const [notas, setNotas] = useState(item?.notas || '')
 
@@ -28,7 +28,7 @@ export function RecurrenteForm({ item }: { item: Recurrente | null }) {
       nombre: nombre.trim(),
       tipo,
       monto: parseMoney(monto),
-      frecuencia: frecuencia as RecIn['frecuencia'],
+      frecuencia,
       fecha_inicio: fecha,
       notas: notas.trim(),
     }
@@ -37,7 +37,7 @@ export function RecurrenteForm({ item }: { item: Recurrente | null }) {
 
   return (
     <FormModal>
-      <NombreField value={nombre} onChange={setNombre} placeholder="Ej. Netflix" />
+      <NombreField value={nombre} onChange={setNombre} placeholder={TEXTOS.recurrente.placeholder_nombre} />
       <TipoToggle
         value={tipo}
         opciones={meta.tipos_manuales}
@@ -46,11 +46,11 @@ export function RecurrenteForm({ item }: { item: Recurrente | null }) {
       />
       <div className="form-row-2">
         <MoneyField id="m-monto" label={TEXTOS.comun.monto} value={monto} onChange={setMonto} />
-        <Campo id="m-frecuencia" label="Frecuencia">
+        <Campo id="m-frecuencia" label={TEXTOS.recurrente.label_frecuencia}>
           <Select id="m-frecuencia" value={frecuencia} onChange={setFrecuencia} options={meta.frecuencias} />
         </Campo>
       </div>
-      <FechaNotas fechaLabel="Fecha inicio (opcional)" fecha={fecha} onFecha={setFecha} notas={notas} onNotas={setNotas} notasPlaceholder="" borrable />
+      <FechaNotas fechaLabel={TEXTOS.recurrente.label_fecha_inicio} fecha={fecha} onFecha={setFecha} notas={notas} onNotas={setNotas} notasPlaceholder="" borrable />
       <FormFooter saveLabel={etiquetaGuardar()} onSave={() => void save()} onDelete={eliminar} />
     </FormModal>
   )

@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import type { ChangeEvent } from 'react'
 import { fmtMoneyInput } from '@/lib/format'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
@@ -11,7 +12,7 @@ interface Props {
   conSigno?: boolean
 }
 
-export function MoneyInput({ value, onChange, id, placeholder = '0', describedBy, conSigno = false }: Props) {
+export function MoneyInput({ value, onChange, id, placeholder = TEXTOS.controles.placeholder_monto, describedBy, conSigno = false }: Props) {
   const { simbolo } = useMoneda()
   const handle = (e: ChangeEvent<HTMLInputElement>) => {
     fmtMoneyInput(e.currentTarget, conSigno)

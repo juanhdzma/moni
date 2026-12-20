@@ -7,7 +7,7 @@ import { MoneyField } from '@/controls/inputs/MoneyField'
 import { NombreField } from '@/controls/inputs/NombreField'
 import { TasaField } from '@/controls/inputs/TasaField'
 import { TipoToggle } from '@/controls/inputs/TipoToggle'
-import { entero, montoOpcional, parseMoney, soloFecha } from '@/lib/format'
+import { entero, montoOpcional, numeroEscrito, parseMoney, soloFecha } from '@/lib/format'
 import { useGuardarEntidad } from '@/shell/hooks/acciones/useGuardarEntidad'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import { useData } from '@/shell/providers/DataProvider'
@@ -44,7 +44,7 @@ export function InversionForm({ inv, yaExistia = false }: { inv: Inversion | nul
 
   const save = async () => {
     const valor_actual = montoOpcional(actual)
-    const tasa_ea = parseFloat(tasa) || null
+    const tasa_ea = numeroEscrito(tasa)
 
     const data: InvIn = {
       nombre: nombre.trim(),
@@ -54,7 +54,7 @@ export function InversionForm({ inv, yaExistia = false }: { inv: Inversion | nul
       tasa_ea,
       fecha_inicio: fecha,
       pago,
-      dia_pago: parseInt(diaPago) || null,
+      dia_pago: numeroEscrito(diaPago),
       ...(tasa_ea !== null ? { tasa_tipo: tipoTasa } : {}),
     }
 
@@ -78,7 +78,7 @@ export function InversionForm({ inv, yaExistia = false }: { inv: Inversion | nul
         <MoneyField id="m-invertido" label={t.label_monto_invertido} value={invertido} onChange={setInvertido} />
         <MoneyField id="m-actual" label={TEXTOS.valor_actual} value={actual} onChange={setActual} />
       </div>
-      {conTasa && <TasaField label={t.label_tasa} value={tasa} onChange={setTasa} tipo={tipoTasa} onTipo={setTipoTasa} placeholder="0" />}
+      {conTasa && <TasaField label={t.label_tasa} value={tasa} onChange={setTasa} tipo={tipoTasa} onTipo={setTipoTasa} placeholder={t.placeholder_tasa} />}
       {conPago && (
         <div id="m-pago-wrap">
           <TipoToggle label={t.label_pago} value={pago} opciones={meta.pagos_inversion} idPrefix="rp" onChange={setPago} />
@@ -93,7 +93,7 @@ export function InversionForm({ inv, yaExistia = false }: { inv: Inversion | nul
         <DatePicker id="m-fecha-ini" value={fecha} onChange={setFecha} />
       </Campo>
       {!isEdit && <CrearTxToggle checked={esNueva} onChange={setEsNueva} />}
-      <FormFooter saveLabel={etiquetaGuardar('Agregar inversión')} onSave={() => void save()} onDelete={eliminar} />
+      <FormFooter saveLabel={etiquetaGuardar(TEXTOS.inversion.guardar)} onSave={() => void save()} onDelete={eliminar} />
     </FormModal>
   )
 }

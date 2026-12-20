@@ -8,7 +8,7 @@ interface Props {
   label?: string
 }
 
-function OpcionesDeRegistro({ checked, onChange, label, hint, inputId }: Props & { hint?: string; inputId?: string }) {
+function OpcionesDeRegistro({ checked, onChange, label, hint }: Props & { hint?: string }) {
   const hintId = useId()
   return (
     <details className="advanced-toggle">
@@ -20,7 +20,7 @@ function OpcionesDeRegistro({ checked, onChange, label, hint, inputId }: Props &
       </summary>
       <div className="advanced-body">
         <label>
-          <input type="checkbox" id={inputId} checked={checked} aria-describedby={hintId} onChange={(e) => onChange(e.target.checked)} />
+          <input type="checkbox" checked={checked} aria-describedby={hintId} onChange={(e) => onChange(e.target.checked)} />
           {label}
         </label>
         <div className="hint" id={hintId}>
@@ -33,10 +33,10 @@ function OpcionesDeRegistro({ checked, onChange, label, hint, inputId }: Props &
 
 export function CrearTxToggle({ checked, onChange, label }: Props) {
   const t = TEXTOS.registro
-  return <OpcionesDeRegistro checked={checked} onChange={onChange} label={label ?? t.label_crear_tx} hint={t.hint_crear_tx} inputId="m-es-nueva" />
+  return <OpcionesDeRegistro checked={checked} onChange={onChange} label={label ?? t.label_crear_tx} hint={t.hint_crear_tx} />
 }
 
 export function RegistrarToggle({ checked, onChange, label }: Props) {
   const t = TEXTOS.registro
-  return <OpcionesDeRegistro checked={checked} onChange={onChange} label={label ?? t.label_registrar_tx} hint={t.hint_registrar_tx} inputId="m-es-nueva" />
+  return <OpcionesDeRegistro checked={checked} onChange={onChange} label={label ?? t.label_registrar_tx} hint={t.hint_registrar_tx} />
 }

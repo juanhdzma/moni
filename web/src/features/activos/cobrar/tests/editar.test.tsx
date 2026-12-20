@@ -4,6 +4,7 @@ import { afterEach, describe, expect, it, vi } from 'vitest'
 import { PorCobrar } from '@/features/activos/cobrar'
 import { estado } from '@/test/factories'
 import { mockFetch } from '@/test/mockFetch'
+import { casillaRegistro } from '@/test/ui'
 import { renderWithProviders } from '@/test/render'
 import type { PorCobrar as Fila } from '@/types'
 
@@ -47,7 +48,7 @@ describe('editar un préstamo por cobrar', () => {
     await abrirEdicion(user)
     expect(document.getElementById('modal-overlay')).toHaveTextContent('Editar préstamo')
     expect(campo('m-saldo')).toHaveValue('600')
-    expect(campo('m-es-nueva')).toBeNull()
+    expect(casillaRegistro()).toBeNull()
     await escribir(user, 'm-nombre', '  Amiga  ')
     await escribir(user, 'm-notas', '  nota  ')
     await user.click(screen.getByRole('button', { name: 'Guardar cambios' }))

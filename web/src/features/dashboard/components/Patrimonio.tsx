@@ -9,6 +9,8 @@ import { TEXTOS } from '@/lib/textos'
 
 const ESQUELETO = [0, 1, 2, 3]
 
+const ANCHO_MIN_PARTE = 3
+
 export function Patrimonio({ r, loading, error }: { r: ResumenDashboard | null; loading: boolean; error: string | null }) {
   const partes = r?.partes ?? []
 
@@ -16,7 +18,7 @@ export function Patrimonio({ r, loading, error }: { r: ResumenDashboard | null; 
     <section id="dash-patrimonio" aria-labelledby="patrimonio-titulo" className={CLASE_TARJETA}>
       <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
         <h2 id="patrimonio-titulo" className="text-sm font-semibold text-muted-foreground">
-          Patrimonio
+          {TEXTOS.dashboard.patrimonio}
         </h2>
         {error ? (
           <ErrorTexto>{error}</ErrorTexto>
@@ -37,7 +39,7 @@ export function Patrimonio({ r, loading, error }: { r: ResumenDashboard | null; 
 
       <div className="mt-4 flex h-3 gap-0.5 overflow-hidden rounded-full bg-muted" aria-hidden="true">
         {!loading &&
-          partes.map((p) => <span key={p.id} className={claseDeTono(p.tono).fondo} style={{ flexGrow: p.proporcion, flexBasis: 0, minWidth: p.proporcion ? 3 : 0 }} />)}
+          partes.map((p) => <span key={p.id} className={claseDeTono(p.tono).fondo} style={{ flexGrow: p.proporcion, flexBasis: 0, minWidth: p.proporcion ? ANCHO_MIN_PARTE : 0 }} />)}
       </div>
 
       <ul className="mt-3 grid grid-cols-2 gap-x-6 gap-y-3 sm:grid-flow-col sm:auto-cols-fr sm:grid-cols-none" aria-label={TEXTOS.comun.de_que_esta_hecho}>
@@ -54,7 +56,7 @@ export function Patrimonio({ r, loading, error }: { r: ResumenDashboard | null; 
               {p.nombre}
             </div>
             <div className="mt-0.5 text-lg font-semibold">
-              {loading ? '—' : <Monto valor={p.valor_firmado} tono={p.tono} signo={p.valor_signo} mostrarSigno="negativo" />}
+              {loading ? TEXTOS.sin_dato : <Monto valor={p.valor_firmado} tono={p.tono} signo={p.valor_signo} mostrarSigno="negativo" />}
             </div>
             <div className="truncate text-xs text-muted-foreground">{p.detalle}</div>
           </li>

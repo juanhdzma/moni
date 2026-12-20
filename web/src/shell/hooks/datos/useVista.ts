@@ -4,7 +4,7 @@ import { firmaDeVersiones, type Entidad } from '@/shell/invalidacion'
 import { useTabActiva } from '@/shell/layout/TabContent'
 import { useData } from '@/shell/providers/DataProvider'
 
-export interface Vista<T> {
+interface Vista<T> {
   data: T | null
   loading: boolean
   error: string | null

@@ -39,7 +39,7 @@ export function Login() {
     return (
       <main className="grid min-h-dvh place-items-center bg-background p-4">
         <p className="max-w-sm text-center text-sm text-muted-foreground" role="alert">
-          Autenticación sin configurar. Define MONI_PASSWORD_HASH en el servidor.
+          {TEXTOS.login.sin_configurar}
         </p>
       </main>
     )
@@ -63,7 +63,7 @@ function Formulario() {
     try {
       await entrar(clave)
     } catch (err) {
-      setError(mensajeDe(err, 'No se pudo iniciar sesión. Intenta de nuevo.'))
+      setError(mensajeDe(err, TEXTOS.login.error_entrar))
       setClave('')
     } finally {
       setEnviando(false)
@@ -77,7 +77,7 @@ function Formulario() {
     try {
       await entrarConPasskey()
     } catch (err) {
-      if (!esCancelacion(err)) setError(mensajeDe(err, 'No se pudo verificar la passkey'))
+      if (!esCancelacion(err)) setError(mensajeDe(err, TEXTOS.login.error_passkey))
     } finally {
       setEnviando(false)
     }
@@ -86,12 +86,12 @@ function Formulario() {
   return (
     <main className="grid min-h-dvh place-items-center bg-background p-4">
       <form className="w-full max-w-sm space-y-4 rounded-2xl border bg-card p-6 text-card-foreground" onSubmit={(e) => void enviar(e)}>
-        <h1 className="text-lg font-semibold">Moni</h1>
+        <h1 className="text-lg font-semibold">{TEXTOS.shell.nombre}</h1>
         {textoBloqueo && <ErrorTexto>{textoBloqueo}</ErrorTexto>}
         <ClaveField id="login-clave" maxLength={claveLargoMax} autoFocus value={clave} onChange={setClave} />
         {error && !textoBloqueo && <ErrorTexto>{error}</ErrorTexto>}
         <button type="submit" className="btn btn-accent w-full" disabled={!clave || enviando}>
-          Entrar
+          {TEXTOS.login.entrar}
         </button>
         {passkey && (
           <button type="button" className="btn btn-dim flex w-full items-center justify-center gap-2" disabled={enviando} onClick={() => void conPasskey()}>

@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import type { HTMLAttributes } from 'react'
 import { cn } from '@/lib/utils'
 
@@ -6,5 +7,5 @@ export function Skeleton({ className, ...props }: HTMLAttributes<HTMLDivElement>
 }
 
 export function Cargando({ className }: { className?: string }) {
-  return <Skeleton className={cn('h-10 w-full', className)} role="status" aria-label="Cargando" />
+  return <Skeleton className={cn('h-10 w-full', className)} role="status" aria-label={TEXTOS.a11y.cargando} />
 }

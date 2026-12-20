@@ -3,6 +3,7 @@ import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
 import { estado } from '@/test/factories'
 import { failure, invalido, mockFetch } from '@/test/mockFetch'
+import { casillaRegistro } from '@/test/ui'
 import { renderWithProviders } from '@/test/render'
 import { expectLabels, modalBody } from '@/test/labels'
 import { Pasivos } from '@/features/pasivos/index'
@@ -46,7 +47,7 @@ describe('forms', () => {
     await user.click(screen.getByText('Nuevo pasivo'))
     await user.type(document.getElementById('m-nombre') as HTMLElement, 'X')
     await user.type(document.getElementById('m-saldo') as HTMLElement, '100')
-    await user.click(document.getElementById('m-es-nueva') as HTMLElement)
+    await user.click(casillaRegistro()!)
     await user.click(screen.getByText('Agregar pasivo'))
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
     expect(f.mutations()[0]?.body).toMatchObject({ crear_tx: false })
@@ -102,7 +103,7 @@ describe('forms', () => {
     expect(f.callsTo('GET', '/api/pasivo/1')).toHaveLength(1)
     expect(document.getElementById('m-nombre')).toHaveValue('Crédito carro')
     expect(document.getElementById('m-saldo')).toHaveValue('6.000.000')
-    expect(document.getElementById('m-es-nueva')).toBeNull()
+    expect(casillaRegistro()).toBeNull()
     await user.click(screen.getByText('Guardar cambios'))
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
     const m = f.mutations()[0]

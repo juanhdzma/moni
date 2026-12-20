@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { cargarMovimientos } from '@/lib/api'
 import { fmtDateShort } from '@/lib/format'
 import { useVista } from '@/shell/hooks/datos/useVista'
@@ -11,7 +12,7 @@ export function Movimientos() {
   const { data, error } = useVista('movimientos', cargarMovimientos, DEPENDENCIAS_DE_VISTA.movimientos)
   const recent = data?.items ?? []
   return (
-    <Panel id="dash-movimientos" error={error} titulo="Últimos movimientos">
+    <Panel id="dash-movimientos" error={error} titulo={TEXTOS.dashboard.ultimos_movimientos}>
       {data === null ? (
         !error && <Cargando />
       ) : recent.length ? (
@@ -23,7 +24,7 @@ export function Movimientos() {
                 <span className="block truncate">{t.descripcion || t.categoria}</span>
                 <span className="block truncate text-xs text-muted-foreground">{t.categoria}</span>
               </span>
-              <span className="recent-amount shrink-0 font-semibold" data-tipo={t.tipo}>
+              <span className="recent-amount shrink-0 font-semibold">
                 <Monto valor={t.monto_firmado} tono={t.tono} signo={t.monto_signo} />
               </span>
             </li>

@@ -15,8 +15,10 @@ export type OpcionesTx = Schemas['OpcionesTx']
 
 export type ModoPago = keyof Schemas['PagoSugerido']
 export type Pasivo = Schemas['Pasivo']
-export type PasivoIn = Schemas['PasivoIn']
-export type PasivoCrear = Schemas['PasivoCrear']
+type Escrito<T, K extends keyof T> = { [P in keyof T]: P extends K ? T[P] | string : T[P] }
+
+export type PasivoIn = Escrito<Schemas['PasivoIn'], 'tasa_ea' | 'dia_cuota'>
+export type PasivoCrear = Escrito<Schemas['PasivoCrear'], 'tasa_ea' | 'dia_cuota'>
 export type PasivoPago = Schemas['PasivoPago']
 export type PasivoAdelanto = Schemas['PasivoAdelanto']
 export type ResumenPasivos = Schemas['ResumenPasivos']
@@ -24,8 +26,8 @@ export type PreviewPago = Schemas['PreviewPago']
 export type PreviewAdelanto = Schemas['PreviewAdelanto']
 
 export type Inversion = Schemas['Inversion']
-export type InvIn = Schemas['InvIn']
-export type InvCrear = Schemas['InvCrear']
+export type InvIn = Escrito<Schemas['InvIn'], 'tasa_ea' | 'dia_pago'>
+export type InvCrear = Escrito<Schemas['InvCrear'], 'tasa_ea' | 'dia_pago'>
 export type InvRendimiento = Schemas['InvRendimiento']
 export type InvAporte = Schemas['InvAporte']
 export type InvRetiro = Schemas['InvRetiro']

@@ -31,7 +31,7 @@ describe('bootstrap fallido', () => {
     expect(banner).toHaveClass('sticky')
     f.set('GET /api/bootstrap', ESTADO_INICIAL)
     await userEvent.click(reintentar)
-    await waitFor(() => expect(banner).not.toBeVisible())
+    await waitFor(() => expect(banner).toHaveAttribute('hidden'))
     expect(f.callsTo('GET', '/api/bootstrap')).toHaveLength(2)
   })
 })

@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import type { ReactNode } from 'react'
 import { Cargando } from '@/components/Skeleton'
 import { EmptyCard } from '@/components/EmptyCard'
@@ -7,6 +8,7 @@ import { fmtDate } from '@/lib/format'
 import { alActivar } from '@/features/transacciones/teclado'
 import type { ColumnaTransaccion, FilaTx, TextoVacio } from '@/types'
 
+const TAMANO_ICONO = 18
 const CELDA = 'px-2 py-3 align-middle sm:py-2'
 
 interface Celda {
@@ -22,7 +24,7 @@ const CELDAS: Record<string, Celda> = {
     clase: 'w-full max-w-0 truncate sm:w-auto sm:max-w-etiqueta',
     contenido: (t) => (
       <>
-        <span className="block truncate">{t.descripcion || '—'}</span>
+        <span className="block truncate">{t.descripcion || TEXTOS.sin_dato}</span>
         <span className="block truncate text-xs text-muted-foreground sm:hidden">
           {t.categoria} · {t.tipo_label}
         </span>
@@ -34,7 +36,7 @@ const CELDAS: Record<string, Celda> = {
     clase: 'text-xs text-muted-foreground',
     contenido: (t) => (
       <div className="flex items-center gap-2">
-        <img src={t.icono_url} width="18" height="18" alt="" className="max-w-none shrink-0" />
+        <img src={t.icono_url} width={TAMANO_ICONO} height={TAMANO_ICONO} alt="" className="max-w-none shrink-0" />
         <span className="sr-only sm:not-sr-only">{t.metodo_pago}</span>
       </div>
     ),

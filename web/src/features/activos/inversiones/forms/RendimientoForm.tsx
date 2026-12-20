@@ -55,7 +55,7 @@ export function RendimientoForm({ inv }: { inv: Inversion }) {
       />
       <MoneyField
         id="m-monto"
-        label="Monto recibido"
+        label={TEXTOS.inversion.label_monto_rendimiento}
         value={monto}
         onChange={setMonto}
         hint={expected ? t.hint_rendimiento_esperado : undefined}
@@ -69,7 +69,7 @@ export function RendimientoForm({ inv }: { inv: Inversion }) {
         hint={destino?.hint}
         onChange={setEleccion}
       />
-      <MovimientoCampos campos={campos} fechaLabel={TEXTOS.fecha_opcional} notasPlaceholder="Ej. Intereses mes de junio" conRegistrar={!capitaliza} />
+      <MovimientoCampos campos={campos} fechaLabel={TEXTOS.fecha_opcional} notasPlaceholder={TEXTOS.inversion.placeholder_notas_rendimiento} conRegistrar={!capitaliza} />
       <FormFooter saveLabel={TEXTOS.comun.registrar} onSave={() => void save()} onEdit={editar} editLabel={TEXTOS.inversion.titulo_edicion} />
     </FormModal>
   )

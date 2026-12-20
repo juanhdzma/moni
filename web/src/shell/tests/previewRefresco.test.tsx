@@ -68,9 +68,9 @@ describe('el preview se vuelve a pedir al cambiar lo escrito', () => {
     mockFetch({ [`POST ${url}`]: { comision: 0, nuevo_saldo: 900 } })
     const user = userEvent.setup()
     renderWithProviders(<AdelantoForm d={pasivo({ id: 1 })} />)
-    expect(document.getElementById('adelanto-breakdown')).not.toHaveClass('visible')
+    expect(document.getElementById('adelanto-breakdown')!.querySelector('.breakdown')).toBeNull()
     await user.type(document.getElementById('m-saldo-nuevo') as HTMLElement, '900')
-    await waitFor(() => expect(document.getElementById('adelanto-breakdown')).toHaveClass('visible'))
+    await waitFor(() => expect(document.getElementById('adelanto-breakdown')!.querySelector('.breakdown')).not.toBeNull())
     expect(document.getElementById('adelanto-comision')).toBeNull()
   })
 

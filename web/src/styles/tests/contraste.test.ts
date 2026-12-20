@@ -65,3 +65,21 @@ describe.each([
     for (const pista of ['muted-foreground', 'inversiones']) expect(contraste(color(pista), color('card'))).toBeGreaterThanOrEqual(3)
   })
 })
+
+describe('DatePicker: días fuera del mes e ícono', () => {
+  const ui = readFileSync('src/styles/ui.css', 'utf8')
+  const reglas = (selector: string): string => ui.match(new RegExp(`${selector.replace(/\./g, '\\.')}\\s*\\{([^}]*)\\}`))?.[1] ?? ''
+
+  it.each(['.cdp-day.dim', '.cdp-icon'])('%s usa un color sólido (token muted-foreground) y no opacity', (selector) => {
+    const regla = reglas(selector)
+    expect(regla).toContain('text-muted-foreground')
+    expect(regla).not.toMatch(/opacity/)
+  })
+
+  it.each([
+    ['claro', claro],
+    ['oscuro', oscuro],
+  ])('muted-foreground alcanza 4.5:1 sobre el fondo del popup y el hover del día, modo %s', (_modo, v) => {
+    for (const fondo of ['card', 'muted']) expect(contraste(v['muted-foreground'] as string, v[fondo] as string)).toBeGreaterThanOrEqual(4.5)
+  })
+})

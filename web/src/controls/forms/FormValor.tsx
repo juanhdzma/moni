@@ -37,7 +37,7 @@ export function FormValor({ panel, label, variacion, previsualizar, valorar, onE
       <ModalPanel {...panel} />
       <MoneyField id="m-nuevo-valor" label={label} value={valor} onChange={setValor} />
       <BreakdownVariacion {...variacion} visible={preview !== null} preview={preview} />
-      <FechaField id="m-fecha" label="Fecha de valoración (hoy si se omite)" value={fecha} onChange={setFecha} borrable />
+      <FechaField id="m-fecha" label={TEXTOS.controles.fecha_valoracion} value={fecha} onChange={setFecha} borrable />
       <FormFooter saveLabel={TEXTOS.comun.actualizar} onSave={save} onEdit={onEdit} editLabel={editLabel} />
     </FormModal>
   )

@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 export type AlAfectar = (header: string | null) => void
 
 interface ApiFetchOptions {
@@ -7,10 +8,10 @@ interface ApiFetchOptions {
   onAfectadas?: AlAfectar
 }
 
-const SIN_CONEXION = 'No se pudo conectar con el servidor. Revisa tu conexión e intenta de nuevo.'
-const RESPUESTA_INVALIDA = 'El servidor respondió algo que no se pudo leer'
+const SIN_CONEXION = TEXTOS.errores.sin_conexion
+const RESPUESTA_INVALIDA = TEXTOS.errores.respuesta_ilegible
 
-const sinDetalle = (status: number): string => `No se pudo completar la solicitud (error ${status})`
+const sinDetalle = (status: number): string => `${TEXTOS.errores.solicitud_fallida} (error ${status})`
 
 function mensajeDeError(j: unknown, status: number): string {
   const msg = sinDetalle(status)

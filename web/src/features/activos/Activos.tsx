@@ -26,7 +26,7 @@ export function Activos({ active }: TabProps) {
       <div className="space-y-4">
         <Resumen
           id="activos-total"
-          titulo="Tus activos"
+          titulo={TEXTOS.activo.titulo_seccion}
           loaded={loaded && data !== null}
           error={error}
           valor={cop(data?.total ?? 0)}

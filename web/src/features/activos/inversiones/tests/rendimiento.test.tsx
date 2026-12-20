@@ -1,3 +1,4 @@
+import { casillaRegistro } from '@/test/ui'
 import { screen, waitFor } from '@testing-library/react'
 import userEvent from '@testing-library/user-event'
 import { describe, expect, it } from 'vitest'
@@ -18,7 +19,7 @@ describe('rendimiento', () => {
     await abrir(user)
     await waitFor(() => expect(document.getElementById('m-monto')).toHaveValue('9.584'))
     await waitFor(() => expect(document.getElementById('rend-hint')).toHaveTextContent('Sube el valor de la inversión. No entra plata a tu cartera.'))
-    expect(document.getElementById('m-es-nueva')).toBeNull()
+    expect(casillaRegistro()).toBeNull()
     await user.type(document.getElementById('m-notas') as HTMLElement, ' nota ')
     await user.click(modal().getByRole('button', { name: 'Registrar' }))
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
@@ -36,7 +37,7 @@ describe('rendimiento', () => {
     await abrir(user)
     await user.click(document.getElementById('rend-cuenta') as HTMLElement)
     expect(document.getElementById('rend-hint')).toHaveTextContent('Entra como ingreso a tu cartera. El valor de la inversión no cambia.')
-    expect(document.getElementById('m-es-nueva')).toBeInTheDocument()
+    expect(casillaRegistro()).toBeInTheDocument()
     await user.click(modal().getByRole('button', { name: 'Registrar' }))
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
     expect(f.mutations()[0]?.body).toMatchObject({ capitaliza: false, registrar_tx: true })
@@ -61,7 +62,7 @@ describe('rendimiento', () => {
     await waitFor(() => expect(document.getElementById('rend-hint')).toHaveTextContent('Entra como ingreso'))
     await user.click(document.getElementById('rend-capitaliza') as HTMLElement)
     expect(document.getElementById('rend-hint')).toHaveTextContent('Sube el valor de la inversión')
-    expect(document.getElementById('m-es-nueva')).toBeNull()
+    expect(casillaRegistro()).toBeNull()
     await user.click(modal().getByRole('button', { name: 'Registrar' }))
     await waitFor(() => expect(f.mutations()).toHaveLength(1))
     expect(f.mutations()[0]?.body).toMatchObject({ capitaliza: true })

@@ -13,16 +13,14 @@ export type Cartera = Schemas['Cartera']
 export type Intro = Schemas['Intro']
 export type PasoIntro = Schemas['PasoIntro']
 export type Segmento = Schemas['Segmento']
-export type Tono = Schemas['PreviewValor']['delta_tono']
-export type Signo = Schemas['PreviewValor']['delta_signo']
+export type Tono = Schemas['Tono']
+export type Signo = Schemas['Signo']
 export type Tasa = Schemas['EquivalenciaTasa']
 export type Categorias = Schemas['Categorias']
 
 export type Entidad = Schemas['MetaOut']['entidades'][number]
 
 export type Estado = Schemas['Bootstrap']
-
-export type CrudEntity = 'tx' | 'pasivo' | 'inv' | 'activo' | 'rec' | 'cobrar'
 
 export interface CrudPayloads {
   tx: TxIn
@@ -32,6 +30,8 @@ export interface CrudPayloads {
   rec: RecIn
   cobrar: CobrarIn
 }
+
+export type CrudEntity = keyof CrudPayloads
 
 export interface CrudNuevos {
   tx: TxCrear

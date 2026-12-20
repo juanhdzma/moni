@@ -8,6 +8,7 @@ import type { Tono } from '@/types'
 
 export const CLASE_GRILLA = 'grid gap-3 md:grid-cols-2 lg:grid-cols-3'
 export const CLASE_MINI_TARJETA = 'flex flex-col rounded-2xl border p-5'
+export const CLASE_VALOR_GRANDE = 'mt-1 text-2xl font-semibold tracking-tight text-inversiones-text'
 
 export function Seccion({
   id,

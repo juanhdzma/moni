@@ -193,7 +193,6 @@ describe('CrearTxToggle', () => {
     renderWithProviders(<H />)
     const box = await screen.findByLabelText('Registrar como nuevo en transacciones')
     expect(box).toBeChecked()
-    expect(box).toHaveAttribute('id', 'm-es-nueva')
     expect(await screen.findByText('Desactiva si ya lo tenías antes de usar Moni.')).toBeInTheDocument()
     await user.click(box)
     expect(box).not.toBeChecked()

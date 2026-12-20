@@ -1,4 +1,5 @@
 import { Monto } from '@/components/Monto'
+import { CLASE_VALOR_GRANDE } from '@/components/Seccion'
 import { Tarjeta } from '@/components/Tarjeta'
 import { pct } from '@/lib/format'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
@@ -17,13 +18,13 @@ export function ActivoCard({ activo: a }: { activo: Activo }) {
       nombre={a.nombre}
       desactualizado={a.desactualizado}
       insignia={<Monto valor={a.cambio_pct} tono={a.cambio_tono} signo={a.cambio_signo} formato={pct} sufijo="%" chip className="rounded-full px-2 py-0.5 text-xs font-medium" />}
-      principal={{ label: 'Actualizar valor', onClick: () => openActivoUpdateFormById(ctx, a.id) }}
+      principal={{ label: TEXTOS.activo.actualizar_valor, onClick: () => openActivoUpdateFormById(ctx, a.id) }}
       otras={[
-        { label: 'Vender', onClick: () => openActivoSellFormById(ctx, a.id), peligro: true },
+        { label: TEXTOS.activo.vender, onClick: () => openActivoSellFormById(ctx, a.id), peligro: true },
         { label: TEXTOS.comun.editar, onClick: () => openActivoFormById(ctx, a.id) },
       ]}
     >
-      <div className="mt-1 text-2xl font-semibold tracking-tight text-inversiones-text">{cop(a.valor_actual)}</div>
+      <div className={CLASE_VALOR_GRANDE}>{cop(a.valor_actual)}</div>
       <div className="mt-0.5 flex items-baseline justify-between text-sm">
         <span className="text-muted-foreground">{a.textos.compra}</span>
         <Monto valor={a.cambio} tono={a.cambio_tono} signo={a.cambio_signo} className="font-semibold" />

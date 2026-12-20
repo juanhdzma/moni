@@ -5,7 +5,8 @@ import { useState } from 'react'
 import { cargarMovimientos, cargarResumenPasivos, cargarResumenRecurrentes } from '@/lib/api'
 import { TabActivaProvider } from '@/shell/layout/TabContent'
 import { failure, mockFetch } from '@/test/mockFetch'
-import { DataProvider, ESTADO_VACIO, useData } from '@/shell/providers/DataProvider'
+import { estadoVacio } from '@/test/factories'
+import { DataProvider, useData } from '@/shell/providers/DataProvider'
 import { useVista } from '@/shell/hooks/datos/useVista'
 import { entregar } from '@/test/act'
 
@@ -31,7 +32,7 @@ describe('useVista', () => {
     let n = 1
     const f = mockFetch({ 'GET /api/dashboard/movimientos': () => ({ items: Array.from({ length: n }, (_, i) => ({ id: i })) }) })
     render(
-      <DataProvider initialEstado={ESTADO_VACIO}>
+      <DataProvider initialEstado={estadoVacio()}>
         <Harness clave="mov" />
       </DataProvider>,
     )
@@ -45,7 +46,7 @@ describe('useVista', () => {
   it('con conservarPrevio mantiene el dato anterior mientras carga otra clave; sin la opcion lo suelta', async () => {
     mockFetch({ 'GET /api/dashboard/movimientos': () => ({ items: [{ id: 1 }] }) })
     const montar = (conservar: boolean, clave: string) => (
-      <DataProvider initialEstado={ESTADO_VACIO}>
+      <DataProvider initialEstado={estadoVacio()}>
         <Harness clave={clave} conservarPrevio={conservar} />
       </DataProvider>
     )
@@ -62,7 +63,7 @@ describe('useVista', () => {
   it('con clave null no pide nada', () => {
     const f = mockFetch()
     render(
-      <DataProvider initialEstado={ESTADO_VACIO}>
+      <DataProvider initialEstado={estadoVacio()}>
         <Harness clave={null} />
       </DataProvider>,
     )
@@ -73,13 +74,13 @@ describe('useVista', () => {
   it('al cambiar la clave no muestra los datos de la anterior', async () => {
     mockFetch({ 'GET /api/dashboard/movimientos': () => ({ items: [{ id: 1 }] }) })
     const r = render(
-      <DataProvider initialEstado={ESTADO_VACIO}>
+      <DataProvider initialEstado={estadoVacio()}>
         <Harness clave="a" />
       </DataProvider>,
     )
     await waitFor(() => expect(screen.getByTestId('n')).toHaveTextContent('1'))
     r.rerender(
-      <DataProvider initialEstado={ESTADO_VACIO}>
+      <DataProvider initialEstado={estadoVacio()}>
         <Harness clave="b" />
       </DataProvider>,
     )
@@ -90,7 +91,7 @@ describe('useVista', () => {
   it('un error queda en error y data se conserva', async () => {
     mockFetch({ 'GET /api/dashboard/movimientos': failure(500, 'mal') })
     render(
-      <DataProvider initialEstado={ESTADO_VACIO}>
+      <DataProvider initialEstado={estadoVacio()}>
         <Harness clave="mov" />
       </DataProvider>,
     )
@@ -112,7 +113,7 @@ describe('useVista', () => {
       return <button onClick={() => void reload(['pasivos', 'transacciones'])}>mutar pasivo</button>
     }
     render(
-      <DataProvider initialEstado={ESTADO_VACIO}>
+      <DataProvider initialEstado={estadoVacio()}>
         <Vistas />
       </DataProvider>,
     )
@@ -133,7 +134,7 @@ describe('useVista', () => {
       return <button onClick={() => void reload(['pasivos'])}>mutar pasivo</button>
     }
     render(
-      <DataProvider initialEstado={ESTADO_VACIO}>
+      <DataProvider initialEstado={estadoVacio()}>
         <Vistas />
       </DataProvider>,
     )
@@ -170,7 +171,7 @@ describe('useVista', () => {
       )
     }
     render(
-      <DataProvider initialEstado={ESTADO_VACIO}>
+      <DataProvider initialEstado={estadoVacio()}>
         <App />
       </DataProvider>,
     )
@@ -206,7 +207,7 @@ describe('useVista', () => {
 
     const montar = (clave: string, cargar: () => Promise<string>, conservarPrevio?: boolean) =>
       render(
-        <DataProvider initialEstado={ESTADO_VACIO}>
+        <DataProvider initialEstado={estadoVacio()}>
           <Lista clave={clave} cargar={cargar} conservarPrevio={conservarPrevio} />
         </DataProvider>,
       )
@@ -251,7 +252,7 @@ describe('useVista', () => {
       await waitFor(() => expect(cola).toHaveLength(1))
       await entregar(() => cola[0]?.resolver('primera'))
       r.rerender(
-        <DataProvider initialEstado={ESTADO_VACIO}>
+        <DataProvider initialEstado={estadoVacio()}>
           <Lista clave="b" cargar={cargar} conservarPrevio={conservarPrevio} />
         </DataProvider>,
       )
@@ -267,7 +268,7 @@ describe('useVista', () => {
       const r = montar('a', cargar)
       await waitFor(() => expect(cola).toHaveLength(1))
       r.rerender(
-        <DataProvider initialEstado={ESTADO_VACIO}>
+        <DataProvider initialEstado={estadoVacio()}>
           <Lista clave="b" cargar={cargar} />
         </DataProvider>,
       )

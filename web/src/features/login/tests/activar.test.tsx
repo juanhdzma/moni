@@ -5,7 +5,7 @@ import * as webauthn from '@simplewebauthn/browser'
 import App from '@/app/App'
 import { ActivarDispositivo } from '@/features/login/ActivarDispositivo'
 import { failure, mockFetch } from '@/test/mockFetch'
-import { ESTADO_AUTENTICADO } from '@/test/render'
+import { ESTADO_AUTENTICADO, renderWithProviders } from '@/test/render'
 
 vi.mock('@simplewebauthn/browser', () => ({
   browserSupportsWebAuthn: vi.fn(() => true),
@@ -81,7 +81,7 @@ describe('activar en el dispositivo', () => {
     stubPush()
     const m = mockFetch({ 'GET /api/push/key': () => new Response(new ReadableStream()) })
     const user = userEvent.setup()
-    render(<ActivarDispositivo />)
+    renderWithProviders(<ActivarDispositivo />)
     const boton = await screen.findByRole('button', { name: 'Activar notificaciones' })
     await user.dblClick(boton)
     expect(boton).toBeDisabled()
@@ -103,6 +103,22 @@ describe('activar en el dispositivo', () => {
     expect(screen.queryByRole('alert')).toBeNull()
     await user.keyboard('{Escape}')
     expect(dialogo()).toBeNull()
+  })
+
+  it('si no se puede revisar qué falta activar, lo avisa en el banner y no usa la consola', async () => {
+    const consola = vi.spyOn(console, 'error').mockImplementation(() => undefined)
+    vi.mocked(webauthn.platformAuthenticatorIsAvailable).mockResolvedValue(false)
+    stubPush()
+    Object.defineProperty(navigator, 'serviceWorker', {
+      configurable: true,
+      value: { getRegistration: () => Promise.resolve({ pushManager: { getSubscription: () => Promise.reject(new Error('x')) } }) },
+    })
+    mockFetch({ 'GET /api/auth/estado': ESTADO_AUTENTICADO })
+    render(<App />)
+    await waitFor(() => expect(document.getElementById('err-banner')).toHaveTextContent('No se pudieron revisar las notificaciones en este navegador'))
+    expect(dialogo()).toBeNull()
+    expect(consola).not.toHaveBeenCalled()
+    consola.mockRestore()
   })
 
   it('una clave incorrecta (403) muestra el mensaje del backend y deja el aviso', async () => {
@@ -152,7 +168,7 @@ describe('activar en el dispositivo', () => {
   it('no vuelve a aparecer si ya se le pregunto antes', () => {
     localStorage.setItem('moni_faceid_oferta', '1')
     mockFetch()
-    render(<ActivarDispositivo />)
+    renderWithProviders(<ActivarDispositivo />)
     expect(webauthn.platformAuthenticatorIsAvailable).not.toHaveBeenCalled()
     expect(dialogo()).toBeNull()
   })
@@ -161,7 +177,7 @@ describe('activar en el dispositivo', () => {
     localStorage.setItem('moni_faceid_dispositivo', '1')
     stubPush()
     mockFetch()
-    render(<ActivarDispositivo />)
+    renderWithProviders(<ActivarDispositivo />)
     expect(await screen.findByRole('button', { name: 'Activar notificaciones' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Activar passkey' })).toBeNull()
   })
@@ -170,7 +186,7 @@ describe('activar en el dispositivo', () => {
     localStorage.setItem('moni_faceid_dispositivo', '1')
     stubPush()
     const m = mockFetch({ 'GET /api/push/key': { key: 'AQID' }, 'POST /api/push/subscribe': { ok: true } })
-    render(<ActivarDispositivo />)
+    renderWithProviders(<ActivarDispositivo />)
     await userEvent.click(await screen.findByRole('button', { name: 'Activar notificaciones' }))
     await waitFor(() => expect(dialogo()).toBeNull())
     expect(m.callsTo('POST', '/api/push/subscribe')).toHaveLength(1)
@@ -179,7 +195,7 @@ describe('activar en el dispositivo', () => {
   it('activar una opción deja pendiente la otra', async () => {
     stubPush()
     mockFetch({ 'GET /api/push/key': { key: 'AQID' }, 'POST /api/push/subscribe': { ok: true } })
-    render(<ActivarDispositivo />)
+    renderWithProviders(<ActivarDispositivo />)
     await userEvent.click(await screen.findByRole('button', { name: 'Activar notificaciones' }))
     await waitFor(() => expect(screen.queryByRole('button', { name: 'Activar notificaciones' })).toBeNull())
     expect(screen.getByRole('button', { name: 'Activar passkey' })).toBeInTheDocument()
@@ -190,7 +206,7 @@ describe('activar en el dispositivo', () => {
     localStorage.setItem('moni_faceid_dispositivo', '1')
     stubPush('default', null, new Error('AbortError: push service not available'))
     mockFetch({ 'GET /api/push/key': { key: 'AQID' } })
-    render(<ActivarDispositivo />)
+    renderWithProviders(<ActivarDispositivo />)
     await userEvent.click(await screen.findByRole('button', { name: 'Activar notificaciones' }))
     expect(await screen.findByRole('alert')).toHaveTextContent('No se pudo activar. Puedes hacerlo desde Ajustes.')
     expect(screen.queryByText(/push service/)).toBeNull()
@@ -201,7 +217,7 @@ describe('activar en el dispositivo', () => {
     vi.mocked(webauthn.platformAuthenticatorIsAvailable).mockResolvedValue(false)
     stubPush()
     mockFetch()
-    render(<ActivarDispositivo />)
+    renderWithProviders(<ActivarDispositivo />)
     expect(await screen.findByRole('button', { name: 'Activar notificaciones' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Activar passkey' })).toBeNull()
   })
@@ -212,7 +228,7 @@ describe('activar en el dispositivo', () => {
   ])('no ofrece notificaciones %s', async (_, permiso, suscripcion) => {
     stubPush(permiso, suscripcion)
     mockFetch()
-    render(<ActivarDispositivo />)
+    renderWithProviders(<ActivarDispositivo />)
     expect(await screen.findByRole('button', { name: 'Activar passkey' })).toBeInTheDocument()
     expect(screen.queryByRole('button', { name: 'Activar notificaciones' })).toBeNull()
   })

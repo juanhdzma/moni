@@ -46,7 +46,7 @@ export function buildCells(viewY: number, viewM: number): Cell[] {
   return cells
 }
 
-export function sumarDias(dia: Dia, dias: number): Dia {
+function sumarDias(dia: Dia, dias: number): Dia {
   const f = new Date(dia.y, dia.m, dia.d + dias)
   return { y: f.getFullYear(), m: f.getMonth(), d: f.getDate() }
 }

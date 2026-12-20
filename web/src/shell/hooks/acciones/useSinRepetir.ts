@@ -1,6 +1,6 @@
 import { useCallback, useRef } from 'react'
 
-export type SinRepetir = (accion: () => Promise<unknown>, clave?: string) => Promise<void>
+type SinRepetir = (accion: () => Promise<unknown>, clave?: string) => Promise<void>
 
 export function useSinRepetir(): SinRepetir {
   const enCurso = useRef(new Set<string>())

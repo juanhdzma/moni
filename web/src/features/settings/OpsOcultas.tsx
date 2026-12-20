@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { RotateCcw } from 'lucide-react'
 import { Cargando } from '@/components/Skeleton'
 import { ErrorTexto } from '@/controls/forms/FormStatus'
@@ -28,13 +29,13 @@ export function OpsOcultas() {
       {data?.items.map((op) => (
         <Fila key={op.clave} titulo={op.texto}>
           <button type="button" className="btn btn-dim btn-sm" onClick={() => void restaurar(op.clave)}>
-            Restaurar
+            {TEXTOS.comun.restaurar}
           </button>
         </Fila>
       ))}
       {data && data.items.length > 0 && (
         <FilaAccion icono={RotateCcw} onClick={() => void restaurar()}>
-          Restaurar todas
+          {TEXTOS.settings.restaurar_todas}
         </FilaAccion>
       )}
     </Grupo>

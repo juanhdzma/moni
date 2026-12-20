@@ -40,6 +40,9 @@ export function usePopupOutsideClick(): void {
   }, [])
 }
 
+const MARGEN_VIEWPORT = 8
+const SEPARACION_DISPARADOR = 6
+
 export function repositionPopup(
   trigger: HTMLElement,
   popup: HTMLElement,
@@ -50,9 +53,9 @@ export function repositionPopup(
   const w = popup.offsetWidth
   const spaceBelow = window.innerHeight - r.bottom
   const spaceAbove = r.top
-  let top = spaceBelow >= h + 8 || spaceBelow >= spaceAbove ? r.bottom + 6 : r.top - h - 6
-  top = Math.max(8, Math.min(top, window.innerHeight - h - 8))
-  const left = Math.max(8, Math.min(r.left, window.innerWidth - w - 8))
+  let top = spaceBelow >= h + MARGEN_VIEWPORT || spaceBelow >= spaceAbove ? r.bottom + SEPARACION_DISPARADOR : r.top - h - SEPARACION_DISPARADOR
+  top = Math.max(MARGEN_VIEWPORT, Math.min(top, window.innerHeight - h - MARGEN_VIEWPORT))
+  const left = Math.max(MARGEN_VIEWPORT, Math.min(r.left, window.innerWidth - w - MARGEN_VIEWPORT))
   popup.style.top = `${top}px`
   popup.style.left = `${left}px`
   if (opts.matchWidth) popup.style.width = `${r.width}px`

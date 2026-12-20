@@ -168,8 +168,15 @@ export const estado = (extra: Partial<Estado> & Filas = {}): Estado => {
   return {
     hoy: '2026-08-20',
     categorias: categoriasBase(),
-    alertas: { activos: false, inversiones: false },
+    alertas: { activos: false, texto_activos: '' },
     mostrar_intro: false,
     ...bootstrap,
   }
 }
+
+export const estadoVacio = (): Estado => ({
+  hoy: '',
+  categorias: { ingreso: [], gasto: [], transfer: [] },
+  alertas: { activos: false, texto_activos: '' },
+  mostrar_intro: false,
+})

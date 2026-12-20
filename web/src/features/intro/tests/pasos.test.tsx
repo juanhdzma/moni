@@ -10,7 +10,7 @@ import type { Intro as Datos, PasoIntro } from '@/types'
 afterEach(() => vi.unstubAllGlobals())
 
 const paso = (id: PasoIntro['id']): PasoIntro => ({
-  id, etiqueta: id, contador: `Paso ${id}`, titulo: `¿${id}?`, texto: '', boton: `Agregar ${id}`, items: [],
+  id, etiqueta: id, contador: `Paso ${id}`, titulo: `¿${id}?`, texto: '', boton: `Agregar ${id}`, items: [], hecho: false, boton_avance: 'Saltar',
 })
 const datos = (ids: PasoIntro['id'][]): Datos => ({
   titulo: 'Empecemos', texto: '', atras: 'Atrás', saltar: 'Saltar', siguiente: 'Siguiente', terminar: 'Terminar', cerrar: 'Cerrar intro', pasos: ids.map(paso),

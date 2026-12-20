@@ -4,7 +4,7 @@ import { errMsg } from '@/lib/format'
 import { cargarEstadoAuth, cerrarSesion, entrarConClave, type EstadoAuth } from '@/lib/seguridad/auth'
 import { loginConPasskey } from '@/lib/seguridad/passkeys'
 
-export type Fase = 'cargando' | 'login' | 'autenticado' | 'sin_configurar' | 'error'
+type Fase = 'cargando' | 'login' | 'autenticado' | 'sin_configurar' | 'error'
 
 interface AuthApi {
   fase: Fase

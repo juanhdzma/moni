@@ -12,11 +12,14 @@ export async function afectaAlBootstrap(afectadas: Entidad[]): Promise<boolean> 
   return afectadas.some((e) => entidades_del_bootstrap.includes(e))
 }
 
+const sonEntidades = (nombres: string[], entidades: Entidad[]): nombres is Entidad[] =>
+  nombres.every((n) => entidades.some((e) => e === n))
+
 export async function entidadesDeHeader(valor: string | null): Promise<Entidad[]> {
   const { entidades } = await cargarMetaUnaVez()
   if (valor === null) return entidades
   const nombres = valor.split(',').filter((n) => n.trim() !== '').map((n) => n.trim())
-  return nombres.every((n) => entidades.includes(n as Entidad)) ? (nombres as Entidad[]) : entidades
+  return sonEntidades(nombres, entidades) ? nombres : entidades
 }
 
 export function subirVersiones(actuales: Versiones, afectadas: Entidad[]): Versiones {

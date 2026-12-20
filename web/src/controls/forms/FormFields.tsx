@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { useMeta } from '@/shell/hooks/datos/useMeta'
 import type { CamposMovimiento } from '@/shell/hooks/formulario/useCamposMovimiento'
 import { RegistrarToggle } from '@/controls/inputs/OpcionesRegistro'
@@ -23,7 +24,7 @@ type NotasProps = {
 
 function NotasField({ id, placeholder, value, onChange }: NotasProps) {
   const maxLength = useMeta().limites.notas
-  return <TextoField id={id} label="Notas (opcional)" labelClassName="font-normal text-muted-foreground" maxLength={maxLength} placeholder={placeholder} value={value} onChange={onChange} />
+  return <TextoField id={id} label={TEXTOS.comun.notas_opcional} labelClassName="font-normal text-muted-foreground" maxLength={maxLength} placeholder={placeholder} value={value} onChange={onChange} />
 }
 
 type FechaNotasProps = {

@@ -5,6 +5,7 @@ interface Props {
   id: string
   activo: boolean
   aviso: boolean
+  textoAviso: string
   onClick: () => void
   claseBase: string
   claseActivo: string
@@ -12,14 +13,14 @@ interface Props {
   children: ReactNode
 }
 
-export function NavButton({ id, activo, aviso, onClick, claseBase, claseActivo, claseInactivo, children }: Props) {
+export function NavButton({ id, activo, aviso, textoAviso, onClick, claseBase, claseActivo, claseInactivo, children }: Props) {
   return (
     <button type="button" data-tab={id} aria-current={activo ? 'page' : undefined} onClick={onClick} className={cn(claseBase, activo ? `active ${claseActivo}` : claseInactivo, aviso && 'has-warning')}>
       {children}
       {aviso && (
         <>
           <span aria-hidden="true" className="ml-1.5 inline-block size-1.5 -translate-y-2 rounded-full bg-alerta" />
-          <span className="sr-only"> (precios sin actualizar)</span>
+          <span className="sr-only"> {textoAviso}</span>
         </>
       )}
     </button>

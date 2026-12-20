@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 export const soloFecha = (valor: string | null | undefined): string => (valor ?? '').split('T')[0] ?? ''
 
 function mediodia(s: string): Date {
@@ -13,13 +14,13 @@ const fechaCompleta = (d: Date): string =>
   d.toLocaleDateString('es-CO', { day: '2-digit', month: '2-digit', year: 'numeric' })
 
 export function fmtDate(s: string | null | undefined): string {
-  if (!s) return '—'
+  if (!s) return TEXTOS.sin_dato
   const d = mediodia(s)
   return Number.isNaN(d.getTime()) ? s : fechaCompleta(d)
 }
 
 export function fmtDateShort(s: string | null | undefined): string {
-  if (!s) return '—'
+  if (!s) return TEXTOS.sin_dato
   const d = mediodia(s)
-  return Number.isNaN(d.getTime()) ? '—' : d.toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })
+  return Number.isNaN(d.getTime()) ? TEXTOS.sin_dato : d.toLocaleDateString('es-CO', { day: '2-digit', month: 'short' })
 }

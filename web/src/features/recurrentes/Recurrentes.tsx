@@ -2,7 +2,7 @@ import { Pause, Play } from 'lucide-react'
 import { useId } from 'react'
 import { BotonNuevo } from '@/components/BotonNuevo'
 import { Monto } from '@/components/Monto'
-import { FraseTexto, Panel, Resumen } from '@/components/Panel'
+import { Panel, Resumen } from '@/components/Panel'
 import { Skeleton } from '@/components/Skeleton'
 import { IconButton } from '@/controls/forms/IconButton'
 import { claseDeTono } from '@/components/tono'
@@ -50,7 +50,7 @@ function RecCard({ r }: { r: Recurrente }) {
         <div data-rec-amount className={cn('text-sm font-semibold', r.activo ? claseDeTono(r.mensual_tono).texto : 'text-muted-foreground')}>
           {cop(r.mensual)}
         </div>
-        <div className="text-label text-muted-foreground">por mes</div>
+        <div className="text-label text-muted-foreground">{TEXTOS.recurrente.por_mes}</div>
       </div>
       <div className="flex shrink-0 items-center gap-1">
         <IconButton label={r.textos.aria_alternar} title={r.textos.accion_alternar} onClick={() => void toggle()}>
@@ -98,7 +98,7 @@ export function Recurrentes({ active }: TabProps) {
       <div className="space-y-4">
         <Resumen
           id="rec-total"
-          titulo="Neto mensual"
+          titulo={TEXTOS.recurrente.neto_mensual}
           loaded={loaded}
           error={error}
           valor={data && <Monto valor={data.neto_mensual} tono={data.neto_mensual_tono} signo={data.neto_mensual_signo} color="negativo" />}
@@ -106,15 +106,15 @@ export function Recurrentes({ active }: TabProps) {
           segmentos={data?.segmentos ?? []}
           vacio={data?.texto_vacio}
           textoCero={data?.texto_cero}
-          dato={data?.dato && <span className="text-muted-foreground"><FraseTexto frase={data.dato} /></span>}
+          dato={data?.dato}
           extra={
             <BotonNuevo label={TEXTOS.comun.nuevo} onClick={() => openRecurrenteForm(ctx)} />
           }
         />
         {!data?.texto_vacio && (
           <div className="grid items-start gap-4 lg:grid-cols-2 lg:*:only:col-span-2">
-            <Lista id="rec-ingresos" titulo="Ingresos recurrentes" items={data?.ingresos ?? []} loaded={loaded} />
-            <Lista id="rec-gastos" titulo="Gastos fijos" items={data?.gastos ?? []} loaded={loaded} />
+            <Lista id="rec-ingresos" titulo={TEXTOS.recurrente.ingresos} items={data?.ingresos ?? []} loaded={loaded} />
+            <Lista id="rec-gastos" titulo={TEXTOS.recurrente.gastos_fijos} items={data?.gastos ?? []} loaded={loaded} />
           </div>
         )}
       </div>

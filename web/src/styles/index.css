@@ -4,6 +4,7 @@
 @import './ui.css';
 
 :root {
+  --header-h: 3.5rem;
   --background: #f6f8fa;
   --foreground: #0f172a;
   --card: #ffffff;
@@ -30,7 +31,6 @@
   --pasivos: #b91c1c;
   --alerta: #d97706;
   --alerta-text: #92400e;
-  --destructive: var(--pasivos);
 }
 
 @media (prefers-color-scheme: dark) {
@@ -68,7 +68,6 @@
   --text-label: 11px;
   --text-small: 13px;
   --text-body: 15px;
-  --text-display: 28px;
   --container-pagina: 1240px;
   --container-etiqueta: 14rem;
   --container-fecha: 4.5rem;
@@ -89,7 +88,6 @@
   --color-muted-foreground: var(--muted-foreground);
   --color-accent: var(--accent);
   --color-accent-foreground: var(--accent-foreground);
-  --color-destructive: var(--destructive);
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);

@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { CalendarDays, ChevronLeft, ChevronRight } from 'lucide-react'
 import { useEffect, useId, useRef, useState, type KeyboardEvent } from 'react'
 import { fmtDate } from '@/lib/format'
@@ -17,7 +18,7 @@ import {
 import { IconButton } from '@/controls/forms/IconButton'
 import { clearActivePopup, openPopup, repositionPopup } from '@/controls/inputs/popups'
 
-const WEEKDAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+const WEEKDAYS = TEXTOS.controles.semana
 
 interface Props {
   value: string
@@ -114,7 +115,7 @@ export function DatePicker({ value, onChange, id, borrable = false }: Props) {
 
   const todayCell = hoy ? parseDia(hoy) : null
   const monthLabel = new Date(view.y, view.m, 1).toLocaleDateString('es-CO', { month: 'long', year: 'numeric' })
-  const label = !value ? 'Seleccionar fecha' : fmtDate(value)
+  const label = !value ? TEXTOS.controles.seleccionar_fecha : fmtDate(value)
 
   return (
     <div
@@ -138,17 +139,17 @@ export function DatePicker({ value, onChange, id, borrable = false }: Props) {
         <span id={`${panelId}-valor`} className="cdp-label">{label}</span>
         <CalendarDays aria-hidden="true" className="cdp-icon size-4" />
       </button>
-      <div ref={panelRef} id={panelId} role="dialog" aria-label="Elegir fecha" className={cn('cdp-panel', open && 'open')}>
+      <div ref={panelRef} id={panelId} role="dialog" aria-label={TEXTOS.controles.elegir_fecha} className={cn('cdp-panel', open && 'open')}>
         {open && (
           <>
             <div className="cdp-nav">
-              <IconButton label="Mes anterior" onClick={() => nav(-1)}>
+              <IconButton label={TEXTOS.controles.mes_anterior} onClick={() => nav(-1)}>
                 <ChevronLeft className="size-4" aria-hidden="true" />
               </IconButton>
               <div className="cdp-month" aria-live="polite">
                 {monthLabel.charAt(0).toUpperCase() + monthLabel.slice(1)}
               </div>
-              <IconButton label="Mes siguiente" onClick={() => nav(1)}>
+              <IconButton label={TEXTOS.controles.mes_siguiente} onClick={() => nav(1)}>
                 <ChevronRight className="size-4" aria-hidden="true" />
               </IconButton>
             </div>
@@ -181,11 +182,11 @@ export function DatePicker({ value, onChange, id, borrable = false }: Props) {
             </div>
             <div className="cdp-actions">
               <button type="button" className="cdp-today" onClick={today}>
-                Hoy
+                {TEXTOS.comun.hoy}
               </button>
               {borrable && value !== '' && (
                 <button type="button" className="cdp-today" onClick={() => finish('')}>
-                  Borrar
+                  {TEXTOS.comun.borrar}
                 </button>
               )}
             </div>

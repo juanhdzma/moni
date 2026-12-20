@@ -1,14 +1,15 @@
 import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState, type ReactNode } from 'react'
 import { ApiError, cargarBootstrap } from '@/lib/api'
 import { errMsg } from '@/lib/format'
+import { TEXTOS } from '@/lib/textos'
 import { cargarMetaUnaVez } from '@/shell/hooks/datos/useMeta'
 import { afectaAlBootstrap, entidadesDeHeader, subirVersiones, VERSIONES_INICIALES, type Entidad, type Versiones } from '@/shell/invalidacion'
 import type { Estado } from '@/types'
 
-export const ESTADO_VACIO: Estado = {
+const ESTADO_VACIO: Estado = {
   hoy: '',
   categorias: { ingreso: [], gasto: [], transfer: [] },
-  alertas: { activos: false, inversiones: false },
+  alertas: { activos: false, texto_activos: '' },
   mostrar_intro: false,
 }
 
@@ -48,7 +49,6 @@ export function DataProvider({ children, initialEstado, initialLoaded }: Props) 
   const [versiones, setVersiones] = useState<Versiones>(VERSIONES_INICIALES)
   const [banner, setBanner] = useState<string | null>(null)
   const [sinBootstrap, setSinBootstrap] = useState(false)
-  const failed = useRef(new Set<string>())
   const lastRequest = useRef(0)
 
   const showBanner = useCallback((msg: string) => setBanner(msg), [])
@@ -59,7 +59,6 @@ export function DataProvider({ children, initialEstado, initialLoaded }: Props) 
     return cargarBootstrap().then(
       (data) => {
         if (id !== lastRequest.current) return
-        failed.current.clear()
         setEstado(data)
         setLoaded(true)
         setBanner(null)
@@ -114,10 +113,7 @@ export function DataProvider({ children, initialEstado, initialLoaded }: Props) 
   )
 
   const reportRenderFailure = useCallback(
-    (name: string) => {
-      failed.current.add(name)
-      showBanner(`No se pudo dibujar: ${[...failed.current].join(', ')}. Revisa la consola.`)
-    },
+    () => showBanner(TEXTOS.shell.error_seccion),
     [showBanner],
   )
 

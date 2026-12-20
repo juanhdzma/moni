@@ -12,7 +12,7 @@ export function openNuevo(ctx: OpenerCtx): void {
 }
 
 export function openActivoForm(ctx: OpenerCtx, activo: Activo | null = null, yaExistia = false): void {
-  ctx.openModal(activo ? TEXTOS.activo.titulo_edicion : 'Nuevo bien', <ActivoForm activo={activo} yaExistia={yaExistia} />)
+  ctx.openModal(activo ? TEXTOS.activo.titulo_edicion : TEXTOS.activo.titulo_nuevo, <ActivoForm activo={activo} yaExistia={yaExistia} />)
 }
 
 export function openActivoFormById(ctx: OpenerCtx, id: number): void {

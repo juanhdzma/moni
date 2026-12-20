@@ -15,7 +15,7 @@ import { TabContent, type TabProps } from '@/shell/layout/TabContent'
 import { useData } from '@/shell/providers/DataProvider'
 import type { PasoIntro } from '@/types'
 
-const ABRIR: Record<PasoIntro['id'], (ctx: OpenerCtx) => void> = {
+const ABRIR: Partial<Record<PasoIntro['id'], (ctx: OpenerCtx) => void>> = {
   cartera: openCarteraForm,
   pasivos: (ctx) => openPasivoForm(ctx, null, true),
   inversiones: (ctx) => openInvForm(ctx, null, true),
@@ -55,7 +55,7 @@ export function Intro({ active }: TabProps) {
                   onClick={() => setIndice(i)}
                   className={cn(
                     'min-h-11 w-full cursor-pointer truncate border-t-[3px] sm:min-h-0 pt-1.5 pb-2 text-left text-xs',
-                    i === indice ? 'border-foreground text-foreground' : p.items.length ? 'border-inversiones text-muted-foreground' : 'text-muted-foreground',
+                    i === indice ? 'border-foreground text-foreground' : p.hecho ? 'border-inversiones text-muted-foreground' : 'text-muted-foreground',
                   )}
                 >
                   {p.etiqueta}
@@ -79,7 +79,7 @@ export function Intro({ active }: TabProps) {
                 ))}
               </ul>
             )}
-            <button type="button" className="btn btn-accent btn-sm" onClick={() => ABRIR[paso.id](ctx)}>
+            <button type="button" className="btn btn-accent btn-sm" onClick={() => ABRIR[paso.id]?.(ctx)}>
               {paso.boton}
             </button>
           </section>
@@ -98,7 +98,7 @@ export function Intro({ active }: TabProps) {
                 </button>
               )}
               <button type="button" className="btn btn-accent btn-sm" onClick={ultimo ? cerrar : () => setIndice(indice + 1)}>
-                {ultimo ? data.terminar : paso.items.length ? data.siguiente : data.saltar}
+                {ultimo ? data.terminar : paso.boton_avance}
               </button>
             </div>
           </div>

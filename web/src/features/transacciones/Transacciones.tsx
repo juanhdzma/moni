@@ -2,7 +2,7 @@ import { ArrowDown, ArrowUp, Filter, X } from 'lucide-react'
 import { useState } from 'react'
 import { BotonNuevo } from '@/components/BotonNuevo'
 import { Monto } from '@/components/Monto'
-import { FraseTexto, Panel, Resumen } from '@/components/Panel'
+import { Panel, Resumen } from '@/components/Panel'
 import { cn } from '@/lib/utils'
 import { Select } from '@/controls/inputs/Select'
 import { cargarListadoTx } from '@/lib/api'
@@ -82,7 +82,7 @@ export function Transacciones({ active }: TabProps) {
         segmentos={data && !data.hay_movimientos ? [] : r.segmentos}
         vacio={data && !data.hay_movimientos ? data.texto_vacio : null}
         textoCero={data?.resumen.texto_cero}
-        dato={r.dato && <span className="text-muted-foreground"><FraseTexto frase={r.dato} /></span>}
+        dato={r.dato}
         extra={
           <BotonNuevo label={textos.boton_nuevo} onClick={() => openTxForm(ctx)} />
         }
@@ -95,6 +95,7 @@ export function Transacciones({ active }: TabProps) {
               id="filter-toggle-btn"
               aria-label={textos.aria_filtros}
               aria-expanded={panelOpen}
+              aria-controls="tx-filter-panel"
               className={cn(
                 'relative inline-flex size-11 items-center justify-center rounded-sm border bg-background hover:bg-muted md:hidden',
                 panelOpen && 'bg-muted',
@@ -109,13 +110,13 @@ export function Transacciones({ active }: TabProps) {
               {pills.map((p) => (
                 <span key={p.campo} className="filter-pill inline-flex items-center gap-1 rounded-full bg-muted py-0.5 pl-2.5 pr-1 text-xs">
                   {p.label}
-                  <button type="button" className="filter-pill-remove relative inline-flex size-5 items-center justify-center rounded-full after:absolute after:-inset-3 hover:bg-border" aria-label="Quitar filtro" onClick={quitar[p.campo]}>
+                  <button type="button" className="filter-pill-remove relative inline-flex size-5 items-center justify-center rounded-full after:absolute after:-inset-3 hover:bg-border" aria-label={TEXTOS.a11y.quitar_filtro} onClick={quitar[p.campo]}>
                     <X className="size-3" aria-hidden="true" />
                   </button>
                 </span>
               ))}
             </div>
-            <div id="tx-filter-panel" data-open={panelOpen} className={cn('tx-filter-panel w-full flex-wrap items-center gap-2 md:flex md:w-auto', panelOpen ? 'open flex' : 'hidden')}>
+            <div id="tx-filter-panel" className={cn('tx-filter-panel w-full flex-wrap items-center gap-2 md:flex md:w-auto', panelOpen ? 'open flex' : 'hidden')}>
               <Select
                 compact
                 id="f-mes-filter"

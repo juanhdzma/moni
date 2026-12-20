@@ -1,3 +1,4 @@
+import { TEXTOS } from '@/lib/textos'
 import { openConFila, type OpenerCtx } from '@/shell/hooks/acciones/openers'
 import { cargarRecurrente } from '@/lib/api'
 import type { Recurrente } from '@/types'
@@ -5,7 +6,7 @@ import { MaterializeForm } from './MaterializeForm'
 import { RecurrenteForm } from './RecurrenteForm'
 
 export function openRecurrenteForm(ctx: OpenerCtx, item: Recurrente | null = null): void {
-  ctx.openModal(item ? 'Editar recurrente' : 'Nuevo recurrente', <RecurrenteForm item={item} />)
+  ctx.openModal(item ? TEXTOS.recurrente.titulo_edicion : TEXTOS.recurrente.titulo_nuevo, <RecurrenteForm item={item} />)
 }
 
 export function openRecurrenteFormById(ctx: OpenerCtx, id: number): void {

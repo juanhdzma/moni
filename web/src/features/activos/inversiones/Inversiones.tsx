@@ -1,6 +1,6 @@
 import { Tarjeta } from '@/components/Tarjeta'
 import { Monto } from '@/components/Monto'
-import { CLASE_GRILLA, Seccion } from '@/components/Seccion'
+import { CLASE_GRILLA, CLASE_VALOR_GRANDE, Seccion } from '@/components/Seccion'
 import { cargarResumenInversiones } from '@/lib/api'
 import { pct } from '@/lib/format'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
@@ -25,18 +25,17 @@ function InvCard({ inv }: { inv: Inversion }) {
 
   return (
     <Tarjeta
-      como="li"
       className="inv-card"
       nombre={inv.nombre}
       desactualizado={inv.desactualizado}
       insignia={<Monto valor={inv.ganancia_pct} tono={inv.ganancia_tono} signo={inv.ganancia_signo} formato={pct} sufijo="%" className="text-sm font-semibold" />}
       principal={{
-        label: rendimiento ? 'Rendimiento' : TEXTOS.comun.actualizar,
+        label: rendimiento ? TEXTOS.inversion.rendimiento : TEXTOS.comun.actualizar,
         onClick: () => (rendimiento ? openInvYieldFormById : openInvUpdateValueFormById)(ctx, inv.id),
       }}
       otras={[
-        { label: '+ Más', onClick: () => openInvAddMoreFormById(ctx, inv.id) },
-        { label: 'Retirar', onClick: () => openInvRetirarFormById(ctx, inv.id), peligro: true },
+        { label: TEXTOS.inversion.mas, onClick: () => openInvAddMoreFormById(ctx, inv.id) },
+        { label: TEXTOS.inversion.retirar, onClick: () => openInvRetirarFormById(ctx, inv.id), peligro: true },
         { label: TEXTOS.comun.editar, onClick: () => openInvFormById(ctx, inv.id) },
       ]}
     >
@@ -51,7 +50,7 @@ function InvCard({ inv }: { inv: Inversion }) {
           ) : null}
         </div>
       )}
-      <div className="mt-1 text-2xl font-semibold tracking-tight text-inversiones-text">{cop(inv.valor_actual)}</div>
+      <div className={CLASE_VALOR_GRANDE}>{cop(inv.valor_actual)}</div>
       <div className="mt-0.5 flex items-center justify-between gap-3 text-sm">
         <span className="text-muted-foreground">{inv.textos.invertido}</span>
         <Monto valor={inv.ganancia} tono={inv.ganancia_tono} signo={inv.ganancia_signo} className="font-semibold" />
@@ -66,7 +65,7 @@ function Grupo({ id, titulo, filas }: { id: string; titulo: string | null; filas
   return (
     <div>
       {titulo && <h3 className="mb-2 text-xs font-semibold text-muted-foreground">{titulo}</h3>}
-      <ul id={id} className={`card-list ${CLASE_GRILLA}`}>
+      <ul id={id} className={CLASE_GRILLA}>
         {filas.map((i) => (
           <InvCard key={i.id} inv={i} />
         ))}
@@ -81,11 +80,11 @@ export function Inversiones() {
   const separar = !!data?.fijas.length && !!data.variables.length
 
   return (
-    <Seccion id="seccion-inversiones" titulo="Inversiones" tono="inversiones" total={data?.total_actual} error={error}>
+    <Seccion id="seccion-inversiones" titulo={TEXTOS.inversion.seccion} tono="inversiones" total={data?.total_actual} error={error}>
       {data && (
         <>
-          <Grupo id="inv-grid-fija" titulo={separar ? 'Fijas' : null} filas={data.fijas} />
-          <Grupo id="inv-grid-variable" titulo={separar ? 'Variables' : null} filas={data.variables} />
+          <Grupo id="inv-grid-fija" titulo={separar ? TEXTOS.inversion.fijas : null} filas={data.fijas} />
+          <Grupo id="inv-grid-variable" titulo={separar ? TEXTOS.inversion.variables : null} filas={data.variables} />
         </>
       )}
     </Seccion>

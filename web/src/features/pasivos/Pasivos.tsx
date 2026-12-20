@@ -1,5 +1,5 @@
 import { BotonNuevo } from '@/components/BotonNuevo'
-import { FraseTexto, Panel, Resumen } from '@/components/Panel'
+import { Panel, Resumen } from '@/components/Panel'
 import { cargarResumenPasivos } from '@/lib/api'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { useData } from '@/shell/providers/DataProvider'
@@ -27,7 +27,7 @@ export function Pasivos({ active }: TabProps) {
       <div className="space-y-4">
         <Resumen
           id="pasivos-total"
-          titulo="Lo que debes"
+          titulo={TEXTOS.pasivo.lo_que_debes}
           loaded={loaded}
           error={error}
           valor={cop(total)}
@@ -36,39 +36,39 @@ export function Pasivos({ active }: TabProps) {
           segmentos={data?.segmentos ?? []}
           vacio={data?.texto_vacio}
           textoCero={data?.texto_cero}
-          dato={data?.dato && <span className="text-muted-foreground"><FraseTexto frase={data.dato} /></span>}
+          dato={data?.dato}
           extra={
             <BotonNuevo label={TEXTOS.pasivo.titulo_nuevo} onClick={() => openPasivoForm(ctx)} />
           }
         />
         <div className="grid grid-cols-1 gap-4 empty:hidden lg:grid-cols-2 lg:items-start lg:*:only:col-span-2">
           {(!loaded || creditos.length > 0) && (
-            <Panel id="pasivos-creditos" titulo="Créditos">
-              <div id="pasivos-grid-credito" className="space-y-3">
+            <Panel id="pasivos-creditos" titulo={TEXTOS.pasivo.creditos}>
+              <ul id="pasivos-grid-credito" className="space-y-3">
                 {creditos.map((d) => (
                   <PrestamoCard key={d.id} d={d} />
                 ))}
-              </div>
+              </ul>
             </Panel>
           )}
           {(!loaded || tarjetas.length > 0) && (
-            <Panel id="pasivos-tarjetas" titulo="Tarjetas">
-              <div id="pasivos-grid-tarjeta" className="space-y-3">
+            <Panel id="pasivos-tarjetas" titulo={TEXTOS.pasivo.tarjetas}>
+              <ul id="pasivos-grid-tarjeta" className="space-y-3">
                 {tarjetas.map((d) => (
                   <TarjetaCard key={d.id} d={d} />
                 ))}
-              </div>
+              </ul>
             </Panel>
           )}
         </div>
         <div id="pasivos-terminados">
           {loaded && terminadas.length > 0 && (
-            <Panel id="pasivos-terminadas" titulo="Préstamos terminados">
-              <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+            <Panel id="pasivos-terminadas" titulo={TEXTOS.pasivo.terminados}>
+              <ul className="grid grid-cols-1 gap-3 md:grid-cols-2">
                 {terminadas.map((d) => (
                   <Terminada key={d.id} d={d} />
                 ))}
-              </div>
+              </ul>
             </Panel>
           )}
         </div>

@@ -18,3 +18,5 @@ export function elegirFecha(iso: string, raiz: ParentNode = document): void {
   }
   fireEvent.click(panel.querySelector(`[aria-label="${etiquetaDia(dia)}"]`) as HTMLElement)
 }
+
+export const casillaRegistro = (): HTMLInputElement | null => document.querySelector<HTMLInputElement>('.advanced-toggle input[type="checkbox"]')

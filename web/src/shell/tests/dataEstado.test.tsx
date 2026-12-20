@@ -3,7 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, describe, expect, it, vi } from 'vitest'
 import { ApiError } from '@/lib/api'
 import { failure, mockFetch } from '@/test/mockFetch'
-import { DataProvider, ESTADO_VACIO, useData } from '@/shell/providers/DataProvider'
+import { estadoVacio } from '@/test/factories'
+import { DataProvider, useData } from '@/shell/providers/DataProvider'
+import type { Estado } from '@/types'
 
 function Panel() {
   const { loaded, banner, estado, reload, showBanner, cerrarBanner, reportRenderFailure, conBanner } = useData()
@@ -26,7 +28,7 @@ function Panel() {
   )
 }
 
-const montar = (props: { initialEstado?: typeof ESTADO_VACIO; initialLoaded?: boolean } = {}) =>
+const montar = (props: { initialEstado?: Estado; initialLoaded?: boolean } = {}) =>
   render(
     <DataProvider {...props}>
       <Panel />
@@ -39,17 +41,14 @@ afterEach(() => {
 })
 
 describe('DataProvider arranque', () => {
-  it('ESTADO_VACIO no tiene alertas', () => {
-    expect(ESTADO_VACIO).toEqual({
-      hoy: '',
-      categorias: { ingreso: [], gasto: [], transfer: [] },
-      alertas: { activos: false, inversiones: false },
-      mostrar_intro: false,
-    })
+  it('sin estado inicial arranca sin alertas, sin categorías y sin intro', () => {
+    mockFetch({ 'GET /api/bootstrap': estadoVacio() })
+    const { result } = renderHook(() => useData(), { wrapper: DataProvider })
+    expect(result.current.estado).toEqual(estadoVacio())
   })
 
   it('loaded empieza en false y pasa a true tras el primer fetch', async () => {
-    mockFetch({ 'GET /api/bootstrap': { ...ESTADO_VACIO, hoy: '2026-11-22' } })
+    mockFetch({ 'GET /api/bootstrap': { ...estadoVacio(), hoy: '2026-11-22' } })
     montar()
     expect(screen.getByTestId('loaded')).toHaveTextContent('false')
     await waitFor(() => expect(screen.getByTestId('loaded')).toHaveTextContent('true'))
@@ -66,14 +65,14 @@ describe('DataProvider arranque', () => {
 
   it('con initialEstado no pide el bootstrap y arranca cargado', () => {
     const f = mockFetch()
-    montar({ initialEstado: ESTADO_VACIO })
+    montar({ initialEstado: estadoVacio() })
     expect(screen.getByTestId('loaded')).toHaveTextContent('true')
     expect(f.callsTo('GET', '/api/bootstrap')).toHaveLength(0)
   })
 
   it('initialLoaded=false con initialEstado respeta el false', () => {
     mockFetch()
-    montar({ initialEstado: ESTADO_VACIO, initialLoaded: false })
+    montar({ initialEstado: estadoVacio(), initialLoaded: false })
     expect(screen.getByTestId('loaded')).toHaveTextContent('false')
   })
 })
@@ -82,7 +81,7 @@ describe('DataProvider banner', () => {
   it('un reload exitoso del bootstrap limpia el banner anterior', async () => {
     const user = userEvent.setup()
     mockFetch()
-    montar({ initialEstado: ESTADO_VACIO })
+    montar({ initialEstado: estadoVacio() })
     await user.click(screen.getByText('aviso'))
     expect(screen.getByTestId('banner')).toHaveTextContent('aviso')
     await user.click(screen.getByText('recargar'))
@@ -92,7 +91,7 @@ describe('DataProvider banner', () => {
   it('un reload fallido muestra el error en el banner', async () => {
     const user = userEvent.setup()
     mockFetch({ 'GET /api/bootstrap': failure(503, 'sin servicio') })
-    montar({ initialEstado: ESTADO_VACIO })
+    montar({ initialEstado: estadoVacio() })
     await user.click(screen.getByText('recargar'))
     await waitFor(() => expect(screen.getByTestId('banner')).toHaveTextContent('sin servicio'))
   })
@@ -100,24 +99,24 @@ describe('DataProvider banner', () => {
   it('cerrarBanner lo limpia', async () => {
     const user = userEvent.setup()
     mockFetch()
-    montar({ initialEstado: ESTADO_VACIO })
+    montar({ initialEstado: estadoVacio() })
     await user.click(screen.getByText('aviso'))
     await user.click(screen.getByText('cerrar'))
     expect(screen.getByTestId('banner')).toBeEmptyDOMElement()
   })
 
-  it('los fallos de render se acumulan en el banner y un reload exitoso reinicia la lista', async () => {
+  it('un fallo de render muestra un aviso sin jerga y un reload exitoso lo limpia', async () => {
     const user = userEvent.setup()
     mockFetch()
-    montar({ initialEstado: ESTADO_VACIO })
+    montar({ initialEstado: estadoVacio() })
     await user.click(screen.getByText('falla-pasivos'))
-    expect(screen.getByTestId('banner')).toHaveTextContent('No se pudo dibujar: Pasivos. Revisa la consola.')
+    expect(screen.getByTestId('banner')).toHaveTextContent('Algo falló al mostrar esta sección. Recarga la página.')
     await user.click(screen.getByText('falla-activos'))
-    expect(screen.getByTestId('banner')).toHaveTextContent('No se pudo dibujar: Pasivos, Activos. Revisa la consola.')
+    expect(screen.getByTestId('banner')).toHaveTextContent('Algo falló al mostrar esta sección. Recarga la página.')
     await user.click(screen.getByText('recargar'))
     await waitFor(() => expect(screen.getByTestId('banner')).toBeEmptyDOMElement())
     await user.click(screen.getByText('falla-activos'))
-    expect(screen.getByTestId('banner')).toHaveTextContent('No se pudo dibujar: Activos. Revisa la consola.')
+    expect(screen.getByTestId('banner')).toHaveTextContent('Algo falló al mostrar esta sección. Recarga la página.')
   })
 })
 
@@ -125,7 +124,7 @@ describe('DataProvider conBanner', () => {
   it('devuelve true en éxito y no toca el banner', async () => {
     const user = userEvent.setup()
     mockFetch()
-    montar({ initialEstado: ESTADO_VACIO })
+    montar({ initialEstado: estadoVacio() })
     await user.click(screen.getByText('bien'))
     await waitFor(() => expect(document.body.getAttribute('data-ok')).toBe('true'))
     expect(screen.getByTestId('banner')).toBeEmptyDOMElement()
@@ -134,7 +133,7 @@ describe('DataProvider conBanner', () => {
   it('devuelve false cuando la acción falla', async () => {
     const user = userEvent.setup()
     mockFetch()
-    montar({ initialEstado: ESTADO_VACIO })
+    montar({ initialEstado: estadoVacio() })
     document.body.setAttribute('data-ok', 'sin-resultado')
     await user.click(screen.getByText('red-con-resultado'))
     await waitFor(() => expect(document.body.getAttribute('data-ok')).toBe('false'))
@@ -143,7 +142,7 @@ describe('DataProvider conBanner', () => {
   it('un error 4xx de la API deja el banner y no recarga; uno 5xx recarga y deja el banner', async () => {
     const user = userEvent.setup()
     const f = mockFetch()
-    montar({ initialEstado: ESTADO_VACIO })
+    montar({ initialEstado: estadoVacio() })
     await user.click(screen.getByText('conflicto'))
     await waitFor(() => expect(screen.getByTestId('banner')).toHaveTextContent('conflicto'))
     expect(f.callsTo('GET', '/api/bootstrap')).toHaveLength(0)
@@ -155,7 +154,7 @@ describe('DataProvider conBanner', () => {
   it('sin la opción recargar un error de red solo deja el banner', async () => {
     const user = userEvent.setup()
     const f = mockFetch()
-    montar({ initialEstado: ESTADO_VACIO })
+    montar({ initialEstado: estadoVacio() })
     await user.click(screen.getByText('red-sin-recargar'))
     await waitFor(() => expect(screen.getByTestId('banner')).toHaveTextContent('red'))
     expect(f.callsTo('GET', '/api/bootstrap')).toHaveLength(0)

@@ -76,19 +76,31 @@ describe('Shell', () => {
     expect(document.querySelector('.nav-drawer-item.active')).toHaveTextContent('Pasivos')
   })
 
+  it('cambiar de tab mueve el foco al encabezado de la tab nueva', async () => {
+    mockFetch()
+    const user = userEvent.setup()
+    renderWithProviders(<Shell />)
+    await screen.findByRole('heading', { level: 2, name: 'Patrimonio' })
+    expect(document.activeElement).toBe(document.body)
+    await user.click(within(nav()).getByText('Pasivos'))
+    const destino = document.activeElement as HTMLElement
+    expect(document.getElementById('tab-pasivos')).toContainElement(destino)
+    expect(destino.tagName).toBe('H2')
+  })
+
   it('FAB visible solo en tabs con acción', async () => {
     const user = userEvent.setup()
     renderWithProviders(<Shell />)
     const fab = screen.getByLabelText('Agregar')
-    expect(fab).toHaveStyle({ display: 'none' })
+    expect(fab).toHaveAttribute('hidden')
     for (const t of ['Transacciones', 'Pasivos', 'Activos', 'Recurrentes']) {
       await user.click(within(nav()).getByText(t))
-      expect(fab).not.toHaveStyle({ display: 'none' })
+      expect(fab).not.toHaveAttribute('hidden')
     }
     await user.click(within(nav()).getByText('Ajustes'))
-    expect(fab).toHaveStyle({ display: 'none' })
+    expect(fab).toHaveAttribute('hidden')
     await user.click(within(nav()).getByText('Dashboard'))
-    expect(fab).toHaveStyle({ display: 'none' })
+    expect(fab).toHaveAttribute('hidden')
   })
 
   it('FAB abre el formulario de la tab activa', async () => {
@@ -114,9 +126,10 @@ describe('Shell', () => {
     await waitFor(() => expect(sheet()).toBeNull())
   })
 
-  it('has-warning sale de estado.alertas', () => {
-    renderWithProviders(<Shell />, { estado: estado({ alertas: { activos: false, inversiones: true } }) })
+  it('has-warning y su texto sale de estado.alertas', () => {
+    renderWithProviders(<Shell />, { estado: estado({ alertas: { activos: true, texto_activos: '(desactualizado)' } }) })
     expect(within(nav()).getByText('Activos')).toHaveClass('has-warning')
+    expect(within(nav()).getByText('Activos')).toHaveTextContent('(desactualizado)')
     expect(within(nav()).getByText('Pasivos')).not.toHaveClass('has-warning')
   })
 
@@ -132,7 +145,7 @@ describe('Shell', () => {
       </AuthProvider>,
     )
     await waitFor(() => expect(document.getElementById('err-banner')).toHaveTextContent('caído'))
-    expect(document.getElementById('err-banner')).toHaveStyle({ display: 'flex' })
+    expect(document.getElementById('err-banner')).not.toHaveAttribute('hidden')
   })
 
   it('el banner de error se puede cerrar con el botón', async () => {
@@ -146,9 +159,9 @@ describe('Shell', () => {
         </DataProvider>
       </AuthProvider>,
     )
-    await waitFor(() => expect(document.getElementById('err-banner')).toHaveStyle({ display: 'flex' }))
+    await waitFor(() => expect(document.getElementById('err-banner')).not.toHaveAttribute('hidden'))
     await userEvent.setup().click(screen.getByRole('button', { name: 'Cerrar aviso' }))
-    expect(document.getElementById('err-banner')).toHaveStyle({ display: 'none' })
+    expect(document.getElementById('err-banner')).toHaveAttribute('hidden')
   })
 })
 
@@ -158,8 +171,8 @@ describe('TabBoundary', () => {
     const spy = vi.spyOn(console, 'error').mockImplementation(() => undefined)
     renderWithProviders(<Shell />)
     const banner = document.getElementById('err-banner') as HTMLElement
-    expect(banner).toHaveTextContent('No se pudo dibujar: pasivos, activos. Revisa la consola.')
-    expect(banner).toHaveStyle({ display: 'flex' })
+    expect(banner).toHaveTextContent('Algo falló al mostrar esta sección. Recarga la página.')
+    expect(banner).not.toHaveAttribute('hidden')
     expect(document.getElementById('tab-pasivos')).toBeInTheDocument()
     expect(document.getElementById('tab-dashboard')).toHaveClass('active')
     expect(screen.getByText('Lo que viene')).toBeInTheDocument()

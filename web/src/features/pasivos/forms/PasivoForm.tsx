@@ -29,7 +29,7 @@ export function PasivoForm({ d, yaExistia = false }: { d: Pasivo | null; yaExist
   const [nombre, setNombre] = useState(d?.nombre || '')
   const [montoIni, setMontoIni] = useState(d ? entero(d.monto_inicial) : '')
   const [cupo, setCupo] = useState(d ? entero(d.cupo) : '')
-  const [franquicia, setFranquicia] = useState<string | null>(d ? d.franquicia : null)
+  const [franquicia, setFranquicia] = useState<PasivoIn['franquicia'] | null>(d ? d.franquicia : null)
   const [saldo, setSaldo] = useState(d ? entero(d.saldo_actual) : '')
   const [tasa, setTasa] = useState(d?.tasa_ea ? String(d.tasa_ea) : '')
   const [tipoTasa, setTipoTasa] = useState<TasaTipo>(meta.defaults.tipo_tasa)
@@ -40,20 +40,20 @@ export function PasivoForm({ d, yaExistia = false }: { d: Pasivo | null; yaExist
 
   const franquiciaActual = franquicia ?? meta.defaults.franquicia
   const tasaVal = parseFloat(tasa)
-  const conTasa = !Number.isNaN(tasaVal)
   const tasaNoDefault = tasaVal > 0 && tipoTasa !== meta.defaults.tipo_tasa
 
   const save = async () => {
+    const tasaEscrita = numeroEscrito(tasa)
     const data: PasivoIn = {
       nombre: nombre.trim(),
       monto_inicial: montoOpcional(montoIni),
       saldo_actual: montoOpcional(saldo),
-      ...(conTasa && { tasa_ea: tasaVal }),
+      ...(tasaEscrita !== null && { tasa_ea: tasaEscrita }),
       cuota_mensual: montoOpcional(cuota),
       fecha_inicio: fechaIni,
       clase_pasivo: clase,
       cupo: montoOpcional(cupo),
-      ...(esTarjeta ? { franquicia: franquiciaActual as PasivoIn['franquicia'] } : { dia_cuota: numeroEscrito(diaCuota) }),
+      ...(esTarjeta ? { franquicia: franquiciaActual } : { dia_cuota: numeroEscrito(diaCuota) }),
       ...(tasaNoDefault && { tasa_tipo: tipoTasa }),
     }
     await guardar(data)
@@ -86,7 +86,7 @@ export function PasivoForm({ d, yaExistia = false }: { d: Pasivo | null; yaExist
       />
       {!esTarjeta && (
         <div id="wrap-prestamo-fields">
-          <TasaField label={t.label_tasa} value={tasa} onChange={setTasa} tipo={tipoTasa} onTipo={setTipoTasa} placeholder="24" />
+          <TasaField label={t.label_tasa} value={tasa} onChange={setTasa} tipo={tipoTasa} onTipo={setTipoTasa} placeholder={t.placeholder_tasa} />
           <MoneyField id="m-cuota" label={t.label_cuota_mensual} value={cuota} onChange={setCuota} />
           <div className="form-row-2">
             <Campo id="m-fecha-ini" label={t.label_fecha_inicio}>
@@ -104,7 +104,7 @@ export function PasivoForm({ d, yaExistia = false }: { d: Pasivo | null; yaExist
         </div>
       )}
       {!esTarjeta && <div id="wrap-advanced">{!isEdit && <CrearTxToggle checked={esNueva} onChange={setEsNueva} />}</div>}
-      <FormFooter saveLabel={etiquetaGuardar('Agregar pasivo')} onSave={() => void save()} onDelete={eliminar} />
+      <FormFooter saveLabel={etiquetaGuardar(TEXTOS.pasivo.guardar)} onSave={() => void save()} onDelete={eliminar} />
     </FormModal>
   )
 }

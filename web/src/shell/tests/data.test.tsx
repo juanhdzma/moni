@@ -3,9 +3,9 @@ import userEvent from '@testing-library/user-event'
 import { afterEach, beforeAll, beforeEach, describe, expect, it, vi } from 'vitest'
 import { useMoneda } from '@/shell/hooks/datos/useMoneda'
 import { ESTADO_INICIAL, failure, json, mockFetch } from '@/test/mockFetch'
-import { estado as estadoFactory } from '@/test/factories'
+import { estado as estadoFactory, estadoVacio } from '@/test/factories'
 import { cargarMetaUnaVez } from '@/shell/hooks/datos/useMeta'
-import { DataProvider, ESTADO_VACIO, useData } from '@/shell/providers/DataProvider'
+import { DataProvider, useData } from '@/shell/providers/DataProvider'
 import { entregar } from '@/test/act'
 
 function Harness() {
@@ -41,7 +41,7 @@ afterEach(() => vi.unstubAllGlobals())
 describe('DataProvider recargas superpuestas', () => {
   const montar = () =>
     render(
-      <DataProvider initialEstado={ESTADO_VACIO}>
+      <DataProvider initialEstado={estadoVacio()}>
         <Harness />
       </DataProvider>,
     )
@@ -93,7 +93,7 @@ describe('DataProvider estado del backend', () => {
 
   it('carga hoy y alertas de /api/bootstrap y muestra los montos en pesos', async () => {
     const f = mockFetch({
-      'GET /api/bootstrap': estadoFactory({ hoy: '2026-11-22', alertas: { activos: true, inversiones: false } }),
+      'GET /api/bootstrap': estadoFactory({ hoy: '2026-11-22', alertas: { activos: true, texto_activos: '(precios sin actualizar)' } }),
     })
     render(
       <DataProvider>
