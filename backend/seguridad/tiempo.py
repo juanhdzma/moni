@@ -1,5 +1,4 @@
 import datetime
-from typing import Optional
 
 from ..calculos.base.fechas import TZ
 
@@ -12,7 +11,7 @@ def iso(dt: datetime.datetime) -> str:
     return dt.astimezone(datetime.timezone.utc).strftime("%Y-%m-%dT%H:%M:%S")
 
 
-def texto_bogota(valor: Optional[str]) -> str:
+def texto_bogota(valor: str | None) -> str:
     if not valor:
         return "nunca"
     return desde_iso(valor).astimezone(TZ).strftime("%Y-%m-%d %H:%M")

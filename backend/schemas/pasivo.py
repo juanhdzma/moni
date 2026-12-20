@@ -1,12 +1,12 @@
-from typing import Annotated, Literal, Optional
+from typing import Literal
 
-from pydantic import Field, field_validator, model_validator
+from pydantic import model_validator
 
 from ..calculos.catalogo.constantes import (
-    CLASES_PASIVO, DIA_PAGO_MAX, FRANQUICIAS, MODOS_PAGO, es_clase_tarjeta, valores,
+    CLASES_PASIVO, FRANQUICIAS, MODOS_PAGO, es_clase_tarjeta, valores,
 )
 from .validadores import (
-    ConOpClave, Entrada, FechaOpcional, MontoCero, MontoPesos, Movimiento, Nombre, Saldo, Tasa, TasaTipo,
+    ConOpClave, DiaDelMes, Entrada, FechaOpcional, MontoCero, MontoPesos, Movimiento, Nombre, Saldo, Tasa, TasaTipo, vacio_a_nulo,
 )
 
 Franquicia = Literal[valores(FRANQUICIAS)]
@@ -21,15 +21,12 @@ class PasivoIn(Entrada):
     tasa_tipo: TasaTipo = "ea"
     cuota_mensual: MontoCero = 0
     fecha_inicio: FechaOpcional = ""
-    dia_cuota: Optional[Annotated[int, Field(ge=1, le=DIA_PAGO_MAX)]] = None
+    dia_cuota: DiaDelMes | None = None
     clase_pasivo: ClasePasivo = "prestamo"
     cupo: MontoCero = 0
     franquicia: Franquicia = ""
 
-    @field_validator("dia_cuota", mode="before")
-    @classmethod
-    def _vacio_es_nulo(cls, v):
-        return None if v == "" else v
+    _vacio_es_nulo = vacio_a_nulo("dia_cuota")
 
 
 class PasivoCrear(PasivoIn):
@@ -49,8 +46,8 @@ class PasivoCrear(PasivoIn):
 
 
 class _SaldoTrasAdelanto(Entrada):
-    nuevo_saldo: Optional[Saldo] = None
-    disponible_nuevo: Optional[MontoCero] = None
+    nuevo_saldo: Saldo | None = None
+    disponible_nuevo: MontoCero | None = None
 
     @model_validator(mode="after")
     def pide_saldo_o_disponible(self):
@@ -72,7 +69,7 @@ ModoPago = Literal[valores(MODOS_PAGO)]
 
 class PasivoPago(ConOpClave, Movimiento):
     modo: ModoPago
-    nuevo_saldo: Optional[Saldo] = None
+    nuevo_saldo: Saldo | None = None
     total_pagado: MontoPesos
 
     @model_validator(mode="after")

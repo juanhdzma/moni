@@ -1,8 +1,7 @@
 import pytest
 
 from backend.calculos.base.errores import ErrorDeDominio
-from backend.calculos.operaciones import asientos, movimientos, tarjetas
-from backend.calculos.base.fechas import fecha_o_hoy
+from backend.calculos.operaciones import asientos, tarjetas
 from backend.calculos.operaciones.resumenes import con_categoria_sugerida
 
 
@@ -24,16 +23,6 @@ def test_saldo_tras_delta_redondea():
 def test_asiento_adelanto_tarjeta():
     tx = asientos.tx_adelanto_tarjeta("Visa", 50, "2026-01-01", "n", 0)
     assert tx["tipo"] == "ingreso" and tx["monto"] == 50 and "Visa" in tx["descripcion"]
-
-
-def test_alternar_activo():
-    assert movimientos.alternar_activo({"activo": 1}) is False
-    assert movimientos.alternar_activo({"activo": 0}) is True
-
-
-def test_fecha_o_hoy():
-    assert fecha_o_hoy("2026-01-01") == "2026-01-01"
-    assert len(fecha_o_hoy(None)) == 10
 
 
 def test_con_categoria_sugerida_usa_la_primera_si_no_hay_homonima():

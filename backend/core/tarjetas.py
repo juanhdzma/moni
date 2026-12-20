@@ -1,7 +1,7 @@
 import logging
 
 from ..calculos.operaciones import tarjetas
-from .sql import buscar_row, sumar_al_saldo
+from .sql import buscar_row, fijar_saldo, iniciar_escritura
 
 logger = logging.getLogger("moni")
 
@@ -9,12 +9,13 @@ logger = logging.getLogger("moni")
 def ajustar_saldo_tarjeta(conn, tarjeta_id, delta):
     if tarjeta_id is None or delta == 0:
         return
+    iniciar_escritura(conn)
     tarjeta = buscar_row(conn, "pasivos", tarjeta_id)
     if tarjeta is None or not tarjeta["es_tarjeta"]:
         logger.warning("tx apunta a tarjeta %s inexistente; se ignora el ajuste de saldo", tarjeta_id)
         return
     nuevo_saldo = tarjetas.saldo_tras_delta(tarjeta, delta)
-    sumar_al_saldo(conn, tarjeta_id, delta)
+    fijar_saldo(conn, tarjeta_id, nuevo_saldo)
     logger.info(
         "tarjeta %s: saldo_actual %.2f -> %.2f (delta %.2f)",
         tarjeta_id, tarjeta["saldo_actual"], nuevo_saldo, delta,

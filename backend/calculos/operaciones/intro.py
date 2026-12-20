@@ -37,16 +37,18 @@ def _filas(estado: dict, id: str) -> list[dict]:
 
 
 def armar_intro(estado: dict) -> dict:
-    pasos = [
-        {
+    pasos = []
+    for n, (id, etiqueta, titulo, texto, boton, campo) in enumerate(PASOS, start=1):
+        items = [_item(fila, campo) for fila in _filas(estado, id)]
+        pasos.append({
             "id": id,
             "etiqueta": etiqueta,
             "contador": f"Paso {n} de {len(PASOS)}",
             "titulo": titulo,
             "texto": texto,
             "boton": boton,
-            "items": [_item(fila, campo) for fila in _filas(estado, id)],
-        }
-        for n, (id, etiqueta, titulo, texto, boton, campo) in enumerate(PASOS, start=1)
-    ]
+            "hecho": bool(items),
+            "boton_avance": TEXTOS_INTRO["siguiente"] if items else TEXTOS_INTRO["saltar"],
+            "items": items,
+        })
     return {**TEXTOS_INTRO, "pasos": pasos}

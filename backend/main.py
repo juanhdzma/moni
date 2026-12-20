@@ -11,7 +11,7 @@ from starlette.exceptions import HTTPException
 from . import push, seguridad
 from .api import router as api_router
 from .api.errores import errores_de_dominio, errores_de_validacion, errores_http, errores_inesperados
-from .calculos.base.fechas import hoy_bogota
+from .core.reloj import hoy_bogota
 from .calculos.base.errores import ErrorDeDominio
 from .core import db
 from .core.afectadas import afectadas_por_defecto

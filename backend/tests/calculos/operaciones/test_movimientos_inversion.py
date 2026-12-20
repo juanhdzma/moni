@@ -2,8 +2,7 @@ import pytest
 
 from backend.calculos.base.errores import ErrorDeDominio
 from backend.calculos.operaciones.movimientos import (
-    CambioInversion,
-    alternar_activo,
+    Cambio,
     aplicar_aporte,
     aplicar_rendimiento,
     aplicar_retiro,
@@ -18,12 +17,12 @@ INV = {"nombre": "CDT", "valor_actual": 1000.0, "monto_invertido": 800.0}
 
 def test_aplicar_valor_y_cambio_de_inversion_por_defecto():
     assert aplicar_valor(1234, "2026-03-03") == {"valor_actual": 1234, "valor_actualizado_en": "2026-03-03"}
-    assert CambioInversion({}) == CambioInversion({}, None, False)
+    assert Cambio({}) == Cambio({}, None, False)
 
 
 def test_aplicar_rendimiento_capitaliza_sin_tx():
     c = aplicar_rendimiento(INV, 50, "2026-03-03", "n", True, True)
-    assert c == CambioInversion({"valor_actual": 1050.0, "valor_actualizado_en": "2026-03-03"}, None, False)
+    assert c == Cambio({"valor_actual": 1050.0, "valor_actualizado_en": "2026-03-03"}, None, False)
 
 
 def test_aplicar_rendimiento_pagado_registra_tx_solo_si_se_pide():
@@ -33,7 +32,7 @@ def test_aplicar_rendimiento_pagado_registra_tx_solo_si_se_pide():
         "fecha": "2026-03-03", "tipo": "ingreso", "categoria": "Intereses",
         "descripcion": "Rendimiento · CDT", "monto": 50, "notas": "n",
     }
-    assert aplicar_rendimiento(INV, 50, "2026-03-03", "n", False, False) == CambioInversion({}, None, False)
+    assert aplicar_rendimiento(INV, 50, "2026-03-03", "n", False, False) == Cambio({}, None, False)
 
 
 def test_aplicar_aporte_con_y_sin_nuevo_valor():
@@ -44,7 +43,7 @@ def test_aplicar_aporte_con_y_sin_nuevo_valor():
         "descripcion": "Aporte · CDT", "monto": 200, "notas": "n",
     }
     c = aplicar_aporte(INV, 200, 1500, "2026-03-03", "", False)
-    assert c == CambioInversion({"monto_invertido": 1000.0, "valor_actual": 1500, "valor_actualizado_en": "2026-03-03"}, None)
+    assert c == Cambio({"monto_invertido": 1000.0, "valor_actual": 1500, "valor_actualizado_en": "2026-03-03"}, None)
 
 
 def test_aplicar_retiro_total_borra_y_registra_el_retiro():
@@ -69,10 +68,6 @@ def test_aplicar_retiro_sin_registrar_tx_devuelve_none():
 
 def test_aplicar_retiro_parcial_exige_saldo_queda():
     assert mensaje_de_error(aplicar_retiro, INV, "parcial", 250, None, "2026-03-03", "", True)[0] == "Ingresa el saldo que queda en el fondo"
-
-
-def test_alternar_activo_invierte():
-    assert alternar_activo({"activo": True}) is False and alternar_activo({"activo": False}) is True
 
 
 def test_retiro_total_admite_el_valor_actual_exacto_y_rechaza_un_peso_mas():

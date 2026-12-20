@@ -4,6 +4,7 @@ import pytest
 from fastapi.testclient import TestClient
 
 
+AHORA_FIJA = datetime.datetime(2026, 7, 15, 10, 30, tzinfo=datetime.timezone(datetime.timedelta(hours=-5)))
 CLAVE_TEST = "clave-de-prueba-123"
 IP_TEST = ("198.51.100.7", 50000)
 _HASH_TEST = []
@@ -26,6 +27,13 @@ class Reloj:
 
     def avanzar(self, **kw):
         self.t += datetime.timedelta(**kw)
+
+
+@pytest.fixture(autouse=True)
+def reloj_fijo(monkeypatch):
+    from backend.core import reloj as reloj_bogota
+
+    monkeypatch.setattr(reloj_bogota, "ahora_bogota", lambda: AHORA_FIJA)
 
 
 @pytest.fixture

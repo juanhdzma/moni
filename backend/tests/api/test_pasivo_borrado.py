@@ -1,3 +1,5 @@
+from backend.core import db
+
 from .helpers_api import HOY, fila_guardada, tx, txs_guardadas
 
 
@@ -26,7 +28,12 @@ def test_un_pasivo_borrado_no_admite_acciones(client, prestamo):
     assert client.put(f"/api/pasivo/{id_}", json={"nombre": "X"}).status_code == 404
     pago = {"modo": "abono", "nuevo_saldo": 0, "total_pagado": 1}
     assert client.post(f"/api/pasivo/{id_}/pago", json=pago).status_code == 404
-    client.post("/api/ops-ocultas", json={"clave": f"pasivo:{id_}:2026-07-15"})
+    with db.conexion() as conn:
+        conn.execute(
+            "INSERT INTO ops_ocultas (clave, tipo, fuente_id, fecha, creada_en) VALUES (?, 'pasivo', ?, '2026-07-15', 'x')",
+            (f"pasivo:{id_}:2026-07-15", id_),
+        )
+        conn.commit()
     assert "ya no existe" in client.get("/api/ops-ocultas").json()["items"][0]["texto"]
 
 

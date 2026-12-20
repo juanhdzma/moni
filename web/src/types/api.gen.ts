@@ -1200,16 +1200,8 @@ export interface components {
             textos: components["schemas"]["TextosFilaActivo"];
             /** Cambio */
             cambio: number;
-            /**
-             * Cambio Tono
-             * @enum {string}
-             */
-            cambio_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /**
-             * Cambio Signo
-             * @enum {string}
-             */
-            cambio_signo: "" | "+" | "−";
+            cambio_tono: components["schemas"]["Tono"];
+            cambio_signo: components["schemas"]["Signo"];
             /** Cambio Pct */
             cambio_pct: number;
             /** Desactualizado */
@@ -1304,8 +1296,8 @@ export interface components {
         Alertas: {
             /** Activos */
             activos: boolean;
-            /** Inversiones */
-            inversiones: boolean;
+            /** Texto Activos */
+            texto_activos: string;
         };
         /** Bootstrap */
         Bootstrap: {
@@ -1322,11 +1314,7 @@ export interface components {
             registrada: boolean;
             /** Saldo */
             saldo: number;
-            /**
-             * Tono
-             * @enum {string}
-             */
-            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+            tono: components["schemas"]["Tono"];
             /** Titulo */
             titulo: string;
             /** Detalle */
@@ -1551,8 +1539,7 @@ export interface components {
             texto: string;
             /** Ayuda */
             ayuda: string | null;
-            /** Tono */
-            tono: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos") | null;
+            tono: components["schemas"]["Tono"] | null;
         };
         /** ConClave */
         ConClave: {
@@ -1705,36 +1692,12 @@ export interface components {
             gastos_firmado: number;
             /** Quedo */
             quedo: number;
-            /**
-             * Tono Ingresos
-             * @enum {string}
-             */
-            tono_ingresos: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /**
-             * Tono Gastos
-             * @enum {string}
-             */
-            tono_gastos: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /**
-             * Tono Quedo
-             * @enum {string}
-             */
-            tono_quedo: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /**
-             * Signo Ingresos
-             * @enum {string}
-             */
-            signo_ingresos: "" | "+" | "−";
-            /**
-             * Signo Gastos
-             * @enum {string}
-             */
-            signo_gastos: "" | "+" | "−";
-            /**
-             * Signo Quedo
-             * @enum {string}
-             */
-            signo_quedo: "" | "+" | "−";
+            tono_ingresos: components["schemas"]["Tono"];
+            tono_gastos: components["schemas"]["Tono"];
+            tono_quedo: components["schemas"]["Tono"];
+            signo_ingresos: components["schemas"]["Signo"];
+            signo_gastos: components["schemas"]["Signo"];
+            signo_quedo: components["schemas"]["Signo"];
             /** Titulo */
             titulo: string;
             /** Etiqueta Ingresos */
@@ -1757,11 +1720,7 @@ export interface components {
             puntos: components["schemas"]["PuntoEvolucion"][];
             /** Nombre Serie */
             nombre_serie: string;
-            /**
-             * Tono
-             * @enum {string}
-             */
-            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+            tono: components["schemas"]["Tono"];
             /** Descripcion Grafico */
             descripcion_grafico: string;
             frase: components["schemas"]["Frase"];
@@ -1783,20 +1742,12 @@ export interface components {
             descripcion: string;
             /** Monto Firmado */
             monto_firmado: number;
-            /**
-             * Monto Signo
-             * @enum {string}
-             */
-            monto_signo: "" | "+" | "−";
+            monto_signo: components["schemas"]["Signo"];
             /** Metodo Pago */
             metodo_pago: string;
             /** Editable */
             editable: boolean;
-            /**
-             * Tono
-             * @enum {string}
-             */
-            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+            tono: components["schemas"]["Tono"];
             /** Icono Url */
             icono_url: string;
             /** Tipo Label */
@@ -1824,11 +1775,7 @@ export interface components {
             saldo_texto: string;
             /** Saldo Nota */
             saldo_nota: string | null;
-            /**
-             * Saldo Tono
-             * @enum {string}
-             */
-            saldo_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+            saldo_tono: components["schemas"]["Tono"];
             /** Detalle */
             detalle: string;
             /** Meses Restantes Texto */
@@ -2123,16 +2070,8 @@ export interface components {
             accion_principal: "rendimiento" | "valor";
             /** Ganancia */
             ganancia: number;
-            /**
-             * Ganancia Tono
-             * @enum {string}
-             */
-            ganancia_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /**
-             * Ganancia Signo
-             * @enum {string}
-             */
-            ganancia_signo: "" | "+" | "−";
+            ganancia_tono: components["schemas"]["Tono"];
+            ganancia_signo: components["schemas"]["Signo"];
             /** Ganancia Pct */
             ganancia_pct: number;
             /** Monto Retiro Total */
@@ -2271,16 +2210,8 @@ export interface components {
             descripcion: string;
             /** Monto Firmado */
             monto_firmado: number;
-            /**
-             * Monto Signo
-             * @enum {string}
-             */
-            monto_signo: "" | "+" | "−";
-            /**
-             * Tono
-             * @enum {string}
-             */
-            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+            monto_signo: components["schemas"]["Signo"];
+            tono: components["schemas"]["Tono"];
         };
         /** Movimientos */
         Movimientos: {
@@ -2340,8 +2271,7 @@ export interface components {
             value: string;
             /** Label */
             label: string;
-            /** Tono */
-            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos") | null;
+            tono?: components["schemas"]["Tono"] | null;
             /** Hint */
             hint: string;
             /** Capitaliza */
@@ -2353,8 +2283,7 @@ export interface components {
             value: string;
             /** Label */
             label: string;
-            /** Tono */
-            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos") | null;
+            tono?: components["schemas"]["Tono"] | null;
         };
         /** OpcionFranquicia */
         OpcionFranquicia: {
@@ -2397,8 +2326,7 @@ export interface components {
             value: "mensual" | "vencimiento";
             /** Label */
             label: string;
-            /** Tono */
-            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos") | null;
+            tono?: components["schemas"]["Tono"] | null;
             /** Requiere Dia */
             requiere_dia: boolean;
         };
@@ -2431,8 +2359,7 @@ export interface components {
             value: "total" | "parcial";
             /** Label */
             label: string;
-            /** Tono */
-            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos") | null;
+            tono?: components["schemas"]["Tono"] | null;
             /** Pide Saldo Queda */
             pide_saldo_queda: boolean;
             /** Prellena Monto */
@@ -2447,8 +2374,7 @@ export interface components {
             value: "patrimonio" | "inversiones";
             /** Label */
             label: string;
-            /** Tono */
-            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos") | null;
+            tono?: components["schemas"]["Tono"] | null;
         };
         /** OpcionTipoInversion */
         OpcionTipoInversion: {
@@ -2459,8 +2385,7 @@ export interface components {
             value: "fija" | "variable";
             /** Label */
             label: string;
-            /** Tono */
-            tono?: ("positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos") | null;
+            tono?: components["schemas"]["Tono"] | null;
             /** Campos */
             campos: string[];
         };
@@ -2563,16 +2488,8 @@ export interface components {
             monto: number;
             /** Sin Monto */
             sin_monto: boolean;
-            /**
-             * Monto Tono
-             * @enum {string}
-             */
-            monto_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /**
-             * Monto Signo
-             * @enum {string}
-             */
-            monto_signo: "" | "+" | "−";
+            monto_tono: components["schemas"]["Tono"];
+            monto_signo: components["schemas"]["Signo"];
             /** Texto Dias */
             texto_dias: string;
             /** Vencida */
@@ -2631,25 +2548,17 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "activos" | "inversiones" | "porCobrar" | "cartera" | "pasivos";
+            id: "transacciones" | "pasivos" | "inversiones" | "activos" | "recurrentes" | "porCobrar" | "categorias" | "opsOcultas" | "cartera" | "intro";
             /** Nombre */
             nombre: string;
             /** Valor Firmado */
             valor_firmado: number;
-            /**
-             * Valor Signo
-             * @enum {string}
-             */
-            valor_signo: "" | "+" | "−";
+            valor_signo: components["schemas"]["Signo"];
             /** Proporcion */
             proporcion: number;
             /** Detalle */
             detalle: string;
-            /**
-             * Tono
-             * @enum {string}
-             */
-            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+            tono: components["schemas"]["Tono"];
         };
         /** Pasivo */
         Pasivo: {
@@ -2685,20 +2594,12 @@ export interface components {
             clase_pasivo: "prestamo" | "tarjeta";
             /** Progreso Pct */
             progreso_pct: number;
-            /**
-             * Tono Progreso
-             * @enum {string}
-             */
-            tono_progreso: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+            tono_progreso: components["schemas"]["Tono"];
             /** Tiene Cupo */
             tiene_cupo: boolean;
             /** Uso Pct */
             uso_pct: number;
-            /**
-             * Tono Uso
-             * @enum {string}
-             */
-            tono_uso: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+            tono_uso: components["schemas"]["Tono"];
             /** Icono Url */
             icono_url: string;
             pago: components["schemas"]["PagoSugerido"];
@@ -2913,7 +2814,7 @@ export interface components {
              * Id
              * @enum {string}
              */
-            id: "cartera" | "pasivos" | "inversiones" | "porCobrar" | "activos" | "recurrentes";
+            id: "transacciones" | "pasivos" | "inversiones" | "activos" | "recurrentes" | "porCobrar" | "categorias" | "opsOcultas" | "cartera" | "intro";
             /** Etiqueta */
             etiqueta: string;
             /** Contador */
@@ -2924,6 +2825,10 @@ export interface components {
             texto: string;
             /** Boton */
             boton: string;
+            /** Hecho */
+            hecho: boolean;
+            /** Boton Avance */
+            boton_avance: string;
             /** Items */
             items: components["schemas"]["ItemIntro"][];
         };
@@ -3037,28 +2942,12 @@ export interface components {
         PreviewValor: {
             /** Delta */
             delta: number;
-            /**
-             * Delta Tono
-             * @enum {string}
-             */
-            delta_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /**
-             * Delta Signo
-             * @enum {string}
-             */
-            delta_signo: "" | "+" | "−";
+            delta_tono: components["schemas"]["Tono"];
+            delta_signo: components["schemas"]["Signo"];
             /** Total */
             total: number;
-            /**
-             * Total Tono
-             * @enum {string}
-             */
-            total_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /**
-             * Total Signo
-             * @enum {string}
-             */
-            total_signo: "" | "+" | "−";
+            total_tono: components["schemas"]["Tono"];
+            total_signo: components["schemas"]["Signo"];
             /** Total Pct */
             total_pct: number;
         };
@@ -3066,28 +2955,12 @@ export interface components {
         PreviewVenta: {
             /** Vs Inicial */
             vs_inicial: number;
-            /**
-             * Vs Inicial Tono
-             * @enum {string}
-             */
-            vs_inicial_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /**
-             * Vs Inicial Signo
-             * @enum {string}
-             */
-            vs_inicial_signo: "" | "+" | "−";
+            vs_inicial_tono: components["schemas"]["Tono"];
+            vs_inicial_signo: components["schemas"]["Signo"];
             /** Vs Actual */
             vs_actual: number;
-            /**
-             * Vs Actual Tono
-             * @enum {string}
-             */
-            vs_actual_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /**
-             * Vs Actual Signo
-             * @enum {string}
-             */
-            vs_actual_signo: "" | "+" | "−";
+            vs_actual_tono: components["schemas"]["Tono"];
+            vs_actual_signo: components["schemas"]["Signo"];
         };
         /** ProximasOperaciones */
         ProximasOperaciones: {
@@ -3174,10 +3047,13 @@ export interface components {
             tipo: "ingreso" | "gasto";
             /** Monto */
             monto: number;
-            /** Frecuencia */
-            frecuencia: string;
+            /**
+             * Frecuencia
+             * @enum {string}
+             */
+            frecuencia: "semanal" | "mensual" | "bimestral" | "trimestral" | "semestral" | "anual";
             /** Activo */
-            activo: number;
+            activo: boolean;
             /** Fecha Inicio */
             fecha_inicio: string;
             /** Notas */
@@ -3228,8 +3104,11 @@ export interface components {
             tipo: "ingreso" | "gasto";
             /** Monto */
             monto: number;
-            /** Frecuencia */
-            frecuencia: string;
+            /**
+             * Frecuencia
+             * @enum {string}
+             */
+            frecuencia: "semanal" | "mensual" | "bimestral" | "trimestral" | "semestral" | "anual";
             /** Activo */
             activo: boolean;
             /** Fecha Inicio */
@@ -3237,11 +3116,7 @@ export interface components {
             /** Notas */
             notas: string;
             textos: components["schemas"]["TextosFilaRecurrente"];
-            /**
-             * Mensual Tono
-             * @enum {string}
-             */
-            mensual_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+            mensual_tono: components["schemas"]["Tono"];
             /** Mensual */
             mensual: number;
             proximo_pago: components["schemas"]["ProximoPago"] | null;
@@ -3259,28 +3134,12 @@ export interface components {
         ResumenDashboard: {
             /** Patrimonio */
             patrimonio: number;
-            /**
-             * Patrimonio Tono
-             * @enum {string}
-             */
-            patrimonio_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /**
-             * Patrimonio Signo
-             * @enum {string}
-             */
-            patrimonio_signo: "" | "+" | "−";
+            patrimonio_tono: components["schemas"]["Tono"];
+            patrimonio_signo: components["schemas"]["Signo"];
             /** Proy Delta */
             proy_delta: number;
-            /**
-             * Proy Delta Tono
-             * @enum {string}
-             */
-            proy_delta_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /**
-             * Proy Delta Signo
-             * @enum {string}
-             */
-            proy_delta_signo: "" | "+" | "−";
+            proy_delta_tono: components["schemas"]["Tono"];
+            proy_delta_signo: components["schemas"]["Signo"];
             /** Texto Proyeccion */
             texto_proyeccion: string;
             /** Partes */
@@ -3300,16 +3159,8 @@ export interface components {
         ResumenMisActivos: {
             /** Total */
             total: number;
-            /**
-             * Ganancia Tono
-             * @enum {string}
-             */
-            ganancia_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /**
-             * Ganancia Signo
-             * @enum {string}
-             */
-            ganancia_signo: "" | "+" | "−";
+            ganancia_tono: components["schemas"]["Tono"];
+            ganancia_signo: components["schemas"]["Signo"];
             /** Mostrar Ganancia */
             mostrar_ganancia: boolean;
             /** Texto Ganancia */
@@ -3354,16 +3205,8 @@ export interface components {
         ResumenRecurrentes: {
             /** Neto Mensual */
             neto_mensual: number;
-            /**
-             * Neto Mensual Tono
-             * @enum {string}
-             */
-            neto_mensual_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /**
-             * Neto Mensual Signo
-             * @enum {string}
-             */
-            neto_mensual_signo: "" | "+" | "−";
+            neto_mensual_tono: components["schemas"]["Tono"];
+            neto_mensual_signo: components["schemas"]["Signo"];
             dato: components["schemas"]["Frase"] | null;
             /** Segmentos */
             segmentos: components["schemas"]["Segmento"][];
@@ -3379,16 +3222,8 @@ export interface components {
         ResumenTx: {
             /** Neto */
             neto: number;
-            /**
-             * Neto Tono
-             * @enum {string}
-             */
-            neto_tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
-            /**
-             * Neto Signo
-             * @enum {string}
-             */
-            neto_signo: "" | "+" | "−";
+            neto_tono: components["schemas"]["Tono"];
+            neto_signo: components["schemas"]["Signo"];
             dato: components["schemas"]["Frase"] | null;
             /** Texto Cero */
             texto_cero: string | null;
@@ -3425,11 +3260,7 @@ export interface components {
             valor: number;
             /** Opacidad */
             opacidad: number;
-            /**
-             * Tono
-             * @enum {string}
-             */
-            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+            tono: components["schemas"]["Tono"];
         };
         /** SeleccionAutenticador */
         SeleccionAutenticador: {
@@ -3455,6 +3286,11 @@ export interface components {
             /** Confirmar Eliminar */
             confirmar_eliminar: string;
         };
+        /**
+         * Signo
+         * @enum {string}
+         */
+        Signo: "" | "+" | "−";
         /** SugerenciaPago */
         SugerenciaPago: {
             /** Monto */
@@ -3574,6 +3410,11 @@ export interface components {
             /** Confirmar Agregar */
             confirmar_agregar: string;
         };
+        /**
+         * Tono
+         * @enum {string}
+         */
+        Tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
         /** TruncateMeta */
         TruncateMeta: {
             /** Palabra */
@@ -3602,20 +3443,12 @@ export interface components {
             tarjeta_id: number | null;
             /** Monto Firmado */
             monto_firmado: number;
-            /**
-             * Monto Signo
-             * @enum {string}
-             */
-            monto_signo: "" | "+" | "−";
+            monto_signo: components["schemas"]["Signo"];
             /** Metodo Pago */
             metodo_pago: string;
             /** Editable */
             editable: boolean;
-            /**
-             * Tono
-             * @enum {string}
-             */
-            tono: "positivo" | "negativo" | "neutro" | "alerta" | "ingreso" | "gasto" | "transfer" | "cartera" | "inversiones" | "activos" | "pasivos";
+            tono: components["schemas"]["Tono"];
             /** Icono Url */
             icono_url: string;
         };

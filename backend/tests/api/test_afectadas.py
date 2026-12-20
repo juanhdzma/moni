@@ -2,7 +2,7 @@ import pytest
 
 from backend.core.afectadas import HEADER_AFECTADAS, TODAS
 from backend.main import app
-from .helpers_api import HOY_ISO
+from .helpers_api import HOY_ISO, clave_proxima
 from .test_truncate import truncar
 
 TX = {"fecha": HOY_ISO, "tipo": "gasto", "categoria": "Comida", "descripcion": "x", "monto": 1000}
@@ -155,8 +155,10 @@ def test_recurrente_crud(client):
 def test_categorias_y_ops_ocultas(client):
     assert afectadas(client.post("/api/categorias", json={"tipo": "gasto", "nombre": "Mascotas"})) == ["categorias"]
     assert afectadas(client.delete("/api/categorias", params={"tipo": "gasto", "nombre": "Mascotas"})) == ["categorias"]
-    assert afectadas(client.post("/api/ops-ocultas", json={"clave": CLAVE})) == ["opsOcultas"]
-    assert afectadas(client.delete("/api/ops-ocultas", params={"clave": CLAVE})) == ["opsOcultas"]
+    client.post("/api/rec", json=REC).raise_for_status()
+    clave = clave_proxima(client)
+    assert afectadas(client.post("/api/ops-ocultas", json={"clave": clave})) == ["opsOcultas"]
+    assert afectadas(client.delete("/api/ops-ocultas", params={"clave": clave})) == ["opsOcultas"]
     assert afectadas(client.delete("/api/ops-ocultas")) == ["opsOcultas"]
 
 

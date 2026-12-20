@@ -1,15 +1,15 @@
 import asyncio
 import datetime
 import logging
-from typing import Optional
 
-from ..calculos.base.fechas import ahora_bogota, hoy_bogota, texto_dias
+from ..calculos.base.fechas import texto_dias
 from ..calculos.base.formato import cop, signo_de
 from ..calculos.base.numeros import pesos
 from ..calculos.catalogo.constantes import DIAS_AVISO, HORA_AVISO
 from ..calculos.operaciones.proximas import en_ventana
 from ..core import db
 from ..core.ops_ocultas import candidatas_visibles
+from ..core.reloj import ahora_bogota, hoy_bogota
 from . import envio
 
 logger = logging.getLogger("moni")
@@ -29,7 +29,7 @@ def armar_mensaje(ops: list[tuple[datetime.date, str, float]], hoy: datetime.dat
     return {"title": titulo, "body": "\n".join(lineas)}
 
 
-def avisar(hoy: Optional[datetime.date] = None) -> int:
+def avisar(hoy: datetime.date | None = None) -> int:
     hoy = hoy or hoy_bogota()
     with db.conexion() as conn:
         ops = operaciones_del_dia(conn, hoy)

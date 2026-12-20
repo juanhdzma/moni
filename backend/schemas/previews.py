@@ -1,11 +1,10 @@
-from typing import Optional
 
 from .validadores import Entrada, MontoCero, Saldo
 
 
 class PagoPreview(Entrada):
     total_pagado: MontoCero
-    nuevo_saldo: Optional[Saldo] = None
+    nuevo_saldo: Saldo | None = None
 
 
 class NuevoValor(Entrada):

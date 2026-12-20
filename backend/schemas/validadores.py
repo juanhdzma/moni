@@ -1,9 +1,11 @@
-from typing import Annotated, Literal, Optional
+from typing import Annotated, Literal
 
 from pydantic import AfterValidator, BaseModel, BeforeValidator, ConfigDict, Field, StringConstraints, field_validator
 
 from ..calculos.catalogo.constantes import (
+    CATEGORIA_LARGO_MAX,
     DESCRIPCION_LARGO_MAX,
+    DIA_PAGO_MAX,
     ID_MAX,
     MONTO_MAX,
     NOMBRE_LARGO_MAX,
@@ -57,11 +59,13 @@ MontoCero = Annotated[float, Field(ge=0, le=MONTO_MAX, allow_inf_nan=False), Aft
 Saldo = Annotated[float, Field(ge=-MONTO_MAX, le=MONTO_MAX, allow_inf_nan=False), AfterValidator(pesos)]
 Tasa = Annotated[float, Field(ge=0, le=TASA_MAX, allow_inf_nan=False)]
 Nombre = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=NOMBRE_LARGO_MAX)]
+NombreCategoria = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=CATEGORIA_LARGO_MAX)]
+DiaDelMes = Annotated[int, Field(ge=1, le=DIA_PAGO_MAX)]
 Descripcion = Annotated[str, Field(max_length=DESCRIPCION_LARGO_MAX)]
 Notas = Annotated[str, Field(max_length=NOTAS_LARGO_MAX)]
 
 
-def _check_clave(v: Optional[str]) -> Optional[str]:
+def _check_clave(v: str | None) -> str | None:
     if v is not None:
         parse_clave(v)
     return v
@@ -81,12 +85,20 @@ def validar_fecha(v: str, *, requerida: bool) -> str:
 FechaOpcional = Annotated[str, AfterValidator(lambda v: validar_fecha(v, requerida=False))]
 
 
+def _vacio_a_nulo(v):
+    return None if v == "" else v
+
+
+def vacio_a_nulo(*fields: str):
+    return field_validator(*fields, mode="before")(_vacio_a_nulo)
+
+
 def clave_opcional(*fields: str):
     return field_validator(*fields)(_check_clave)
 
 
 class ConOpClave(Entrada):
-    op_clave: Optional[str] = None
+    op_clave: str | None = None
 
     _v_clave = clave_opcional("op_clave")
 

@@ -1,16 +1,14 @@
 from dataclasses import dataclass
-from typing import Optional
 
 from ..catalogo.constantes import CATEGORIAS_SISTEMA, SALDO_MINIMO, SALDO_PRESTAMO_NEGATIVO
 from ..base.errores import ErrorDeDominio
-from ..base.fechas import parse_fecha, sumar_meses
+from ..base.fechas import sumar_un_mes
 from ..base.numeros import pesos
 from . import asientos, textos
 from .finanzas import comision_adelanto, desglose_pago
-from .frases_pasivo import descripcion_credito, descripcion_pago
 
 
-def validar_retiro(valor_actual: float, tipo: str, monto: float, saldo_queda: Optional[float]) -> None:
+def validar_retiro(valor_actual: float, tipo: str, monto: float, saldo_queda: float | None) -> None:
     def rechazar(mensaje: str):
         raise ErrorDeDominio(mensaje, 422)
 
@@ -31,14 +29,10 @@ def invertido_tras_retiro(valor_actual: float, monto_invertido: float, monto: fl
     return max(float(SALDO_MINIMO), restante)
 
 
-def valor_estimado_tras_aporte(valor_actual: float, monto: float) -> float:
-    return valor_actual + monto
-
-
-def preview_aporte(valor_actual: float, monto: float) -> Optional[dict]:
+def preview_aporte(valor_actual: float, monto: float) -> dict | None:
     if not monto:
         return None
-    estimado = valor_estimado_tras_aporte(valor_actual, monto)
+    estimado = valor_actual + monto
     return {"nuevo_valor_estimado": estimado, "texto_estimado": textos.texto_estimado_aporte(estimado)}
 
 
@@ -62,6 +56,7 @@ def validar_saldo_negativo(es_tarjeta: bool, nuevo_saldo: float) -> None:
 def validar_adelanto(es_tarjeta: bool, saldo_actual: float, nuevo_saldo: float, monto: float) -> None:
     if not es_tarjeta:
         raise ErrorDeDominio("Solo las tarjetas admiten adelantos")
+    saldo_actual = pesos(saldo_actual)
     if nuevo_saldo < saldo_actual:
         raise ErrorDeDominio("El saldo después del adelanto no puede ser menor al saldo actual")
     if pesos(nuevo_saldo - saldo_actual) < monto:
@@ -69,23 +64,16 @@ def validar_adelanto(es_tarjeta: bool, saldo_actual: float, nuevo_saldo: float, 
 
 
 def preview_adelanto(
-    pasivo: dict, monto: float, nuevo_saldo: Optional[float], disponible_nuevo: Optional[float]
+    pasivo: dict, monto: float, nuevo_saldo: float | None, disponible_nuevo: float | None
 ) -> dict:
     nuevo = saldo_tras_adelanto(pasivo["cupo"], nuevo_saldo, disponible_nuevo)
     return {"nuevo_saldo": nuevo, "comision": comision_adelanto(pasivo["saldo_actual"], monto, nuevo)}
 
 
-def sumar_un_mes(fecha: str, dia: Optional[int] = None) -> str:
-    d = parse_fecha(fecha)
-    if d is None:
-        raise ErrorDeDominio(f"Fecha inválida: {fecha}")
-    return sumar_meses(d, 1, dia or d.day).isoformat()
-
-
 def proxima_cuota_tras_pago(
-    es_tarjeta: bool, proxima_cuota: Optional[str], nuevo_saldo: float, avanzar_cuota: bool,
-    dia_cuota: Optional[int] = None,
-) -> Optional[str]:
+    es_tarjeta: bool, proxima_cuota: str | None, nuevo_saldo: float, avanzar_cuota: bool,
+    dia_cuota: int | None = None,
+) -> str | None:
     if es_tarjeta or not proxima_cuota:
         return None
     if nuevo_saldo <= 0:
@@ -97,37 +85,37 @@ def proxima_cuota_tras_pago(
 class PagoAplicado:
     saldo_actual: float
     intereses: float
-    proxima_cuota: Optional[str]
-    tx: dict
+    proxima_cuota: str | None
+    tx: dict | None
 
 
 def aplicar_pago(
     pasivo: dict, *, modo: str, total_pagado: float, nuevo_saldo: float, fecha: str, notas: str,
+    registrar_tx: bool,
 ) -> PagoAplicado:
     avanzar_cuota, liquidar = modo == "cuota", modo == "liquidar"
     if pasivo["es_tarjeta"] and avanzar_cuota:
         raise ErrorDeDominio("Las tarjetas no tienen cuota: usa Abonar o Liquidar", 422)
-    validar_pago(pasivo["saldo_actual"], nuevo_saldo, liquidar)
+    saldo = pesos(pasivo["saldo_actual"])
+    validar_pago(saldo, nuevo_saldo, liquidar)
     validar_saldo_negativo(bool(pasivo["es_tarjeta"]), nuevo_saldo)
-    validar_coherencia_pago(pasivo["saldo_actual"], nuevo_saldo, total_pagado, liquidar)
-    desglose = desglose_pago(pasivo["saldo_actual"], total_pagado, nuevo_saldo)
+    validar_coherencia_pago(saldo, nuevo_saldo, total_pagado, liquidar)
+    desglose = desglose_pago(saldo, total_pagado, nuevo_saldo)
     return PagoAplicado(
         saldo_actual=pesos(nuevo_saldo),
         intereses=pesos(desglose["intereses"]),
         proxima_cuota=proxima_cuota_tras_pago(
             bool(pasivo["es_tarjeta"]), pasivo["proxima_cuota"], nuevo_saldo, avanzar_cuota, pasivo.get("dia_cuota")
         ),
-        tx={
-            "fecha": fecha, "tipo": "transfer", "categoria": CATEGORIAS_SISTEMA["transfer"]["pago_pasivo"],
-            "descripcion": descripcion_pago(pasivo["nombre"], desglose["capital"], desglose["intereses"], modo),
-            "monto": total_pagado, "notas": notas,
-            "costo": pesos(total_pagado - (pasivo["saldo_actual"] - nuevo_saldo)),
-        },
+        tx=asientos.tx_pago_pasivo(
+            pasivo["nombre"], modo, desglose["capital"], desglose["intereses"], total_pagado, fecha, notas,
+            pesos(total_pagado - (saldo - nuevo_saldo)),
+        ) if registrar_tx else None,
     )
 
 
 def saldo_tras_adelanto(
-    cupo: Optional[float], nuevo_saldo: Optional[float], disponible_nuevo: Optional[float]
+    cupo: float | None, nuevo_saldo: float | None, disponible_nuevo: float | None
 ) -> float:
     if nuevo_saldo is not None:
         return nuevo_saldo
@@ -136,12 +124,26 @@ def saldo_tras_adelanto(
     return cupo - disponible_nuevo
 
 
-def tx_credito_recibido(pasivo: dict) -> dict:
-    return {
-        "fecha": pasivo["fecha_inicio"], "tipo": "ingreso", "categoria": CATEGORIAS_SISTEMA["ingreso"]["credito_recibido"],
-        "descripcion": descripcion_credito(pasivo["nombre"]),
-        "monto": pasivo["monto_inicial"] or pasivo["saldo_actual"], "notas": "",
-    }
+@dataclass(frozen=True)
+class AdelantoAplicado:
+    saldo_actual: float
+    tx: dict | None
+
+
+def aplicar_adelanto(
+    tarjeta: dict, *, monto: float, nuevo_saldo: float | None, disponible_nuevo: float | None,
+    registrar_tx: bool, fecha: str, notas: str,
+) -> AdelantoAplicado:
+    saldo = saldo_tras_adelanto(tarjeta["cupo"], nuevo_saldo, disponible_nuevo)
+    validar_adelanto(bool(tarjeta["es_tarjeta"]), tarjeta["saldo_actual"], saldo, monto)
+    tx = None
+    if registrar_tx:
+        comision = comision_adelanto(pesos(tarjeta["saldo_actual"]), monto, saldo)
+        tx = asientos.tx_adelanto_tarjeta(tarjeta["nombre"], monto, fecha, notas, comision)
+    return AdelantoAplicado(saldo_actual=pesos(saldo), tx=tx)
+
+
+tx_credito_recibido = asientos.tx_credito_recibido
 
 
 def validar_cambio_de_tipo(es_tarjeta_actual: bool, es_tarjeta_nuevo: bool, tiene_tx_ligadas: bool) -> None:
@@ -150,9 +152,9 @@ def validar_cambio_de_tipo(es_tarjeta_actual: bool, es_tarjeta_nuevo: bool, tien
 
 
 @dataclass(frozen=True)
-class CambioInversion:
+class Cambio:
     cambios: dict
-    tx: Optional[dict] = None
+    tx: dict | None = None
     borrar: bool = False
 
 
@@ -162,26 +164,26 @@ def aplicar_valor(nuevo_valor: float, fecha: str) -> dict:
 
 def aplicar_rendimiento(
     inv: dict, monto: float, fecha: str, notas: str, capitaliza: bool, registrar_tx: bool
-) -> CambioInversion:
+) -> Cambio:
     if capitaliza:
-        return CambioInversion(aplicar_valor(pesos(inv["valor_actual"] + monto), fecha))
+        return Cambio(aplicar_valor(pesos(inv["valor_actual"] + monto), fecha))
     tx = asientos.tx_rendimiento(inv["nombre"], monto, fecha, notas) if registrar_tx else None
-    return CambioInversion({}, tx)
+    return Cambio({}, tx)
 
 
 def aplicar_aporte(
-    inv: dict, monto: float, nuevo_valor: Optional[float], fecha: str, notas: str, registrar_tx: bool
-) -> CambioInversion:
+    inv: dict, monto: float, nuevo_valor: float | None, fecha: str, notas: str, registrar_tx: bool
+) -> Cambio:
     if nuevo_valor is None:
-        nuevo_valor = pesos(valor_estimado_tras_aporte(inv["valor_actual"], monto))
+        nuevo_valor = pesos(inv["valor_actual"] + monto)
     cambios = {"monto_invertido": pesos(inv["monto_invertido"] + monto), **aplicar_valor(nuevo_valor, fecha)}
     tx = asientos.tx_aporte(inv["nombre"], monto, fecha, notas) if registrar_tx else None
-    return CambioInversion(cambios, tx)
+    return Cambio(cambios, tx)
 
 
 def aplicar_retiro(
-    inv: dict, tipo: str, monto: float, saldo_queda: Optional[float], fecha: str, notas: str, registrar_tx: bool
-) -> CambioInversion:
+    inv: dict, tipo: str, monto: float, saldo_queda: float | None, fecha: str, notas: str, registrar_tx: bool
+) -> Cambio:
     validar_retiro(inv["valor_actual"], tipo, monto, saldo_queda)
     if tipo == "total":
         prefijo, cambios, borrar = "retiro_total", {}, True
@@ -193,7 +195,7 @@ def aplicar_retiro(
             "valor_actualizado_en": fecha,
         }
     tx = asientos.tx_retiro(prefijo, inv["nombre"], monto, fecha, notas) if registrar_tx else None
-    return CambioInversion(cambios, tx, borrar)
+    return Cambio(cambios, tx, borrar)
 
 
 # editar el monto mueve la cartera pero no la deuda: pagar de más cuesta, recibir de más descuenta costo
@@ -210,5 +212,6 @@ def costo_tras_editar(anterior: dict, datos: dict) -> float:
     return pesos(anterior["costo"] + _SIGNO_COSTO.get(naturaleza, 0) * (datos["monto"] - anterior["monto"]))
 
 
-def alternar_activo(rec: dict) -> bool:
-    return not rec["activo"]
+def aplicar_venta(activo: dict, precio: float, fecha: str, notas: str, registrar_tx: bool) -> Cambio:
+    tx = asientos.tx_venta_activo(activo["nombre"], precio, fecha, notas) if registrar_tx else None
+    return Cambio({}, tx, borrar=True)

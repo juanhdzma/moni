@@ -81,7 +81,7 @@ def test_bootstrap_lleva_solo_el_contexto_de_la_sesion(client):
     body = client.get("/api/bootstrap").json()
     assert set(body) == {"hoy", "categorias", "alertas", "mostrar_intro"}
     assert body["hoy"] == HOY.isoformat()
-    assert body["alertas"] == {"activos": False, "inversiones": True}
+    assert body["alertas"] == {"activos": True, "texto_activos": "(precios sin actualizar)"}
     assert body["categorias"]["ingreso"][0] == {"nombre": "Crédito recibido", "sistema": True, "aria_eliminar": None, "confirmar_eliminar": None}
 
 
@@ -90,3 +90,10 @@ def test_bootstrap_alerta_de_activo_desactualizado(client):
     activo = client.post("/api/activo", json={"nombre": "Casa", "valor_inicial": 10}).json()
     envejecer("activos", activo["id"], viejo)
     assert client.get("/api/bootstrap").json()["alertas"]["activos"] is True
+
+
+def test_los_pasos_traen_hecho_y_boton_de_avance_resueltos(client):
+    client.post("/api/activo", json=ACTIVO)
+    pasos = {p["id"]: p for p in client.get("/api/intro").json()["pasos"]}
+    assert (pasos["activos"]["hecho"], pasos["activos"]["boton_avance"]) == (True, "Siguiente")
+    assert (pasos["pasivos"]["hecho"], pasos["pasivos"]["boton_avance"]) == (False, "Saltar")

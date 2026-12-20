@@ -4,43 +4,11 @@ from types import SimpleNamespace
 
 import pytest
 
+from backend.calculos.base.errores import ErrorDeDominio
+
 from backend.calculos.base import fechas as F
 
 D = datetime.date
-
-
-@pytest.fixture
-def reloj_bogota(monkeypatch):
-    class Falso(datetime.datetime):
-        instante = datetime.datetime(2026, 1, 1, 3, 5, tzinfo=datetime.timezone.utc)
-
-        @classmethod
-        def now(cls, tz=None):
-            return cls.instante.astimezone(tz) if tz else cls.instante.replace(tzinfo=None)
-
-    monkeypatch.setattr(F, "datetime", SimpleNamespace(**{**vars(datetime), "datetime": Falso}))
-    return Falso
-
-
-def test_ahora_bogota_es_gmt_menos_5_aunque_el_proceso_este_en_utc(monkeypatch):
-    monkeypatch.setenv("TZ", "UTC")
-    time.tzset()
-    try:
-        ahora = F.ahora_bogota()
-        assert ahora.utcoffset() == datetime.timedelta(hours=-5)
-        assert F.hoy_bogota() == ahora.date()
-    finally:
-        monkeypatch.undo()
-        time.tzset()
-
-
-def test_hoy_y_ahora_siguen_a_bogota_cruzando_medianoche_utc(reloj_bogota):
-    assert F.ahora_bogota().isoformat() == "2025-12-31T22:05:00-05:00"
-    assert F.hoy_bogota() == D(2025, 12, 31)
-    assert F.ahora_bogota_iso() == "2025-12-31T22:05"
-    assert F.fecha_o_hoy(None) == "2025-12-31"
-    assert F.fecha_o_hoy("") == "2025-12-31"
-    assert F.fecha_o_hoy("2026-02-02") == "2026-02-02"
 
 
 @pytest.mark.parametrize("entrada,esperado", [
@@ -112,3 +80,18 @@ def test_es_fecha_iso_rechaza_hora_de_un_digito():
 
 def test_es_fecha_iso_acepta_los_bordes_de_la_hora():
     assert F.es_fecha_iso("2026-08-03T00:00") and F.es_fecha_iso("2026-08-03T23:59")
+
+
+def test_sumar_un_mes_recorta_fin_de_mes():
+    assert F.sumar_un_mes("2025-01-31") == "2025-02-28"
+    assert F.sumar_un_mes("2024-01-31") == "2024-02-29"
+    assert F.sumar_un_mes("2025-12-15") == "2026-01-15"
+    assert F.sumar_un_mes("2025-03-10T08:30") == "2025-04-10"
+    assert F.sumar_un_mes("2025-02-28", 31) == "2025-03-31"
+
+
+@pytest.mark.parametrize("mala", ["", "nope", "2026-13-45"])
+def test_sumar_un_mes_con_fecha_invalida_es_error_de_dominio(mala):
+    with pytest.raises(ErrorDeDominio) as e:
+        F.sumar_un_mes(mala)
+    assert str(e.value) == f"Fecha inválida: {mala}" and e.value.status == 400

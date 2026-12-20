@@ -3,16 +3,8 @@ import datetime
 from ..base.fechas import parse_fecha, sumar_meses
 from ..base.formato import frase, pct_barra, porcentaje_texto
 from ..operaciones.listados import TEXTO_VACIO_TX, orden_por_dia
-from .periodos import MESES_POR_PERIODO
+from .periodos import MESES_POR_PERIODO, NOMBRE_PERIODO_GASTOS
 
-NOMBRE_PERIODO_GASTOS = {
-    "1W": "la última semana",
-    "1M": "el último mes",
-    "3M": "los últimos 3 meses",
-    "6M": "los últimos 6 meses",
-    "1Y": "el último año",
-    "ALL": "todo el historial",
-}
 MAX_DETALLE = 6
 
 

@@ -4,9 +4,6 @@ from backend.calculos.operaciones import derivar_pasivo
 from backend.calculos.operaciones.finanzas import ea_a_mv, meses_restantes
 from backend.calculos.operaciones.frases_pasivo import (
     con_frases,
-    descripcion_adelanto,
-    descripcion_credito,
-    descripcion_pago,
     frases_pasivo,
     frases_resumen,
 )
@@ -19,13 +16,6 @@ ESTIMADO = "Estimado por amortización — todavía no hay pagos registrados"
 def derivada(**kw):
     base = {"es_tarjeta": 0, "tasa_ea": 12.5, "saldo_actual": 500, "cuota_mensual": 100}
     return derivar_pasivo(pasivo(**{**base, **kw}))
-
-
-def test_descripciones_de_asientos_de_pasivo():
-    assert descripcion_pago("Banco", 1500, 250.4) == "Cuota · Banco (capital $1.500, intereses $250)"
-    assert descripcion_pago("Banco", 1500, 250) == "Cuota · Banco (capital $1.500, intereses $250)"
-    assert descripcion_adelanto("Visa") == "Adelanto · Visa"
-    assert descripcion_credito("Visa") == "Crédito · Visa"
 
 
 def test_frases_prestamo_activo_con_intereses_estimados():

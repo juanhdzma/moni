@@ -35,6 +35,22 @@ def test_enviar_sigue_ante_error_de_red_y_limpia_410(client, monkeypatch):
     assert restantes == ["https://fcm.googleapis.com/a", "https://fcm.googleapis.com/c"]
 
 
+def test_enviar_borra_sin_enviar_las_subs_con_endpoint_no_permitido(client, monkeypatch):
+    conn = db.get_conn()
+    conn.execute("INSERT INTO push_subs (endpoint, p256dh, auth) VALUES ('http://127.0.0.1/x', 'k', 'a')")
+    conn.execute("INSERT INTO push_subs (endpoint, p256dh, auth) VALUES ('https://fcm.googleapis.com/ok', 'k', 'a')")
+    conn.commit()
+    conn.close()
+    llamados = []
+    monkeypatch.setattr(envio, "webpush", lambda info, *a, **k: llamados.append(info["endpoint"]))
+    assert envio.enviar_a_todos("t", "b") == {"enviadas": 1, "eliminadas": 1}
+    assert llamados == ["https://fcm.googleapis.com/ok"]
+    conn = db.get_conn()
+    restantes = [r["endpoint"] for r in conn.execute("SELECT endpoint FROM push_subs")]
+    conn.close()
+    assert restantes == ["https://fcm.googleapis.com/ok"]
+
+
 def test_vapid_concurrente_genera_una_sola_clave(client):
     from concurrent.futures import ThreadPoolExecutor
 

@@ -1,6 +1,5 @@
 import datetime
 import math
-from typing import Optional
 
 from ..base.fechas import sumar_meses
 from ..base.formato import con_variacion
@@ -20,7 +19,7 @@ def convertir_tasa(valor: float, tipo: str) -> float:
     return mv_a_ea(valor) if tipo == "mv" and valor else valor
 
 
-def proxima_fecha_inversion(dia_pago: int, hoy: datetime.date) -> datetime.date:
+def proxima_fecha_del_dia(dia_pago: int, hoy: datetime.date) -> datetime.date:
     nxt = sumar_meses(hoy, 0, dia_pago)
     return sumar_meses(hoy, 1, dia_pago) if nxt < hoy else nxt
 
@@ -39,11 +38,11 @@ def cambio_valor(nuevo: float, anterior: float, base: float) -> dict:
     return {"delta": nuevo - anterior, "total": total, "total_pct": porcentaje(total, base)}
 
 
-def preview_cambio_valor(nuevo: float, anterior: float, base: float) -> Optional[dict]:
+def preview_cambio_valor(nuevo: float, anterior: float, base: float) -> dict | None:
     return con_variacion(cambio_valor(nuevo, anterior, base), "delta", "total") if nuevo else None
 
 
-def estimar_intereses_pagados(monto_inicial: float, saldo_actual: float, tasa_ea: float, cuota_mensual: float) -> Optional[int]:
+def estimar_intereses_pagados(monto_inicial: float, saldo_actual: float, tasa_ea: float, cuota_mensual: float) -> int | None:
     if not tasa_ea or not cuota_mensual or not monto_inicial or saldo_actual >= monto_inicial:
         return None
     tasa_mv = ea_a_mv(tasa_ea) / 100
@@ -61,7 +60,7 @@ def estimar_intereses_pagados(monto_inicial: float, saldo_actual: float, tasa_ea
     return redondear_js(total)
 
 
-def meses_restantes(saldo: float, tasa_ea: float, cuota: float) -> Optional[int]:
+def meses_restantes(saldo: float, tasa_ea: float, cuota: float) -> int | None:
     if saldo < SALDO_MINIMO or cuota <= 0:
         return None
     mensual = ea_a_mv(tasa_ea or 0) / 100
@@ -72,7 +71,7 @@ def meses_restantes(saldo: float, tasa_ea: float, cuota: float) -> Optional[int]
     return math.ceil(-math.log(1 - saldo * mensual / cuota) / math.log(1 + mensual) - 1e-9)
 
 
-def intereses_pagados(d: dict) -> Optional[dict]:
+def intereses_pagados(d: dict) -> dict | None:
     if (d.get("total_intereses") or 0) > 0:
         return {"valor": d["total_intereses"], "exacto": True}
     est = estimar_intereses_pagados(d["monto_inicial"], d["saldo_actual"], d.get("tasa_ea") or 0, d["cuota_mensual"])
@@ -84,7 +83,7 @@ def desglose_pago(saldo_anterior: float, total: float, saldo_nuevo: float) -> di
     return {"capital": capital, "intereses": max(0, total - capital)}
 
 
-def preview_pago(saldo_anterior: float, total: float, saldo_nuevo: Optional[float]) -> Optional[dict]:
+def preview_pago(saldo_anterior: float, total: float, saldo_nuevo: float | None) -> dict | None:
     if not total or saldo_nuevo is None:
         return None
     return desglose_pago(saldo_anterior, total, saldo_nuevo)

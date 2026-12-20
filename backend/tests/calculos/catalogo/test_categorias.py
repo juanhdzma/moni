@@ -23,47 +23,12 @@ def test_es_categoria_sistema():
     assert not C.es_categoria_sistema("otro", "Intereses")
 
 
-def test_validar_categoria():
-    assert C.validar_categoria("gasto", "  Mercado ", []) == "Mercado"
-    with pytest.raises(ValueError):
-        C.validar_categoria("gasto", "   ", [])
-    with pytest.raises(ValueError):
-        C.validar_categoria("otro", "x", [])
-    with pytest.raises(CategoriaDuplicada):
-        C.validar_categoria("gasto", "Inversión", [])
-    with pytest.raises(CategoriaDuplicada):
-        C.validar_categoria("gasto", "Intereses", [])
-    with pytest.raises(CategoriaDuplicada):
-        C.validar_categoria("gasto", "Viajes", ["Viajes"])
-
-
-def test_validar_categoria_largo_maximo():
-    assert C.validar_categoria("gasto", "x" * C.CATEGORIA_LARGO_MAX, []) == "x" * C.CATEGORIA_LARGO_MAX
-    with pytest.raises(C.CategoriaInvalida):
-        C.validar_categoria("gasto", "x" * (C.CATEGORIA_LARGO_MAX + 1), [])
-
-
-def _mensaje(fn, *args):
-    with pytest.raises(C.ErrorDeDominio) as e:
-        fn(*args)
-    return type(e.value), e.value.mensaje, e.value.status
-
-
-def test_categorias_mensajes_y_status_exactos():
-    assert _mensaje(C.validar_categoria, "otro", "x", []) == (C.CategoriaInvalida, "Tipo inválido", 422)
-    assert _mensaje(C.validar_categoria, "gasto", "  ", []) == (C.CategoriaInvalida, "Nombre vacío", 422)
-    assert _mensaje(C.validar_categoria, "gasto", None, []) == (C.CategoriaInvalida, "Nombre vacío", 422)
-    assert _mensaje(C.validar_categoria, "gasto", "x" * 26, []) == (
-        C.CategoriaInvalida, "Nombre demasiado largo (máximo 25 caracteres)", 422,
-    )
-    assert _mensaje(C.validar_categoria, "gasto", "Inversión", []) == (C.CategoriaDuplicada, "Categoría repetida", 409)
-    assert _mensaje(C.validar_categoria, "gasto", " Viajes ", ["Viajes"]) == (C.CategoriaDuplicada, "Categoría repetida", 409)
-
-
-def test_validar_categoria_acepta_cada_tipo():
-    for tipo in ("ingreso", "gasto", "transfer"):
-        assert C.validar_categoria(tipo, "Nueva", []) == "Nueva"
-    assert C.TIPOS == ("ingreso", "gasto", "transfer")
+def test_validar_categoria_solo_comprueba_duplicados():
+    assert C.validar_categoria("Mercado", ["Viajes"]) is None
+    for nombre, existentes in [("Inversión", []), ("Intereses", []), ("Viajes", ["Viajes"])]:
+        with pytest.raises(CategoriaDuplicada) as e:
+            C.validar_categoria(nombre, existentes)
+        assert (e.value.mensaje, e.value.status) == ("Categoría repetida", 409)
 
 
 def test_categorias_con_custom_ignora_tipos_desconocidos_y_no_muta_el_sistema():

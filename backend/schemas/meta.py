@@ -2,14 +2,11 @@ from typing import Literal
 
 from pydantic import BaseModel
 
-from ..core.afectadas import TODAS
 from .pasivo import ClasePasivo, Franquicia, ModoPago
 from .inversion import PagoInversion, TipoInversion, TipoRetiro
 from .recurrente import Frecuencia
 from .validadores import ColumnaTx, PeriodoEvolucion, PeriodoGastos, SerieEvolucion, TasaTipo, TipoRec
-from .respuestas.comun import Tono
-
-Entidad = Literal[*TODAS]
+from .respuestas.comun import Entidad, Tono
 
 
 class Opcion(BaseModel):

@@ -3,6 +3,8 @@ from ..base.fechas import fecha_dma
 from ..base.formato import cop, plural, porcentaje_texto, signo_de, texto_ganancia, tono_de_valor, top_segmentos
 from ..base.numeros import pesos, porcentaje
 from ..catalogo.constantes import ID_POR_COBRAR, tiene_saldo
+from . import asientos
+from .movimientos import Cambio
 from .resumenes import efectivo_registrado
 from .textos import confirmar_eliminar
 
@@ -17,17 +19,20 @@ def derivar_cobrar(fila: dict) -> dict:
     return {**fila, "activa": tiene_saldo(fila)}
 
 
-def aplicar_cobro(fila: dict, monto: float) -> dict:
+def aplicar_cobro(fila: dict, monto: float, fecha: str, notas: str, registrar_tx: bool) -> Cambio:
     if monto > pesos(fila["saldo_actual"]):
         raise ErrorDeDominio("El cobro supera lo que te deben", 422)
-    return {"saldo_actual": pesos(fila["saldo_actual"] - monto)}
+    tx = asientos.tx_cobro(fila["nombre"], monto, fecha, notas) if registrar_tx else None
+    return Cambio({"saldo_actual": pesos(fila["saldo_actual"] - monto)}, tx)
 
 
-def aplicar_prestamo(fila: dict, monto: float) -> dict:
-    return {
+def aplicar_prestamo(fila: dict, monto: float, fecha: str, notas: str, registrar_tx: bool) -> Cambio:
+    cambios = {
         "saldo_actual": pesos(fila["saldo_actual"] + monto),
         "monto_prestado": pesos(fila["monto_prestado"] + monto),
     }
+    tx = asientos.tx_prestamo(fila["nombre"], monto, fecha, notas) if registrar_tx else None
+    return Cambio(cambios, tx)
 
 
 def textos_cobrar(fila: dict) -> dict:
@@ -62,15 +67,17 @@ def resumen_por_cobrar(filas: list[dict]) -> dict:
 
 def resumen_mis_activos(inversiones: list[dict], bienes: list[dict], por_cobrar: list[dict], efectivo: float | None = None) -> dict:
     deben = [f for f in por_cobrar if f["activa"]]
+    en_inversiones = sum(i["valor_actual"] for i in inversiones)
+    en_bienes = sum(a["valor_actual"] for a in bienes)
     secciones = [
-        ("inversiones", "Inversiones", sum(i["valor_actual"] for i in inversiones)),
-        ("activos", "Bienes", sum(a["valor_actual"] for a in bienes)),
+        ("inversiones", "Inversiones", en_inversiones),
+        ("activos", "Bienes", en_bienes),
         (ID_POR_COBRAR, "Me deben", sum(f["saldo_actual"] for f in deben)),
     ]
     if efectivo is not None:
         secciones.append(("cartera", "Cartera", efectivo))
     invertido = sum(i["monto_invertido"] for i in inversiones) + sum(a["valor_inicial"] for a in bienes)
-    ganancia = secciones[0][2] + secciones[1][2] - invertido
+    ganancia = en_inversiones + en_bienes - invertido
     segmentos = top_segmentos([
         {"key": clave, "label": nombre, "valor": valor, "tono": "cartera" if clave == ID_POR_COBRAR else clave}
         for clave, nombre, valor in secciones

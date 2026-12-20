@@ -1,5 +1,8 @@
+import time
+from concurrent.futures import ThreadPoolExecutor
+
 import pytest
-from webauthn.helpers import bytes_to_base64url
+from webauthn.helpers import base64url_to_bytes, bytes_to_base64url
 
 from backend.core import db
 from backend.seguridad.passkeys import servicio
@@ -200,4 +203,29 @@ def test_registrar_con_el_cupo_lleno_justo_en_el_limite_responde_409_y_no_insert
     conn.close()
     r = client.post(VERIFICAR_REGISTRO, json={**auten.registrar(opciones), "nombre": "x"})
     assert r.status_code == 409 and r.json() == {"detail": "Límite de passkeys alcanzado"}
+    assert len(_passkeys()) == servicio.MAX_PASSKEYS
+
+
+def test_dos_registros_concurrentes_con_nueve_passkeys_solo_dejan_entrar_uno(client, monkeypatch):
+    conn = db.get_conn()
+    for i in range(servicio.MAX_PASSKEYS - 1):
+        conn.execute("INSERT INTO passkeys (credential_id, public_key, sign_count, transportes, nombre, creada) VALUES (?, 'k', 0, '', 'n', 't')", (f"c{i}",))
+    conn.commit()
+    conn.close()
+    intentos = []
+    for _ in range(2):
+        opciones = client.post(OPCIONES_REGISTRO, json={"clave": CLAVE_TEST}).json()
+        intentos.append((Autenticador().registrar(opciones), base64url_to_bytes(opciones["challenge"])))
+
+    contar = servicio._contar_en
+
+    def contar_lento(conn):
+        n = contar(conn)
+        time.sleep(0.3)
+        return n
+
+    monkeypatch.setattr(servicio, "_contar_en", contar_lento)
+    with ThreadPoolExecutor(2) as pool:
+        resultados = list(pool.map(lambda i: servicio.registrar(i[0], i[1], "x"), intentos))
+    assert sorted(r is None for r in resultados) == [False, True]
     assert len(_passkeys()) == servicio.MAX_PASSKEYS

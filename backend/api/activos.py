@@ -5,12 +5,13 @@ from fastapi import APIRouter, Response
 from ..calculos import operaciones
 from ..calculos.operaciones import asientos, movimientos
 from ..calculos.operaciones.textos import con_textos_activo
-from ..calculos.base.fechas import fecha_o_hoy, hoy_bogota
+from ..core.reloj import fecha_o_hoy, hoy_bogota
 from ..core.afectadas import ACTIVOS, afectar, con_movimiento
 from ..core.db import conexion
 from ..core.estado import coleccion
+from ..core.persistencia import persistir_cambio
 from ..core.sql import (
-    ACTIVO_COLS, actualizar_columnas, delete_row, get_row, guardar_y_leer, iniciar_escritura, insert_row, insert_tx, update_row,
+    ACTIVO_COLS, actualizar_columnas, get_row, guardar_y_leer, iniciar_escritura, insert_row, insert_tx, update_row,
 )
 from ..schemas.activo import ActivoCrear, ActivoIn, ActivoValor, ActivoVenta
 from ..schemas.previews import NuevoValor, PrecioPreview
@@ -57,7 +58,7 @@ def actualizar_valor(row_id: Id, body: ActivoValor, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
         get_row(conn, "activos", row_id)
-        actualizar_columnas(conn, "activos", row_id, movimientos.aplicar_valor(body.nuevo_valor, fecha_o_hoy(body.fecha)))
+        actualizar_columnas(conn, "activos", row_id, movimientos.aplicar_valor(body.nuevo_valor, fecha_o_hoy(body.fecha, hoy_bogota())))
         afectar(response, ACTIVOS)
         fila = guardar_y_leer(conn, "activos", row_id)
         logger.info("valor actualizado bien=%s", row_id)
@@ -69,9 +70,10 @@ def vender_activo(row_id: Id, body: ActivoVenta, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
         activo = get_row(conn, "activos", row_id)
-        delete_row(conn, "activos", row_id)
-        if body.registrar_tx:
-            insert_tx(conn, **asientos.tx_venta_activo(activo["nombre"], body.precio, fecha_o_hoy(body.fecha), body.notas))
+        cambio = movimientos.aplicar_venta(
+            activo, body.precio, fecha_o_hoy(body.fecha, hoy_bogota()), body.notas, body.registrar_tx
+        )
+        persistir_cambio(conn, "activos", row_id, cambio.cambios, cambio.tx, borrar=cambio.borrar)
         conn.commit()
         logger.info("venta registrada bien=%s con_tx=%s", row_id, body.registrar_tx)
         afectar(response, *con_movimiento(ACTIVOS, body.registrar_tx))

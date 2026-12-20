@@ -1,5 +1,6 @@
 from pydantic import BaseModel
 
+from ..recurrente import Frecuencia
 from ..validadores import TipoRec
 from .comun import Frase, ProximoPago, Segmento, Signo, TextoVacio, Tono
 
@@ -9,8 +10,8 @@ class RecCruda(BaseModel):
     nombre: str
     tipo: TipoRec
     monto: float
-    frecuencia: str
-    activo: int
+    frecuencia: Frecuencia
+    activo: bool
     fecha_inicio: str
     notas: str
 
@@ -26,7 +27,6 @@ class TextosFilaRecurrente(BaseModel):
 class Recurrente(RecCruda):
     textos: TextosFilaRecurrente
     mensual_tono: Tono
-    activo: bool
     mensual: float
     proximo_pago: ProximoPago | None
     categoria_sugerida: str

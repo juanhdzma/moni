@@ -3,14 +3,15 @@ import logging
 from fastapi import APIRouter, Response
 
 from ..calculos import operaciones
-from ..calculos.base.fechas import ahora_bogota_iso, fecha_o_hoy, hoy_bogota
+from ..core.reloj import fecha_o_hoy, hoy_bogota
 from ..calculos.operaciones import asientos, cobrar
 from ..core.afectadas import POR_COBRAR, afectar, con_movimiento, con_op_oculta
 from ..core.db import conexion
 from ..core.estado import cargar_estado, coleccion
 from ..core.ops_ocultas import ocultar_op
+from ..core.persistencia import persistir_cambio
 from ..core.sql import (
-    COBRAR_COLS, actualizar_columnas, get_row, guardar_y_leer, iniciar_escritura, insert_row, insert_tx, update_row,
+    COBRAR_COLS, get_row, guardar_y_leer, iniciar_escritura, insert_row, insert_tx, update_row,
 )
 from ..schemas.cobrar import CobrarCrear, CobrarIn, Cobro, Prestamo
 from ..schemas.respuestas.cobrar import CobrarCrudo, PorCobrar, ResumenMisActivos, ResumenPorCobrar
@@ -55,10 +56,11 @@ def registrar_cobro(row_id: Id, body: Cobro, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
         fila = get_row(conn, "por_cobrar", row_id)
-        actualizar_columnas(conn, "por_cobrar", row_id, cobrar.aplicar_cobro(fila, body.monto))
-        if body.registrar_tx:
-            insert_tx(conn, **asientos.tx_cobro(fila["nombre"], body.monto, fecha_o_hoy(body.fecha), body.notas))
-        ocultar_op(conn, body.op_clave, ahora_bogota_iso())
+        cambio = cobrar.aplicar_cobro(
+            fila, body.monto, fecha_o_hoy(body.fecha, hoy_bogota()), body.notas, body.registrar_tx
+        )
+        persistir_cambio(conn, "por_cobrar", row_id, cambio.cambios, cambio.tx)
+        ocultar_op(conn, body.op_clave)
         afectar(response, *con_op_oculta(con_movimiento(POR_COBRAR, body.registrar_tx), body.op_clave))
         logger.info("cobro registrado id=%s con_tx=%s", row_id, body.registrar_tx)
         return guardar_y_leer(conn, "por_cobrar", row_id)
@@ -69,9 +71,10 @@ def prestar_mas(row_id: Id, body: Prestamo, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
         fila = get_row(conn, "por_cobrar", row_id)
-        actualizar_columnas(conn, "por_cobrar", row_id, cobrar.aplicar_prestamo(fila, body.monto))
-        if body.registrar_tx:
-            insert_tx(conn, **asientos.tx_prestamo(fila["nombre"], body.monto, fecha_o_hoy(body.fecha), body.notas))
+        cambio = cobrar.aplicar_prestamo(
+            fila, body.monto, fecha_o_hoy(body.fecha, hoy_bogota()), body.notas, body.registrar_tx
+        )
+        persistir_cambio(conn, "por_cobrar", row_id, cambio.cambios, cambio.tx)
         afectar(response, *con_movimiento(POR_COBRAR, body.registrar_tx))
         logger.info("prestamo ampliado id=%s con_tx=%s", row_id, body.registrar_tx)
         return guardar_y_leer(conn, "por_cobrar", row_id)

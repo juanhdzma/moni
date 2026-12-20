@@ -18,6 +18,8 @@ def test_contenedor_endurecido():
         assert fragmento in compose
     dockerfile = leer("Dockerfile")
     assert "--chown" not in dockerfile and "\nUSER moni\n" in dockerfile
+    assert "ENV PYTHONUNBUFFERED=1 PYTHONDONTWRITEBYTECODE=1\n" in dockerfile
+    assert "--start-period=15s" in dockerfile
 
 
 def test_dockerignore_excluye_caches_y_bases_anidadas():
@@ -49,7 +51,7 @@ def test_dependencias_directas_declaradas_y_pineadas():
         return dict(re.findall(r"(?m)^([\w.-]+)==(\S+)$", leer(ruta)))
 
     runtime = pines("backend/requirements.txt")
-    assert {"urllib3", "cryptography", "py-vapid"} <= runtime.keys()
+    assert {"cryptography", "py-vapid"} <= runtime.keys() and "urllib3" not in runtime
     assert runtime.items() <= pines("backend/constraints.txt").items()
     dev = pines("backend/requirements-dev.txt")
     assert "httpx2" in dev and "httpx" not in dev

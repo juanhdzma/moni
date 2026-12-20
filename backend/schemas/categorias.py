@@ -1,6 +1,6 @@
-from .validadores import Entrada, TipoTx
+from .validadores import Entrada, NombreCategoria, TipoTx
 
 
 class CategoriaIn(Entrada):
     tipo: TipoTx
-    nombre: str
+    nombre: NombreCategoria

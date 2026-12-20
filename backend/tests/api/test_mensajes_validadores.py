@@ -1,7 +1,7 @@
 import pytest
 
 from backend.schemas.validadores import validar_fecha
-from .helpers_api import guardadas
+from .helpers_api import clave_proxima, guardadas, sembrar
 
 MSG_FECHA = "Usa una fecha válida en formato año-mes-día, por ejemplo 2026-01-31"
 MSG_CLAVE = "Operación inválida"
@@ -126,7 +126,8 @@ def test_clave_opcional_acepta_nulo_y_ausente(client, ruta, base, campo):
 
 
 def test_ops_ocultas_clave_requerida_y_valida(client):
-    assert client.post("/api/ops-ocultas", json={"clave": "pasivo:1:2026-01-01"}).status_code == 201
+    sembrar(client)
+    assert client.post("/api/ops-ocultas", json={"clave": clave_proxima(client)}).status_code == 201
     assert _primer_error(client.post("/api/ops-ocultas", json={}))["msg"] == "Clave: Este valor es requerido"
 
 

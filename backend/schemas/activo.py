@@ -1,4 +1,3 @@
-from typing import Optional
 
 from .validadores import Entrada, FechaOpcional, MontoCero, MontoPesos, Movimiento, Nombre
 
@@ -6,7 +5,7 @@ from .validadores import Entrada, FechaOpcional, MontoCero, MontoPesos, Movimien
 class ActivoIn(Entrada):
     nombre: Nombre
     valor_inicial: MontoPesos
-    valor_actual: Optional[MontoCero] = None
+    valor_actual: MontoCero | None = None
     fecha_adquisicion: FechaOpcional = ""
 
 

@@ -1,5 +1,5 @@
 from ..base.cartera import es_gasto_cartera, flujo_cartera, saldo_cartera
-from ..catalogo.constantes import CATEGORIAS_INTERNAS, CATEGORIAS_SISTEMA
+from ..catalogo.constantes import CATEGORIAS_INTERNAS, CATEGORIAS_SISTEMA, tiene_saldo
 from ..operaciones.derivados import es_vigente
 
 _INGRESO = CATEGORIAS_SISTEMA["ingreso"]
@@ -34,6 +34,6 @@ def net_worth(txs, inversiones, activos, pasivos, por_cobrar=(), cartera=()) -> 
         saldo_cartera(txs, cartera)
         + sum(i["valor_actual"] for i in inversiones)
         + sum(a["valor_actual"] for a in activos)
-        + sum(c["saldo_actual"] for c in por_cobrar)
+        + sum(c["saldo_actual"] for c in por_cobrar if tiene_saldo(c))
         - sum(d["saldo_actual"] for d in pasivos if es_vigente(d))
     )

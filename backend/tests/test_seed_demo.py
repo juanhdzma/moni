@@ -1,5 +1,5 @@
 from backend.scripts.seed_demo import payload, sembrar
-from backend.calculos.base.fechas import hoy_bogota
+from backend.core.reloj import hoy_bogota
 
 
 def test_sembrar_llena_la_base_y_todas_las_vistas_responden(client):
@@ -9,7 +9,7 @@ def test_sembrar_llena_la_base_y_todas_las_vistas_responden(client):
         assert client.get(ruta).status_code == 200, ruta
     resumen = client.get("/api/pasivos/resumen").json()
     assert (len(resumen["creditos"]), len(resumen["tarjetas"])) == (1, 1)
-    assert client.get("/api/bootstrap").json()["alertas"]["inversiones"] is True
+    assert client.get("/api/bootstrap").json()["alertas"]["activos"] is True
     assert len(client.get("/api/inv/resumen").json()["fijas"]) == len([i for i in payload(hoy_bogota())["inversiones"] if i["tipo"] == "fija"])
     boot = client.get("/api/bootstrap").json()
     assert boot["mostrar_intro"] is False

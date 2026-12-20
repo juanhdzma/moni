@@ -1,6 +1,6 @@
 from backend.tests.conftest import CLAVE_TEST
 
-from .helpers_api import guardadas
+from .helpers_api import clave_proxima, guardadas
 
 TX_OK = {"fecha": "2026-07-01", "tipo": "gasto", "categoria": "Mercado", "monto": 100}
 TABLAS = ("transacciones", "pasivos", "inversiones", "activos", "recurrentes", "por_cobrar", "cartera", "categorias", "ops_ocultas")
@@ -18,7 +18,7 @@ def test_truncate_vacia_todo_y_reinicia_ids(client, tarjeta):
     client.post("/api/cobrar", json={"nombre": "Amigo", "monto_prestado": 500})
     client.post("/api/categorias", json={"tipo": "gasto", "nombre": "Extra"})
     client.put("/api/cartera", json={"saldo": 700})
-    client.post("/api/ops-ocultas", json={"clave": "pasivo:1:2026-01-01"})
+    client.post("/api/ops-ocultas", json={"clave": clave_proxima(client)})
     assert all(guardadas(tabla) for tabla in TABLAS)
     r = truncar(client)
     assert (r.status_code, r.json()) == (200, {"ok": True})

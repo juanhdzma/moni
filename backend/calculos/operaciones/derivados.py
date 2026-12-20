@@ -4,7 +4,7 @@ from ..base.fechas import parse_fecha, texto_dias_corto
 from ..catalogo.constantes import DIAS_DESACTUALIZADO, TEXTO_DESACTUALIZADO, con_clase, icono_url, tiene_saldo
 from ..base.formato import con_variacion, porcentaje_texto
 from ..base.numeros import porcentaje
-from .finanzas import ea_a_mv, proxima_fecha_inversion, rendimiento_esperado
+from .finanzas import ea_a_mv, proxima_fecha_del_dia, rendimiento_esperado
 from .sugerencias_pago import modos_disponibles, sugerencia_pago
 from .frecuencias import proxima_fecha_recurrente, to_mensual
 
@@ -30,11 +30,14 @@ def inversion_desactualizada(inv: dict, hoy: datetime.date) -> bool:
     return inv.get("tipo") == "variable" and es_desactualizado(inv.get("valor_actualizado_en"), hoy)
 
 
+TEXTO_PRECIOS_DESACTUALIZADOS = "(precios sin actualizar)"
+
+
 def alertas(activos: list, inversiones: list, hoy: datetime.date) -> dict:
-    return {
-        "activos": any(es_desactualizado(a.get("valor_actualizado_en"), hoy) for a in activos),
-        "inversiones": any(inversion_desactualizada(i, hoy) for i in inversiones),
-    }
+    desactualizado = any(es_desactualizado(a.get("valor_actualizado_en"), hoy) for a in activos) or any(
+        inversion_desactualizada(i, hoy) for i in inversiones
+    )
+    return {"activos": desactualizado, "texto_activos": TEXTO_PRECIOS_DESACTUALIZADOS}
 
 
 def es_vigente(fila: dict) -> bool:
@@ -75,7 +78,7 @@ def derivar_inversion(fila: dict, hoy: datetime.date) -> dict:
         "ganancia": ganancia,
         "ganancia_pct": porcentaje(ganancia, fila["monto_invertido"]),
         "texto_tasa": None if tasa_mv is None else f"{porcentaje_texto(tasa, 2)}% EA · {porcentaje_texto(tasa_mv, 2)}% MV",
-        "proximo_pago": _proximo_pago(proxima_fecha_inversion(dia, hoy), hoy) if fila.get("pago") == "mensual" and dia else None,
+        "proximo_pago": _proximo_pago(proxima_fecha_del_dia(dia, hoy), hoy) if fila.get("pago") == "mensual" and dia else None,
         "rendimiento_esperado": rendimiento_esperado(fila),
         "desactualizado": TEXTO_DESACTUALIZADO if inversion_desactualizada(fila, hoy) else None,
         "monto_retiro_total": fila["valor_actual"],

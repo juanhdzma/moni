@@ -20,3 +20,10 @@ def test_la_intro_muestra_el_saldo_de_cartera_con_movimientos_y_base():
 
 def test_la_intro_numera_los_pasos_desde_uno():
     assert [p["contador"] for p in armar_intro(_estado())["pasos"]] == [f"Paso {n} de 6" for n in range(1, 7)]
+
+
+def test_cada_paso_marca_hecho_y_el_boton_segun_tenga_items():
+    estado = _estado(activos=[{"id": 1, "nombre": "Moto", "valor_actual": 100}])
+    pasos = {p["id"]: p for p in armar_intro(estado)["pasos"]}
+    assert (pasos["activos"]["hecho"], pasos["activos"]["boton_avance"]) == (True, "Siguiente")
+    assert (pasos["pasivos"]["hecho"], pasos["pasivos"]["boton_avance"]) == (False, "Saltar")

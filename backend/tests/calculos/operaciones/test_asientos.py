@@ -51,3 +51,10 @@ def test_tx_venta_activo_conserva_las_notas():
 def test_tx_adelanto_tarjeta_arma_la_descripcion():
     base = {"fecha": "2026-02-02", "tipo": "ingreso", "categoria": "Avance de tarjeta", "monto": 300, "notas": "n"}
     assert a.tx_adelanto_tarjeta("Visa", 300, "2026-02-02", "n", 12.4) == {**base, "descripcion": "Adelanto · Visa", "costo": 12}
+
+
+def test_descripciones_de_asientos_de_pasivo():
+    assert a.descripcion_pago("Banco", 1500, 250.4) == "Cuota · Banco (capital $1.500, intereses $250)"
+    assert a.descripcion_pago("Banco", 1500, 250, "liquidar") == "Liquidación · Banco (capital $1.500, intereses $250)"
+    assert a.tx_adelanto_tarjeta("Visa", 100, "2026-01-01", "", 5)["descripcion"] == "Adelanto · Visa"
+    assert a.tx_credito_recibido({"nombre": "Visa", "fecha_inicio": "2026-01-01", "monto_inicial": 9})["descripcion"] == "Crédito · Visa"

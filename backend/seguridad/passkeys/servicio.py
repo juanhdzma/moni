@@ -21,6 +21,7 @@ from webauthn.helpers.structs import (
 from .. import tiempo
 from ...core import config
 from ...core.db import conexion
+from ...core.sql import iniciar_escritura
 from .challenges import guardar_challenge
 
 MAX_PASSKEYS = 10
@@ -107,6 +108,7 @@ def registrar(credencial: dict, challenge: bytes, nombre: str) -> int | None:
     transportes = credencial.get("response", {}).get("transports") or []
     transportes = ",".join(t for t in transportes if isinstance(t, str) and t in TRANSPORTES)
     with conexion() as conn:
+        iniciar_escritura(conn)
         if _contar_en(conn) >= MAX_PASSKEYS:
             return None
         cur = conn.execute(

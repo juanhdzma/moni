@@ -167,12 +167,12 @@ def test_recurrentes_proxima_fecha_otros_hoy():
 
 def test_inversion_proxima_fecha():
     for dia, fecha, texto in EXP["inv_proxima"]:
-        d = operaciones.finanzas.proxima_fecha_inversion(dia, HOY)
+        d = operaciones.finanzas.proxima_fecha_del_dia(dia, HOY)
         assert d.isoformat() == fecha, dia
         assert operaciones.derivar_inversion(dict(INVS[0], dia_pago=dia, pago="mensual"), HOY)["proximo_pago"]["texto"] == texto
     for caso in EXP["inv_proxima_otras_fechas"]:
         hoy = datetime.date.fromisoformat(caso["hoy"])
-        assert [operaciones.finanzas.proxima_fecha_inversion(d, hoy).isoformat() for d in (29, 30, 31, 15)] == caso["r"], caso["hoy"]
+        assert [operaciones.finanzas.proxima_fecha_del_dia(d, hoy).isoformat() for d in (29, 30, 31, 15)] == caso["r"], caso["hoy"]
 
 
 def test_to_mensual():

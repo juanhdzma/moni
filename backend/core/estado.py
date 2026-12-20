@@ -5,9 +5,13 @@ from ..calculos.catalogo.categorias import categorias_con_custom
 from .sql import get_row, iniciar_lectura
 
 
-def filas(conn, table):
+def columnas(conn, table, cols):
     vivas = " WHERE eliminado = 0" if table == "pasivos" else ""
-    return [dict(r) for r in conn.execute(f"SELECT * FROM {table}{vivas} ORDER BY id")]
+    return [dict(r) for r in conn.execute(f"SELECT {', '.join(cols)} FROM {table}{vivas} ORDER BY id")]
+
+
+def filas(conn, table):
+    return columnas(conn, table, ("*",))
 
 
 def categorias(conn):
@@ -28,13 +32,13 @@ def borrar_categoria(conn, tipo, nombre):
 
 
 DERIVADORES = {
-    "transacciones": lambda t, hoy, por_id: listados.derivar_tx(t, por_id),
-    "pasivos": lambda d, hoy, por_id: operaciones.derivar_pasivo(d),
-    "inversiones": lambda i, hoy, por_id: operaciones.derivar_inversion(i, hoy),
-    "activos": lambda a, hoy, por_id: operaciones.derivar_activo(a, hoy),
-    "recurrentes": lambda r, hoy, por_id: operaciones.derivar_recurrente(r, hoy),
-    "por_cobrar": lambda c, hoy, por_id: operaciones.derivar_cobrar(c),
-    "cartera": lambda c, hoy, por_id: c,
+    "transacciones": lambda t, _, por_id: listados.derivar_tx(t, por_id),
+    "pasivos": lambda d, *_: operaciones.derivar_pasivo(d),
+    "inversiones": lambda i, hoy, _: operaciones.derivar_inversion(i, hoy),
+    "activos": lambda a, hoy, _: operaciones.derivar_activo(a, hoy),
+    "recurrentes": lambda r, hoy, _: operaciones.derivar_recurrente(r, hoy),
+    "por_cobrar": lambda c, *_: operaciones.derivar_cobrar(c),
+    "cartera": lambda c, *_: c,
 }
 
 

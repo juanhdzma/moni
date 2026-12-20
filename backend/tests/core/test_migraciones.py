@@ -112,7 +112,7 @@ def test_cambiar_los_tipos_sembrados_no_mueve_user_version(monkeypatch, tmp_path
 
 
 def test_las_posiciones_ya_usadas_no_se_corren():
-    assert db.MIGRATIONS[13] == db.SEMBRAR_CATEGORIAS
+    assert db.MIGRATIONS[13] is db.sembrar_categorias
     assert db.MIGRATIONS[15].startswith("ALTER TABLE push_subs ADD COLUMN user_agent")
     assert db.MIGRATIONS[16].startswith("ALTER TABLE push_subs ADD COLUMN creada")
 
@@ -125,3 +125,24 @@ def test_una_base_en_la_version_17_no_repite_migraciones(entorno):
     db.init_db()
     assert _filas("SELECT * FROM categorias") == []
     assert _filas("PRAGMA user_version") == [(len(db.MIGRATIONS),)]
+
+
+def test_una_migracion_que_falla_deshace_las_anteriores_y_no_mueve_user_version(entorno, monkeypatch):
+    antes = len(db.MIGRATIONS)
+
+    def falla(conn):
+        raise sqlite3.OperationalError("no such table: nada")
+
+    monkeypatch.setattr(db, "MIGRATIONS", [*db.MIGRATIONS, "CREATE TABLE nueva_a (x INTEGER)", falla])
+    with pytest.raises(sqlite3.OperationalError, match="no such table"):
+        db.init_db()
+    assert _filas("PRAGMA user_version") == [(antes,)]
+    assert _filas("SELECT name FROM sqlite_master WHERE name = 'nueva_a'") == []
+
+
+def test_una_migracion_ya_aplicada_con_columna_duplicada_no_rompe_y_avanza_user_version(entorno, monkeypatch):
+    antes = len(db.MIGRATIONS)
+    monkeypatch.setattr(db, "MIGRATIONS", [*db.MIGRATIONS, "ALTER TABLE pasivos ADD COLUMN cupo REAL", "CREATE TABLE nueva_b (x INTEGER)"])
+    db.init_db()
+    assert _filas("PRAGMA user_version") == [(antes + 2,)]
+    assert _filas("SELECT name FROM sqlite_master WHERE name = 'nueva_b'") == [("nueva_b",)]

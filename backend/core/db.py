@@ -163,6 +163,7 @@ CREATE TABLE IF NOT EXISTS challenges (
 # aparte de SCHEMA: en una base vieja tarjeta_id aún no existe cuando corre SCHEMA, se crea en MIGRATIONS
 INDICES = """
 CREATE INDEX IF NOT EXISTS idx_tx_tarjeta ON transacciones (tarjeta_id);
+CREATE INDEX IF NOT EXISTS idx_challenges_challenge ON challenges (challenge);
 """
 
 
@@ -185,24 +186,16 @@ def conexion():
         conn.close()
 
 
-# una sola sentencia para todos los tipos: cambiar CATEGORIAS_INICIALES no mueve las posiciones de MIGRATIONS
-SEMBRAR_CATEGORIAS = (
-    "INSERT INTO categorias (tipo, nombre) SELECT column1, column2 FROM (VALUES "
-    + ", ".join(f"({tipo!r}, {nombre!r})" for tipo, nombres in CATEGORIAS_INICIALES.items() for nombre in nombres)
-    + ") WHERE column1 NOT IN (SELECT tipo FROM categorias)"
-)
+def sembrar_categorias(conn):
+    existentes = {r[0] for r in conn.execute("SELECT DISTINCT tipo FROM categorias")}
+    conn.executemany(
+        "INSERT INTO categorias (tipo, nombre) VALUES (?, ?)",
+        [(tipo, nombre) for tipo, nombres in CATEGORIAS_INICIALES.items() if tipo not in existentes for nombre in nombres],
+    )
 
-TABLAS_CON_DATOS = (
-    ("pasivos", "pasivos"),
-    ("inversiones", "inversiones"),
-    ("activos", "bienes"),
-    ("recurrentes", "recurrentes"),
-    ("por_cobrar", "préstamos por cobrar"),
-    ("transacciones", "transacciones"),
-    ("cartera", "saldos de cartera"),
-)
-NOMBRES_CON_DATOS = tuple(tabla for tabla, _etiqueta in TABLAS_CON_DATOS)
-TABLAS = (*TABLAS_CON_DATOS, ("categorias", "categorías"), ("ops_ocultas", "operaciones ocultas"))
+
+NOMBRES_CON_DATOS = ("pasivos", "inversiones", "activos", "recurrentes", "por_cobrar", "transacciones", "cartera")
+TABLAS = (*NOMBRES_CON_DATOS, "categorias", "ops_ocultas")
 
 # sin fila (base nueva o anterior a Inicio) se abre solo si no hay datos; luego solo la cierra el usuario
 SEMBRAR_INTRO = "INSERT OR IGNORE INTO intro (id, abierta) SELECT 1, " + " AND ".join(
@@ -225,7 +218,7 @@ MIGRATIONS = [
     "ALTER TABLE pasivos ADD COLUMN eliminado INTEGER NOT NULL DEFAULT 0",
     "UPDATE transacciones SET categoria = 'Retiro inversión' WHERE tipo = 'ingreso' AND categoria = 'Dividendos'"
     " AND (descripcion LIKE 'Retiro total · %' OR descripcion LIKE 'Retiro parcial · %')",
-    SEMBRAR_CATEGORIAS,
+    sembrar_categorias,  # una función para todos los tipos: cambiar CATEGORIAS_INICIALES no mueve las posiciones
     "SELECT 1",  # posición ya usada: quitarla correría las siguientes en bases con este user_version
     "ALTER TABLE push_subs ADD COLUMN user_agent TEXT NOT NULL DEFAULT ''",
     "ALTER TABLE push_subs ADD COLUMN creada TEXT NOT NULL DEFAULT ''",
@@ -236,13 +229,19 @@ def _migrar(conn):
     version = conn.execute("PRAGMA user_version").fetchone()[0]
     if version >= len(MIGRATIONS):
         return
-    for stmt in MIGRATIONS[version:]:
-        try:
-            conn.execute(stmt)
-        except sqlite3.OperationalError as e:
-            if "duplicate column name" not in str(e):
-                raise
-    conn.execute(f"PRAGMA user_version = {len(MIGRATIONS)}")
+    conn.execute("BEGIN IMMEDIATE")
+    try:
+        for stmt in MIGRATIONS[version:]:
+            try:
+                stmt(conn) if callable(stmt) else conn.execute(stmt)
+            except sqlite3.OperationalError as e:
+                if "duplicate column name" not in str(e):
+                    raise
+        conn.execute(f"PRAGMA user_version = {len(MIGRATIONS)}")
+        conn.commit()
+    except BaseException:
+        conn.rollback()
+        raise
 
 
 def init_db():

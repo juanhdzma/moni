@@ -4,7 +4,6 @@ from backend.core import db
 from backend.schemas.pasivo import PasivoIn
 
 HOY = datetime.date(2026, 7, 15)
-AHORA = datetime.datetime(2026, 7, 15, 10, 30, tzinfo=datetime.timezone(datetime.timedelta(hours=-5)))
 HOY_ISO = HOY.isoformat()
 MES = HOY_ISO[:7]
 
@@ -68,6 +67,10 @@ def tx(client, **kw):
     r = client.post("/api/tx", json=body)
     assert r.status_code == 200, r.text
     return r.json()
+
+
+def clave_proxima(client):
+    return client.get("/api/proximas-operaciones").json()["items"][0]["clave"]
 
 
 def sembrar(client):

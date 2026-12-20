@@ -139,7 +139,13 @@ def valores(opciones: list[dict]) -> tuple:
     return tuple(o["value"] for o in opciones)
 
 
-TIPOS_TX_EDITABLES = valores([o for o in TIPOS_TX if o["editable"]])
+TIPOS_TX_MANUALES = [o for o in TIPOS_TX if o["editable"]]
+TIPOS_TX_EDITABLES = valores(TIPOS_TX_MANUALES)
+_TIPOS_CON_TARJETA = valores([o for o in TIPOS_TX if o["permite_tarjeta"]])
+
+
+def permite_tarjeta(tipo: str) -> bool:
+    return tipo in _TIPOS_CON_TARJETA
 
 
 CATEGORIAS_SISTEMA = {

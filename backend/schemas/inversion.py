@@ -1,9 +1,10 @@
-from typing import Annotated, Literal, Optional
+from typing import Literal
 
 from pydantic import Field, field_validator
 
-from ..calculos.catalogo.constantes import DIA_PAGO_MAX, PAGOS_INVERSION, TIPOS_INVERSION, TIPOS_RETIRO, valores
-from .validadores import ConOpClave, Entrada, FechaOpcional, MontoCero, MontoPesos, Movimiento, Nombre, Tasa, TasaTipo
+from ..calculos.operaciones.defaults import DIA_PAGO_REQUERIDO, TASA_REQUERIDA
+from ..calculos.catalogo.constantes import PAGOS_INVERSION, TIPOS_INVERSION, TIPOS_RETIRO, valores
+from .validadores import ConOpClave, Entrada, FechaOpcional, DiaDelMes, MontoCero, MontoPesos, Movimiento, Nombre, Tasa, TasaTipo, vacio_a_nulo
 
 
 TipoInversion = Literal[valores(TIPOS_INVERSION)]
@@ -15,20 +16,33 @@ class InvIn(Entrada):
     nombre: Nombre
     tipo: TipoInversion
     monto_invertido: MontoPesos
-    valor_actual: Optional[MontoCero] = None
-    tasa_ea: Optional[Tasa] = None
+    valor_actual: MontoCero | None = None
+    tasa_ea: Tasa | None = None
     tasa_tipo: TasaTipo = "ea"
     fecha_inicio: FechaOpcional = ""
-    pago: Optional[PagoInversion] = None
-    dia_pago: Optional[Annotated[int, Field(ge=1, le=DIA_PAGO_MAX)]] = None
+    pago: PagoInversion | None = None
+    dia_pago: DiaDelMes | None = None
 
-    @field_validator("valor_actual", "tasa_ea", "pago", "dia_pago", mode="before")
+    _vacio_es_nulo = vacio_a_nulo("valor_actual", "tasa_ea", "pago", "dia_pago")
+
+    @field_validator("tasa_ea")
     @classmethod
-    def _vacio_es_nulo(cls, v):
-        return None if v == "" else v
+    def _fija_exige_tasa(cls, v, info):
+        if info.data.get("tipo") == "fija" and not v:
+            raise ValueError(TASA_REQUERIDA)
+        return v
+
+    @field_validator("dia_pago")
+    @classmethod
+    def _pago_mensual_exige_dia(cls, v, info):
+        if info.data.get("tipo") == "fija" and info.data.get("pago") == "mensual" and v is None:
+            raise ValueError(DIA_PAGO_REQUERIDO)
+        return v
 
 
 class InvCrear(InvIn):
+    tasa_ea: Tasa | None = Field(None, validate_default=True)
+    dia_pago: DiaDelMes | None = Field(None, validate_default=True)
     crear_tx: bool = False
 
 
@@ -39,13 +53,13 @@ class InvRendimiento(ConOpClave, Movimiento):
 
 class InvAporte(Movimiento):
     monto: MontoPesos
-    nuevo_valor: Optional[MontoCero] = None
+    nuevo_valor: MontoCero | None = None
 
 
 class InvRetiro(Movimiento):
     tipo: TipoRetiro
     monto: MontoPesos
-    saldo_queda: Optional[MontoCero] = None
+    saldo_queda: MontoCero | None = None
 
 
 class InvValor(Entrada):

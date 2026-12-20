@@ -1,9 +1,10 @@
+from ..catalogo.constantes import permite_tarjeta
 from ..base.errores import ErrorDeDominio
 from ..base.numeros import pesos
 
 
 def delta_saldo_tarjeta(tx: dict, deshacer: bool = False) -> float:
-    if tx["tipo"] != "gasto" or tx["tarjeta_id"] is None:
+    if not permite_tarjeta(tx["tipo"]) or tx["tarjeta_id"] is None:
         return 0
     return -tx["monto"] if deshacer else tx["monto"]
 

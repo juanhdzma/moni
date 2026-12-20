@@ -1,13 +1,13 @@
 import pytest
 
+from backend.calculos.operaciones.asientos import PREFIJOS_TX, descripcion_tx
+
 from backend.calculos.operaciones.textos import (
     DESCRIPCION_RENDIMIENTO,
-    PREFIJOS_TX,
     categoria_sugerida,
     con_textos_activo,
     con_textos_inversion,
     con_textos_recurrente,
-    descripcion_tx,
     texto_estimado_aporte,
 )
 

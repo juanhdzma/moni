@@ -1,4 +1,3 @@
-from typing import Optional
 
 from ..base.formato import cop, porcentaje_texto
 from .finanzas import intereses_pagados, meses_restantes
@@ -6,30 +5,13 @@ from .textos import confirmar_eliminar
 from ..catalogo.constantes import MODOS_PAGO
 
 
-PREFIJOS_PAGO = {"cuota": "Cuota", "abono": "Abono", "liquidar": "Liquidación"}
-
-
-def descripcion_pago(
-    nombre: str, capital: float, intereses: float, modo: str = "cuota"
-) -> str:
-    return f"{PREFIJOS_PAGO[modo]} · {nombre} (capital {cop(capital)}, intereses {cop(intereses)})"
-
-
-def descripcion_adelanto(nombre: str) -> str:
-    return f"Adelanto · {nombre}"
-
-
-def descripcion_credito(nombre: str) -> str:
-    return f"Crédito · {nombre}"
-
-
-def _intereses_texto(intereses: Optional[dict]) -> Optional[str]:
+def _intereses_texto(intereses: dict | None) -> str | None:
     if intereses is None:
         return None
     return ("" if intereses["exacto"] else "~") + cop(intereses["valor"])
 
 
-def _columnas(pasivo: dict, intereses: Optional[str], ayuda: str) -> list[dict]:
+def _columnas(pasivo: dict, intereses: str | None, ayuda: str) -> list[dict]:
     def columna(etiqueta, texto, ayuda=None, tono=None):
         return {"etiqueta": etiqueta, "texto": texto, "ayuda": ayuda, "tono": tono}
 
@@ -84,7 +66,7 @@ def con_frases_pasivo(pasivo: dict) -> dict:
     return {**pasivo, "frases": frases_pasivo(pasivo)}
 
 
-def _parte(texto: str, tono: Optional[str] = None) -> dict:
+def _parte(texto: str, tono: str | None = None) -> dict:
     return {"texto": texto, "tono": tono}
 
 

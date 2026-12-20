@@ -41,11 +41,7 @@ def insert_tx(conn, **campos):
 
 
 def update_row(conn, table, cols, row_id, values):
-    set_clause = ", ".join(f"{c} = ?" for c in cols)
-    conn.execute(
-        f"UPDATE {table} SET {set_clause} WHERE id = ?",
-        [values.get(c) for c in cols] + [row_id],
-    )
+    actualizar_columnas(conn, table, row_id, {c: values.get(c) for c in cols})
 
 
 def buscar_row(conn, table, row_id):
@@ -79,7 +75,7 @@ def actualizar_columnas(conn, table, row_id, cambios):
 
 
 def fijar_saldo(conn, pasivo_id, saldo):
-    conn.execute("UPDATE pasivos SET saldo_actual = ? WHERE id = ?", (pesos(saldo), pasivo_id))
+    actualizar_columnas(conn, "pasivos", pasivo_id, {"saldo_actual": pesos(saldo)})
 
 
 def iniciar_escritura(conn):
@@ -94,21 +90,3 @@ def iniciar_lectura(conn):
         conn.execute("BEGIN")
 
 
-def sumar_al_saldo(conn, pasivo_id, delta):
-    conn.execute("UPDATE pasivos SET saldo_actual = ROUND(saldo_actual + ?) WHERE id = ?", (delta, pasivo_id))
-
-
-def fijar_base_cartera(conn, base):
-    conn.execute("INSERT OR REPLACE INTO cartera (id, base) VALUES (1, ?)", (base,))
-
-
-def aplicar_pago_pasivo(conn, pasivo_id, saldo, intereses, proxima_cuota):
-    conn.execute(
-        "UPDATE pasivos SET saldo_actual = ?, total_intereses = total_intereses + ?,"
-        " proxima_cuota = COALESCE(?, proxima_cuota) WHERE id = ?",
-        (saldo, intereses, proxima_cuota, pasivo_id),
-    )
-
-
-def tiene_tx_ligadas(conn, tarjeta_id) -> bool:
-    return conn.execute("SELECT 1 FROM transacciones WHERE tarjeta_id = ? LIMIT 1", (tarjeta_id,)).fetchone() is not None

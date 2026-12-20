@@ -57,3 +57,12 @@ def mensaje_con_campo(error: dict, metodo: str, ruta: str, cuerpo=None) -> str:
     campos = [parte for parte in error["loc"][1:] if isinstance(parte, str)]
     etiqueta = etiqueta_de(campos[-1], metodo, ruta, cuerpo) if campos else None
     return f"{etiqueta}: {mensaje}" if etiqueta else mensaje
+
+SUSCRIPCION_NO_ENCONTRADA = "Suscripción no encontrada"
+SESION_NO_ENCONTRADA = "Sesión no encontrada"
+SESION_ACTUAL_NO_SE_REVOCA = "La sesión actual se cierra con Cerrar sesión"
+PASSKEY_NO_ENCONTRADA = "Passkey no encontrado"
+PASSKEY_YA_REGISTRADA = "Passkey ya registrado"
+PASSKEYS_LIMITE = "Límite de passkeys alcanzado"
+REGISTRO_PASSKEY_INVALIDO = "Registro inválido"
+OPERACION_NO_DISPONIBLE = "Esa operación no está entre tus próximas operaciones"

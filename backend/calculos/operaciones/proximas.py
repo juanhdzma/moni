@@ -5,7 +5,7 @@ from ..base.fechas import mes_corto, parse_fecha, texto_dias
 from ..catalogo.constantes import ID_MAX, tiene_saldo
 from ..base.errores import ErrorDeDominio
 from ..base.formato import cop, frase, plural, signo_de, tono_de_valor
-from .finanzas import proxima_fecha_inversion, rendimiento_esperado
+from .finanzas import proxima_fecha_del_dia, rendimiento_esperado
 from .frecuencias import frecuencia_label, proxima_fecha_recurrente
 from .sugerencias_pago import monto_cuota
 
@@ -68,7 +68,7 @@ def calcular_proximas_operaciones(pasivos: list, inversiones: list, recurrentes:
     for i in inversiones:
         if not (i["tipo"] == "fija" and i.get("pago") == "mensual" and i.get("dia_pago") and i.get("tasa_ea")):
             continue
-        f = proxima_fecha_inversion(i["dia_pago"], hoy)
+        f = proxima_fecha_del_dia(i["dia_pago"], hoy)
         ops.append(_candidato(f, i["nombre"], "Rendimiento", rendimiento_esperado(i), "inversion", i["id"]))
 
     for r in recurrentes:

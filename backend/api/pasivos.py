@@ -4,15 +4,17 @@ from fastapi import APIRouter, Response
 
 from ..calculos import operaciones
 from ..calculos.catalogo.constantes import con_clase
-from ..calculos.base.fechas import ahora_bogota_iso, fecha_o_hoy, hoy_bogota
-from ..calculos.operaciones import asientos, frases_pasivo as frases, movimientos
+from ..calculos.base.numeros import pesos
+from ..core.reloj import fecha_o_hoy, hoy_bogota
+from ..calculos.operaciones import frases_pasivo as frases, movimientos
 from ..core.afectadas import PASIVOS, TRANSACCIONES, afectar, con_movimiento, con_op_oculta
 from ..core.db import conexion
 from ..core.estado import coleccion
 from ..core.ops_ocultas import ocultar_op
+from ..core.pasivos import tiene_tx_ligadas
+from ..core.persistencia import persistir_cambio
 from ..core.sql import (
-    PASIVO_COLS, actualizar_columnas, aplicar_pago_pasivo, fijar_saldo, get_row, guardar_y_leer, iniciar_escritura,
-    insert_row, insert_tx, tiene_tx_ligadas, update_row,
+    PASIVO_COLS, actualizar_columnas, get_row, guardar_y_leer, iniciar_escritura, insert_row, insert_tx, update_row,
 )
 from ..schemas.pasivo import AdelantoPreview, PasivoAdelanto, PasivoCrear, PasivoIn, PasivoPago
 from ..schemas.previews import PagoPreview
@@ -76,12 +78,14 @@ def pagar_pasivo(row_id: Id, body: PasivoPago, response: Response):
         pasivo = get_row(conn, "pasivos", row_id)
         pago = movimientos.aplicar_pago(
             pasivo, modo=body.modo, total_pagado=body.total_pagado, nuevo_saldo=body.nuevo_saldo,
-            fecha=fecha_o_hoy(body.fecha), notas=body.notas,
+            fecha=fecha_o_hoy(body.fecha, hoy_bogota()), notas=body.notas,
+            registrar_tx=body.registrar_tx,
         )
-        aplicar_pago_pasivo(conn, row_id, pago.saldo_actual, pago.intereses, pago.proxima_cuota)
-        if body.registrar_tx:
-            insert_tx(conn, **pago.tx)
-        ocultar_op(conn, body.op_clave, ahora_bogota_iso())
+        cambios = {"saldo_actual": pago.saldo_actual, "total_intereses": pasivo["total_intereses"] + pago.intereses}
+        if pago.proxima_cuota is not None:
+            cambios["proxima_cuota"] = pago.proxima_cuota
+        persistir_cambio(conn, "pasivos", row_id, cambios, pago.tx)
+        ocultar_op(conn, body.op_clave)
         afectar(response, *con_op_oculta(con_movimiento(PASIVOS, body.registrar_tx), body.op_clave))
         fila = _guardar_y_leer_pasivo(conn, row_id)
         logger.info("pago registrado pasivo=%s modo=%s con_tx=%s", row_id, body.modo, body.registrar_tx)
@@ -93,20 +97,14 @@ def pedir_adelanto(row_id: Id, body: PasivoAdelanto, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
         tarjeta = get_row(conn, "pasivos", row_id)
-        nuevo_saldo = movimientos.saldo_tras_adelanto(tarjeta["cupo"], body.nuevo_saldo, body.disponible_nuevo)
-        movimientos.validar_adelanto(bool(tarjeta["es_tarjeta"]), tarjeta["saldo_actual"], nuevo_saldo, body.monto)
-        fijar_saldo(conn, row_id, nuevo_saldo)
-        if body.registrar_tx:
-            insert_tx(conn, **asientos.tx_adelanto_tarjeta(
-                tarjeta["nombre"], body.monto, fecha_o_hoy(body.fecha), body.notas,
-                operaciones.comision_adelanto(tarjeta["saldo_actual"], body.monto, nuevo_saldo),
-            ))
+        adelanto = movimientos.aplicar_adelanto(
+            tarjeta, monto=body.monto, nuevo_saldo=body.nuevo_saldo, disponible_nuevo=body.disponible_nuevo,
+            registrar_tx=body.registrar_tx, fecha=fecha_o_hoy(body.fecha, hoy_bogota()), notas=body.notas,
+        )
+        persistir_cambio(conn, "pasivos", row_id, {"saldo_actual": pesos(adelanto.saldo_actual)}, adelanto.tx)
         pasivo = _guardar_y_leer_pasivo(conn, row_id)
         afectar(response, *con_movimiento(PASIVOS, body.registrar_tx))
-        logger.info(
-            "tarjeta %s: adelanto %.2f, saldo_actual %.2f -> %.2f",
-            row_id, body.monto, tarjeta["saldo_actual"], nuevo_saldo,
-        )
+        logger.info("adelanto registrado tarjeta=%s con_tx=%s", row_id, body.registrar_tx)
         return pasivo
 
 

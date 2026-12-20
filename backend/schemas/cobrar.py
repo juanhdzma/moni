@@ -1,4 +1,3 @@
-from typing import Optional
 
 from .validadores import ConOpClave, Entrada, FechaOpcional, MontoCero, MontoPesos, Movimiento, Nombre, Notas
 
@@ -6,7 +5,7 @@ from .validadores import ConOpClave, Entrada, FechaOpcional, MontoCero, MontoPes
 class CobrarIn(Entrada):
     nombre: Nombre
     monto_prestado: MontoPesos
-    saldo_actual: Optional[MontoCero] = None
+    saldo_actual: MontoCero | None = None
     fecha: FechaOpcional = ""
     fecha_cobro: FechaOpcional = ""
     notas: Notas = ""

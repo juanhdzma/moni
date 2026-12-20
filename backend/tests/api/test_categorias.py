@@ -1,5 +1,3 @@
-from .helpers_api import dominio_422
-
 def test_categorias_crud(client):
     base = client.get("/api/bootstrap").json()["categorias"]
     assert set(base) == {"ingreso", "gasto", "transfer"}
@@ -29,7 +27,9 @@ def test_categorias_errores_en_espanol_con_su_status(client):
     r = client.post("/api/categorias", json={"tipo": "gasto", "nombre": "Inversión"})
     assert (r.status_code, r.json()) == (409, {"detail": "Categoría repetida"})
     r = client.post("/api/categorias", json={"tipo": "gasto", "nombre": "  "})
-    assert (r.status_code, r.json()) == (422, dominio_422("Nombre vacío"))
+    assert (r.status_code, r.json()) == (
+        422, {"detail": [{"loc": ["body", "nombre"], "msg": "Nombre: No puede estar vacío", "type": "string_too_short"}]},
+    )
     r = client.delete("/api/categorias", params={"tipo": "gasto", "nombre": "Inversión"})
     assert (r.status_code, r.json()) == (409, {"detail": "Las categorías de sistema no se pueden borrar"})
     r = client.delete("/api/categorias", params={"tipo": "gasto", "nombre": "Nada"})
@@ -44,4 +44,9 @@ def test_nombre_de_categoria_de_sistema_se_rechaza_en_cualquier_tipo(client):
 
 def test_categoria_demasiado_larga_es_422(client):
     r = client.post("/api/categorias", json={"tipo": "gasto", "nombre": "x" * 26})
-    assert (r.status_code, r.json()) == (422, dominio_422("Nombre demasiado largo (máximo 25 caracteres)"))
+    assert (r.status_code, r.json()) == (
+        422,
+        {"detail": [{"loc": ["body", "nombre"], "msg": "Nombre: Es demasiado largo (máximo 25 caracteres)", "type": "string_too_long"}]},
+    )
+    r = client.post("/api/categorias", json={"tipo": "gasto", "nombre": "x" * 25})
+    assert r.status_code == 201

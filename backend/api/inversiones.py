@@ -3,16 +3,17 @@ import logging
 from fastapi import APIRouter, Response
 
 from ..calculos import operaciones
-from ..calculos.base.fechas import ahora_bogota_iso, fecha_o_hoy, hoy_bogota
+from ..core.reloj import fecha_o_hoy, hoy_bogota
 from ..calculos.operaciones import asientos, movimientos, textos
-from ..calculos.operaciones.movimientos import CambioInversion
+from ..calculos.operaciones.movimientos import Cambio
 from ..calculos.operaciones.textos import con_textos_inversion
 from ..core.afectadas import INVERSIONES, afectar, con_movimiento, con_op_oculta
 from ..core.db import conexion
 from ..core.estado import coleccion
 from ..core.ops_ocultas import ocultar_op
+from ..core.persistencia import persistir_cambio
 from ..core.sql import (
-    INV_COLS, actualizar_columnas, delete_row, get_row, guardar_y_leer, iniciar_escritura, insert_row, insert_tx, update_row,
+    INV_COLS, actualizar_columnas, get_row, guardar_y_leer, iniciar_escritura, insert_row, insert_tx, update_row,
 )
 from ..schemas.inversion import InvAporte, InvCrear, InvIn, InvRendimiento, InvRetiro, InvValor
 from ..schemas.previews import MontoPreview, NuevoValor
@@ -53,14 +54,9 @@ def actualizar_inv(row_id: Id, body: InvIn, response: Response):
         return guardar_y_leer(conn, "inversiones", row_id)
 
 
-def _persistir(conn, inv_id: int, cambio: CambioInversion) -> tuple[str, ...]:
-    if cambio.borrar:
-        delete_row(conn, "inversiones", inv_id)
-    else:
-        actualizar_columnas(conn, "inversiones", inv_id, cambio.cambios)
-    if cambio.tx:
-        insert_tx(conn, **cambio.tx)
-    return con_movimiento(INVERSIONES, cambio.tx is not None)
+def _persistir(conn, inv_id: int, cambio: Cambio) -> tuple[str, ...]:
+    con_tx = persistir_cambio(conn, "inversiones", inv_id, cambio.cambios, cambio.tx, borrar=cambio.borrar)
+    return con_movimiento(INVERSIONES, con_tx)
 
 
 @router.post("/api/inv/{row_id:int}/rendimiento", description=textos.DESCRIPCION_RENDIMIENTO, response_model=InvCruda)
@@ -69,9 +65,9 @@ def registrar_rendimiento(row_id: Id, body: InvRendimiento, response: Response):
         iniciar_escritura(conn)
         inv = get_row(conn, "inversiones", row_id)
         afectadas = _persistir(conn, row_id, movimientos.aplicar_rendimiento(
-            inv, body.monto, fecha_o_hoy(body.fecha), body.notas, body.capitaliza, body.registrar_tx
+            inv, body.monto, fecha_o_hoy(body.fecha, hoy_bogota()), body.notas, body.capitaliza, body.registrar_tx
         ))
-        ocultar_op(conn, body.op_clave, ahora_bogota_iso())
+        ocultar_op(conn, body.op_clave)
         afectar(response, *con_op_oculta(afectadas, body.op_clave))
         fila = guardar_y_leer(conn, "inversiones", row_id)
         logger.info("rendimiento registrado inversion=%s capitaliza=%s con_tx=%s", row_id, body.capitaliza, body.registrar_tx)
@@ -84,7 +80,7 @@ def aportar_inv(row_id: Id, body: InvAporte, response: Response):
         iniciar_escritura(conn)
         inv = get_row(conn, "inversiones", row_id)
         afectar(response, *_persistir(conn, row_id, movimientos.aplicar_aporte(
-            inv, body.monto, body.nuevo_valor, fecha_o_hoy(body.fecha), body.notas, body.registrar_tx
+            inv, body.monto, body.nuevo_valor, fecha_o_hoy(body.fecha, hoy_bogota()), body.notas, body.registrar_tx
         )))
         fila = guardar_y_leer(conn, "inversiones", row_id)
         logger.info("aporte registrado inversion=%s con_tx=%s", row_id, body.registrar_tx)
@@ -97,7 +93,7 @@ def retirar_inv(row_id: Id, body: InvRetiro, response: Response):
         iniciar_escritura(conn)
         inv = get_row(conn, "inversiones", row_id)
         afectar(response, *_persistir(conn, row_id, movimientos.aplicar_retiro(
-            inv, body.tipo, body.monto, body.saldo_queda, fecha_o_hoy(body.fecha), body.notas, body.registrar_tx
+            inv, body.tipo, body.monto, body.saldo_queda, fecha_o_hoy(body.fecha, hoy_bogota()), body.notas, body.registrar_tx
         )))
         conn.commit()
         logger.info("retiro registrado inversion=%s tipo=%s con_tx=%s", row_id, body.tipo, body.registrar_tx)
@@ -109,7 +105,7 @@ def actualizar_valor_inv(row_id: Id, body: InvValor, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
         get_row(conn, "inversiones", row_id)
-        cambios = movimientos.aplicar_valor(body.nuevo_valor, fecha_o_hoy(body.fecha))
+        cambios = movimientos.aplicar_valor(body.nuevo_valor, fecha_o_hoy(body.fecha, hoy_bogota()))
         actualizar_columnas(conn, "inversiones", row_id, cambios)
         afectar(response, INVERSIONES)
         fila = guardar_y_leer(conn, "inversiones", row_id)

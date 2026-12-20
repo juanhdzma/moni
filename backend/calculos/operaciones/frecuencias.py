@@ -1,6 +1,5 @@
 import datetime
 import math
-from typing import Optional
 
 from ..base.fechas import parse_fecha, sumar_meses
 
@@ -28,7 +27,7 @@ def to_mensual(monto: float, frecuencia: str) -> float:
     return monto * (info["factor"] if info else 1)
 
 
-def proxima_fecha_recurrente(fecha_inicio: str, frecuencia: str, hoy: datetime.date) -> Optional[datetime.date]:
+def proxima_fecha_recurrente(fecha_inicio: str, frecuencia: str, hoy: datetime.date) -> datetime.date | None:
     start = parse_fecha(fecha_inicio)
     info = FRECUENCIAS.get(frecuencia)
     if not start or not info:

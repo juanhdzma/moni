@@ -1,19 +1,19 @@
-from typing import Optional
 
 from pydantic import Field, field_validator
 
+from ..seguridad.servicios_push import endpoint_permitido
 from .validadores import Entrada
 
 
 class PushEnviar(Entrada):
     title: str = Field(min_length=1, max_length=80)
     body: str = Field(default="", max_length=300)
-    url: Optional[str] = Field(default=None, max_length=200)
-    tag: Optional[str] = Field(default=None, max_length=40)
+    url: str | None = Field(default=None, max_length=200)
+    tag: str | None = Field(default=None, max_length=40)
 
     @field_validator("url")
     @classmethod
-    def _url(cls, v: Optional[str]) -> Optional[str]:
+    def _url(cls, v: str | None) -> str | None:
         if v is None:
             return v
         if not v.startswith("/") or v.startswith("//") or "\\" in v or any(ord(c) < 32 for c in v):
@@ -34,9 +34,6 @@ class PushSub(Entrada):
     @field_validator("endpoint")
     @classmethod
     def _endpoint(cls, v: str) -> str:
-        # import diferido: el paquete push carga sus routers, que a su vez importan este módulo
-        from ..push.suscripciones import endpoint_permitido
-
         if not endpoint_permitido(v):
             raise ValueError("El servicio de notificaciones de este navegador no está permitido")
         return v

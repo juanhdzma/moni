@@ -1,6 +1,6 @@
-from typing import Literal
-
 from pydantic import BaseModel
+
+from .comun import Entidad
 
 
 class ItemIntro(BaseModel):
@@ -10,12 +10,14 @@ class ItemIntro(BaseModel):
 
 
 class PasoIntro(BaseModel):
-    id: Literal["cartera", "pasivos", "inversiones", "porCobrar", "activos", "recurrentes"]
+    id: Entidad
     etiqueta: str
     contador: str
     titulo: str
     texto: str
     boton: str
+    hecho: bool
+    boton_avance: str
     items: list[ItemIntro]
 
 

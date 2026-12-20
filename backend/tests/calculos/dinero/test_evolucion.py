@@ -90,3 +90,11 @@ def test_la_base_de_cartera_y_lo_que_deben_llegan_al_resumen_y_al_punto_final():
     resumen = resumen_dashboard(e, HOY)
     assert (resumen["efectivo"], resumen["patrimonio"]) == (600_000, 670_000)
     assert evolucion(e, "patrimonio", "3M", HOY)["puntos"][-1]["valor"] == 670_000
+
+
+def test_evolucion_nombre_y_tono_salen_de_series_evolucion():
+    from backend.calculos.catalogo.constantes import SERIES_EVOLUCION
+
+    for s in SERIES_EVOLUCION:
+        r = evolucion(estado(), s["value"], "3M", HOY)
+        assert (r["nombre_serie"], r["tono"]) == (s["label"], s["tono"])

@@ -22,29 +22,42 @@ def test_proximas_operaciones_forma_y_no_poda(client):
     assert (pasivo["monto_tono"], pasivo["monto_signo"]) == ("negativo", "−")
 
     assert client.post("/api/ops-ocultas", json={"clave": pasivo["clave"]}).status_code == 201
-    assert client.post("/api/ops-ocultas", json={"clave": "pasivo:999:2020-01-01"}).status_code == 201
     r2 = client.get("/api/proximas-operaciones").json()
     assert pasivo["clave"] not in [i["clave"] for i in r2["items"]]
     claves = [i["clave"] for i in client.get("/api/ops-ocultas").json()["items"]]
-    assert claves == [pasivo["clave"], "pasivo:999:2020-01-01"]
+    assert claves == [pasivo["clave"]]
 
 
 def test_ops_ocultas_crud(client):
     s = sembrar(client)
-    clave = f"pasivo:{s['pasivo']['id']}:2026-11-25"
+    fecha = (HOY + datetime.timedelta(days=3)).isoformat()
+    clave = f"pasivo:{s['pasivo']['id']}:{fecha}"
     assert client.get("/api/ops-ocultas").json() == {"items": [], "texto_vacio": "Ninguna operación oculta."}
     r = client.post("/api/ops-ocultas", json={"clave": clave})
     assert r.status_code == 201 and r.json() == {"clave": clave}
     assert client.post("/api/ops-ocultas", json={"clave": clave}).status_code == 201
     items = client.get("/api/ops-ocultas").json()["items"]
-    assert items == [{"clave": clave, "texto": "Cuota · Credito · 25 nov. 2026"}]
-    client.post("/api/ops-ocultas", json={"clave": "inversion:999:2026-11-25"})
-    assert client.get("/api/ops-ocultas").json()["items"][0]["texto"] == "Rendimiento · ya no existe · 25 nov. 2026"
+    assert items == [{"clave": clave, "texto": "Cuota · Credito · 18 jul. 2026"}]
+    huerfana = "inversion:999:2026-11-25"
+    with db.conexion() as conn:
+        conn.execute("INSERT INTO ops_ocultas (clave, tipo, fuente_id, fecha, creada_en) VALUES (?, 'inversion', 999, '2026-11-25', 'x')", (huerfana,))
+        conn.commit()
+    assert {i["clave"]: i["texto"] for i in client.get("/api/ops-ocultas").json()["items"]}[huerfana] == "Rendimiento · ya no existe · 25 nov. 2026"
     assert client.delete("/api/ops-ocultas", params={"clave": clave}).status_code == 204
+    assert client.delete("/api/ops-ocultas", params={"clave": huerfana}).status_code == 204
     borrado = client.delete("/api/ops-ocultas", params={"clave": clave})
     assert (borrado.status_code, borrado.json()) == (404, {"detail": "Operación oculta no encontrada"})
     assert client.delete("/api/ops-ocultas").status_code == 204
     assert client.get("/api/ops-ocultas").json() == {"items": [], "texto_vacio": "Ninguna operación oculta."}
+
+
+def test_ops_ocultas_rechaza_claves_bien_formadas_que_no_son_candidatas(client):
+    s = sembrar(client)
+    ajena = f"pasivo:{s['pasivo']['id']}:2020-01-01"
+    for clave in ("pasivo:999:2026-11-25", ajena):
+        r = client.post("/api/ops-ocultas", json={"clave": clave})
+        assert (r.status_code, r.json()) == (404, {"detail": "Esa operación no está entre tus próximas operaciones"})
+    assert client.get("/api/ops-ocultas").json()["items"] == []
 
 
 @pytest.mark.parametrize("clave", ["", "x:1:2026-01-01", "pasivo:a:2026-01-01", "pasivo:1:2026-13-45", "pasivo:1:2026-1-1"])
@@ -92,3 +105,12 @@ def test_poda_sin_operaciones_proximas_borra_todo(client):
     n = conn.execute("SELECT COUNT(*) FROM ops_ocultas").fetchone()[0]
     conn.close()
     assert n == 0
+
+
+def test_ocultar_op_guarda_creada_en_como_utc_con_segundos(client, reloj):
+    s = sembrar(client)
+    clave = f"pasivo:{s['pasivo']['id']}:{(HOY + datetime.timedelta(days=3)).isoformat()}"
+    assert client.post("/api/ops-ocultas", json={"clave": clave}).status_code == 201
+    with db.conexion() as conn:
+        creada_en = conn.execute("SELECT creada_en FROM ops_ocultas WHERE clave = ?", (clave,)).fetchone()["creada_en"]
+    assert creada_en == "2026-01-01T12:00:00"

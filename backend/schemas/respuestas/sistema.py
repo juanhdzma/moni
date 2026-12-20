@@ -5,7 +5,7 @@ from .comun import Categorias
 
 class Alertas(BaseModel):
     activos: bool
-    inversiones: bool
+    texto_activos: str
 
 
 class Bootstrap(BaseModel):

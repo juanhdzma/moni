@@ -1,21 +1,18 @@
-from typing import Annotated, Optional
 
-from pydantic import StringConstraints, field_validator, model_validator
+from pydantic import field_validator, model_validator
 
-from ..calculos.catalogo.constantes import CATEGORIA_LARGO_MAX
-from .validadores import ConOpClave, Descripcion, Entrada, Id, MontoPesos, Notas, TipoTx, validar_fecha
-
-Categoria = Annotated[str, StringConstraints(strip_whitespace=True, min_length=1, max_length=CATEGORIA_LARGO_MAX)]
+from ..calculos.catalogo.constantes import permite_tarjeta
+from .validadores import ConOpClave, Descripcion, Entrada, Id, MontoPesos, NombreCategoria, Notas, TipoTx, validar_fecha
 
 
 class TxIn(Entrada):
-    fecha: Optional[str] = None
+    fecha: str | None = None
     tipo: TipoTx
-    categoria: Categoria
+    categoria: NombreCategoria
     descripcion: Descripcion = ""
     monto: MontoPesos
     notas: Notas = ""
-    tarjeta_id: Optional[Id] = None
+    tarjeta_id: Id | None = None
 
     @field_validator("fecha")
     @classmethod
@@ -24,7 +21,7 @@ class TxIn(Entrada):
 
     @model_validator(mode="after")
     def tarjeta_solo_en_gastos(self):
-        if self.tipo != "gasto":
+        if not permite_tarjeta(self.tipo):
             self.tarjeta_id = None
         return self
 

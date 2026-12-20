@@ -1,13 +1,33 @@
+from enum import StrEnum
 from typing import Literal
 
 from pydantic import BaseModel
 
-Tono = Literal[
-    "positivo", "negativo", "neutro", "alerta", "ingreso", "gasto", "transfer",
-    "cartera", "inversiones", "activos", "pasivos",
-]
+from ...core.afectadas import TODAS
+
+
+class Tono(StrEnum):
+    POSITIVO = "positivo"
+    NEGATIVO = "negativo"
+    NEUTRO = "neutro"
+    ALERTA = "alerta"
+    INGRESO = "ingreso"
+    GASTO = "gasto"
+    TRANSFER = "transfer"
+    CARTERA = "cartera"
+    INVERSIONES = "inversiones"
+    ACTIVOS = "activos"
+    PASIVOS = "pasivos"
+
+
+class Signo(StrEnum):
+    NINGUNO = ""
+    MAS = "+"
+    MENOS = "−"
+
+
 TonoFrase = Literal["positivo", "negativo", "fuerte"]
-Signo = Literal["", "+", "−"]
+Entidad = Literal[*TODAS]
 
 
 class Ok(BaseModel):

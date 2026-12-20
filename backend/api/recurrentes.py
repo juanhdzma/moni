@@ -1,9 +1,9 @@
 from fastapi import APIRouter, Response
 
 from ..calculos import operaciones
-from ..calculos.operaciones import movimientos
+from ..calculos.operaciones.defaults import completar_recurrente
 from ..calculos.operaciones.textos import con_textos_recurrente
-from ..calculos.base.fechas import hoy_bogota
+from ..core.reloj import hoy_bogota
 from ..core.afectadas import RECURRENTES, afectar
 from ..core.db import conexion
 from ..core.estado import categorias, coleccion, detalle
@@ -29,7 +29,9 @@ def leer_rec(row_id: Id):
 @router.post("/api/rec", name="create_rec", response_model=RecCruda)
 def crear_rec(body: RecIn, response: Response):
     with conexion() as conn:
-        new_id = insert_row(conn, "recurrentes", REC_COLS, body.model_dump())
+        iniciar_escritura(conn)
+        data = completar_recurrente(body.model_dump(), None, body.model_fields_set, hoy_bogota())
+        new_id = insert_row(conn, "recurrentes", REC_COLS, data)
         afectar(response, RECURRENTES)
         return guardar_y_leer(conn, "recurrentes", new_id)
 
@@ -39,7 +41,7 @@ def actualizar_rec(row_id: Id, body: RecIn, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
         actual = get_row(conn, "recurrentes", row_id)
-        data = operaciones.conservar_omitidos(body.model_dump(), actual, body.model_fields_set)
+        data = completar_recurrente(body.model_dump(), actual, body.model_fields_set, hoy_bogota())
         update_row(conn, "recurrentes", REC_COLS, row_id, data)
         afectar(response, RECURRENTES)
         return guardar_y_leer(conn, "recurrentes", row_id)
@@ -50,7 +52,7 @@ def pausar_rec(row_id: Id, response: Response):
     with conexion() as conn:
         iniciar_escritura(conn)
         actual = get_row(conn, "recurrentes", row_id)
-        activo = movimientos.alternar_activo(actual)
+        activo = not actual["activo"]
         actualizar_columnas(conn, "recurrentes", row_id, {"activo": int(activo)})
         conn.commit()
         afectar(response, RECURRENTES)

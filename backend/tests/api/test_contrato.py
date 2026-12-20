@@ -9,7 +9,7 @@ from backend.api import bootstrap
 from backend.main import app
 from backend.seguridad.middleware import CSP
 
-from .helpers_api import HOY_ISO, guardadas, sembrar, tx
+from .helpers_api import HOY_ISO, clave_proxima, guardadas, sembrar, tx
 
 
 def _hidden(client):
@@ -139,7 +139,7 @@ def test_las_sesiones_las_ocultas_y_la_lista_de_tx_no_traen_campos_sin_lector(cl
     sembrar(client)
     (sesion,) = client.get("/api/auth/sesiones").json()
     assert not {"ip", "user_agent", "metodo", "ultimo_uso_texto"} & set(sesion)
-    assert client.post("/api/ops-ocultas", json={"clave": "pasivo:1:2026-01-01"}).status_code == 201
+    assert client.post("/api/ops-ocultas", json={"clave": clave_proxima(client)}).status_code == 201
     assert set(client.get("/api/ops-ocultas").json()["items"][0]) == {"clave", "texto"}
     listado = client.get("/api/tx").json()
     assert not {"monto", "notas", "tarjeta_id"} & set(listado["items"][0])

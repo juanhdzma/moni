@@ -1,7 +1,11 @@
 from ..base.errores import ErrorDeDominio
 from ..catalogo.constantes import SALDO_SOBRE_PRESTADO, con_clase, es_clase_tarjeta, tiene_saldo
-from .finanzas import proxima_fecha_inversion
+from .finanzas import proxima_fecha_del_dia
 from .movimientos import validar_saldo_negativo
+
+
+TASA_REQUERIDA = "Ingresa la tasa de rendimiento"
+DIA_PAGO_REQUERIDO = "Ingresa el día del mes en que paga"
 
 
 def conservar_omitidos(datos: dict, anterior: dict | None, enviados: set) -> dict:
@@ -27,11 +31,11 @@ def completar_inversion(datos: dict, anterior: dict | None, enviados: set, hoy) 
     if datos["tipo"] != "fija":
         datos["tasa_ea"] = datos["pago"] = None
     elif datos["tasa_ea"] is None:
-        raise ErrorDeDominio("Ingresa la tasa de rendimiento", 422)
+        raise ErrorDeDominio(TASA_REQUERIDA, 422)
     if datos["pago"] != "mensual":
         datos["dia_pago"] = None
     elif not datos["dia_pago"]:
-        raise ErrorDeDominio("Ingresa el día del mes en que paga", 422)
+        raise ErrorDeDominio(DIA_PAGO_REQUERIDO, 422)
     datos["valor_actualizado_en"] = _valor_actualizado_en(datos, anterior, datos["fecha_inicio"], hoy.isoformat())
     return datos
 
@@ -51,7 +55,7 @@ def _proxima_cuota(datos: dict, anterior: dict | None, hoy) -> str:
         return ""
     if anterior and anterior["dia_cuota"] == dia and anterior["proxima_cuota"]:
         return anterior["proxima_cuota"]
-    return proxima_fecha_inversion(dia, hoy).isoformat()
+    return proxima_fecha_del_dia(dia, hoy).isoformat()
 
 
 def completar_pasivo(datos: dict, anterior: dict | None, enviados: set, hoy) -> dict:
@@ -64,6 +68,7 @@ def completar_pasivo(datos: dict, anterior: dict | None, enviados: set, hoy) -> 
         return datos
     validar_saldo_negativo(False, datos["saldo_actual"])
     datos.update(cupo=0, franquicia="")
+    datos["monto_inicial"] = datos["monto_inicial"] or (anterior or {}).get("monto_inicial") or datos["saldo_actual"]
     datos["fecha_inicio"] = datos["fecha_inicio"] or (anterior or {}).get("fecha_inicio") or hoy.isoformat()
     datos["proxima_cuota"] = _proxima_cuota(datos, anterior, hoy)
     return datos
@@ -76,6 +81,12 @@ def completar_cobrar(datos: dict, anterior: dict | None, enviados: set, hoy) -> 
     if datos["saldo_actual"] > datos["monto_prestado"]:
         raise ErrorDeDominio(SALDO_SOBRE_PRESTADO, 422)
     datos["fecha"] = datos["fecha"] or (anterior or {}).get("fecha") or hoy.isoformat()
+    return datos
+
+
+def completar_recurrente(datos: dict, anterior: dict | None, enviados: set, hoy) -> dict:
+    datos = conservar_omitidos(datos, anterior, enviados)
+    datos["fecha_inicio"] = datos["fecha_inicio"] or (anterior or {}).get("fecha_inicio") or hoy.isoformat()
     return datos
 
 

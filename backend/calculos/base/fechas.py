@@ -1,8 +1,9 @@
 import calendar
 import datetime
 import re
-from typing import Optional
 from zoneinfo import ZoneInfo
+
+from .errores import ErrorDeDominio
 
 TZ = ZoneInfo("America/Bogota")
 
@@ -17,23 +18,7 @@ _ISO = re.compile(r"^\d{4}-\d{2}-\d{2}$")
 _HORA = re.compile(r"^([01]\d|2[0-3]):[0-5]\d$")
 
 
-def ahora_bogota() -> datetime.datetime:
-    return datetime.datetime.now(TZ)
-
-
-def hoy_bogota() -> datetime.date:
-    return ahora_bogota().date()
-
-
-def ahora_bogota_iso() -> str:
-    return ahora_bogota().strftime("%Y-%m-%dT%H:%M")
-
-
-def fecha_o_hoy(fecha: Optional[str]) -> str:
-    return fecha or hoy_bogota().isoformat()
-
-
-def normalizar_fecha(s: Optional[str]) -> str:
+def normalizar_fecha(s: str | None) -> str:
     if not s:
         return ""
     s = str(s).strip()
@@ -42,14 +27,14 @@ def normalizar_fecha(s: Optional[str]) -> str:
     return s
 
 
-def parse_fecha(s: Optional[str]) -> Optional[datetime.date]:
+def parse_fecha(s: str | None) -> datetime.date | None:
     try:
         return datetime.date.fromisoformat(normalizar_fecha(s)[:10])
     except ValueError:
         return None
 
 
-def parse_fecha_hora(s: Optional[str]) -> Optional[datetime.datetime]:
+def parse_fecha_hora(s: str | None) -> datetime.datetime | None:
     norm = normalizar_fecha(s)
     d = parse_fecha(norm)
     if d is None:
@@ -67,7 +52,7 @@ def es_fecha_iso(s: str) -> bool:
     return forma_iso and parse_fecha_hora(s) is not None
 
 
-def mes_de(s: Optional[str]) -> str:
+def mes_de(s: str | None) -> str:
     return normalizar_fecha(s)[:7]
 
 
@@ -77,7 +62,14 @@ def sumar_meses(base: datetime.date, n: int, dia: int) -> datetime.date:
     return datetime.date(y, m, min(dia, calendar.monthrange(y, m)[1]))
 
 
-def fecha_dma(s: Optional[str]) -> str:
+def sumar_un_mes(fecha: str, dia: int | None = None) -> str:
+    d = parse_fecha(fecha)
+    if d is None:
+        raise ErrorDeDominio(f"Fecha inválida: {fecha}")
+    return sumar_meses(d, 1, dia or d.day).isoformat()
+
+
+def fecha_dma(s: str | None) -> str:
     d = parse_fecha(s)
     return d.strftime("%d/%m/%Y") if d else s or ""
 

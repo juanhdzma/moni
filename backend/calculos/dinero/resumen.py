@@ -3,7 +3,7 @@ import datetime
 from ..base.fechas import mes_de
 from ..base.numeros import porcentaje
 from ..base.cartera import balance_cartera, saldo_cartera
-from ..catalogo.constantes import ID_POR_COBRAR
+from ..catalogo.constantes import ID_POR_COBRAR, SERIES_EVOLUCION
 from .flujos import net_worth
 from ..operaciones.resumenes import DETALLE_CARTERA, tono_cartera
 from ..base.formato import con_variacion, cop, frase, plural, porcentaje_texto, signo_de, texto_ganancia, tono_de_valor
@@ -149,6 +149,7 @@ def _frase_evolucion(verbo: str, sujeto: str, mes_desde: str, desde: float, hast
 def evolucion(estado, serie: str, periodo: str, hoy: datetime.date) -> dict:
     txs = estado["transacciones"]
     inv = serie == "inversiones"
+    meta_serie = next(s for s in SERIES_EVOLUCION if s["value"] == serie)
     fechas = fechas_transacciones(txs)
     if inv:
         fechas += fechas_inversiones(estado["inversiones"])
@@ -169,8 +170,8 @@ def evolucion(estado, serie: str, periodo: str, hoy: datetime.date) -> dict:
     sujeto = " en inversiones" if inv else ""
     return {
         "puntos": puntos,
-        "nombre_serie": serie.capitalize(),
-        "tono": "inversiones" if inv else "cartera",
+        "nombre_serie": meta_serie["label"],
+        "tono": meta_serie["tono"],
         "descripcion_grafico": f"Evolución mensual de {serie}",
         "frase": _frase_evolucion(verbo, sujeto, puntos[0]["mes"], desde, hasta),
     }

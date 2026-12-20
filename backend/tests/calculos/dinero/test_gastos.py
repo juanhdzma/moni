@@ -162,3 +162,9 @@ def test_recientes_y_detalle_ordenan_por_dia_e_id_ignorando_la_hora():
     ]
     assert [t["id"] for t in movimientos_recientes(txs)] == [2, 1]
     assert [t["id"] for t in agrupar_gastos(txs)[0]["detalle"]] == [2, 1]
+
+
+def test_nombre_periodo_gastos_cubre_todos_los_periodos():
+    from backend.calculos.dinero.periodos import LABEL_PERIODO, NOMBRE_PERIODO_GASTOS, PERIODOS_GASTOS
+
+    assert set(NOMBRE_PERIODO_GASTOS) == set(PERIODOS_GASTOS) <= set(LABEL_PERIODO)

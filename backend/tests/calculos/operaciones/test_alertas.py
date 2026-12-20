@@ -7,13 +7,15 @@ D = datetime.date
 HOY = D(2026, 8, 20)
 
 
-def test_alertas():
+def test_alertas_combinan_activos_e_inversiones_en_la_pestana_activos():
     viejo, nuevo = "2026-06-01", "2026-08-15"
-    assert alertas([{"valor_actualizado_en": viejo}], [], HOY) == {"activos": True, "inversiones": False}
+    texto = "(precios sin actualizar)"
+    assert alertas([{"valor_actualizado_en": viejo}], [], HOY) == {"activos": True, "texto_activos": texto}
     inv = [{"tipo": "fija", "valor_actualizado_en": viejo}, {"tipo": "variable", "valor_actualizado_en": nuevo}]
-    assert alertas([{"valor_actualizado_en": nuevo}], inv, HOY) == {"activos": False, "inversiones": False}
+    assert alertas([{"valor_actualizado_en": nuevo}], inv, HOY) == {"activos": False, "texto_activos": texto}
     inv.append({"tipo": "variable", "valor_actualizado_en": viejo})
-    assert alertas([], inv, HOY)["inversiones"] is True
+    assert alertas([], inv, HOY)["activos"] is True
+    assert alertas([{"valor_actualizado_en": nuevo}], inv, HOY)["activos"] is True
 
 
 def test_es_desactualizado_en_el_borde_de_dias():

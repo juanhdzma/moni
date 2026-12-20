@@ -154,3 +154,17 @@ def test_meta_define_la_moneda(client):
 
 def test_el_meta_de_las_pruebas_del_front_es_el_de_la_api(client):
     assert meta_sin_dispositivo() == client.get("/api/meta", headers={"user-agent": ""}).json()
+
+
+def test_permite_tarjeta_sale_de_tipos_tx_y_coincide_con_meta(client):
+    from backend.calculos.catalogo.constantes import permite_tarjeta
+
+    body = client.get("/api/meta").json()
+    por_tipo = {t["value"]: t["permite_tarjeta"] for t in body["tipos_manuales"]}
+    assert por_tipo == {"ingreso": False, "gasto": True}
+    assert {t: permite_tarjeta(t) for t in ("ingreso", "gasto", "transfer", "otro")} == {
+        "ingreso": False,
+        "gasto": True,
+        "transfer": False,
+        "otro": False,
+    }

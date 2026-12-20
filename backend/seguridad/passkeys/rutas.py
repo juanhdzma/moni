@@ -1,13 +1,17 @@
 import logging
 import sqlite3
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse, Response
 
 from .. import sesiones, tiempo
 from ..bloqueo import fallo_generico, lock_ip, respuesta_si_bloqueada
+from ...calculos.base.errores import ErrorDeDominio
 from ...core.db import conexion
+from ...core.mensajes import (
+    PASSKEY_NO_ENCONTRADA, PASSKEY_YA_REGISTRADA, PASSKEYS_LIMITE, REGISTRO_PASSKEY_INVALIDO,
+)
 from ..ip import client_ip
 from ..limite import limitar, nuevo_registro
 from ...schemas.respuestas.comun import Ok
@@ -74,7 +78,7 @@ async def registro_opciones(request: Request, body: ConClave | None = None):
     if rechazo:
         return rechazo
     if await run_in_threadpool(servicio.contar) >= servicio.MAX_PASSKEYS:
-        raise HTTPException(status_code=409, detail="Límite de passkeys alcanzado")
+        raise ErrorDeDominio(PASSKEYS_LIMITE, 409)
     return _json(await run_in_threadpool(servicio.opciones_registro, client_ip(request)))
 
 
@@ -87,16 +91,16 @@ def registro_verificar(request: Request, body: CredencialNueva):
     except ChallengeVencido:
         challenge = None
     if challenge is None:
-        raise HTTPException(status_code=400, detail="Registro inválido")
+        raise ErrorDeDominio(REGISTRO_PASSKEY_INVALIDO)
     try:
         nuevo = servicio.registrar(credencial, challenge, body.nombre)
     except sqlite3.IntegrityError:
-        raise HTTPException(status_code=409, detail="Passkey ya registrado") from None
+        raise ErrorDeDominio(PASSKEY_YA_REGISTRADA, 409) from None
     except Exception as e:
         logger.warning("registro de passkey rechazado ip=%s", client_ip(request))
-        raise HTTPException(status_code=400, detail="Registro inválido") from e
+        raise ErrorDeDominio(REGISTRO_PASSKEY_INVALIDO) from e
     if nuevo is None:
-        raise HTTPException(status_code=409, detail="Límite de passkeys alcanzado")
+        raise ErrorDeDominio(PASSKEYS_LIMITE, 409)
     logger.info("passkey registrado id=%d", nuevo)
     return {"ok": True, "id": nuevo}
 
@@ -117,5 +121,5 @@ async def borrar(passkey_id: Id, request: Request, body: ConClave | None = None)
     if rechazo:
         return rechazo
     if not await run_in_threadpool(servicio.borrar, passkey_id):
-        raise HTTPException(status_code=404, detail="Passkey no encontrado")
+        raise ErrorDeDominio(PASSKEY_NO_ENCONTRADA, 404)
     logger.info("passkey eliminado id=%d", passkey_id)

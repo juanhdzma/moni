@@ -30,12 +30,12 @@ def test_cargar_estado_lee_todas_las_tablas_del_mismo_snapshot(client, monkeypat
 
 @pytest.mark.parametrize("modulo,lectura,ruta", [
     (estado, "get_row", "/api/activo/1"),
-    (transacciones, "coleccion", "/api/tx/opciones"),
+    (transacciones, "filas", "/api/tx/opciones"),
     (estado, "_derivar", "/api/tx"),
     (bootstrap, "alertas", "/api/bootstrap"),
     (recurrentes, "categorias", "/api/rec/resumen"),
     (recurrentes, "categorias", "/api/rec/1"),
-    (ops_ocultas, "filas", "/api/ops-ocultas"),
+    (ops_ocultas, "columnas", "/api/ops-ocultas"),
     (ops_ocultas, "claves_ocultas", "/api/proximas-operaciones"),
 ])
 def test_las_lecturas_de_varias_tablas_fijan_un_snapshot(client, monkeypatch, modulo, lectura, ruta):

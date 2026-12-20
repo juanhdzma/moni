@@ -2,8 +2,8 @@ from concurrent.futures import ThreadPoolExecutor
 
 import pytest
 
-from backend.api import activos, pasivos, inversiones, recurrentes
-from backend.core import estado, tarjetas
+from backend.api import activos, categorias, pasivos, inversiones, recurrentes
+from backend.core import tarjetas
 from .helpers_api import guardadas, saldo_pasivo
 
 HILOS = 4
@@ -90,7 +90,7 @@ def test_alternar_un_recurrente_a_la_vez_no_pierde_ningun_cambio(client):
         (pasivos, "get_row", "put", "/api/pasivo/PRESTAMO", {"nombre": "X", "saldo_actual": 1}),
         (inversiones, "get_row", "put", "/api/inv/1", {"nombre": "X", "tipo": "fija", "monto_invertido": 1, "tasa_ea": 10}),
         (activos, "get_row", "put", "/api/activo/1", {"nombre": "X", "valor_inicial": 1}),
-        (estado, "nombres_categorias", "post", "/api/categorias", {"tipo": "gasto", "nombre": "Viajes"}),
+        (categorias, "nombres_categorias", "post", "/api/categorias", {"tipo": "gasto", "nombre": "Viajes"}),
         (recurrentes, "get_row", "put", "/api/rec/1", {"nombre": "X", "tipo": "gasto", "monto": 1, "frecuencia": "mensual"}),
         (recurrentes, "get_row", "post", "/api/rec/1/pausar", None),
     ],

@@ -3,7 +3,7 @@ import datetime
 import pytest
 
 from backend.core import db
-from backend.push.suscripciones import endpoint_permitido
+from backend.seguridad.servicios_push import endpoint_permitido
 from backend.seguridad import tiempo
 from backend.tests.push.helpers_push import SUB
 

@@ -1,6 +1,7 @@
 import datetime
 
 from backend.calculos import operaciones
+from backend.calculos.operaciones.defaults import completar_recurrente
 
 HOY = datetime.date(2026, 7, 1)
 
@@ -79,3 +80,35 @@ def test_categoria_sugerida():
 def test_conservar_omitidos():
     assert operaciones.conservar_omitidos({"a": 1, "b": 2, "c": 3}, {"a": 9, "b": 8}, {"b"}) == {"a": 9, "b": 2, "c": 3}
     assert operaciones.conservar_omitidos({"a": 1}, None, set()) == {"a": 1}
+
+
+def test_prestamo_sin_monto_inicial_lo_completa_con_el_saldo():
+    d = operaciones.completar_pasivo(_pasivo(monto_inicial=0, saldo_actual=700), None, set(), HOY)
+    assert d["monto_inicial"] == 700
+
+
+def test_prestamo_conserva_el_monto_inicial_enviado_o_el_anterior():
+    assert operaciones.completar_pasivo(_pasivo(monto_inicial=900, saldo_actual=700), None, set(), HOY)["monto_inicial"] == 900
+    anterior = {**_pasivo(monto_inicial=900, saldo_actual=700), "es_tarjeta": 0, "proxima_cuota": ""}
+    d = operaciones.completar_pasivo(_pasivo(monto_inicial=0, saldo_actual=500), anterior, {"monto_inicial", "saldo_actual"}, HOY)
+    assert d["monto_inicial"] == 900
+
+
+def _rec(**kw):
+    return {"nombre": "Netflix", "monto": 30_000, "fecha_inicio": "", **kw}
+
+
+def test_recurrente_nuevo_sin_fecha_usa_hoy():
+    assert completar_recurrente(_rec(), None, set(_rec()), HOY)["fecha_inicio"] == "2026-07-01"
+
+
+def test_recurrente_nuevo_con_fecha_la_respeta():
+    datos = _rec(fecha_inicio="2026-03-05")
+    assert completar_recurrente(datos, None, set(datos), HOY)["fecha_inicio"] == "2026-03-05"
+
+
+def test_recurrente_editado_conserva_la_fecha_anterior_si_se_omite_o_viene_vacia():
+    anterior = _rec(fecha_inicio="2026-03-05")
+    assert completar_recurrente(_rec(), anterior, {"nombre"}, HOY)["fecha_inicio"] == "2026-03-05"
+    assert completar_recurrente(_rec(), anterior, set(_rec()), HOY)["fecha_inicio"] == "2026-03-05"
+    assert completar_recurrente(_rec(fecha_inicio="2026-04-01"), anterior, set(_rec()), HOY)["fecha_inicio"] == "2026-04-01"

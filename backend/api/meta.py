@@ -17,7 +17,7 @@ from ..calculos.catalogo.constantes import (
     TIPOS_INVERSION,
     TIPOS_RETIRO,
     TIPOS_TASA,
-    TIPOS_TX,
+    TIPOS_TX_MANUALES,
     frase_aviso_diario,
 )
 from ..calculos.operaciones.listados import EFECTIVO_DEBITO, columnas_transaccion
@@ -35,7 +35,7 @@ def meta(request: Request):
     return {
         "frecuencias": opciones_frecuencia(),
         "franquicias": FRANQUICIAS,
-        "tipos_manuales": [o for o in TIPOS_TX if o["editable"]],
+        "tipos_manuales": TIPOS_TX_MANUALES,
         "tipos_categoria": ETIQUETAS_TIPO_CATEGORIA,
         "tipos_inversion": TIPOS_INVERSION,
         "tipos_tasa": TIPOS_TASA,

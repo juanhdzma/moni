@@ -4,7 +4,7 @@ from fastapi import APIRouter, Query
 
 from ..calculos.catalogo.constantes import TASA_MAX
 from ..calculos.operaciones.tasas import equivalencia_tasa
-from ..schemas.respuestas.dashboard import EquivalenciaTasa
+from ..schemas.respuestas.calc import EquivalenciaTasa
 from ..schemas.validadores import TasaTipo
 
 router = APIRouter()

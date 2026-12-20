@@ -1,5 +1,8 @@
+from ..catalogo.constantes import permite_tarjeta
+
+
 def es_gasto_cartera(tx) -> bool:
-    return tx["tipo"] == "gasto" and not tx["tarjeta_id"]
+    return permite_tarjeta(tx["tipo"]) and not tx["tarjeta_id"]
 
 
 def flujo_cartera(txs) -> float:

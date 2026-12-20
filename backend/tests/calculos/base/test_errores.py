@@ -1,4 +1,4 @@
-from backend.calculos.catalogo.categorias import CategoriaDuplicada, CategoriaInvalida
+from backend.calculos.catalogo.categorias import CategoriaDuplicada
 from backend.calculos.base.errores import ErrorDeDominio
 
 
@@ -11,5 +11,5 @@ def test_error_de_dominio_status_por_defecto_y_explicito():
 
 
 def test_subclases_con_status_propio():
-    assert CategoriaDuplicada("x").status == 409 and CategoriaInvalida("x").status == 422
+    assert CategoriaDuplicada("x").status == 409
     assert CategoriaDuplicada("x", 418).status == 418

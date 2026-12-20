@@ -83,7 +83,7 @@ def test_clase_pasivo_sale_en_las_filas_y_progreso_no_pasa_de_100(client, presta
 
 
 def test_credito_con_crear_tx_sin_fecha_usa_hoy_y_el_listado_responde(client):
-    from backend.calculos.base.fechas import hoy_bogota
+    from backend.core.reloj import hoy_bogota
 
     pasivo = client.post(
         "/api/pasivo", json={"nombre": "Libre", "monto_inicial": 500_000, "saldo_actual": 500_000, "crear_tx": True}
@@ -173,3 +173,11 @@ def test_sugerencia_de_pago_de_una_tarjeta(client):
     pago = client.get(f"/api/pasivo/{t['id']}").json()["pago"]
     assert pago["cuota"]["monto"] is None
     assert pago["liquidar"]["monto"] == 300
+
+
+def test_crear_prestamo_sin_monto_inicial_lo_iguala_al_saldo_y_las_frases_cuadran(client):
+    p = client.post("/api/pasivo", json={"nombre": "Libre", "saldo_actual": 300_000, "crear_tx": True}).json()
+    assert p["monto_inicial"] == 300_000
+    assert txs_guardadas()[0]["monto"] == 300_000
+    columnas = {c["etiqueta"]: c["texto"] for c in client.get(f"/api/pasivo/{p['id']}").json()["frases"]["columnas"]}
+    assert columnas["Total"] == "$300.000" and columnas["Capital"] == "$0"

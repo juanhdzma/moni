@@ -2,7 +2,7 @@ import unicodedata
 from datetime import timedelta
 
 from ..catalogo.categorias import categorias_manuales
-from ..catalogo.constantes import DEFAULTS_FORMULARIOS, TIPOS_TX, TIPOS_TX_EDITABLES, icono_url
+from ..catalogo.constantes import DEFAULTS_FORMULARIOS, ETIQUETAS_TIPO_CATEGORIA, TIPOS_TX, TIPOS_TX_EDITABLES, icono_url, permite_tarjeta
 from ..base.cartera import balance_cartera, es_gasto_cartera
 from ..base.fechas import mes_de, nombre_mes, normalizar_fecha, parse_fecha
 from ..base.formato import con_variacion, frase_flujo, signo_de, texto_neto_cero, top_segmentos
@@ -19,7 +19,7 @@ ETIQUETAS_COLUMNA = {
 OCULTAS_EN_MOVIL = ("tipo", "categoria")
 DIRECCION_INICIAL = {"fecha": -1, "tipo": 1, "categoria": 1, "descripcion": 1, "monto": -1}
 ETIQUETAS_TIPO_FILA = {o["value"]: o["label"] for o in TIPOS_TX}
-TONO_TX = {"ingreso": "ingreso", "gasto": "gasto", "transfer": "neutro"}
+ETIQUETAS_TIPO_PLURAL = {o["value"]: o["label"] for o in ETIQUETAS_TIPO_CATEGORIA}
 EFECTIVO_DEBITO = "Efectivo / Débito"
 PAGINA_TX = 50
 TEXTO_VER_MAS = "Ver más"
@@ -46,7 +46,7 @@ def atributos_visuales_tx(tx, tarjeta):
     icono = (tarjeta["franquicia"] or "Otra") if tarjeta else "efectivo"
     return {
         "editable": tx["tipo"] in TIPOS_TX_EDITABLES,
-        "tono": TONO_TX[tx["tipo"]],
+        "tono": tx["tipo"] if tx["tipo"] in TIPOS_TX_EDITABLES else "neutro",
         "icono_url": icono_url(icono),
     }
 
@@ -57,7 +57,7 @@ def derivar_tx(fila, pasivos_por_id):
     tx["monto_firmado"] = monto_firmado(fila["tipo"], fila["monto"])
     tx["monto_signo"] = signo_de(tx["monto_firmado"])
     tarjeta_id = fila.get("tarjeta_id")
-    tarjeta = pasivos_por_id.get(tarjeta_id) if fila["tipo"] == "gasto" and tarjeta_id else None
+    tarjeta = pasivos_por_id.get(tarjeta_id) if permite_tarjeta(fila["tipo"]) and tarjeta_id else None
     if tarjeta:
         nombre = tarjeta["nombre"]
         tx["metodo_pago"] = nombre[:20] + "…" if len(nombre) > 20 else nombre
@@ -168,7 +168,7 @@ def listar_transacciones(txs, col="fecha", dir=-1, tipo="", mes="", cat="", *, h
     if mes:
         pills.append({"campo": "mes", "label": etiqueta_mes(mes)})
     if tipo:
-        pills.append({"campo": "tipo", "label": ETIQUETAS_TIPO_FILA[tipo] + "s"})
+        pills.append({"campo": "tipo", "label": ETIQUETAS_TIPO_PLURAL[tipo]})
     if cat:
         pills.append({"campo": "cat", "label": cat})
     return {
@@ -180,7 +180,7 @@ def listar_transacciones(txs, col="fecha", dir=-1, tipo="", mes="", cat="", *, h
         "opciones": {
             "meses": [{"value": m, "label": etiqueta_mes(m)} for m in meses],
             "categorias": categorias,
-            "tipos": [{"value": k, "label": ETIQUETAS_TIPO_FILA[k] + "s"} for k in TIPOS_TX_EDITABLES],
+            "tipos": [{"value": k, "label": ETIQUETAS_TIPO_PLURAL[k]} for k in TIPOS_TX_EDITABLES],
         },
         "pills": pills,
         "resumen": {**resumen_tx(filtradas), "titulo": _titulo_resumen(bool(pills))},

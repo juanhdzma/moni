@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
 from ..calculos.operaciones.derivados import alertas
-from ..calculos.base.fechas import hoy_bogota
-from ..core import estado as store
+from ..core.reloj import hoy_bogota
+from ..core.estado import categorias, columnas
 from ..core.db import conexion
 from ..core.intro import mostrar_intro
 from ..core.sql import iniciar_lectura
@@ -18,7 +18,11 @@ def bootstrap():
         hoy = hoy_bogota()
         return {
             "hoy": hoy.isoformat(),
-            "categorias": store.categorias(conn),
+            "categorias": categorias(conn),
             "mostrar_intro": mostrar_intro(conn),
-            "alertas": alertas(store.filas(conn, "activos"), store.filas(conn, "inversiones"), hoy),
+            "alertas": alertas(
+                columnas(conn, "activos", ("valor_actualizado_en",)),
+                columnas(conn, "inversiones", ("tipo", "valor_actualizado_en")),
+                hoy,
+            ),
         }

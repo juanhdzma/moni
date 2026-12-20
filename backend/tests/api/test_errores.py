@@ -115,8 +115,9 @@ def test_el_422_antepone_el_campo_y_formatea_los_limites(client, ruta, cuerpo, m
 
 
 def test_los_422_de_dominio_tienen_la_misma_forma(client):
-    r = client.post("/api/categorias", json={"tipo": "gasto", "nombre": " "})
-    assert r.json() == {"detail": [{"loc": ["body"], "msg": "Nombre vacío", "type": "domain_error"}]}
+    creado = client.post("/api/cobrar", json={"nombre": "Ana", "monto_prestado": 1000}).json()
+    r = client.put(f"/api/cobrar/{creado['id']}", json={"nombre": "Ana", "monto_prestado": 500})
+    assert r.json() == {"detail": [{"loc": ["body"], "msg": "El saldo no puede superar lo prestado", "type": "domain_error"}]}
 
 
 @pytest.mark.parametrize("metodo,ruta,status,detalle", [

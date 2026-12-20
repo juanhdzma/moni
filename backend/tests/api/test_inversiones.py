@@ -1,6 +1,6 @@
 import pytest
 
-from backend.calculos.base.fechas import hoy_bogota
+from backend.core.reloj import hoy_bogota
 
 from .helpers_api import crear_inv, dominio_422, fila_guardada, guardadas
 
@@ -94,19 +94,51 @@ def test_tasa_se_guarda_como_ea_con_dos_decimales(client):
     assert crear_inv(client, tasa_ea=12.3456)["tasa_ea"] == 12.35
 
 
-@pytest.mark.parametrize("campos,detalle", [
-    ({"tasa_ea": None}, "Ingresa la tasa de rendimiento"),
-    ({"tasa_ea": 0}, "Ingresa la tasa de rendimiento"),
-    ({"tasa_ea": ""}, "Ingresa la tasa de rendimiento"),
-    ({"pago": "mensual"}, "Ingresa el día del mes en que paga"),
+ETIQUETAS_422 = {"tasa_ea": "Tasa de rendimiento", "dia_pago": "Día del mes que paga"}
+TASA = "Ingresa la tasa de rendimiento"
+DIA = "Ingresa el día del mes en que paga"
+FIJA = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1000, "tasa_ea": 10}
+
+
+def _error(r):
+    return r.status_code, [(e["loc"], e["msg"]) for e in r.json()["detail"]]
+
+
+@pytest.mark.parametrize("campos,campo,detalle", [
+    ({"tasa_ea": None}, "tasa_ea", TASA),
+    ({"tasa_ea": 0}, "tasa_ea", TASA),
+    ({"tasa_ea": ""}, "tasa_ea", TASA),
+    ({"pago": "mensual"}, "dia_pago", DIA),
+    ({"pago": "mensual", "dia_pago": ""}, "dia_pago", DIA),
 ])
-def test_fija_exige_tasa_y_dia_si_paga_mensual(client, campos, detalle):
-    body = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1000, "tasa_ea": 10, **campos}
-    r = client.post("/api/inv", json=body)
-    assert (r.status_code, r.json()) == (422, dominio_422(detalle))
+def test_fija_exige_tasa_y_dia_si_paga_mensual_con_el_campo_en_el_422(client, campos, campo, detalle):
+    esperado = (422, [(["body", campo], f"{ETIQUETAS_422[campo]}: {detalle}")])
+    assert _error(client.post("/api/inv", json={**FIJA, **campos})) == esperado
+
+
+def test_crear_fija_sin_tasa_omitida_senala_el_campo(client):
+    body = {k: v for k, v in FIJA.items() if k != "tasa_ea"}
+    assert _error(client.post("/api/inv", json=body)) == (422, [(["body", "tasa_ea"], f"Tasa de rendimiento: {TASA}")])
+
+
+@pytest.mark.parametrize("campos", [{"tasa_ea": None}, {"tasa_ea": 0}, {"tasa_ea": ""}])
+def test_editar_fija_con_tasa_vacia_senala_el_campo(client, campos):
     inv = crear_inv(client)
+    r = client.put(f"/api/inv/{inv['id']}", json={**FIJA, **campos})
+    assert _error(r) == (422, [(["body", "tasa_ea"], f"Tasa de rendimiento: {TASA}")])
+
+
+def test_editar_a_pago_mensual_sin_dia_guardado_ni_enviado_se_rechaza(client):
+    inv = crear_inv(client)
+    r = client.put(f"/api/inv/{inv['id']}", json={**FIJA, "pago": "mensual"})
+    assert (r.status_code, r.json()) == (422, dominio_422(DIA))
+
+
+def test_editar_a_fija_sin_tasa_guardada_y_sin_enviarla_se_rechaza(client):
+    inv = crear_inv(client, tipo="variable")
+    body = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1000}
     r = client.put(f"/api/inv/{inv['id']}", json=body)
-    assert (r.status_code, r.json()) == (422, dominio_422(detalle))
+    assert (r.status_code, r.json()) == (422, dominio_422(TASA))
 
 
 def test_editar_inversion_en_cero_sin_tocar_el_valor(client):

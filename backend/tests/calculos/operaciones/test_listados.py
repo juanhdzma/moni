@@ -287,3 +287,13 @@ def test_solo_transferencias_no_son_movimientos_y_un_neto_en_cero_se_explica():
     r = L.listar_transacciones([tx("transfer", "Pago pasivo", 5)], hoy=HOY)
     assert (r["hay_movimientos"], r["items"], r["resumen"]["texto_cero"]) == (False, [], None)
     assert L.listar_transacciones([], hoy=HOY)["resumen"]["texto_cero"] == "Quedas a mano"
+
+
+def test_pill_de_tipo_usa_etiqueta_plural_del_catalogo():
+    r = L.listar_transacciones([tx("ingreso", "B", 5)], tipo="ingreso", mes="", cat="", hoy=HOY)
+    assert r["pills"] == [{"campo": "tipo", "label": "Ingresos"}]
+
+
+def test_tono_de_fila_es_el_tipo_y_neutro_para_transfer():
+    tonos = {t: L.atributos_visuales_tx({"tipo": t}, None)["tono"] for t in ("ingreso", "gasto", "transfer")}
+    assert tonos == {"ingreso": "ingreso", "gasto": "gasto", "transfer": "neutro"}

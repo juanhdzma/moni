@@ -1,13 +1,11 @@
-from typing import Literal
-
 from pydantic import BaseModel
 
 from ..validadores import TipoTx
-from .comun import Frase, Signo, TextoVacio, Tono
+from .comun import Entidad, Frase, Signo, TextoVacio, Tono
 
 
 class ParteResumen(BaseModel):
-    id: Literal["activos", "inversiones", "porCobrar", "cartera", "pasivos"]
+    id: Entidad
     nombre: str
     valor_firmado: float
     valor_signo: Signo
@@ -107,6 +105,3 @@ class Movimientos(BaseModel):
     items: list[Movimiento]
     texto_vacio: TextoVacio
 
-
-class EquivalenciaTasa(BaseModel):
-    texto: str | None

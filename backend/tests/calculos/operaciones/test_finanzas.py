@@ -17,17 +17,17 @@ def test_convertir_tasa():
     assert op.finanzas.convertir_tasa(None, "mv") is None
 
 
-def test_proxima_fecha_inversion():
+def test_proxima_fecha_del_dia():
     h = D(2026, 8, 15)
-    assert op.finanzas.proxima_fecha_inversion(15, h) == h
-    assert op.finanzas.proxima_fecha_inversion(20, h) == D(2026, 8, 20)
-    assert op.finanzas.proxima_fecha_inversion(10, h) == D(2026, 9, 10)
+    assert op.finanzas.proxima_fecha_del_dia(15, h) == h
+    assert op.finanzas.proxima_fecha_del_dia(20, h) == D(2026, 8, 20)
+    assert op.finanzas.proxima_fecha_del_dia(10, h) == D(2026, 9, 10)
 
 
-def test_proxima_fecha_inversion_recorta_dia_31():
-    assert op.finanzas.proxima_fecha_inversion(31, D(2026, 2, 10)) == D(2026, 2, 28)
-    assert op.finanzas.proxima_fecha_inversion(31, D(2026, 4, 30)) == D(2026, 4, 30)
-    assert op.finanzas.proxima_fecha_inversion(30, D(2026, 1, 31)) == D(2026, 2, 28)
+def test_proxima_fecha_del_dia_recorta_dia_31():
+    assert op.finanzas.proxima_fecha_del_dia(31, D(2026, 2, 10)) == D(2026, 2, 28)
+    assert op.finanzas.proxima_fecha_del_dia(31, D(2026, 4, 30)) == D(2026, 4, 30)
+    assert op.finanzas.proxima_fecha_del_dia(30, D(2026, 1, 31)) == D(2026, 2, 28)
 
 
 def test_derivar_inversion_proximo_pago():

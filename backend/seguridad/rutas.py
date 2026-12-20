@@ -1,6 +1,6 @@
 import logging
 
-from fastapi import APIRouter, HTTPException, Request
+from fastapi import APIRouter, Request
 from fastapi.concurrency import run_in_threadpool
 from fastapi.responses import JSONResponse
 
@@ -8,8 +8,10 @@ from . import password, sesiones, tiempo
 from .textos import textos_sesion
 from .bloqueo import fallo_generico, lock_ip, respuesta_si_bloqueada
 from .step_up import ConClave, exigir_clave
+from ..calculos.base.errores import ErrorDeDominio
 from ..calculos.catalogo.constantes import CLAVE_LARGO_MAX
 from ..core.db import conexion
+from ..core.mensajes import SESION_ACTUAL_NO_SE_REVOCA, SESION_NO_ENCONTRADA
 from .ip import client_ip
 from ..schemas.respuestas.comun import Ok
 from ..schemas.respuestas.seguridad import EstadoAuth, Sesion
@@ -83,7 +85,7 @@ async def revocar_sesion(sesion_id: Id, request: Request, body: ConClave | None 
     if rechazo:
         return rechazo
     if sesion_id == actual["id"]:
-        raise HTTPException(status_code=400, detail="La sesión actual se cierra con Cerrar sesión")
+        raise ErrorDeDominio(SESION_ACTUAL_NO_SE_REVOCA)
     if not await run_in_threadpool(sesiones.borrar_sesion, sesion_id):
-        raise HTTPException(status_code=404, detail="Sesión no encontrada")
+        raise ErrorDeDominio(SESION_NO_ENCONTRADA, 404)
     logger.info("sesion revocada id=%d", sesion_id)

@@ -1,4 +1,6 @@
-from pydantic import BaseModel
+from pydantic import BaseModel, create_model
+
+from ...calculos.catalogo.constantes import MODOS_PAGO, valores
 
 from ..pasivo import ClasePasivo, Franquicia, ModoPago
 from .comun import Frase, Segmento, TextoVacio, Tono
@@ -25,10 +27,7 @@ class SugerenciaPago(BaseModel):
     hint: str
 
 
-class PagoSugerido(BaseModel):
-    cuota: SugerenciaPago
-    abono: SugerenciaPago
-    liquidar: SugerenciaPago
+PagoSugerido = create_model("PagoSugerido", **{modo: (SugerenciaPago, ...) for modo in valores(MODOS_PAGO)})
 
 
 class ColumnaPasivo(BaseModel):

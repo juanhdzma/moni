@@ -5,6 +5,7 @@ import pytest
 
 from backend.calculos.base.fechas import TZ
 from backend.core import db
+from backend.api import ops_ocultas
 from backend.core.ops_ocultas import candidatas
 from backend.push import envio, job_diario
 from backend.tests.push.helpers_push import SUB, HOY
@@ -39,7 +40,8 @@ def test_operacion_oculta_no_se_avisa(client, monkeypatch):
     ocultar = next(c for c in candidatas(conn, HOY) if c["etiqueta"] == "Netflix")["clave"]
     conn.close()
     assert len(ops) == 2
-    client.post("/api/ops-ocultas", json={"clave": ocultar})
+    monkeypatch.setattr(ops_ocultas, "hoy_bogota", lambda: HOY)
+    assert client.post("/api/ops-ocultas", json={"clave": ocultar}).status_code == 201
     enviados = []
     monkeypatch.setattr(envio, "webpush", lambda info, data, **kw: enviados.append(data))
     assert job_diario.avisar(HOY) == 1

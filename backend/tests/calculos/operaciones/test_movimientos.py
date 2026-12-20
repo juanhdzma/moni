@@ -1,20 +1,22 @@
 import pytest
 
+from backend.calculos.operaciones import movimientos
+
 from backend.calculos.base.errores import ErrorDeDominio
 from backend.calculos.catalogo.constantes import SALDO_MINIMO
 from backend.calculos.operaciones.movimientos import (
+    aplicar_adelanto,
     aplicar_pago,
     saldo_tras_adelanto,
     tx_credito_recibido,
     proxima_cuota_tras_pago,
-    sumar_un_mes,
     costo_tras_editar,
     validar_adelanto,
     validar_cambio_de_tipo,
     validar_pago,
     validar_retiro,
     invertido_tras_retiro,
-    valor_estimado_tras_aporte,
+    preview_aporte,
 )
 
 from ..helpers_calculos import mensaje_de_error
@@ -45,8 +47,9 @@ def test_retiro_parcial_admite_dejar_exactamente_el_saldo_minimo():
     validar_retiro(1000, "parcial", 999, SALDO_MINIMO)
 
 
-def test_valor_estimado_tras_aporte():
-    assert valor_estimado_tras_aporte(1000, 250.5) == 1250.5
+def test_preview_aporte_suma_el_monto_al_valor_actual():
+    assert preview_aporte(1000, 250.5)["nuevo_valor_estimado"] == 1250.5
+    assert preview_aporte(1000, 0) is None
 
 
 def test_validar_pago():
@@ -67,13 +70,6 @@ def test_validar_adelanto():
         validar_adelanto(True, 100, 149, 50)
 
 
-def test_sumar_un_mes_recorta_fin_de_mes():
-    assert sumar_un_mes("2025-01-31") == "2025-02-28"
-    assert sumar_un_mes("2024-01-31") == "2024-02-29"
-    assert sumar_un_mes("2025-12-15") == "2026-01-15"
-    assert sumar_un_mes("2025-03-10T08:30") == "2025-04-10"
-
-
 def test_proxima_cuota_tras_pago():
     assert proxima_cuota_tras_pago(True, "2025-01-31", 50, True) is None
     assert proxima_cuota_tras_pago(False, None, 50, True) is None
@@ -91,7 +87,7 @@ def _pasivo(**kw):
 def _pago(pasivo, **kw):
     base = dict(
         total_pagado=100_000, nuevo_saldo=920_000, modo="cuota",
-        fecha="2026-02-01", notas="",
+        fecha="2026-02-01", notas="", registrar_tx=True,
     )
     return aplicar_pago(pasivo, **{**base, **kw})
 
@@ -126,15 +122,9 @@ def test_saldo_tras_adelanto():
         saldo_tras_adelanto(0, None, 1)
 
 
-def test_tx_credito_recibido_cae_al_saldo_sin_monto_inicial():
-    tx = tx_credito_recibido({"nombre": "X", "fecha_inicio": "2026-01-01", "monto_inicial": 0, "saldo_actual": 700})
-    assert tx["monto"] == 700 and tx["descripcion"] == "Crédito · X" and tx["fecha"] == "2026-01-01"
-
-
-def test_sumar_un_mes_con_fecha_invalida_es_error_de_dominio():
-    for mala in ["", "nope", "2026-13-45"]:
-        with pytest.raises(ErrorDeDominio):
-            sumar_un_mes(mala)
+def test_tx_credito_recibido_usa_el_monto_inicial():
+    tx = tx_credito_recibido({"nombre": "X", "fecha_inicio": "2026-01-01", "monto_inicial": 900, "saldo_actual": 700})
+    assert tx["monto"] == 900 and tx["descripcion"] == "Crédito · X" and tx["fecha"] == "2026-01-01"
 
 
 def test_validar_pago_liquidar_exige_saldo_cero():
@@ -172,7 +162,6 @@ def test_mensajes_exactos_de_validaciones():
     assert mensaje_de_error(validar_pago, 100, 5, True) == ("Para liquidar, el saldo después del pago debe ser 0", 400)
     assert mensaje_de_error(validar_adelanto, False, 1, 2, 1) == ("Solo las tarjetas admiten adelantos", 400)
     assert mensaje_de_error(validar_adelanto, True, 100, 99, 1) == ("El saldo después del adelanto no puede ser menor al saldo actual", 400)
-    assert mensaje_de_error(sumar_un_mes, "nope") == ("Fecha inválida: nope", 400)
     assert mensaje_de_error(saldo_tras_adelanto, None, None, 5) == ("La tarjeta no tiene cupo definido", 400)
     assert mensaje_de_error(validar_cambio_de_tipo, True, False, True) == (
         "No se puede cambiar el tipo de un pasivo que tiene movimientos ligados", 400,
@@ -259,3 +248,71 @@ def test_editar_el_monto_ajusta_el_costo_de_pagos_y_adelantos(tipo, categoria, e
 def test_aplicar_pago_ancla_la_cuota_en_el_dia_de_pago_del_pasivo():
     pasivo = _pasivo(proxima_cuota="2026-02-28", dia_cuota=31)
     assert _pago(pasivo).proxima_cuota == "2026-03-31"
+
+
+def _prestamo(saldo):
+    return {"nombre": "P", "es_tarjeta": 0, "saldo_actual": saldo, "proxima_cuota": "", "dia_cuota": None, "cupo": 0}
+
+
+def test_pago_con_residuo_flotante_trata_el_saldo_como_pesos_enteros():
+    pago = aplicar_pago(
+        _prestamo(100000.0000001), modo="abono", total_pagado=5000, nuevo_saldo=100000, fecha="2026-01-01", notas="", registrar_tx=True,
+    )
+    assert pago.saldo_actual == 100000 and pago.intereses == 5000
+
+
+def test_pagar_el_saldo_con_residuo_flotante_en_abono_deja_cero():
+    pago = aplicar_pago(
+        _prestamo(100000.0000001), modo="abono", total_pagado=100000, nuevo_saldo=0, fecha="2026-01-01", notas="", registrar_tx=True,
+    )
+    assert pago.saldo_actual == 0 and pago.intereses == 0 and pago.tx["costo"] == 0
+
+
+def test_pagar_menos_que_el_saldo_en_abono_dejandolo_en_cero_sigue_rechazado():
+    with pytest.raises(ErrorDeDominio, match="solo se admite al liquidar"):
+        aplicar_pago(_prestamo(100000), modo="abono", total_pagado=99000, nuevo_saldo=0, fecha="2026-01-01", notas="", registrar_tx=True)
+
+
+def _tarjeta(saldo):
+    return {"nombre": "T", "es_tarjeta": 1, "saldo_actual": saldo, "cupo": 1_000_000}
+
+
+def test_aplicar_adelanto_calcula_saldo_comision_y_tx():
+    a = aplicar_adelanto(
+        _tarjeta(100000.4), monto=50000, nuevo_saldo=152000, disponible_nuevo=None,
+        registrar_tx=True, fecha="2026-02-01", notas="n",
+    )
+    assert a.saldo_actual == 152000
+    assert a.tx["monto"] == 50000 and a.tx["costo"] == 2000 and a.tx["fecha"] == "2026-02-01" and a.tx["notas"] == "n"
+
+
+def test_aplicar_adelanto_deriva_el_saldo_del_disponible_y_omite_tx():
+    a = aplicar_adelanto(
+        _tarjeta(0), monto=100000, nuevo_saldo=None, disponible_nuevo=890000,
+        registrar_tx=False, fecha="2026-02-01", notas="",
+    )
+    assert a.saldo_actual == 110000 and a.tx is None
+
+
+def test_aplicar_adelanto_rechaza_prestamos_y_saldos_que_no_suben():
+    with pytest.raises(ErrorDeDominio, match="Solo las tarjetas"):
+        aplicar_adelanto(
+            _prestamo(100), monto=10, nuevo_saldo=200, disponible_nuevo=None, registrar_tx=True, fecha="f", notas="",
+        )
+    with pytest.raises(ErrorDeDominio, match="al menos lo que recibes"):
+        aplicar_adelanto(
+            _tarjeta(100), monto=50, nuevo_saldo=149, disponible_nuevo=None, registrar_tx=True, fecha="f", notas="",
+        )
+
+
+def test_pago_sin_registrar_tx_no_devuelve_tx():
+    assert _pago(_pasivo(), registrar_tx=False).tx is None
+    assert _pago(_pasivo(), registrar_tx=True).tx is not None
+
+
+def test_venta_registra_tx_solo_con_el_flag_y_siempre_borra():
+    activo = {"nombre": "Moto"}
+    con = movimientos.aplicar_venta(activo, 8_000_000, "2026-06-05", "n", True)
+    sin = movimientos.aplicar_venta(activo, 8_000_000, "2026-06-05", "n", False)
+    assert con.tx["monto"] == 8_000_000 and con.borrar and con.cambios == {}
+    assert sin.tx is None and sin.borrar

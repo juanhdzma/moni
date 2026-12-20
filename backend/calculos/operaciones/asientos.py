@@ -1,10 +1,29 @@
+from ..base.formato import cop
 from ..base.numeros import pesos
 from ..catalogo.constantes import CATEGORIAS_SISTEMA
-from .frases_pasivo import descripcion_adelanto
-from .textos import descripcion_tx
 
 _GASTO = CATEGORIAS_SISTEMA["gasto"]
 _INGRESO = CATEGORIAS_SISTEMA["ingreso"]
+
+PREFIJOS_TX = {
+    "inversion_nueva": "Nueva inversión",
+    "aporte": "Aporte",
+    "rendimiento": "Rendimiento",
+    "retiro_total": "Retiro total",
+    "retiro_parcial": "Retiro parcial",
+    "compra": "Compra",
+    "venta": "Venta",
+    "prestamo": "Préstamo",
+    "cobro": "Cobro",
+    "adelanto": "Adelanto",
+    "credito": "Crédito",
+}
+
+PREFIJOS_PAGO = {"cuota": "Cuota", "abono": "Abono", "liquidar": "Liquidación"}
+
+
+def descripcion_tx(prefijo: str, nombre: str) -> str:
+    return f"{PREFIJOS_TX[prefijo]} · {nombre}"
 
 
 def _tx(fecha: str, tipo: str, categoria: str, prefijo: str, nombre: str, monto: float, notas: str = "") -> dict:
@@ -52,11 +71,24 @@ def tx_cobro(nombre: str, monto: float, fecha: str, notas: str) -> dict:
 
 def tx_adelanto_tarjeta(nombre: str, monto: float, fecha: str, notas: str, comision: float) -> dict:
     return {
-        "fecha": fecha,
-        "tipo": "ingreso",
-        "categoria": _INGRESO["avance_tarjeta"],
-        "descripcion": descripcion_adelanto(nombre),
-        "monto": monto,
-        "notas": notas,
+        **_tx(fecha, "ingreso", _INGRESO["avance_tarjeta"], "adelanto", nombre, monto, notas),
         "costo": pesos(comision),
     }
+
+
+def descripcion_pago(nombre: str, capital: float, intereses: float, modo: str = "cuota") -> str:
+    return f"{PREFIJOS_PAGO[modo]} · {nombre} (capital {cop(capital)}, intereses {cop(intereses)})"
+
+
+def tx_pago_pasivo(
+    nombre: str, modo: str, capital: float, intereses: float, monto: float, fecha: str, notas: str, costo: float
+) -> dict:
+    return {
+        "fecha": fecha, "tipo": "transfer", "categoria": CATEGORIAS_SISTEMA["transfer"]["pago_pasivo"],
+        "descripcion": descripcion_pago(nombre, capital, intereses, modo),
+        "monto": monto, "notas": notas, "costo": costo,
+    }
+
+
+def tx_credito_recibido(pasivo: dict) -> dict:
+    return _tx(pasivo["fecha_inicio"], "ingreso", _INGRESO["credito_recibido"], "credito", pasivo["nombre"], pasivo["monto_inicial"])

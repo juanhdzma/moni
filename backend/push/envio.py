@@ -1,17 +1,17 @@
 import json
 import logging
-from typing import Optional
 
 import requests
 from pywebpush import WebPushException, webpush
 
 from ..core import db
+from ..seguridad.servicios_push import endpoint_permitido
 from .vapid import VAPID_SUBJECT, clave_privada
 
 logger = logging.getLogger("moni")
 
 
-def armar_payload(title: str, body: str, url: Optional[str] = None, tag: Optional[str] = None) -> dict:
+def armar_payload(title: str, body: str, url: str | None = None, tag: str | None = None) -> dict:
     payload = {"title": title, "body": body}
     if url:
         payload["url"] = url
@@ -36,7 +36,7 @@ def _avisar_fallo(sub_id: int, error: Exception) -> None:
     logger.warning("push falló sub=%s error=%s status=%s", sub_id, type(error).__name__, status)
 
 
-def enviar_a_todos(title: str, body: str, url: Optional[str] = None, tag: Optional[str] = None) -> dict:
+def enviar_a_todos(title: str, body: str, url: str | None = None, tag: str | None = None) -> dict:
     key = clave_privada()
     payload = json.dumps(armar_payload(title, body, url, tag))
     with db.conexion() as conn:
@@ -45,6 +45,9 @@ def enviar_a_todos(title: str, body: str, url: Optional[str] = None, tag: Option
     enviadas = 0
     caducadas = []
     for s in subs:
+        if not endpoint_permitido(s["endpoint"]):
+            caducadas.append(s["id"])
+            continue
         info = {"endpoint": s["endpoint"], "keys": {"p256dh": s["p256dh"], "auth": s["auth"]}}
         try:
             webpush(

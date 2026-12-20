@@ -1,17 +1,18 @@
 from ..calculos import operaciones
 from ..calculos.base.errores import ErrorDeDominio
 from ..calculos.operaciones.proximas import FUENTES_OPS, parse_clave, sin_ocultas, texto_op_oculta
-from .estado import filas
+from ..seguridad import tiempo
+from .estado import columnas, filas
 from .sql import iniciar_escritura, iniciar_lectura
 
 
-def ocultar_op(conn, clave, ahora):
+def ocultar_op(conn, clave):
     if not clave:
         return
     tipo, fuente_id, fecha = parse_clave(clave)
     conn.execute(
         "INSERT OR IGNORE INTO ops_ocultas (clave, tipo, fuente_id, fecha, creada_en) VALUES (?, ?, ?, ?, ?)",
-        (clave, tipo, fuente_id, fecha, ahora),
+        (clave, tipo, fuente_id, fecha, tiempo.iso(tiempo.ahora())),
     )
 
 
@@ -52,7 +53,7 @@ def podar_ocultas(conn, hoy):
 def ocultas_con_etiqueta(conn) -> list[dict]:
     iniciar_lectura(conn)
     nombres = {
-        tipo: {r["id"]: r["nombre"] for r in filas(conn, tabla)}
+        tipo: {r["id"]: r["nombre"] for r in columnas(conn, tabla, ("id", "nombre"))}
         for tipo, tabla in FUENTES_OPS.items()
     }
     ocultas = conn.execute("SELECT clave, tipo, fuente_id, fecha FROM ops_ocultas ORDER BY creada_en, clave")

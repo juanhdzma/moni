@@ -149,3 +149,9 @@ def test_el_costo_resta_al_patrimonio_una_sola_vez_y_no_toca_la_cartera():
     condonado = {**tx("transfer", "Pago pasivo", 50), "costo": -30}
     assert flujo_patrimonio([pago, adelanto, condonado]) == -5
     assert flujo_cartera([pago, adelanto, condonado]) == 150
+
+
+def test_net_worth_ignora_por_cobrar_con_saldo_residual():
+    deudores = [{"saldo_actual": 0.4}, {"saldo_actual": 250_000}]
+    assert net_worth([], [], [], [], deudores) == 250_000
+    assert net_worth([], [], [], [], [{"saldo_actual": 0.4}]) == 0

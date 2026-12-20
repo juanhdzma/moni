@@ -93,7 +93,7 @@ def efectivo_registrado(txs, cartera) -> float | None:
 
 def resumen_cartera(txs, cartera) -> dict:
     efectivo = efectivo_registrado(txs, cartera)
-    saldo = saldo_cartera(txs, cartera)
+    saldo = 0 if efectivo is None else efectivo
     return {
         "registrada": efectivo is not None,
         "saldo": saldo,

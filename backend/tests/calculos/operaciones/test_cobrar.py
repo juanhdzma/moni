@@ -11,8 +11,20 @@ def fila(saldo=1000, prestado=1000, **kw):
 
 
 def test_cobrar_admite_justo_el_saldo_y_rechaza_un_peso_mas():
-    assert cobrar.aplicar_cobro(fila(600), 600) == {"saldo_actual": 0}
-    assert mensaje_de_error(cobrar.aplicar_cobro, fila(600), 601) == ("El cobro supera lo que te deben", 422)
+    assert cobrar.aplicar_cobro(fila(600), 600, "2026-01-01", "", False).cambios == {"saldo_actual": 0}
+    assert mensaje_de_error(cobrar.aplicar_cobro, fila(600), 601, "2026-01-01", "", False) == (
+        "El cobro supera lo que te deben", 422,
+    )
+
+
+def test_cobro_y_prestamo_registran_tx_solo_con_el_flag():
+    assert cobrar.aplicar_cobro(fila(), 100, "2026-01-01", "n", True).tx["monto"] == 100
+    assert cobrar.aplicar_cobro(fila(), 100, "2026-01-01", "n", False).tx is None
+    assert cobrar.aplicar_prestamo(fila(), 100, "2026-01-01", "n", True).tx["monto"] == 100
+    assert cobrar.aplicar_prestamo(fila(), 100, "2026-01-01", "n", False).tx is None
+    assert cobrar.aplicar_prestamo(fila(), 100, "2026-01-01", "n", False).cambios == {
+        "saldo_actual": 1100, "monto_prestado": 1100,
+    }
 
 
 @pytest.mark.parametrize("saldo,cobrado,progreso", [

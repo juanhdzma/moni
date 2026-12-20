@@ -1,8 +1,8 @@
 from fastapi import APIRouter
 
 from ..calculos import dinero
-from ..calculos.base.fechas import hoy_bogota
-from ..core import estado as store
+from ..core.reloj import hoy_bogota
+from ..core.estado import cargar_estado, coleccion
 from ..core.db import conexion
 from ..schemas.respuestas.dashboard import (
     EsteMes, Evolucion, GastosPeriodo, Movimientos, ResumenDashboard,
@@ -14,7 +14,7 @@ router = APIRouter()
 
 def _estado_de_hoy(conn, *nombres):
     hoy = hoy_bogota()
-    return store.cargar_estado(conn, hoy, nombres), hoy
+    return cargar_estado(conn, hoy, nombres), hoy
 
 
 @router.get("/api/dashboard/resumen", response_model=ResumenDashboard)
@@ -50,5 +50,5 @@ def dashboard_gastos(periodo: PeriodoGastos = "1M"):
 @router.get("/api/dashboard/movimientos", response_model=Movimientos)
 def dashboard_movimientos():
     with conexion() as conn:
-        transacciones = store.coleccion(conn, "transacciones", hoy_bogota())
+        transacciones = coleccion(conn, "transacciones", hoy_bogota())
         return dinero.movimientos_dashboard(transacciones)

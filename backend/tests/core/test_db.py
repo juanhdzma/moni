@@ -2,7 +2,7 @@ import sqlite3
 import threading
 
 from backend.core import db
-from backend.core.sql import tiene_tx_ligadas
+from backend.core.pasivos import tiene_tx_ligadas
 from backend.core.tarjetas import ajustar_saldo_tarjeta
 
 
@@ -84,3 +84,30 @@ def test_conexion_usa_wal_con_synchronous_normal(client):
     with db.conexion() as conn:
         assert conn.execute("PRAGMA journal_mode").fetchone()[0] == "wal"
         assert conn.execute("PRAGMA synchronous").fetchone()[0] == 1
+
+
+def test_sembrar_categorias_solo_siembra_los_tipos_sin_categorias(client):
+    with db.conexion() as conn:
+        conn.execute("DELETE FROM categorias WHERE tipo = 'ingreso'")
+        conn.execute("INSERT INTO categorias (tipo, nombre) VALUES ('gasto', 'Propia')")
+        db.sembrar_categorias(conn)
+        por_tipo = {}
+        for r in conn.execute("SELECT tipo, nombre FROM categorias ORDER BY rowid"):
+            por_tipo.setdefault(r["tipo"], []).append(r["nombre"])
+    assert "Propia" in por_tipo["gasto"] and por_tipo["gasto"].count("Propia") == 1
+    assert por_tipo["ingreso"][0] == "Salario" and len(por_tipo["ingreso"]) > 1
+
+
+def test_los_nombres_con_apostrofe_se_siembran_con_parametros(client, monkeypatch):
+    monkeypatch.setattr(db, "CATEGORIAS_INICIALES", {"gasto": ("Ropa d'Ana", "Otros")})
+    with db.conexion() as conn:
+        conn.execute("DELETE FROM categorias")
+        db.sembrar_categorias(conn)
+        assert [r["nombre"] for r in conn.execute("SELECT nombre FROM categorias ORDER BY rowid")] == ["Ropa d'Ana", "Otros"]
+
+
+def test_el_indice_de_challenges_se_usa(client):
+    with db.conexion() as conn:
+        plan = " ".join(r["detail"] for r in conn.execute(
+            "EXPLAIN QUERY PLAN SELECT id FROM challenges WHERE challenge = 'x' AND tipo = 'login'"))
+    assert "idx_challenges_challenge" in plan
