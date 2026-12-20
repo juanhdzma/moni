@@ -2,7 +2,7 @@ import json
 import re
 from pathlib import Path
 
-RAIZ = Path(__file__).parents[2]
+RAIZ = Path(__file__).parents[3]
 
 
 def leer(ruta: str) -> str:

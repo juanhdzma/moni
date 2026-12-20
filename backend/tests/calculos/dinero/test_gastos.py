@@ -15,7 +15,7 @@ from backend.calculos.dinero.periodos import (
 )
 
 from backend.calculos.operaciones.listados import derivar_tx
-from backend.tests.helpers_frases import texto_de
+from backend.tests.calculos.helpers_calculos import texto_de
 
 from ..helpers_calculos import HOY, tx
 

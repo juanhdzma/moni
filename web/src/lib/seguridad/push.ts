@@ -1,6 +1,6 @@
 import { TEXTOS } from '@/lib/textos'
 import { apiFetch } from '@/lib/api'
-import type { Schemas } from '@/types/gen'
+import type { Schemas } from '@/types'
 
 export const pushSoportado = (): boolean =>
   'serviceWorker' in navigator && 'PushManager' in window && 'Notification' in window

@@ -5,7 +5,7 @@ from backend.calculos.operaciones import listados as L
 from backend.calculos.catalogo.constantes import tiene_saldo
 from backend.calculos.base.formato import top_segmentos
 from backend.tests.calculos import helpers_calculos
-from backend.tests.helpers_frases import texto_de
+from backend.tests.calculos.helpers_calculos import texto_de
 
 HOY = date(2026, 8, 20)
 

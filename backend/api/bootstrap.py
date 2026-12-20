@@ -2,9 +2,8 @@ from fastapi import APIRouter
 
 from ..calculos.operaciones.derivados import alertas
 from ..core.reloj import hoy_bogota
-from ..core.estado import categorias, columnas
+from ..core.estado import categorias, columnas, mostrar_intro
 from ..core.db import conexion
-from ..core.intro import mostrar_intro
 from ..core.sql import iniciar_lectura
 from ..schemas.respuestas.sistema import Bootstrap
 

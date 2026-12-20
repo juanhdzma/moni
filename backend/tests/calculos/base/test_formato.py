@@ -12,7 +12,7 @@ from backend.calculos.base.formato import (
     texto_ganancia,
     tono_de_valor,
 )
-from backend.tests.helpers_frases import texto_de
+from backend.tests.calculos.helpers_calculos import texto_de
 
 
 def test_cop_formatea_como_es_co():

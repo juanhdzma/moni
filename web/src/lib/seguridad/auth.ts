@@ -1,5 +1,5 @@
 import { apiFetch } from '@/lib/api'
-import type { Schemas } from '@/types/gen'
+import type { Schemas } from '@/types'
 
 export type EstadoAuth = Schemas['EstadoAuth']
 export type Sesion = Schemas['Sesion']

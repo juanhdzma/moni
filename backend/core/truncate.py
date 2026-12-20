@@ -1,6 +1,6 @@
 from ..calculos.catalogo.constantes import PALABRA_TRUNCATE
 from .db import TABLAS, sembrar_categorias
-from .intro import guardar_intro
+from .estado import guardar_intro
 
 ETIQUETAS_TABLAS = {
     "pasivos": "pasivos",

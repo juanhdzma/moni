@@ -6,40 +6,7 @@ Moni runs as one container: FastAPI serves the API and the built frontend on por
 
 `.github/workflows/build-push.yml` runs lint, typecheck, frontend tests and build, `npm audit` and `pip-audit`, checks that the generated frontend files are up to date, and runs pytest (installing with `backend/constraints.txt`, the same pins as the image). On pushes to `main` it then builds and pushes `ghcr.io/<owner>/moni` (tags `latest` and the commit SHA), and a `cleanup` job removes old images from GHCR, keeping `latest` and the 9 tagged images before it.
 
-In production, use the repository's `docker-compose.yml` with `image:` instead of `build: .`:
-
-```yaml
-services:
-  moni-page:
-    image: ghcr.io/juanhdzma/moni:latest
-    ports:
-      - "${MONI_BIND:-0.0.0.0}:8080:80"
-    restart: unless-stopped
-    security_opt:
-      - no-new-privileges:true
-    cap_drop:
-      - ALL
-    sysctls:
-      net.ipv4.ip_unprivileged_port_start: "0"
-    logging:
-      driver: json-file
-      options:
-        max-size: "10m"
-        max-file: "3"
-    environment:
-      MONI_PASSWORD_HASH: ${MONI_PASSWORD_HASH:-}
-      MONI_RP_ID: ${MONI_RP_ID:-}
-      MONI_ORIGIN: ${MONI_ORIGIN:-}
-      MONI_TRUSTED_PROXIES: ${MONI_TRUSTED_PROXIES:-}
-      MONI_BLOCK_HOURS: ${MONI_BLOCK_HOURS:-}
-      MONI_PUSH_TOKEN: ${MONI_PUSH_TOKEN:-}
-      VAPID_SUBJECT: ${VAPID_SUBJECT:-}
-    volumes:
-      - moni-data:/app/backend/data
-
-volumes:
-  moni-data:
-```
+In production, use the repository's [`docker-compose.yml`](../docker-compose.yml) and change one line: replace `build: .` with `image: ghcr.io/juanhdzma/moni:latest`. Everything else stays the same.
 
 `no-new-privileges` and `cap_drop: ALL` leave the process without extra privileges, the code inside the image is not writable by the app user, and container logs rotate at 10 MB with 3 files. The app writes one `key=value` line per log event to stderr.
 
@@ -94,7 +61,7 @@ VOLUME=moni-data   # the name shown by: docker volume ls | grep moni-data
 FILE=moni-data-$(date +%F).tgz
 
 docker compose stop moni-page
-docker run --rm -v "$VOLUME":/data:ro -v "$PWD":/backup alpine:3.24.4 \
+docker run --rm -v "$VOLUME":/data:ro -v "$PWD":/backup alpine:3.25.1 \
   sh -c "umask 077 && tar czf /backup/$FILE -C /data . && chown $(id -u):$(id -g) /backup/$FILE"
 docker compose start moni-page
 ```
@@ -113,14 +80,14 @@ Restore replaces everything in the volume:
 
    ```bash
    docker compose stop moni-page
-   docker run --rm -v "$VOLUME":/data:ro -v "$PWD":/backup alpine:3.24.4 \
+   docker run --rm -v "$VOLUME":/data:ro -v "$PWD":/backup alpine:3.25.1 \
      sh -c "umask 077 && tar czf /backup/before-restore.tgz -C /data . && chown $(id -u):$(id -g) /backup/before-restore.tgz"
    ```
 
 3. Empty the volume, extract the backup and give the files back to uid 1000, the user the app runs as:
 
    ```bash
-   docker run --rm -v "$VOLUME":/data -v "$PWD":/backup:ro alpine:3.24.4 \
+   docker run --rm -v "$VOLUME":/data -v "$PWD":/backup:ro alpine:3.25.1 \
      sh -c "umask 077 && find /data -mindepth 1 -delete && tar xzf /backup/$FILE -C /data && chown -R 1000:1000 /data"
    ```
 

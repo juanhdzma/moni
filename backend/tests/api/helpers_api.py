@@ -1,3 +1,4 @@
+from backend.tests.conftest import CLAVE_TEST
 import datetime
 
 from backend.core import db
@@ -107,3 +108,7 @@ def sembrar(client):
         "nombre": "Arriendo", "tipo": "gasto", "monto": 800_000, "frecuencia": "mensual", "fecha_inicio": "2026-01-05",
     }).json()
     return {"pasivo": pasivo, "inv": inv, "var": var, "activo": activo, "rec": rec}
+
+
+def truncar(client):
+    return client.post("/api/truncate", json={"clave": CLAVE_TEST})

@@ -9,7 +9,7 @@ from backend.calculos.operaciones.proximas import parse_clave, sin_ocultas
 from backend.calculos.operaciones.sugerencias_pago import sugerencia_pago
 
 from ..helpers_calculos import D, pasivo, inversion, recurrente
-from backend.tests.helpers_frases import texto_de
+from backend.tests.calculos.helpers_calculos import texto_de
 
 
 def test_clave_op():

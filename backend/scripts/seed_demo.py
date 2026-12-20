@@ -14,8 +14,7 @@ from ..calculos.base.fechas import sumar_meses
 from ..calculos.catalogo.categorias import es_categoria_sistema
 from ..calculos.catalogo.constantes import CATEGORIAS_INTERNAS
 from ..core import db
-from ..core.estado import agregar_categoria, nombres_categorias
-from ..core.intro import guardar_intro
+from ..core.estado import agregar_categoria, guardar_intro, nombres_categorias
 from ..core.reloj import hoy_bogota
 from ..core.sql import insert_row
 

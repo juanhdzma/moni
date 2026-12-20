@@ -1,4 +1,4 @@
-import type { Schemas } from './gen'
+import type { Schemas } from './comun'
 import type { operations } from './api.gen'
 
 export type Transaccion = Schemas['Tx']

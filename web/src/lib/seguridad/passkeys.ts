@@ -9,7 +9,7 @@ import {
 } from '@simplewebauthn/browser'
 import { apiFetch } from '@/lib/api'
 import { escribirStorage, leerStorage } from '@/lib/storage'
-import type { Schemas } from '@/types/gen'
+import type { Schemas } from '@/types'
 
 const CLAVE_DISPOSITIVO = 'moni_faceid_dispositivo'
 const CLAVE_OFERTA = 'moni_faceid_oferta'

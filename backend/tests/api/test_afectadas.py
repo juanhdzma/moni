@@ -2,8 +2,7 @@ import pytest
 
 from backend.core.afectadas import HEADER_AFECTADAS, TODAS
 from backend.main import app
-from .helpers_api import HOY_ISO, clave_proxima
-from .test_truncate import truncar
+from .helpers_api import HOY_ISO, clave_proxima, truncar
 
 TX = {"fecha": HOY_ISO, "tipo": "gasto", "categoria": "Comida", "descripcion": "x", "monto": 1000}
 INV = {"nombre": "CDT", "tipo": "fija", "monto_invertido": 1_000_000, "valor_actual": 1_000_000,

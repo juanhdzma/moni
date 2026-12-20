@@ -1,7 +1,7 @@
 from backend.schemas.activo import ActivoIn
 
 from .helpers_api import ACTIVO_DERIVADOS, PASIVO_DERIVADOS, sembrar
-from backend.tests.helpers_frases import texto_de
+from backend.tests.calculos.helpers_calculos import texto_de
 
 
 def test_put_ignora_campos_derivados(client):

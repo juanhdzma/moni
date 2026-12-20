@@ -1,7 +1,7 @@
 import pytest
 
 from .helpers_api import HOY_ISO, rechazado, sembrar, tx
-from backend.tests.helpers_frases import texto_de
+from backend.tests.calculos.helpers_calculos import texto_de
 
 
 def test_dashboard_resumen(client):

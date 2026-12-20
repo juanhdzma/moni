@@ -1,13 +1,7 @@
-from backend.tests.conftest import CLAVE_TEST
-
-from .helpers_api import clave_proxima, guardadas
+from .helpers_api import clave_proxima, guardadas, truncar
 
 TX_OK = {"fecha": "2026-07-01", "tipo": "gasto", "categoria": "Mercado", "monto": 100}
 TABLAS = ("transacciones", "pasivos", "inversiones", "activos", "recurrentes", "por_cobrar", "cartera", "categorias", "ops_ocultas")
-
-
-def truncar(client):
-    return client.post("/api/truncate", json={"clave": CLAVE_TEST})
 
 
 def test_truncate_vacia_todo_y_reinicia_ids(client, tarjeta):

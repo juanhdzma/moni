@@ -4,7 +4,7 @@ import pytest
 
 from backend.core import db
 from backend.seguridad import tiempo
-from backend.tests.push.helpers_push import SUB
+from backend.tests.push.conftest import SUB
 
 
 def test_subscribe_guarda_y_es_idempotente(client):

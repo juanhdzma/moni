@@ -17,11 +17,10 @@ services:
         max-size: "10m"
         max-file: "3"
     environment:
-      # Vacías usan el default de backend/core/config.py
+      # Vacías usan el default; detalle de cada variable en docs/DEPLOYMENT.md#configuration
       MONI_PASSWORD_HASH: ${MONI_PASSWORD_HASH:-}
       MONI_RP_ID: ${MONI_RP_ID:-}
       MONI_ORIGIN: ${MONI_ORIGIN:-}
-      # Detrás de un proxy que no sea loopback hay que setearlo: si no, la IP de cliente es la del proxy (3 fallos bloquean a todos) y la cookie no sale Secure
       MONI_TRUSTED_PROXIES: ${MONI_TRUSTED_PROXIES:-}
       MONI_BLOCK_HOURS: ${MONI_BLOCK_HOURS:-}
       MONI_PUSH_TOKEN: ${MONI_PUSH_TOKEN:-}

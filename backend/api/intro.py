@@ -4,10 +4,9 @@ from fastapi import APIRouter, Response
 
 from ..calculos import operaciones
 from ..core.reloj import hoy_bogota
-from ..core.estado import cargar_estado
+from ..core.estado import cargar_estado, guardar_intro, mostrar_intro
 from ..core.afectadas import INTRO, afectar
 from ..core.db import NOMBRES_CON_DATOS, conexion
-from ..core.intro import guardar_intro, mostrar_intro
 from ..schemas.intro import IntroIn
 from ..schemas.respuestas.intro import EstadoIntro, Intro
 

@@ -1,5 +1,8 @@
-import type { Refinar, Schemas } from './gen'
+import type { components } from './api.gen'
 import type { ActivoCrear, ActivoIn, CobrarCrear, CobrarIn, InvCrear, InvIn, PasivoCrear, PasivoIn, RecIn, TxCrear, TxIn } from './entidades'
+
+export type Schemas = components['schemas']
+export type Refinar<T, R> = Omit<T, keyof R> & R
 
 export type TipoTx = Schemas['Tx']['tipo']
 export type TipoRec = Schemas['Recurrente']['tipo']

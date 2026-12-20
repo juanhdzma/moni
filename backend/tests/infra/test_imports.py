@@ -2,7 +2,7 @@ import pathlib
 import subprocess
 import sys
 
-RAIZ = pathlib.Path(__file__).resolve().parents[2]
+RAIZ = pathlib.Path(__file__).resolve().parents[3]
 
 
 def test_main_se_importa_en_frio():

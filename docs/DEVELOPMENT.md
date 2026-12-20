@@ -9,7 +9,7 @@ python3 -m venv .venv && source .venv/bin/activate
 pip install -c backend/constraints.txt -r backend/requirements-dev.txt
 ```
 
-The image and CI install with `backend/constraints.txt` (exact transitive pins); regenerate it when you bump `backend/requirements.txt`. `backend/tests/test_infra.py` checks that the runtime versions match across `.python-version`, `web/.nvmrc`, `web/package.json` and the `Dockerfile`.
+The image and CI install with `backend/constraints.txt` (exact transitive pins); regenerate it when you bump `backend/requirements.txt`. `backend/tests/infra/test_infra.py` checks that the runtime versions match across `.python-version`, `web/.nvmrc`, `web/package.json` and the `Dockerfile`.
 
 ## Running locally
 
@@ -28,10 +28,10 @@ With Docker: `docker compose up --build` serves on port 8080.
 
 ## Fictional data
 
-`backend.scripts.seed_demo` creates a throwaway SQLite file, fills it with fictional data and serves the app on it, without touching `backend/data/moni.db`. It is how the screenshots in `docs/img/` are made.
+`backend.scripts.seed_demo` creates a throwaway SQLite file, fills it with fictional data and serves the app on it (port 8765, change it with `--port`), without touching `backend/data/moni.db`. It is how the screenshots in `docs/img/` are made.
 
 ```bash
-python -m backend.scripts.seed_demo --db /tmp/moni_demo.db --port 8765 --password demo-password-123
+python -m backend.scripts.seed_demo --db /tmp/moni_demo.db --password demo-password-123
 ```
 
 ## Tests
@@ -43,12 +43,13 @@ cd web && npm ci && npm run build && cd ..   # test_static.py reads web/dist and
 python -m pytest backend/tests -q
 ```
 
-Tests mirror the code: `backend/tests/{api,core,push,seguridad}/` and `backend/tests/calculos/{base,catalogo,dinero,operaciones}/`. Each test gets a throwaway SQLite file through the `client` fixture in `backend/tests/conftest.py`, with a logged-in `client` and an `anon_client`. Test helpers live in one `helpers_<area>.py` per test package (`api/helpers_api.py`, `calculos/helpers_calculos.py`, `push/helpers_push.py`, `seguridad/helpers_seguridad.py`, `seguridad/passkeys/helpers_passkeys.py`), plus the shared `helpers_frases.py`.
+Tests mirror the code: `backend/tests/{api,core,infra,push,scripts,seguridad}/` and `backend/tests/calculos/{base,catalogo,dinero,operaciones}/`. Each test gets a throwaway SQLite file through the `client` fixture in `backend/tests/conftest.py`, with a logged-in `client` and an `anon_client`. Test helpers live in one `helpers_<area>.py` per test package (`api/helpers_api.py`, `calculos/helpers_calculos.py`, `seguridad/helpers_seguridad.py`, `seguridad/passkeys/helpers_passkeys.py`); `texto_de` lives in `calculos/helpers_calculos.py`.
 
 - `seguridad/test_csrf.py` walks `app.openapi()` and checks every `POST`/`PUT`/`DELETE` under `/api` answers 403 without `X-Moni-Request`, so a new mutating route is covered without writing a test.
+- `api/test_errores.py` compares the field labels in `backend/core/etiquetas.py` (`ETIQUETAS`) with the fixed copy in `web/src/lib/textos*.ts`, so a renamed label fails on one side.
 - `api/test_contrato.py` checks the API contract, including that routes declare a response model.
 - `calculos/test_parity.py` checks the Python money and date math against `fixtures/parity.json`, captured from the original TypeScript implementation. Do not regenerate it to make a failure pass.
-- `test_imports.py` imports `backend.main` in a cold subprocess to catch circular imports.
+- `infra/test_imports.py` imports `backend.main` in a cold subprocess to catch circular imports.
 
 Add a test when you touch anything that moves money.
 
@@ -90,9 +91,9 @@ curl -b jar 'localhost:8080/api/dashboard/gastos?periodo=3M'
 - Business logic goes in the backend; the frontend fetches and paints. If a number or phrase is missing, add it to an endpoint instead of computing it in React.
 - Domain vocabulary is Spanish (`pasivo`, `inversion`, `activo`, `recurrente`, `monto`, `saldo`, `cuota`) in backend and frontend.
 - Changing a table: add the column to `SCHEMA` and append the matching `ALTER TABLE` to `MIGRATIONS` in `backend/core/db.py`.
-- Money goes through `pesos()` before it is written; dates are `YYYY-MM-DD`, "today" comes from `hoy_bogota()` and never from the browser, and no `setMonth` on a day that may not exist (use `sumar_meses`).
+- Money goes through `pesos()` before it is written; dates are `YYYY-MM-DD`, "today" comes from `hoy_bogota()` and never from the browser, and no `setMonth` on a day that may not exist (use `sumar_meses` or `sumar_un_mes` from `calculos/base/fechas.py`).
 - A new money-moving action is a composite endpoint that touches both tables in one transaction and starts with `iniciar_escritura(conn)`.
 - Anything clickable must be reachable by keyboard, and pinch-zoom must stay enabled.
 - No CDN: fonts and charts are bundled, the app runs on a LAN.
-- Fixed copy lives in `web/src/lib/textos.ts`; phrases that depend on data come from the backend.
+- Fixed copy lives in `web/src/lib/textos.ts` and `textosUi.ts`; phrases that depend on data come from the backend.
 - `CLAUDE.md` holds the detailed rules for agents; [ARCHITECTURE.md](ARCHITECTURE.md) explains how the pieces fit.

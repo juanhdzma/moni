@@ -1,7 +1,7 @@
 import pytest
 
 from backend.core import db
-from backend.tests.helpers_frases import texto_de
+from backend.tests.calculos.helpers_calculos import texto_de
 
 from .helpers_api import TX_DERIVADOS, TX_KEYS, rechazado, tx
 

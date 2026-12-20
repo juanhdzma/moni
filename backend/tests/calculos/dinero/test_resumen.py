@@ -4,7 +4,7 @@ import pytest
 
 from backend.calculos.dinero.resumen import este_mes, frase_mes, partes_patrimonio, resumen_dashboard
 
-from backend.tests.helpers_frases import texto_de
+from backend.tests.calculos.helpers_calculos import texto_de
 
 from ..helpers_calculos import HOY, activo, pasivo_derivado as pasivo, estado, estado_completo, inversion_valorada as inversion, tx
 

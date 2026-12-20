@@ -67,3 +67,11 @@ def detalle(conn, nombre, row_id, hoy):
     iniciar_lectura(conn)
     por_id = _pasivos_por_id(conn) if nombre == "transacciones" else None
     return DERIVADORES[nombre](get_row(conn, nombre, row_id), hoy, por_id)
+
+
+def mostrar_intro(conn) -> bool:
+    return bool(conn.execute("SELECT abierta FROM intro").fetchone()["abierta"])
+
+
+def guardar_intro(conn, abierta: bool) -> None:
+    conn.execute("INSERT OR REPLACE INTO intro (id, abierta) VALUES (1, ?)", (int(abierta),))

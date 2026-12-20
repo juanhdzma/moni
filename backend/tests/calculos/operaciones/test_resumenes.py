@@ -10,7 +10,7 @@ from backend.calculos.operaciones import (
     resumen_recurrentes,
 )
 from backend.calculos.operaciones.textos import con_textos_activo, con_textos_inversion
-from backend.tests.helpers_frases import texto_de
+from backend.tests.calculos.helpers_calculos import texto_de
 
 
 def fila_pasivo(id, saldo, cuota, tarjeta=False, **kw):

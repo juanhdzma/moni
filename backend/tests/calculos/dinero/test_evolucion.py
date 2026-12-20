@@ -1,6 +1,6 @@
 from backend.calculos.dinero.resumen import evolucion, resumen_dashboard
 
-from backend.tests.helpers_frases import texto_de
+from backend.tests.calculos.helpers_calculos import texto_de
 
 from ..helpers_calculos import HOY, estado, estado_completo, inversion_valorada as inversion, tx
 
